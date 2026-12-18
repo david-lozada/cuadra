@@ -18,6 +18,7 @@ import { UpdatePlanDto } from './dto/update-plan.dto';
 import { CreateInviteDto } from './dto/create-invite.dto';
 import { assertCanAssignRole } from '../../common/auth/role-hierarchy';
 import { MailService } from '../../shared/mail/mail.service';
+import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import * as bcrypt from 'bcrypt';
 
 export interface UserWithRelations {
@@ -85,6 +86,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
     private readonly mail: MailService,
+    private readonly orgPlanCache: OrgPlanCache,
   ) {}
 
   // ─── Organizations ───────────────────────────
@@ -170,6 +172,7 @@ export class AdminService {
       data,
       include: { plan: true },
     });
+    await this.orgPlanCache.invalidate(id);
     return { data: org, message: 'ADMIN.ORG_UPDATED' };
   }
 
@@ -179,6 +182,7 @@ export class AdminService {
       where: { id },
       data: { isActive: false, deletedAt: new Date() },
     });
+    await this.orgPlanCache.invalidate(id);
     return { data: org, message: 'ADMIN.ORG_DELETED' };
   }
 
@@ -584,6 +588,9 @@ export class AdminService {
       where: { id },
       data,
     });
+    if (dto.name !== undefined || dto.features !== undefined) {
+      await this.invalidateOrgsOnPlan(id);
+    }
     return { data: plan, message: 'ADMIN.PLAN_UPDATED' };
   }
 
@@ -597,6 +604,15 @@ export class AdminService {
   }
 
   // ─── Max Users ───────────────────────────────
+
+  /** Plan name and feature list are copied into `plan:${orgId}`. */
+  private async invalidateOrgsOnPlan(planId: string): Promise<void> {
+    const orgs = await this.prisma.organization.findMany({
+      where: { planId },
+      select: { id: true },
+    });
+    await this.orgPlanCache.invalidateMany(orgs.map((row) => row.id));
+  }
 
   /** Org roles belong on membership, not User.idRole (JWT @MinLevel). */
   private async resolveSystemRoleId(role: {
