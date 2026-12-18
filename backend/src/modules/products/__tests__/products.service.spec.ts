@@ -98,6 +98,46 @@ describe('ProductsService', () => {
     });
   });
 
+  describe('findAllWithStock()', () => {
+    test('suma stocks.existence y conserva code y precios numéricos', async () => {
+      mockPrisma.product.findMany.mockResolvedValue([
+        {
+          id: '00000000-0000-0000-0000-000000000001',
+          code: 'PROD-001',
+          name: 'Laptop HP ProBook 450',
+          price: '45000.0000',
+          dollarPrice: '750.0000',
+          baseCost: null,
+          margin: 20,
+          available: true,
+          organizationId: mockOrgId,
+          tax: { id: 'tax-1', name: 'IVA 16%', percentage: 16 },
+          brand: null,
+          category: null,
+          stocks: [{ existence: 10 }, { existence: 5 }],
+        },
+      ]);
+      mockPrisma.product.count.mockResolvedValue(1);
+
+      const result = await service.findAllWithStock();
+      const row = result.data[0] as unknown as {
+        code?: string;
+        stock: number;
+        price: number;
+        dollarPrice?: number | null;
+        baseCost?: number | null;
+      };
+
+      expect(result.data).toHaveLength(1);
+      expect(row.code).toBe('PROD-001');
+      expect(row.stock).toBe(15);
+      expect(row.price).toBe(45000);
+      expect(row.dollarPrice).toBe(750);
+      expect(row.baseCost).toBeNull();
+      expect(result.total).toBe(1);
+    });
+  });
+
   describe('findOne()', () => {
     test('debe retornar un producto por ID', async () => {
       const entity = createTestProductEntity({ name: 'Found Product' });
