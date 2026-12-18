@@ -4,17 +4,25 @@ import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useI18n } from '@/i18n';
-import { localDb, type LocalSale } from '@/lib/sync/db';
+import apiClient from '@/lib/api/api-client';
+import { localDb, type LocalSale, type SaleServerStatus } from '@/lib/sync/db';
 import type { SaleItem, SalePayment, CreateSaleRequest } from '../models/pos.model';
 import { PaymentMethod } from '../models/pos.model';
 import { sileo } from 'sileo';
 import { extractApiError } from '@/lib/api/extract-api-error';
 
+function isServerSaleId(id: string | undefined): boolean {
+  return !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
 interface SaleDetailModalProps {
   sale: LocalSale | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onStatusChange?: (status: SaleServerStatus) => void;
 }
 
 const METHOD_LABELS: Record<number, string> = {
@@ -26,12 +34,22 @@ const METHOD_LABELS: Record<number, string> = {
   [PaymentMethod.Credit]: 'Crédito',
 };
 
-export function SaleDetailModal({ sale, open, onOpenChange }: SaleDetailModalProps) {
+export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: SaleDetailModalProps) {
   const { t, tp } = useI18n();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<CreateSaleRequest | null>(null);
-    const [productNames, setProductNames] = useState<Record<string, string>>({});
+  const [productNames, setProductNames] = useState<Record<string, string>>({});
   const [customerLabel, setCustomerLabel] = useState('');
+  const [status, setStatus] = useState<SaleServerStatus | undefined>(sale?.serverStatus);
+  const [acting, setActing] = useState(false);
+  const [annulOpen, setAnnulOpen] = useState(false);
+  const [reason, setReason] = useState('');
+
+  useEffect(() => {
+    setStatus(sale?.serverStatus);
+    setAnnulOpen(false);
+    setReason('');
+  }, [sale]);
 
   useEffect(() => {
     if (!open || !sale) return;
@@ -70,6 +88,39 @@ export function SaleDetailModal({ sale, open, onOpenChange }: SaleDetailModalPro
 
   const items = data && Array.isArray(data.items) ? (data.items as SaleItem[]) : [];
   const hasWithholding = data && (data.withholdingAmount ?? 0) > 0;
+  const canMutate = isServerSaleId(sale?.localId);
+
+  async function issueSale() {
+    if (!sale || !canMutate) return;
+    setActing(true);
+    try {
+      await apiClient.post(`/sales/${sale.localId}/issue`);
+      setStatus('ISSUED');
+      onStatusChange?.('ISSUED');
+      sileo.success({ description: t('pos.sales.issued') });
+    } catch (err) {
+      sileo.error({ description: extractApiError(err) ?? t('pos.sales.error.issue') });
+    } finally {
+      setActing(false);
+    }
+  }
+
+  async function annulSale() {
+    if (!sale || !canMutate || reason.trim().length === 0) return;
+    setActing(true);
+    try {
+      await apiClient.post(`/sales/${sale.localId}/annul`, { reason: reason.trim() });
+      setStatus('ANNULLED');
+      setAnnulOpen(false);
+      setReason('');
+      onStatusChange?.('ANNULLED');
+      sileo.success({ description: t('pos.sales.annulled') });
+    } catch (err) {
+      sileo.error({ description: extractApiError(err) ?? t('pos.sales.error.annul') });
+    } finally {
+      setActing(false);
+    }
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -87,6 +138,11 @@ export function SaleDetailModal({ sale, open, onOpenChange }: SaleDetailModalPro
           <p className="text-sm text-muted-foreground text-center py-4">{t('pos.sales.error.load')}</p>
         ) : (
           <div className="space-y-3 text-sm">
+            {status && (
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                {t(`pos.sales.status.${status.toLowerCase()}`)}
+              </p>
+            )}
             {customerLabel && (
               <p className="text-muted-foreground">{customerLabel}</p>
             )}
@@ -142,6 +198,51 @@ export function SaleDetailModal({ sale, open, onOpenChange }: SaleDetailModalPro
                 {data.payments.map((p: SalePayment, i: number) => (
                   <p key={i}>{METHOD_LABELS[p.method] ?? '—'}: {p.currency} {p.amount.toFixed(2)}</p>
                 ))}
+              </div>
+            )}
+
+            {canMutate && status === 'DRAFT' && (
+              <Button className="w-full" onClick={() => void issueSale()} disabled={acting}>
+                {acting ? t('common.processing') : t('pos.sales.issue')}
+              </Button>
+            )}
+            {canMutate && status === 'ISSUED' && !annulOpen && (
+              <Button variant="destructive" className="w-full" onClick={() => setAnnulOpen(true)} disabled={acting}>
+                {t('pos.sales.annul')}
+              </Button>
+            )}
+            {canMutate && status === 'ISSUED' && annulOpen && (
+              <div className="space-y-2">
+                <Label htmlFor="annul-reason">{t('pos.sales.annulReason')}</Label>
+                <Input
+                  id="annul-reason"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  placeholder={t('pos.sales.annulReasonPlaceholder')}
+                  maxLength={500}
+                  autoFocus
+                />
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      setAnnulOpen(false);
+                      setReason('');
+                    }}
+                    disabled={acting}
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    className="flex-1"
+                    onClick={() => void annulSale()}
+                    disabled={acting || reason.trim().length === 0}
+                  >
+                    {acting ? t('common.processing') : t('pos.sales.annul')}
+                  </Button>
+                </div>
               </div>
             )}
 

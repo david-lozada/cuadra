@@ -19,6 +19,7 @@ import {
 } from '../../common/decorators/min-level.decorator';
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { SalesListQueryDto } from './dto/sales-list-query.dto';
+import { AnnulSaleDto } from './dto/annul-sale.dto';
 
 @Controller('sales')
 @MinOrgLevel(ROLE_LEVEL.employee)
@@ -49,6 +50,21 @@ export class SalesController {
     @Body() dto: UpdateSaleDto,
   ) {
     return this.salesService.update(id, dto);
+  }
+
+  @Post(':id/issue')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  async issue(@Param('id', ParseUUIDPipe) id: string) {
+    return this.salesService.issue(id);
+  }
+
+  @Post(':id/annul')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  async annul(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AnnulSaleDto,
+  ) {
+    return this.salesService.annul(id, dto.reason);
   }
 
   @Delete(':id')

@@ -238,11 +238,13 @@ Cuadra aún no es facturación fiscal SENIAT (Later). Aun así, ventas cobradas/
 
 | Operación | Permitido | Cómo |
 |---|---|---|
-| Crear venta | ✅ | `POST /sales` o `POST /sync/push` → siempre `DRAFT` + decrement stock |
+| Crear venta | ✅ | `POST /sales` o `POST /sync/push` → siempre `DRAFT` + decrement stock + CXC si hay saldo |
+| Emitir (`DRAFT` → `ISSUED`) | ✅ | `POST /sales/:id/issue`. No repite stock ni CXC |
 | Modificar venta no mutable (`ISSUED` / `ANNULLED`) | ❌ | `SALE_001` — update bloqueado vía `SALE_STATUS_META.isMutable` |
 | Update en `DRAFT` | ✅ limitado | Solo campos no financieros del `UpdateSaleDto` |
-| Soft-delete | ✅ | Restore stock + `deletedAt` |
-| Anular (`ANNULLED` + motivo) | ⏳ | Schema/status listos; **endpoint no implementado** |
+| Soft-delete de `DRAFT` | ✅ | Restore stock, cierra CXC, `deletedAt` |
+| Soft-delete de `ISSUED` / `ANNULLED` | ❌ | `SALE_001` — una emitida se anula |
+| Anular (`ANNULLED` + motivo) | ✅ | `POST /sales/:id/annul`. Motivo obligatorio (`SALE_006`). Repone kardex y cierra CXC |
 
 ```typescript
 // Patrón obligatorio en SalesService.update

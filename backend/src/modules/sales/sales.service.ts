@@ -260,10 +260,114 @@ export class SalesService {
     return sale;
   }
 
+  async issue(id: string) {
+    const orgId = this.context.getCurrent()?.organizationId;
+    if (!orgId) throw new Error('No organization context');
+
+    const existing = await this.prisma.sale.findFirst({
+      where: { id, organizationId: orgId },
+      include: { details: true },
+    });
+    if (!existing) throw new AppException('SALE_002', HttpStatus.NOT_FOUND);
+    if ((existing.status ?? SaleStatus.DRAFT) !== SaleStatus.DRAFT) {
+      throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
+    }
+    if (!existing.details.some((item) => (item.quantity ?? 0) > 0)) {
+      throw new AppException('SALE_003', HttpStatus.BAD_REQUEST);
+    }
+
+    const sale = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.sale.updateMany({
+        where: {
+          id,
+          organizationId: orgId,
+          OR: [{ status: SaleStatus.DRAFT }, { status: null }],
+        },
+        data: { status: SaleStatus.ISSUED },
+      });
+      if (updated.count !== 1) {
+        throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
+      }
+      return tx.sale.findFirst({
+        where: { id, organizationId: orgId },
+        include: { details: true, customer: true },
+      });
+    });
+
+    await this.auditLog.log({
+      organizationId: orgId,
+      action: 'ISSUE',
+      entity: 'Sale',
+      entityId: id,
+    });
+    return sale;
+  }
+
+  async annul(id: string, reason: string) {
+    const orgId = this.context.getCurrent()?.organizationId;
+    if (!orgId) throw new Error('No organization context');
+    const trimmed = reason.trim();
+    if (!trimmed) {
+      throw new AppException('SALE_006', HttpStatus.BAD_REQUEST);
+    }
+
+    const existing = await this.prisma.sale.findFirst({
+      where: { id, organizationId: orgId },
+      include: { details: true },
+    });
+    if (!existing) throw new AppException('SALE_002', HttpStatus.NOT_FOUND);
+    if (existing.status !== SaleStatus.ISSUED) {
+      throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
+    }
+
+    const sale = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.sale.updateMany({
+        where: { id, organizationId: orgId, status: SaleStatus.ISSUED },
+        data: {
+          status: SaleStatus.ANNULLED,
+          annulledAt: new Date(),
+          annulmentReason: trimmed,
+        },
+      });
+      if (updated.count !== 1) {
+        throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
+      }
+      await this.stocks.restoreSale(tx, {
+        organizationId: orgId,
+        saleId: id,
+        lines: existing.details.map((item) => ({
+          productId: item.idProduct,
+          quantity: item.quantity || 0,
+        })),
+        observation: 'Devolución por anulación',
+      });
+      await this.closeReceivables(tx, orgId, id);
+      return tx.sale.findFirst({
+        where: { id, organizationId: orgId },
+        include: { details: true, customer: true },
+      });
+    });
+
+    await this.auditLog.log({
+      organizationId: orgId,
+      action: 'ANNUL',
+      entity: 'Sale',
+      entityId: id,
+      metadata: { reason: trimmed },
+    });
+    return sale;
+  }
+
   async remove(id: string) {
     const orgId = this.context.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
     const sale = await this.findOne(id);
+    if (
+      sale.status &&
+      !SALE_STATUS_META[sale.status as SaleStatus]?.isMutable
+    ) {
+      throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await this.stocks.restoreSale(tx, {
@@ -274,6 +378,7 @@ export class SalesService {
           quantity: item.quantity || 0,
         })),
       });
+      await this.closeReceivables(tx, orgId, id);
 
       await tx.sale.delete({
         where: { id, organizationId: orgId },
@@ -287,5 +392,16 @@ export class SalesService {
       entityId: id,
     });
     return sale;
+  }
+
+  private closeReceivables(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    saleId: string,
+  ) {
+    return tx.accountsReceivable.updateMany({
+      where: { idSale: saleId, organizationId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
   }
 }

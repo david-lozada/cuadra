@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** analytics / contabilidad de gestión  
-> **last-verified:** 2026-08-08  
+> **last-verified:** 2026-12-18  
 > **code:** `backend/src/modules/reports/` · `frontend/src/features/reports/`  
 > **Design histórico:** [plans/reports-module-design.md](../plans/reports-module-design.md) (`done` engine; backlog fiscal abajo)
 
@@ -57,7 +57,8 @@ Raw SQL en registry es excepción documentada (analytics); siempre parametrizado
 
 ### Notas de implementación P0
 
-- `fiscal_iva` excluye `ANNULLED`; **incluye DRAFT** mientras el POS persista ventas como DRAFT (hasta exista flujo ISSUED).
+- `sales_summary`, `sales_by_customer` y `sales_by_product` incluyen `DRAFT` e `ISSUED` (y filas legacy con `status` nulo). Excluyen `ANNULLED`. El POS sigue cobrando en borrador, así que el resumen del día no se vacía hasta que alguien emite.
+- `fiscal_iva` cuenta solo `ISSUED`. `DRAFT` y `ANNULLED` quedan fuera.
 - Categorías UI: sales, inventory, fiscal, financial.
 - CSV export ya disponible en el viewer.
 
@@ -79,7 +80,7 @@ Raw SQL en registry es excepción documentada (analytics); siempre parametrizado
 | Mejora | Por qué |
 |---|---|
 | Default rango = **mes calendario** al abrir params | Contador declara por mes (presets ya existen) |
-| Excluir DRAFT cuando exista flujo ISSUED | Totales fiscales más limpios |
+| Excluir DRAFT cuando exista flujo ISSUED | Hecho en `fiscal_iva`. Los reportes operativos de ventas siguen incluyendo DRAFT hasta que el POS emita al cobrar |
 | Mostrar **VES + USD** + tasa | Multi-moneda VZLA |
 | Header print: RIF org (además del nombre) | Entregable al contador |
 

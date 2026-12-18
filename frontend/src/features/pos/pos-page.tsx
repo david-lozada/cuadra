@@ -275,7 +275,14 @@ export default function PosPage() {
     </div>
 
     <QuickAddCustomer open={quickAddOpen} onOpenChange={setQuickAddOpen} onCreated={handleQuickAddCustomer} />
-    <SaleDetailModal sale={detailSale} open={detailSale !== null} onOpenChange={(o) => !o && setDetailSale(null)} />
+    <SaleDetailModal
+      sale={detailSale}
+      open={detailSale !== null}
+      onOpenChange={(o) => !o && setDetailSale(null)}
+      onStatusChange={(status) =>
+        setDetailSale((current) => (current ? { ...current, serverStatus: status } : current))
+      }
+    />
     <RegisterSelector open={selectRegisterOpen} onSuccess={() => setSelectRegisterOpen(false)} />
     <CloseRegisterDialog open={closeRegisterOpen} onClose={() => setCloseRegisterOpen(false)} onSuccess={() => setCloseRegisterOpen(false)} />
     </>
