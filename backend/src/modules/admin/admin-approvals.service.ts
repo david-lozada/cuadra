@@ -6,6 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
+import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 
 export interface LogApprovalParams {
   action: string;
@@ -20,7 +21,10 @@ export interface LogApprovalParams {
 export class AdminApprovalsService {
   private readonly logger = new Logger(AdminApprovalsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgPlanCache: OrgPlanCache,
+  ) {}
 
   async log(params: LogApprovalParams) {
     return this.prisma.adminApproval.create({
@@ -136,6 +140,7 @@ export class AdminApprovalsService {
             where: { id: record.entityId },
             data: { isActive: false, deletedAt: new Date() },
           });
+          await this.orgPlanCache.invalidate(record.entityId);
           break;
         case 'UPDATE_ORG': {
           const old = meta.oldValues as Record<string, unknown> | undefined;
@@ -144,6 +149,7 @@ export class AdminApprovalsService {
             where: { id: record.entityId },
             data: old as never,
           });
+          await this.orgPlanCache.invalidate(record.entityId);
           break;
         }
         case 'DELETE_ORG':
@@ -151,6 +157,7 @@ export class AdminApprovalsService {
             where: { id: record.entityId },
             data: { isActive: true, deletedAt: null },
           });
+          await this.orgPlanCache.invalidate(record.entityId);
           break;
         case 'CREATE_PLAN':
           await this.prisma.plan.update({
@@ -165,6 +172,7 @@ export class AdminApprovalsService {
             where: { id: record.entityId },
             data: oldPlan as never,
           });
+          await this.invalidateOrgsOnPlan(record.entityId);
           break;
         }
         case 'DELETE_PLAN':
@@ -273,5 +281,13 @@ export class AdminApprovalsService {
         'ADMIN_APPROVAL_COMPENSATE_FAILED',
       );
     }
+  }
+
+  private async invalidateOrgsOnPlan(planId: string): Promise<void> {
+    const orgs = await this.prisma.organization.findMany({
+      where: { planId },
+      select: { id: true },
+    });
+    await this.orgPlanCache.invalidateMany(orgs.map((row) => row.id));
   }
 }

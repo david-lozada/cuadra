@@ -3,9 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Request, Response, NextFunction } from 'express';
 import { ContextService, TenantContext } from './context.service';
 import { PrismaService } from '../../shared/prisma/prisma.service';
-import { CacheService } from '../../shared/cache/cache.service';
-
-const PLAN_CACHE_TTL = 600;
+import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 
 interface CachedOrgPlan {
   organizationId: string;
@@ -20,7 +18,7 @@ export class TenantMiddleware implements NestMiddleware {
     private readonly contextService: ContextService,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-    private readonly cache: CacheService,
+    private readonly orgPlanCache: OrgPlanCache,
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
@@ -32,8 +30,7 @@ export class TenantMiddleware implements NestMiddleware {
       return;
     }
 
-    const cacheKey = `plan:${orgId}`;
-    let cached = await this.cache.get<CachedOrgPlan>(cacheKey);
+    let cached = await this.orgPlanCache.get<CachedOrgPlan>(orgId);
 
     if (!cached) {
       const org = await this.prisma.organization.findUnique({
@@ -61,7 +58,7 @@ export class TenantMiddleware implements NestMiddleware {
         planName: org.plan?.name,
         features,
       };
-      await this.cache.set(cacheKey, cached, PLAN_CACHE_TTL);
+      await this.orgPlanCache.set(orgId, cached);
     }
 
     const tokenPayload = this.extractTokenPayload(req);

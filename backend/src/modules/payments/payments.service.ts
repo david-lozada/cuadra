@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import Stripe from 'stripe';
 import { PrismaService } from '../../shared/prisma/prisma.service';
+import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 
 interface StripeWebhookEvent {
   id: string;
@@ -26,7 +27,10 @@ export class PaymentsService {
   // ponytail: Stripe not in use yet — comment out unbounded Set to prevent RAM leak
   // private readonly processedEvents = new Set<string>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgPlanCache: OrgPlanCache,
+  ) {}
 
   async createCheckoutSession(planId: string, organizationId: string) {
     const plan = await this.prisma.plan.findUnique({ where: { id: planId } });
@@ -91,6 +95,7 @@ export class PaymentsService {
         where: { id: organizationId },
         data: { planId },
       });
+      await this.orgPlanCache.invalidate(organizationId);
     }
   }
 }

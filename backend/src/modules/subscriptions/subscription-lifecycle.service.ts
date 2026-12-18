@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
-import { CacheService } from '../../shared/cache/cache.service';
+import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import {
   SUBSCRIPTION_STATUS,
   GRACE_PERIOD_DAYS,
@@ -14,7 +14,7 @@ export class SubscriptionLifecycleService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly cache: CacheService,
+    private readonly orgPlanCache: OrgPlanCache,
   ) {}
 
   async evaluateSubscription(organizationId: string): Promise<void> {
@@ -113,7 +113,7 @@ export class SubscriptionLifecycleService {
         subscriptionExpiresAt: null,
       },
     });
-    await this.cache.del(`plan:${organizationId}`);
+    await this.orgPlanCache.invalidate(organizationId);
     this.logger.log(`Organization ${organizationId} downgraded to Free plan`);
   }
 
