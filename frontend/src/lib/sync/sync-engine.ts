@@ -4,6 +4,7 @@ import { networkStatus } from './network-status';
 import type { SyncEvent, SyncListener, PullResponse, PushResponse } from './types';
 import apiClient from '@/lib/api/api-client';
 import { isNetworkError } from '@/lib/api/is-network-error';
+import { accessTokenHasOrgId } from '@/lib/auth/access-token';
 
 const ORG_STORAGE_KEY = 'currentOrgId';
 const INITIAL_BACKOFF = 15000;
@@ -53,6 +54,7 @@ export class SyncEngine {
   }
 
   async pull(): Promise<void> {
+    if (!accessTokenHasOrgId()) return;
     if (this.pullInFlight) return;
 
     if (!networkStatus.isOnline) {
@@ -218,6 +220,7 @@ export class SyncEngine {
   }
 
   async push(): Promise<void> {
+    if (!accessTokenHasOrgId()) return;
     if (this.pushInFlight || !networkStatus.isOnline) return;
 
     const pending = await syncQueue.getPending();
@@ -308,7 +311,7 @@ export class SyncEngine {
 
   start() {
     if (typeof window === 'undefined') return;
-
+    if (!accessTokenHasOrgId()) return;
     if (this.broadcastChannel) return;
 
     this.tabId = this.generateTabId();
@@ -434,6 +437,7 @@ export class SyncEngine {
   }
 
   async forceSync(): Promise<void> {
+    if (!accessTokenHasOrgId()) return;
     await this.pull();
     await this.push();
   }
@@ -453,6 +457,7 @@ export class SyncEngine {
   }
 
   async onOrgSwitch(): Promise<void> {
+    if (!accessTokenHasOrgId()) return;
     await this.push();
     await this.clearLocalData();
     this._lastSyncAt = undefined;

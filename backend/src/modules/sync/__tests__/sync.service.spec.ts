@@ -1,8 +1,10 @@
+import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SyncService } from '../sync.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
 import { SalesService } from '../../sales/sales.service';
+import { AppException } from '../../../common/errors/app-exception';
 import {
   MOCK_ORG_ID,
   createProductRow,
@@ -177,13 +179,21 @@ describe('SyncService', () => {
       expect(result.cursor.lastPullAt).toBe('2025-01-01T00:00:00.000Z');
     });
 
-    test('debe lanzar error si no hay contexto de organización', async () => {
+    test('debe responder 400 SYNC_001 si no hay contexto de organización', async () => {
       const moduleNoOrg: TestingModule = await buildModule(mockContextNoOrg);
       const serviceNoOrg = moduleNoOrg.get<SyncService>(SyncService);
 
-      await expect(serviceNoOrg.pull()).rejects.toThrow(
-        'No organization context',
-      );
+      await expectMissingOrganization(serviceNoOrg.pull());
+      expect(mockPrisma.product.findMany).not.toHaveBeenCalled();
+    });
+
+    test('debe responder 400 SYNC_001 si organizationId está vacío', async () => {
+      const moduleBlank: TestingModule = await buildModule({
+        getCurrent: () => ({ organizationId: '' }),
+      });
+      const serviceBlank = moduleBlank.get<SyncService>(SyncService);
+
+      await expectMissingOrganization(serviceBlank.pull());
     });
 
     test('debe convertir dollarPrice y baseCost a números cuando existen', async () => {
@@ -397,13 +407,12 @@ describe('SyncService', () => {
       expect(result.errors[0].error).toBe('DB down');
     });
 
-    test('debe lanzar error si no hay contexto de organización', async () => {
+    test('debe responder 400 SYNC_001 si no hay contexto de organización', async () => {
       const moduleNoOrg: TestingModule = await buildModule(mockContextNoOrg);
       const serviceNoOrg = moduleNoOrg.get<SyncService>(SyncService);
 
-      await expect(serviceNoOrg.push([])).rejects.toThrow(
-        'No organization context',
-      );
+      await expectMissingOrganization(serviceNoOrg.push([]));
+      expect(mockPrisma.stock.findMany).not.toHaveBeenCalled();
     });
 
     test('debe pre-cargar stocks solo para mutaciones sale/create', async () => {
@@ -466,13 +475,12 @@ describe('SyncService', () => {
       );
     });
 
-    test('debe lanzar error si no hay contexto de organización', async () => {
+    test('debe responder 400 SYNC_001 si no hay contexto de organización', async () => {
       const moduleNoOrg: TestingModule = await buildModule(mockContextNoOrg);
       const serviceNoOrg = moduleNoOrg.get<SyncService>(SyncService);
 
-      await expect(serviceNoOrg.getConflicts()).rejects.toThrow(
-        'No organization context',
-      );
+      await expectMissingOrganization(serviceNoOrg.getConflicts());
+      expect(mockPrisma.syncConflict.findMany).not.toHaveBeenCalled();
     });
 
     test('debe retornar array vacío cuando no hay conflictos pendientes', async () => {
@@ -527,13 +535,25 @@ describe('SyncService', () => {
       expect(result.status).toBe('resolved_local');
     });
 
-    test('debe lanzar error si no hay contexto de organización', async () => {
+    test('debe responder 400 SYNC_001 si no hay contexto de organización', async () => {
       const moduleNoOrg: TestingModule = await buildModule(mockContextNoOrg);
       const serviceNoOrg = moduleNoOrg.get<SyncService>(SyncService);
 
-      await expect(
+      await expectMissingOrganization(
         serviceNoOrg.resolveConflict('any-id', { status: 'resolved_server' }),
-      ).rejects.toThrow('No organization context');
+      );
+      expect(mockPrisma.syncConflict.update).not.toHaveBeenCalled();
     });
   });
 });
+
+async function expectMissingOrganization(pending: Promise<unknown>) {
+  const error = await pending.then(
+    () => null,
+    (caught: unknown) => caught,
+  );
+  expect(error).toBeInstanceOf(AppException);
+  const exception = error as AppException;
+  expect(exception.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+  expect(exception.errorCode).toBe('SYNC_001');
+}
