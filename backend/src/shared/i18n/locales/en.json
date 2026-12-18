@@ -97,6 +97,11 @@
   "BOOTSTRAP": {
     "SLUG_TAKEN": "Slug is already in use"
   },
+  "sync": {
+    "error": {
+      "noOrganization": "Select an organization before syncing"
+    }
+  },
   "sales": {
     "error": {
       "insufficientStock": "Not enough stock for this sale"

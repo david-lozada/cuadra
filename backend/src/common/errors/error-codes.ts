@@ -8,6 +8,7 @@ export const ErrorCodes = {
   PRODUCT_001: 'products.error.codeDuplicate',
   PRODUCT_002: 'products.error.hasSales',
   CUSTOMER_001: 'customers.error.rifExists',
+  SYNC_001: 'sync.error.noOrganization',
   SALE_001: 'sales.error.issuedImmutable',
   SALE_002: 'sales.error.notFound',
   SALE_003: 'sales.error.noItems',
