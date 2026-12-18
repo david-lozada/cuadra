@@ -10,8 +10,11 @@ const PRODUCTS_CACHE_TTL = 300;
 
 export interface ProductWithStock {
   id: string;
+  code: string;
   name: string;
   price: number;
+  dollarPrice: number | null;
+  baseCost: number | null;
   available: boolean;
   organizationId: string;
   tax?: { id: string; name: string | null; percentage: number } | null;
@@ -186,21 +189,17 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
 
-    const data = products.map((product) => ({
-      id: product.id,
-      name: product.name,
+    const data: ProductWithStock[] = products.map((product) => ({
+      ...product,
       price: Number(product.price),
-      available: product.available,
-      organizationId: product.organizationId,
-      tax: product.tax,
-      brand: product.brand,
-      category: product.category,
-      stocks: product.stocks,
+      dollarPrice:
+        product.dollarPrice == null ? null : Number(product.dollarPrice),
+      baseCost: product.baseCost == null ? null : Number(product.baseCost),
       stock: product.stocks.reduce(
         (sum: number, s: { existence: number }) => sum + s.existence,
         0,
       ),
-    })) as ProductWithStock[];
+    }));
 
     return { data, total, page, limit };
   }

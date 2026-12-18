@@ -17,7 +17,7 @@ import {
   ROLE_LEVEL,
 } from '../../common/decorators/min-level.decorator';
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { ProductsQueryDto } from './dto/products-query.dto';
 
 @Controller('products')
 @PlanLevel('starter')
@@ -32,17 +32,13 @@ export class ProductsController {
 
   @Get()
   @MinOrgLevel(ROLE_LEVEL.employee)
-  async findAll(
-    @Query('includeStock') includeStock?: string,
-    @Query() pagination?: PaginationQueryDto,
-  ) {
-    const page = pagination?.page ?? 1;
-    const limit = pagination?.limit ?? 20;
-    const search = pagination?.search;
-    if (includeStock === 'true') {
+  async findAll(@Query() query: ProductsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    if (query.includeStock === true) {
       return this.productsService.findAllWithStock(page, limit);
     }
-    return this.productsService.findAll(page, limit, search);
+    return this.productsService.findAll(page, limit, query.search);
   }
 
   @Get(':id')
