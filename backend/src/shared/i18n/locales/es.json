@@ -99,7 +99,12 @@
   },
   "sales": {
     "error": {
-      "insufficientStock": "No hay existencia suficiente para esta venta"
+      "issuedImmutable": "La venta no admite esta operación en su estado actual",
+      "notFound": "Venta no encontrada",
+      "noItems": "La venta no tiene ítems",
+      "creditNeedsCustomer": "Una venta a crédito necesita un cliente",
+      "insufficientStock": "No hay existencia suficiente para esta venta",
+      "annulmentReasonRequired": "La anulación requiere un motivo"
     }
   },
   "COMMON": {

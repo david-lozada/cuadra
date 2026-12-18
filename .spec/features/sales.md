@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** ventas  
-> **last-verified:** 2026-08-08  
+> **last-verified:** 2026-12-18  
 > **code:** `backend/src/modules/sales/` · statuses in `backend/src/common/types/statuses.ts`  
 > **Nota:** El dominio de venta es **`sales`**, no `invoices`.
 
@@ -19,8 +19,8 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 ### Non-goals
 
 - No es facturación fiscal SENIAT (Later en product-strategy).
-- Anulación completa (`ANNULLED` + motivo) está en schema/statuses pero **no** hay endpoint de anulación implementado aún.
-- UI de caja vive en POS, no en este módulo.
+- Anular no emite nota de crédito ni devuelve el dinero cobrado; revierte stock, kardex y CXC.
+- UI de caja vive en POS. Emitir y anular se disparan desde el detalle de la venta en el historial del POS.
 
 ---
 
@@ -41,7 +41,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 | `status` | String: `DRAFT` \| `ISSUED` \| `ANNULLED` (default `DRAFT`) |
 | `version` | Optimistic locking |
 | `registerSessionId` | Caja / cash-register session |
-| `deletedAt`, `annulledAt`, `annulmentReason` | Soft-delete / anulación futura |
+| `deletedAt`, `annulledAt`, `annulmentReason` | Soft-delete de borrador / anulación de emitida |
 | Relations | `SalesDet`, `SalePayment`, AR, exchange rates |
 
 ### Statuses (`SALE_STATUS_META`)
@@ -56,19 +56,20 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 
 ## 3. Business rules
 
-1. **Create** siempre persiste `status: DRAFT` (ignora `status` del DTO si viene).
+1. **Create** siempre persiste `status: DRAFT` (ignora `status` del DTO si viene). El cobro del POS no emite solo: la emisión es `POST /sales/:id/issue` (regla MVP **B** del plan alpha; sync/push sigue creando borrador).
 2. Create descuenta la fila de stock más antigua del producto (y la siguiente si no alcanza), escribe una salida de kardex por fila y recalcula `product.totalExistence`. Si no hay existencia, `SALE_005` y no quedan movimientos. Ver [stocks.md](stocks.md).
-3. **Update** solo si `isMutable`; si no → `SALE_001` (`AppException`).
-4. Update DTO permite solo campos no financieros: `code`, `date`, `paymentMethod`, `idCustomer` — no items/payments/montos.
-5. **Delete** escribe entradas de kardex en las mismas filas que la venta descontó y soft-delete (`deletedAt` vía Prisma extension).
-6. Multi-tenant: siempre scoped por `organizationId`.
-7. No hard-delete de ventas con historial.
-8. Si al crear hay saldo no pagado en efectivo/transfer/etc. (incl. `PaymentMethod.Credit=6`), se crea `AccountsReceivable` con `amount = unpaid`, `credit = 0`, `dueDate = issue + 30d` (ver [accounts-receivable.md](accounts-receivable.md)).
+3. **Issue** (`DRAFT` → `ISSUED`) exige al menos un ítem con cantidad > 0 (`SALE_003` si no). No vuelve a descontar stock ni abre otra CXC: esos efectos ya ocurrieron en create y se conservan. Otro estado, o una carrera que ya cambió el borrador, → `SALE_001`.
+4. **Update** solo si `isMutable`; si no → `SALE_001` (`AppException`).
+5. Update DTO permite solo campos no financieros: `code`, `date`, `paymentMethod`, `idCustomer` — no items/payments/montos. No cambia `status`.
+6. **Delete** solo si el estado es mutable (`DRAFT` o ausente). Escribe entradas de kardex en las mismas filas que la venta descontó, marca `deletedAt` en la CXC de esa venta y soft-delete de la venta. `ISSUED` y `ANNULLED` → `SALE_001` (una emitida se anula, no se borra).
+7. **Annul** solo desde `ISSUED`. Motivo obligatorio (trim, 1–500, `SALE_006` si viene vacío). Pasa a `ANNULLED`, guarda `annulledAt` + `annulmentReason`, escribe entradas de kardex («Devolución por anulación») y marca `deletedAt` en la CXC. No hay nota de crédito. Borrador o ya anulada → `SALE_001`.
+8. Multi-tenant: siempre scoped por `organizationId`.
+9. No hard-delete de ventas con historial.
+10. Si al crear hay saldo no pagado en efectivo/transfer/etc. (incl. `PaymentMethod.Credit=6`), se crea `AccountsReceivable` con `amount = unpaid`, `credit = 0`, `dueDate = issue + 30d` (ver [accounts-receivable.md](accounts-receivable.md)). Anular o borrar el borrador cierra esa CXC (`deletedAt`).
 
 ### Known gaps (documentar, no inventar)
 
-- Transición a `ISSUED` / flujo de anulación: no implementados en service.
-- `SALE_003` (no items) definido pero no lanzado; DTO puede enviar `items: []`.
+- El POS no emite al cobrar. La venta queda `DRAFT` hasta `POST /sales/:id/issue` desde el historial.
 - DTO tipa `status` como `number` en create; schema usa string — deuda.
 
 ---
@@ -86,17 +87,20 @@ Throttle create/update/delete: 30/min
 | `GET` | `/` | Paginated (`page`, `limit`). Optional `search` (code or customer name), `from`, `to` (ISO dates) |
 | `GET` | `/:id` | UUID |
 | `PATCH` | `/:id` | Solo si DRAFT / mutable |
-| `DELETE` | `/:id` | Soft-delete + entrada de kardex |
+| `POST` | `/:id/issue` | `DRAFT` → `ISSUED`. No mueve stock ni CXC de nuevo. Throttle 30/min |
+| `POST` | `/:id/annul` | Body `{ reason }`. `ISSUED` → `ANNULLED`, repone kardex y cierra CXC. Throttle 30/min |
+| `DELETE` | `/:id` | Solo borrador: soft-delete + entrada de kardex + cierra CXC |
 
 ### Error codes
 
 | Code | Significado | Usado |
 |---|---|---|
-| `SALE_001` | Emitida/inmutable — no update | Sí |
+| `SALE_001` | Estado no admite la operación (update, delete, issue o annul) | Sí |
 | `SALE_002` | Not found | Sí |
-| `SALE_003` | Sin ítems | Definido, no usado |
+| `SALE_003` | Sin ítems al emitir | Sí |
 | `SALE_004` | Crédito sin cliente | Sí |
 | `SALE_005` | Existencia insuficiente — la venta no se guarda | Sí |
+| `SALE_006` | Anulación sin motivo | Sí |
 
 ---
 
@@ -114,11 +118,13 @@ Throttle create/update/delete: 30/min
 
 ## 6. Definition of Done
 
-- [ ] Inmutabilidad: update de `ISSUED` lanza `SALE_001`
-- [ ] Soft-delete restaura stock
-- [ ] Plan professional + org filter
-- [ ] Tests `sales.service` / immutability verdes
-- [ ] Esta spec actualizada si cambia contrato
+- [x] Inmutabilidad: update de `ISSUED` lanza `SALE_001`
+- [x] `POST /:id/issue` pasa `DRAFT` → `ISSUED` sin un segundo descuento de stock ni otra CXC
+- [x] `POST /:id/annul` exige motivo, deja `ANNULLED` y repone stock/kardex/CXC
+- [x] Delete de `ISSUED` / `ANNULLED` lanza `SALE_001`; delete de `DRAFT` restaura stock y cierra CXC
+- [x] Plan professional + org filter
+- [x] Tests `sales.service` / immutability verdes
+- [x] Esta spec actualizada si cambia contrato
 
 ---
 

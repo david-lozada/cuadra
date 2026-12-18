@@ -52,13 +52,13 @@ Desbloquea reportes fiscales más limpios y cierra el gap de [sales.md](../featu
 - `frontend/src/features/pos/` (post-cobro: marcar emitida o emitir al cobrar)
 - `.spec/features/sales.md`, `pos.md`
 
-- [ ] Definir regla MVP (elegir una y documentarla en sales.md):
+- [x] Definir regla MVP (elegir una y documentarla en sales.md):
   - **A (recomendado):** al completar cobro en POS/sync, venta pasa `DRAFT` → `ISSUED` (inmutable).
-  - **B:** botón “Emitir” explícito post-venta (más fricción).
-- [ ] Implementar transición a `ISSUED` + rechazo de update financiero (`SALE_001` ya existe).
-- [ ] Anulación mínima: endpoint/status `ANNULLED` + motivo + restore stock (sin notas de crédito).
-- [ ] Ajustar `fiscal_iva` (y notas en reports.md): excluir `DRAFT` cuando el flujo ISSUED esté activo.
-- [ ] Test: unit/service create→issued; attempt patch issued → SALE_001; annul restores stock.
+  - **B (elegida):** botón “Emitir” explícito post-venta. Create y `POST /sync/push` siguen en `DRAFT` para no mezclar este cambio con la validación del push. El historial del POS llama `POST /sales/:id/issue` y `POST /sales/:id/annul`.
+- [x] Implementar transición a `ISSUED` + rechazo de update financiero (`SALE_001` ya existe). Delete de una emitida también es `SALE_001`.
+- [x] Anulación mínima: endpoint/status `ANNULLED` + motivo + restore stock (sin notas de crédito) y cierre de CXC.
+- [x] Ajustar `fiscal_iva` (y notas en reports.md): excluir `DRAFT` cuando el flujo ISSUED esté activo. Los reportes operativos (`sales_summary` y hermanos) siguen contando `DRAFT` e `ISSUED` y excluyen `ANNULLED`.
+- [x] Test: unit/service create→issued; attempt patch issued → SALE_001; annul restores stock.
 - [ ] E2E smoke o script manual documentado: vender → ver ISSUED → anular → stock vuelve.
 
 ---
@@ -129,7 +129,7 @@ Mejoras baratas sobre shipped (si sobra tiempo):
 ## Definición de Done (esta ventana)
 
 - [ ] Runbook usable por ti sin ayuda del agente
-- [ ] ISSUED (+ annul MVP) en código + sales.md actualizado **o** decisión explícita “defer” documentada con motivo
+- [x] ISSUED (+ annul MVP) en código + sales.md actualizado **o** decisión explícita “defer” documentada con motivo
 - [ ] ≥1 reporte P1 shipped **o** defer documentado tras feedback día 1–2
 - [ ] ≥3 empresas en Alpha con al menos 1 venta real
 - [ ] Lista de bugs críticos vacía o con owner + ETA
