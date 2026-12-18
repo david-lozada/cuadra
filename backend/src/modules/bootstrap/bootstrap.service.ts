@@ -10,6 +10,7 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { SetupDto } from './dto/setup.dto';
 import { CANONICAL_ROLES } from '../../common/auth/role-hierarchy';
+import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
 
 @Injectable()
 export class BootstrapService {
@@ -124,6 +125,7 @@ export class BootstrapService {
         },
       });
 
+      const accessExpiresIn = accessTokenExpiresInSeconds();
       const accessToken = this.jwtService.sign(
         {
           sub: user.id,
@@ -133,7 +135,7 @@ export class BootstrapService {
           orgRole: masterRole!.slug,
           type: 'access',
         },
-        { expiresIn: '15m' },
+        { expiresIn: accessExpiresIn },
       );
 
       const { password: _, ...userWithoutPassword } = user;
@@ -142,7 +144,7 @@ export class BootstrapService {
         data: {
           accessToken,
           refreshToken: `${tokenId}.${rawRefresh}`,
-          expiresIn: 900,
+          expiresIn: accessExpiresIn,
           user: userWithoutPassword,
           organization: {
             id: organization.id,

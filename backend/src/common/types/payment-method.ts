@@ -18,3 +18,11 @@ export const ArApStatus = {
 } as const;
 
 export const DEFAULT_DUE_DAYS = 30;
+
+/** Paid when the remaining balance is at most 0.01. */
+export function resolveArApStatus(
+  amount: number,
+  credit: number,
+): (typeof ArApStatus)[keyof typeof ArApStatus] {
+  return credit >= amount - 0.01 ? ArApStatus.Paid : ArApStatus.Open;
+}

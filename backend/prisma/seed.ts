@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { Logger } from '@nestjs/common';
+import { demoAccountsPayableData } from '../src/common/seed/demo-accounts-payable';
 
 const logger = new Logger('Seed');
 const prisma = new PrismaClient();
@@ -232,7 +233,7 @@ async function main() {
 
   // ── Accounts Payable ──
   await prisma.accountsPayable.create({
-    data: { idPurchaseOrder: po1.id, dueDate: new Date('2025-02-15'), issueDate: new Date('2025-01-15'), amount: 75000, amountUsd: 75000 / 72.00, exchangeRate: 72.00, status: 1, organizationId: org.id },
+    data: demoAccountsPayableData(po1.id, org.id),
   });
   logger.log('Accounts payable created');
 
