@@ -1,14 +1,7 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  Param,
-  HttpCode,
-  UseGuards,
-} from '@nestjs/common';
-import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+import { Controller, Post, Get, Body, Param, HttpCode } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
+import { LOGIN_THROTTLE_TTL_MS, loginThrottleLimit } from './login-throttle';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -21,9 +14,11 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
-  @UseGuards(ThrottlerGuard)
   @Throttle({
-    default: { limit: process.env.NODE_ENV === 'test' ? 100 : 5, ttl: 60000 },
+    default: {
+      limit: loginThrottleLimit(),
+      ttl: LOGIN_THROTTLE_TTL_MS,
+    },
   })
   @Post('login')
   async login(@Body() dto: LoginDto) {
@@ -31,7 +26,6 @@ export class AuthController {
   }
 
   @Public()
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: process.env.NODE_ENV === 'test' ? 100 : 10,
@@ -44,7 +38,6 @@ export class AuthController {
   }
 
   @Public()
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: process.env.NODE_ENV === 'test' ? 100 : 3,
@@ -57,7 +50,6 @@ export class AuthController {
   }
 
   @Public()
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('refresh')
   async refresh(@Body() dto: RefreshDto) {
@@ -75,7 +67,6 @@ export class AuthController {
   }
 
   @Post('change-password')
-  @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   async changePassword(
     @CurrentUser('id') userId: string,

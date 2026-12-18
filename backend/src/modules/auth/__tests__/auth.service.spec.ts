@@ -375,6 +375,37 @@ describe('AuthService', () => {
       expect(result.data.expiresIn).toBe(900);
       expect(result.message).toBe('AUTH.TOKEN_REFRESHED');
     });
+
+    test('devuelve la vida configurada del access token', async () => {
+      const previous = process.env.JWT_EXPIRES_IN;
+      process.env.JWT_EXPIRES_IN = '5m';
+      try {
+        const dto = createTestRefreshDto('tokenId999.validsecret');
+        const storedToken = createTestRefreshTokenEntity({
+          tokenId: 'tokenId999',
+          tokenHash: '$2b$12$currentHash',
+          userId,
+          user,
+        });
+        mockPrisma.refreshToken.findUnique.mockResolvedValue(storedToken);
+        mockAuthFactory.compareRefreshToken.mockResolvedValue(true);
+        mockPrisma.refreshToken.delete.mockResolvedValue(undefined);
+        mockAuthFactory.generateRefreshToken.mockResolvedValue(tokenResult);
+        mockPrisma.refreshToken.create.mockResolvedValue(undefined);
+        mockAuthFactory.createAccessToken.mockReturnValue('new.access.token');
+        mockUserRepository.findById.mockResolvedValue(user);
+
+        const result = await service.refresh(dto);
+
+        expect(result.data.expiresIn).toBe(300);
+      } finally {
+        if (previous === undefined) {
+          delete process.env.JWT_EXPIRES_IN;
+        } else {
+          process.env.JWT_EXPIRES_IN = previous;
+        }
+      }
+    });
   });
 
   describe('logout()', () => {

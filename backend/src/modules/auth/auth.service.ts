@@ -16,6 +16,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { RegisterWithInviteDto } from './dto/register-with-invite.dto';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { SubscriptionLifecycleService } from '../subscriptions/subscription-lifecycle.service';
+import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
 
 interface UserOrganizationWithRelations {
   userId: string;
@@ -359,7 +360,7 @@ export class AuthService {
       data: {
         accessToken,
         refreshToken: raw,
-        expiresIn: 900,
+        expiresIn: accessTokenExpiresInSeconds(),
         // Keep system role on user; org membership role lives on organization.role
         user: userWithoutPassword,
         organization: {
@@ -458,7 +459,11 @@ export class AuthService {
     }
 
     return {
-      data: { accessToken, refreshToken: raw, expiresIn: 900 },
+      data: {
+        accessToken,
+        refreshToken: raw,
+        expiresIn: accessTokenExpiresInSeconds(),
+      },
       message: 'AUTH.TOKEN_REFRESHED',
     };
   }
