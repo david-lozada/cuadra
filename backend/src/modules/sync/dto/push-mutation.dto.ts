@@ -5,6 +5,8 @@ import {
   IsIn,
   IsObject,
   IsDateString,
+  IsArray,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -32,6 +34,8 @@ export class PushMutationDto {
 }
 
 export class PushRequestDto {
+  @IsArray()
+  @ValidateNested({ each: true })
   @Type(() => PushMutationDto)
   mutations: PushMutationDto[];
 }
