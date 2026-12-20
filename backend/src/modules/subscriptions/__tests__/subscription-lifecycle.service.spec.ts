@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SubscriptionLifecycleService } from '../subscription-lifecycle.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { OrgPlanCache } from '../../../shared/cache/org-plan-cache.service';
 import { SUBSCRIPTION_STATUS } from '../constants';
 
 describe('SubscriptionLifecycleService', () => {
@@ -25,11 +25,11 @@ describe('SubscriptionLifecycleService', () => {
     },
   };
 
-  const mockCache = {
+  const mockOrgPlanCache = {
     get: jest.fn().mockResolvedValue(null),
     set: jest.fn().mockResolvedValue(undefined),
-    del: jest.fn().mockResolvedValue(undefined),
-    delByPrefix: jest.fn().mockResolvedValue(undefined),
+    invalidate: jest.fn().mockResolvedValue(undefined),
+    invalidateMany: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -37,7 +37,7 @@ describe('SubscriptionLifecycleService', () => {
       providers: [
         SubscriptionLifecycleService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: CacheService, useValue: mockCache },
+        { provide: OrgPlanCache, useValue: mockOrgPlanCache },
       ],
     }).compile();
 
@@ -136,6 +136,7 @@ describe('SubscriptionLifecycleService', () => {
           data: { subscriptionStatus: SUBSCRIPTION_STATUS.PAST_DUE },
         }),
       );
+      expect(mockOrgPlanCache.invalidate).not.toHaveBeenCalled();
     });
 
     test('org vencida fuera del grace period (8 días) → downgrade a Free', async () => {
@@ -156,6 +157,7 @@ describe('SubscriptionLifecycleService', () => {
           },
         }),
       );
+      expect(mockOrgPlanCache.invalidate).toHaveBeenCalledWith(orgId);
     });
 
     test('org no encontrada → no debe hacer nada', async () => {

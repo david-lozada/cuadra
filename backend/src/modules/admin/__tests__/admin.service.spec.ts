@@ -4,6 +4,7 @@ import { AdminService } from '../admin.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
 import { MailService } from '../../../shared/mail/mail.service';
+import { OrgPlanCache } from '../../../shared/cache/org-plan-cache.service';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
 import * as bcrypt from 'bcrypt';
 
@@ -38,6 +39,12 @@ describe('AdminService invites', () => {
 
   const mockContext = { getCurrent: () => ({ organizationId: 'org-current' }) };
   const mockMail = { sendInviteEmail: jest.fn() };
+  const mockOrgPlanCache = {
+    invalidate: jest.fn(),
+    invalidateMany: jest.fn(),
+    get: jest.fn(),
+    set: jest.fn(),
+  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -46,6 +53,7 @@ describe('AdminService invites', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: ContextService, useValue: mockContext },
         { provide: MailService, useValue: mockMail },
+        { provide: OrgPlanCache, useValue: mockOrgPlanCache },
       ],
     }).compile();
 
