@@ -97,6 +97,11 @@
   "BOOTSTRAP": {
     "SLUG_TAKEN": "El slug ya está en uso"
   },
+  "sync": {
+    "error": {
+      "noOrganization": "Selecciona una organización antes de sincronizar"
+    }
+  },
   "sales": {
     "error": {
       "issuedImmutable": "La venta no admite esta operación en su estado actual",

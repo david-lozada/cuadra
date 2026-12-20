@@ -152,6 +152,7 @@ Cada feature define sus propios error codes. Se registran en un enum o constant 
 | `PO_001`–`PO_008` | Purchase orders | Inmutabilidad / recepción / withholding — ver `error-codes.ts` |
 | `PRODUCT_001` | Products | Código duplicado (si aplica) |
 | `CUSTOMER_001` | Customers | RIF duplicado en org |
+| `SYNC_001` | Sync | Petición de sync sin contexto de organización (`400`) |
 
 Fuente de verdad de códigos: `backend/src/common/errors/error-codes.ts`. **No usar `INVOICE_*`.**
 

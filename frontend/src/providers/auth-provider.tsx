@@ -11,6 +11,7 @@ import { PinSetup } from '@/features/auth/components/pin-setup';
 import { PinUnlock } from '@/features/auth/components/pin-unlock';
 import { useTabsStore } from '@/stores/tabs-store';
 import { higherRoleSlug } from '@/lib/auth/roles';
+import { accessTokenHasOrgId } from '@/lib/auth/access-token';
 
 interface AuthContextType {
   user: User | null;
@@ -102,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const orgId = localStorage.getItem(ORG_ID_KEY);
-      if (orgId) {
+      if (orgId && accessTokenHasOrgId()) {
         syncEngine.start();
       }
       return true;
@@ -161,7 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (savedRefresh) {
           scheduleRefresh(savedRefresh, 900);
         }
-        if (savedOrgId) {
+        if (savedOrgId && accessTokenHasOrgId(savedToken)) {
           syncEngine.start();
         }
       } catch (error) {
@@ -197,10 +198,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (response.organization) {
       setCurrentOrg(response.organization);
       persistOrg(response.organization);
+    } else {
+      setCurrentOrg(null);
+      localStorage.removeItem(ORG_ID_KEY);
+      localStorage.removeItem(ORG_DETAIL_KEY);
     }
     scheduleRefresh(response.refreshToken, response.expiresIn);
     networkStatus.start();
-    syncEngine.start();
+    if (accessTokenHasOrgId(response.accessToken)) {
+      syncEngine.start();
+    } else {
+      syncEngine.stop();
+    }
     const pinStored = await localDb.syncMetadata.get(`pin_${response.user.id}`);
     if (!pinStored) {
       setShowPinSetup(true);
@@ -228,7 +237,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(USER_KEY, JSON.stringify(response.user));
     persistOrg(response.organization);
     scheduleRefresh(response.refreshToken, response.expiresIn);
-    syncEngine.onOrgSwitch();
+    syncEngine.start();
+    void syncEngine.onOrgSwitch();
   }, [scheduleRefresh]);
 
   const logout = useCallback(async () => {
@@ -251,7 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const handlePinUnlock = useCallback(() => {
     setShowPinUnlock(false);
     const orgId = localStorage.getItem(ORG_ID_KEY);
-    if (orgId) {
+    if (orgId && accessTokenHasOrgId()) {
       syncEngine.start();
       if (networkStatus.isOnline) {
         void syncEngine.forceSync();

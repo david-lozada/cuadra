@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
 import { SalesService } from '../sales/sales.service';
+import { AppException } from '../../common/errors/app-exception';
 import { PushMutationDto } from './dto/push-mutation.dto';
 import { ResolveConflictDto } from './dto/resolve-conflict.dto';
 import { CreateSaleDto } from '../sales/dto/create-sale.dto';
@@ -36,9 +37,16 @@ export class SyncService {
 
   private static readonly SYNC_BATCH_SIZE = 500;
 
-  async pull(since?: string) {
+  private requireOrganizationId(): string {
     const orgId = this.context.getCurrent()?.organizationId;
-    if (!orgId) throw new Error('No organization context');
+    if (!orgId) {
+      throw new AppException('SYNC_001', HttpStatus.BAD_REQUEST);
+    }
+    return orgId;
+  }
+
+  async pull(since?: string) {
+    const orgId = this.requireOrganizationId();
     const sinceDate = since ? new Date(since) : new Date(0);
 
     const orderBy = { updatedAt: 'asc' as const };
@@ -227,8 +235,7 @@ export class SyncService {
   }
 
   async push(mutations: PushMutationDto[]) {
-    const orgId = this.context.getCurrent()?.organizationId;
-    if (!orgId) throw new Error('No organization context');
+    const orgId = this.requireOrganizationId();
 
     // Pre-load all relevant stocks in one query (ponytail: avoid N+1)
     const relevantProductIds = [
@@ -443,8 +450,7 @@ export class SyncService {
   }
 
   async getConflicts(page = 1, limit = 50) {
-    const orgId = this.context.getCurrent()?.organizationId;
-    if (!orgId) throw new Error('No organization context');
+    const orgId = this.requireOrganizationId();
     return this.prisma.syncConflict.findMany({
       where: { organizationId: orgId, status: 'pending' },
       orderBy: { createdAt: 'desc' },
@@ -454,8 +460,7 @@ export class SyncService {
   }
 
   async resolveConflict(id: string, dto: ResolveConflictDto) {
-    const orgId = this.context.getCurrent()?.organizationId;
-    if (!orgId) throw new Error('No organization context');
+    const orgId = this.requireOrganizationId();
 
     return this.prisma.syncConflict.update({
       where: { id, organizationId: orgId },

@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** plataforma  
-> **last-verified:** 2026-08-30  
+> **last-verified:** 2026-12-18  
 > **code:** `backend/src/modules/sync/` · `frontend/src/lib/sync/` · `frontend/src/features/sync/`
 
 Contrato offline-first (Dexie + push/pull). Diferenciador de producto — no reinventar.
@@ -38,6 +38,8 @@ Throttle: 120/min
 | `PATCH` | `/conflicts/:id/resolve` | Set status + `resolvedAt` only |
 | `HEAD` | `/health` | 200 |
 
+`pull`, `push`, `conflicts` y `conflicts/:id/resolve` exigen contexto de organización. Sin `orgId` responden `400` con código `SYNC_001` (`sync.error.noOrganization`). No es un `500`.
+
 ### Pull entities
 
 `products` (+ stock), `customers`, `exchangeRates`, `exchangeRateDays`, `suppliers`, `companies`, `taxes`, `brands`, `categories`, `cashRegisters`.
@@ -63,7 +65,7 @@ DB versioned in `frontend/src/lib/sync/db.ts` (v10+). Tables include:
 
 - Leader election via `BroadcastChannel`
 - Pull / push loop; retries max 5; backoff ~15–30s
-- Started from auth provider when session válida
+- Started from the auth provider only when the access token includes `orgId` (single-org login, restored session, or immediately after `select-org`). Multi-org login stays on the org picker and must not pull or push.
 - On `networkStatus` back online → `forceSync()` (pull + push queued sales)
 - Visibility regain → pull + push if tab is leader
 - `networkStatus` pings `HEAD /api/health` (10s online / 3s offline); `navigator.online` solo dispara un ping, no marca el API como vivo. Axios network/502/503/504 → offline inmediato.
