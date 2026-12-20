@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { UserEntity } from '../users/entities/user.entity';
+import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
 
 @Injectable()
 export class AuthFactory {
@@ -15,7 +16,9 @@ export class AuthFactory {
       role: user.role?.slug,
       type: 'access',
     };
-    return this.jwtService.sign(payload, { expiresIn: '15m' });
+    return this.jwtService.sign(payload, {
+      expiresIn: accessTokenExpiresInSeconds(),
+    });
   }
 
   createOrgAccessToken(
@@ -31,7 +34,9 @@ export class AuthFactory {
       orgRole,
       type: 'access',
     };
-    return this.jwtService.sign(payload, { expiresIn: '15m' });
+    return this.jwtService.sign(payload, {
+      expiresIn: accessTokenExpiresInSeconds(),
+    });
   }
 
   async generateRefreshToken(): Promise<{
@@ -85,7 +90,7 @@ export class AuthFactory {
       },
       accessToken,
       refreshToken,
-      expiresIn: 900,
+      expiresIn: accessTokenExpiresInSeconds(),
     };
   }
 }

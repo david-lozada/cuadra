@@ -50,7 +50,7 @@ import { AccountsPayableModule } from './modules/accounts-payable/accounts-payab
 import { AssistantModule } from './modules/assistant/assistant.module';
 
 import appConfig from './core/config/app.config';
-import jwtConfig from './core/config/jwt.config';
+import jwtConfig, { createJwtModuleOptions } from './core/config/jwt.config';
 import databaseConfig from './core/config/database.config';
 
 @Module({
@@ -74,10 +74,10 @@ import databaseConfig from './core/config/database.config';
         if (!secret) {
           throw new Error('JWT_SECRET environment variable is required');
         }
-        return {
+        return createJwtModuleOptions(
           secret,
-          signOptions: { expiresIn: '15m' as const },
-        };
+          config.get<string>('JWT_EXPIRES_IN'),
+        );
       },
     }),
     PrismaModule,
