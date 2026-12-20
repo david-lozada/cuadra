@@ -45,6 +45,7 @@ function salesSummaryQuery(
     FROM sales s
     WHERE s.organization_id = ${orgId}::uuid
       AND s.deleted_at IS NULL
+      ${OPERATIONAL_SALE_STATUS}
       ${dateFilter}
     GROUP BY month
     ORDER BY month DESC
@@ -76,6 +77,7 @@ function salesByCustomerQuery(
     WHERE s.organization_id = ${orgId}::uuid
       AND s.deleted_at IS NULL
       AND c.deleted_at IS NULL
+      ${OPERATIONAL_SALE_STATUS}
       ${dateFilter}
     GROUP BY c.id, c.first_name, c.last_name
     ORDER BY total_amount DESC
@@ -108,6 +110,7 @@ function salesByProductQuery(
     WHERE s.organization_id = ${orgId}::uuid
       AND s.deleted_at IS NULL
       AND p.deleted_at IS NULL
+      ${OPERATIONAL_SALE_STATUS}
       ${dateFilter}
     GROUP BY p.id, p.name
     ORDER BY total_revenue DESC
@@ -183,7 +186,7 @@ function stockMovementsQuery(
   `;
 }
 
-/** IVA del período — excluye anuladas. Incluye DRAFT mientras ISSUED no sea el default del POS. */
+/** IVA del período — solo ventas emitidas. DRAFT y ANNULLED no entran. */
 function fiscalIvaQuery(
   orgId: string,
   params: Record<string, unknown>,
@@ -208,7 +211,7 @@ function fiscalIvaQuery(
     JOIN sales s ON s.id = sd.id_sale
     WHERE s.organization_id = ${orgId}::uuid
       AND s.deleted_at IS NULL
-      AND (s.status IS NULL OR s.status <> 'ANNULLED')
+      ${ISSUED_SALE_STATUS}
       ${dateFilter}
     GROUP BY sd.tax_name, sd.tax_percentage
     ORDER BY tax_percentage DESC, tax_name
@@ -328,6 +331,12 @@ function financialApQuery(
     LIMIT 200
   `;
 }
+
+/** Borrador (el POS aún no emite) y emitida. Anuladas quedan fuera. */
+const OPERATIONAL_SALE_STATUS = Prisma.sql`AND (s.status IS NULL OR s.status IN ('DRAFT', 'ISSUED'))`;
+
+/** Libros de gestión: solo el documento emitido. */
+const ISSUED_SALE_STATUS = Prisma.sql`AND s.status = 'ISSUED'`;
 
 const DATE_PARAMS: ParamField[] = [
   {

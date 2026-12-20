@@ -13,6 +13,7 @@ export const ErrorCodes = {
   SALE_003: 'sales.error.noItems',
   SALE_004: 'sales.error.creditNeedsCustomer',
   SALE_005: 'sales.error.insufficientStock',
+  SALE_006: 'sales.error.annulmentReasonRequired',
   PO_001: 'purchaseOrders.error.receivedImmutable',
   PO_002: 'purchaseOrders.error.notFound',
   PO_003: 'purchaseOrders.error.alreadyReceived',

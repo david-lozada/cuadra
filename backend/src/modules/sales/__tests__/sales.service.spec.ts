@@ -251,4 +251,320 @@ describe('SalesService', () => {
       );
     });
   });
+
+  describe('issue', () => {
+    const productId = '00000000-0000-0000-0000-000000000099';
+
+    function draftSale() {
+      return {
+        id: saleId,
+        status: 'DRAFT',
+        organizationId: mockOrgId,
+        code: '00001',
+        details: [{ idProduct: productId, quantity: 2 }],
+        customer: null,
+      };
+    }
+
+    it('pasa una venta DRAFT a ISSUED sin volver a descontar stock ni abrir otra CXC', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(draftSale());
+      const arCreate = jest.fn();
+      const updateMany = jest.fn().mockResolvedValue({ count: 1 });
+      const readBack = jest
+        .fn()
+        .mockResolvedValue({ ...draftSale(), status: 'ISSUED' });
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            sale: { updateMany, findFirst: readBack },
+            accountsReceivable: { create: arCreate, updateMany: jest.fn() },
+          }),
+      );
+
+      const result = await service.issue(saleId);
+
+      expect(result).toEqual(expect.objectContaining({ status: 'ISSUED' }));
+      expect(updateMany).toHaveBeenCalledWith({
+        where: {
+          id: saleId,
+          organizationId: mockOrgId,
+          OR: [{ status: 'DRAFT' }, { status: null }],
+        },
+        data: { status: 'ISSUED' },
+      });
+      expect(mockStocks.issue).not.toHaveBeenCalled();
+      expect(mockStocks.restoreSale).not.toHaveBeenCalled();
+      expect(arCreate).not.toHaveBeenCalled();
+      expect(mockAuditLog.log).toHaveBeenCalledWith({
+        organizationId: mockOrgId,
+        action: 'ISSUE',
+        entity: 'Sale',
+        entityId: saleId,
+      });
+    });
+
+    it('debe lanzar SALE_003 si la venta no tiene ítems', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        ...draftSale(),
+        details: [],
+      });
+
+      await expect(service.issue(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_003',
+        status: HttpStatus.BAD_REQUEST,
+      });
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('debe lanzar SALE_001 si la venta ya está emitida o anulada', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        ...draftSale(),
+        status: 'ISSUED',
+      });
+      await expect(service.issue(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        ...draftSale(),
+        status: 'ANNULLED',
+      });
+      await expect(service.issue(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+      expect(mockStocks.issue).not.toHaveBeenCalled();
+    });
+
+    it('debe lanzar SALE_002 si la venta no existe', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(null);
+
+      await expect(service.issue(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_002',
+        status: HttpStatus.NOT_FOUND,
+      });
+    });
+
+    it('debe lanzar SALE_001 si otro proceso ya cambió el estado', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(draftSale());
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            sale: {
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+              findFirst: jest.fn(),
+            },
+            accountsReceivable: { create: jest.fn(), updateMany: jest.fn() },
+          }),
+      );
+
+      await expect(service.issue(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+      expect(mockStocks.issue).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('annul', () => {
+    const productId = '00000000-0000-0000-0000-000000000099';
+    const reason = 'Cliente desistió';
+
+    function issuedSale() {
+      return {
+        id: saleId,
+        status: 'ISSUED',
+        organizationId: mockOrgId,
+        code: '00001',
+        details: [{ idProduct: productId, quantity: 2 }],
+        customer: null,
+      };
+    }
+
+    it('anula una venta ISSUED, repone stock y cierra la CXC', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(issuedSale());
+      const updateMany = jest.fn().mockResolvedValue({ count: 1 });
+      const arUpdate = jest.fn().mockResolvedValue({ count: 1 });
+      const readBack = jest.fn().mockResolvedValue({
+        ...issuedSale(),
+        status: 'ANNULLED',
+        annulmentReason: reason,
+      });
+      let txSale: { updateMany: jest.Mock };
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          txSale = {
+            updateMany,
+            findFirst: readBack,
+          } as { updateMany: jest.Mock };
+          return fn({
+            sale: txSale,
+            accountsReceivable: { updateMany: arUpdate },
+          });
+        },
+      );
+
+      const result = await service.annul(saleId, `  ${reason}  `);
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          status: 'ANNULLED',
+          annulmentReason: reason,
+        }),
+      );
+      expect(updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            id: saleId,
+            organizationId: mockOrgId,
+            status: 'ISSUED',
+          },
+          data: expect.objectContaining({
+            status: 'ANNULLED',
+            annulmentReason: reason,
+            annulledAt: expect.any(Date),
+          }),
+        }),
+      );
+      expect(mockStocks.restoreSale).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          organizationId: mockOrgId,
+          saleId,
+          lines: [{ productId, quantity: 2 }],
+          observation: 'Devolución por anulación',
+        }),
+      );
+      expect(arUpdate).toHaveBeenCalledWith({
+        where: {
+          idSale: saleId,
+          organizationId: mockOrgId,
+          deletedAt: null,
+        },
+        data: { deletedAt: expect.any(Date) },
+      });
+      expect(mockAuditLog.log).toHaveBeenCalledWith({
+        organizationId: mockOrgId,
+        action: 'ANNUL',
+        entity: 'Sale',
+        entityId: saleId,
+        metadata: { reason },
+      });
+    });
+
+    it('debe lanzar SALE_006 si el motivo está vacío', async () => {
+      await expect(service.annul(saleId, '   ')).rejects.toMatchObject({
+        errorCode: 'SALE_006',
+        status: HttpStatus.BAD_REQUEST,
+      });
+      expect(mockPrisma.sale.findFirst).not.toHaveBeenCalled();
+      expect(mockStocks.restoreSale).not.toHaveBeenCalled();
+    });
+
+    it('debe lanzar SALE_001 si la venta no está emitida', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        ...issuedSale(),
+        status: 'DRAFT',
+      });
+      await expect(service.annul(saleId, reason)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        ...issuedSale(),
+        status: 'ANNULLED',
+      });
+      await expect(service.annul(saleId, reason)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+      expect(mockStocks.restoreSale).not.toHaveBeenCalled();
+    });
+
+    it('debe lanzar SALE_002 si la venta no existe', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(null);
+
+      await expect(service.annul(saleId, reason)).rejects.toMatchObject({
+        errorCode: 'SALE_002',
+        status: HttpStatus.NOT_FOUND,
+      });
+    });
+  });
+
+  describe('remove', () => {
+    const productId = '00000000-0000-0000-0000-000000000099';
+
+    it('debe lanzar SALE_001 al borrar una venta ISSUED o ANNULLED', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        id: saleId,
+        status: 'ISSUED',
+        organizationId: mockOrgId,
+        details: [{ idProduct: productId, quantity: 1 }],
+      });
+
+      await expect(service.remove(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        id: saleId,
+        status: 'ANNULLED',
+        organizationId: mockOrgId,
+        details: [{ idProduct: productId, quantity: 1 }],
+      });
+      await expect(service.remove(saleId)).rejects.toMatchObject({
+        errorCode: 'SALE_001',
+        status: HttpStatus.FORBIDDEN,
+      });
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+      expect(mockStocks.restoreSale).not.toHaveBeenCalled();
+    });
+
+    it('borra un borrador, repone stock y cierra la CXC', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        id: saleId,
+        status: 'DRAFT',
+        organizationId: mockOrgId,
+        details: [{ idProduct: productId, quantity: 3 }],
+      });
+      const saleDelete = jest.fn().mockResolvedValue({});
+      const arUpdate = jest.fn().mockResolvedValue({ count: 1 });
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            sale: { delete: saleDelete },
+            accountsReceivable: { updateMany: arUpdate },
+          }),
+      );
+
+      await service.remove(saleId);
+
+      expect(mockStocks.restoreSale).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          organizationId: mockOrgId,
+          saleId,
+          lines: [{ productId, quantity: 3 }],
+        }),
+      );
+      expect(arUpdate).toHaveBeenCalledWith({
+        where: {
+          idSale: saleId,
+          organizationId: mockOrgId,
+          deletedAt: null,
+        },
+        data: { deletedAt: expect.any(Date) },
+      });
+      expect(saleDelete).toHaveBeenCalledWith({
+        where: { id: saleId, organizationId: mockOrgId },
+      });
+      const restoreArg = mockStocks.restoreSale.mock.calls[0][1] as {
+        observation?: string;
+      };
+      expect(restoreArg.observation).toBeUndefined();
+    });
+  });
 });

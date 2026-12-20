@@ -49,7 +49,7 @@ Filas anteriores al kardex pueden tener `balanceAfter` nulo. La pantalla y el re
 1. Toda cambio de `existence` pasa por `recordMovement` en la misma transacción: actualiza la fila, recalcula `totalExistence` y agrega el `StockDet`.
 2. Una venta descuenta la fila más antigua (`createdAt`, luego `id`) que tenga existencia. Si no alcanza, continúa con la siguiente. Cada fila tocada genera una salida.
 3. Si la existencia del producto no cubre la venta, `SALE_005` y la transacción no deja movimientos.
-4. Eliminar una venta escribe entradas sobre las mismas filas que la salida. No borra la salida. Si la venta es anterior al kardex, la entrada va a la fila más antigua.
+4. Eliminar un borrador, o anular una venta emitida, escribe entradas sobre las mismas filas que la salida. No borra la salida. La anulación usa la observación «Devolución por anulación»; el borrado, «Devolución por venta eliminada». Si la venta es anterior al kardex, la entrada va a la fila más antigua.
 5. Recibir un pedido escribe una entrada en la fila de ese producto y proveedor.
 6. Crear o editar existencia a mano escribe el delta como entrada o salida (`referenceType = stock`). Desactivar la fila no mueve existencia.
 7. Al desplegar el kardex, cada fila con existencia distinta de cero recibe un saldo inicial. El saldo corre en el orden de creación de esas filas.
@@ -78,7 +78,7 @@ El reporte Movimientos de Inventario lee las mismas filas con `balance_after`.
 
 | Módulo | Relación |
 |---|---|
-| sales | Salida al crear, entrada al eliminar. Ver [sales.md](sales.md) |
+| sales | Salida al crear, entrada al eliminar un borrador o al anular una emitida. Ver [sales.md](sales.md) |
 | purchase-orders | Entrada al recibir |
 | sync | El chequeo de oversold suma la existencia del producto |
 | reports | `stock_movements` |

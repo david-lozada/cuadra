@@ -145,9 +145,10 @@ Cada feature define sus propios error codes. Se registran en un enum o constant 
 | `AUTH_001` | Auth | Credenciales inválidas |
 | `AUTH_002` | Auth | Token expirado |
 | `AUTH_003` | Auth | Cuenta bloqueada por múltiples intentos fallidos |
-| `SALE_001` | Sales | Venta inmutable (ISSUED/ANNULLED) — no update |
+| `SALE_001` | Sales | El estado no admite la operación (update, delete, issue, annul) |
 | `SALE_002` | Sales | Venta no encontrada |
-| `SALE_003` | Sales | Sin ítems (definido; uso parcial) |
+| `SALE_003` | Sales | Sin ítems al emitir |
+| `SALE_006` | Sales | Anulación sin motivo |
 | `PO_001`–`PO_008` | Purchase orders | Inmutabilidad / recepción / withholding — ver `error-codes.ts` |
 | `PRODUCT_001` | Products | Código duplicado (si aplica) |
 | `CUSTOMER_001` | Customers | RIF duplicado en org |

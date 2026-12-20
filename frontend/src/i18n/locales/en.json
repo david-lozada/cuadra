@@ -780,8 +780,21 @@
       "fromDate": "From",
       "toDate": "To",
       "loadMore": "Load more",
+      "issue": "Issue",
+      "issued": "Sale issued",
+      "annul": "Annul",
+      "annulled": "Sale annulled",
+      "annulReason": "Annulment reason",
+      "annulReasonPlaceholder": "Why is this sale being annulled?",
+      "status": {
+        "draft": "Draft",
+        "issued": "Issued",
+        "annulled": "Annulled"
+      },
       "error": {
-        "load": "Error loading sale"
+        "load": "Error loading sale",
+        "issue": "Could not issue the sale",
+        "annul": "Could not annul the sale"
       }
     },
     "toolbar": {

@@ -780,8 +780,21 @@
       "fromDate": "Desde",
       "toDate": "Hasta",
       "loadMore": "Cargar más",
+      "issue": "Emitir",
+      "issued": "Venta emitida",
+      "annul": "Anular",
+      "annulled": "Venta anulada",
+      "annulReason": "Motivo de anulación",
+      "annulReasonPlaceholder": "¿Por qué se anula?",
+      "status": {
+        "draft": "Borrador",
+        "issued": "Emitida",
+        "annulled": "Anulada"
+      },
       "error": {
-        "load": "Error al cargar venta"
+        "load": "Error al cargar venta",
+        "issue": "No se pudo emitir la venta",
+        "annul": "No se pudo anular la venta"
       }
     },
     "toolbar": {

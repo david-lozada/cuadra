@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/i18n';
 import apiClient from '@/lib/api/api-client';
-import { localDb, type LocalSale } from '@/lib/sync/db';
+import { localDb, type LocalSale, type SaleServerStatus } from '@/lib/sync/db';
 import { PaymentMethod, type CreateSaleRequest, type SaleItem } from '../models/pos.model';
 
 interface SaleHistoryProps {
@@ -32,6 +32,7 @@ interface ApiSaleRow {
   withholdingPercentage?: number | null;
   withholdingAmount?: number | null;
   withholdingAmountUsd?: number | null;
+  status?: string | null;
   customer?: { firstName?: string | null; lastName?: string | null } | null;
   details?: Array<{
     idProduct: string;
@@ -45,6 +46,11 @@ interface ApiSaleRow {
     taxAmount?: number | null;
     taxAmountUsd?: number | null;
   }>;
+}
+
+function lifecycleStatus(status: string | null | undefined): SaleServerStatus | undefined {
+  if (status === 'DRAFT' || status === 'ISSUED' || status === 'ANNULLED') return status;
+  return undefined;
 }
 
 function toHistorySale(sale: ApiSaleRow): LocalSale {
@@ -80,7 +86,12 @@ function toHistorySale(sale: ApiSaleRow): LocalSale {
     withholdingAmount: sale.withholdingAmount != null ? Number(sale.withholdingAmount) : undefined,
     withholdingAmountUsd: sale.withholdingAmountUsd != null ? Number(sale.withholdingAmountUsd) : undefined,
   };
-  return { localId: sale.id, data, createdAt: sale.createdAt };
+  return {
+    localId: sale.id,
+    data,
+    createdAt: sale.createdAt,
+    serverStatus: lifecycleStatus(sale.status),
+  };
 }
 
 export function SaleHistory({ onSelectSale, variant = 'accordion' }: SaleHistoryProps) {
@@ -259,6 +270,11 @@ export function SaleHistory({ onSelectSale, variant = 'accordion' }: SaleHistory
               <div className="flex items-center gap-1.5 min-w-0">
                 <Eye className="h-3 w-3 text-muted-foreground shrink-0" />
                 <span className="font-mono text-xs shrink-0">#{data.code}</span>
+                {s.serverStatus && (
+                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">
+                    {t(`pos.sales.status.${s.serverStatus.toLowerCase()}`)}
+                  </span>
+                )}
                 <span className="text-muted-foreground truncate">{custLabel}</span>
               </div>
               <span className="flex items-center gap-2 shrink-0 ml-2">

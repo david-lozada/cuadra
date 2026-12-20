@@ -161,8 +161,10 @@ export async function restoreSaleStock(
     organizationId: string;
     saleId: string;
     lines: Array<{ productId: string; quantity: number }>;
+    observation?: string;
   },
 ): Promise<void> {
+  const observation = input.observation ?? 'Devolución por venta eliminada';
   const exits = await tx.stockDet.findMany({
     where: {
       type: StockMovementType.Exit,
@@ -192,7 +194,7 @@ export async function restoreSaleStock(
           quantity: exit.quantity,
           referenceType: StockReferenceType.Sale,
           referenceId: input.saleId,
-          observation: 'Devolución por venta eliminada',
+          observation,
         });
       }
     }
@@ -214,7 +216,7 @@ export async function restoreSaleStock(
       quantity: merged.get(productId) ?? 0,
       referenceType: StockReferenceType.Sale,
       referenceId: input.saleId,
-      observation: 'Devolución por venta eliminada',
+      observation,
     });
   }
 }

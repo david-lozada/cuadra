@@ -99,7 +99,12 @@
   },
   "sales": {
     "error": {
-      "insufficientStock": "Not enough stock for this sale"
+      "issuedImmutable": "This sale cannot be changed in its current status",
+      "notFound": "Sale not found",
+      "noItems": "The sale has no items",
+      "creditNeedsCustomer": "A credit sale needs a customer",
+      "insufficientStock": "Not enough stock for this sale",
+      "annulmentReasonRequired": "Annulment requires a reason"
     }
   },
   "COMMON": {

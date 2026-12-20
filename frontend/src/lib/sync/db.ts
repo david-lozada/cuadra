@@ -47,12 +47,15 @@ export interface StockCacheItem {
   lastUpdated: string;
 }
 
+export type SaleServerStatus = 'DRAFT' | 'ISSUED' | 'ANNULLED';
+
 export interface LocalSale {
   id?: number;
   localId: string;
   data: unknown;
   syncedAt?: string;
   createdAt: string;
+  serverStatus?: SaleServerStatus;
 }
 
 export interface LocalSupplier {

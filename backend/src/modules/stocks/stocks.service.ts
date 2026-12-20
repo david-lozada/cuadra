@@ -71,6 +71,7 @@ export class StocksService {
       organizationId: string;
       saleId: string;
       lines: Array<{ productId: string; quantity: number }>;
+      observation?: string;
     },
   ) {
     return restoreSaleStock(tx, input);
