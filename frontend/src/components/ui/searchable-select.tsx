@@ -157,7 +157,7 @@ export function SearchableSelect<T>({
       </button>
 
       {open && !disabled && (
-        <div data-slot="searchable-select-content" className="absolute z-50 mt-1 w-full min-w-[200px] rounded-2xl border-0 bg-popover text-popover-foreground shadow-none">
+        <div data-slot="searchable-select-content" className="absolute z-50 mt-1 w-full min-w-[200px] rounded-lg border border-border bg-popover text-popover-foreground shadow-none">
           <div className="flex items-center border-b px-3">
             <Search className="size-4 shrink-0 text-muted-foreground mr-2" />
             <input

@@ -23,11 +23,11 @@ export function SalesTrendsPanel({ data, totalSales, totalRevenue }: Props) {
       <div className="flex gap-6 text-sm">
         <div>
           <span className="text-muted-foreground">{t('dashboard.analytics.totalSales')}: </span>
-          <span className="font-medium">{totalSales}</span>
+          <span className="font-medium tabular-nums">{totalSales}</span>
         </div>
         <div>
           <span className="text-muted-foreground">{t('dashboard.analytics.totalRevenue')}: </span>
-          <span className="font-medium">Bs. {totalRevenue.toFixed(2)}</span>
+          <span className="font-medium tabular-nums">Bs. {totalRevenue.toFixed(2)}</span>
         </div>
       </div>
       {data.length === 0 ? (
@@ -36,13 +36,13 @@ export function SalesTrendsPanel({ data, totalSales, totalRevenue }: Props) {
         <div className="flex items-end gap-3 h-32">
           {data.map((d) => (
             <div key={d.month} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-              <span className="text-xs font-medium">{d.count}</span>
+              <span className="text-xs font-medium tabular-nums">{d.count}</span>
               <div
                 className="w-full rounded-t transition-all"
                 style={{
                   height: `${(d.count / maxCount) * 100}%`,
                   minHeight: '4px',
-                  backgroundColor: 'var(--color-card-1)',
+                  backgroundColor: 'var(--chart-1)',
                 }}
               />
               <span className="text-[10px] text-muted-foreground">{formatMonth(d.month)}</span>

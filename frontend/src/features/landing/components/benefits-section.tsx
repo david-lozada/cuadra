@@ -25,10 +25,10 @@ export function BenefitsSection() {
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-[#1a2332]">
+        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-foreground">
           {t('landing.benefits.title')}
         </h2>
-        <p className="mt-3 neo-muted text-[#5a6578]">{t('landing.benefits.subtitle')}</p>
+        <p className="mt-3 neo-muted text-muted-foreground">{t('landing.benefits.subtitle')}</p>
       </motion.div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -43,13 +43,13 @@ export function BenefitsSection() {
               transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : i * 0.1 }}
             >
               <NeoSurface pressable className="flex h-full flex-col gap-3 p-5">
-                <div className="neo-raised flex size-11 items-center justify-center rounded-xl neo-accent text-[#3e93c1]">
+                <div className="neo-raised flex size-11 items-center justify-center rounded-xl neo-accent text-primary">
                   <Icon className="size-5" aria-hidden />
                 </div>
-                <h3 className="font-heading text-base font-bold neo-ink text-[#1a2332]">
+                <h3 className="font-heading text-base font-bold neo-ink text-foreground">
                   {t(item.titleKey)}
                 </h3>
-                <p className="text-sm leading-relaxed neo-muted text-[#5a6578]">{t(item.descKey)}</p>
+                <p className="text-sm leading-relaxed neo-muted text-muted-foreground">{t(item.descKey)}</p>
               </NeoSurface>
             </motion.div>
           );

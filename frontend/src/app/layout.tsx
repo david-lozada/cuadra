@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className="dark" suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <SerwistRoot>
           <I18nProvider>
@@ -29,7 +29,7 @@ export default function RootLayout({
             </ThemeProvider>
           </I18nProvider>
         </SerwistRoot>
-        <Toaster position="top-right" theme="system" />
+        <Toaster position="top-right" theme="dark" />
       </body>
     </html>
   );

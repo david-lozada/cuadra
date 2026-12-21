@@ -124,7 +124,7 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
       <DialogContent className="sm:max-w-sm receipt-dialog">
         <DialogHeader>
           <div className="flex flex-col items-center gap-2">
-            <CheckCircle2 className="h-12 w-12 text-green-500 receipt-no-print" />
+            <CheckCircle2 className="h-12 w-12 text-success receipt-no-print" />
             <DialogTitle>{t('pos.receipt.title')}</DialogTitle>
           </div>
         </DialogHeader>

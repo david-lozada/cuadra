@@ -137,7 +137,7 @@ function ReportTable({ rows, columns, noDataMessage }: ReportTableProps) {
               {columns.map((col) => (
                 <td
                   key={col.key}
-                  className={`py-2.5 px-4 ${col.align === 'right' ? 'text-right' : ''}`}
+                  className={`py-2.5 px-4 ${col.align === 'right' ? 'text-right tabular-nums' : ''}`}
                 >
                   {col.format ? col.format(r[col.key]) : String(r[col.key] ?? '\u2014')}
                 </td>
@@ -167,9 +167,9 @@ function KpiGrid({ cards }: { cards: KpiCard[] }) {
           className="kpi-card rounded-lg border bg-card p-3 sm:p-4 print:border-gray-300 print:shadow-none"
         >
           <p className="kpi-label text-xs text-muted-foreground mb-1 print:text-gray-500">{card.label}</p>
-          <p className={`kpi-value text-base sm:text-lg font-bold break-words ${
+          <p className={`kpi-value text-base sm:text-lg font-bold break-words tabular-nums ${
             card.variant === 'destructive' ? 'text-destructive' :
-            card.variant === 'warning' ? 'text-amber-600' :
+            card.variant === 'warning' ? 'text-warning' :
             'text-primary print:text-black'
           }`}>
             {card.value}

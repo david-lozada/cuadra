@@ -91,7 +91,7 @@ export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilP
             </div>
           )}
           <div className="rounded-lg border border-border/50 p-3">
-            <p className="text-lg font-bold">${amountUsd.toFixed(2)}</p>
+            <p className="text-lg font-bold tabular-nums">${amountUsd.toFixed(2)}</p>
           </div>
           <div className="space-y-2">
             <Label>{t('subscription.payment.yourBank')}</Label>

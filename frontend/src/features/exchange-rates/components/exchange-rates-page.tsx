@@ -50,11 +50,13 @@ export default function ExchangeRatesPage() {
     {
       field: 'rateBcvUsd',
       headerName: t('exchangeRates.field.bcv'),
+      isNumeric: true,
       render: (row) => row.rateBcvUsd?.toFixed(2) ?? '—',
     },
     {
       field: 'rateParalelo',
       headerName: t('exchangeRates.field.paralelo'),
+      isNumeric: true,
       render: (row) => row.rateParalelo?.toFixed(2) ?? '—',
     },
     {

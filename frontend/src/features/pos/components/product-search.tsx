@@ -123,9 +123,9 @@ export const ProductSearch = forwardRef<HTMLInputElement, ProductSearchProps>(
                 </span>
                 <span className="text-muted-foreground">
                   {p.categoryId && categoryMap[p.categoryId] ? `${categoryMap[p.categoryId]} · ` : ''}
-                  $ {(p.priceUsd ?? 0).toFixed(2)} — Bs. {(p.price ?? 0).toFixed(2)}
+                  <span className="tabular-nums">$ {(p.priceUsd ?? 0).toFixed(2)} — Bs. {(p.price ?? 0).toFixed(2)}</span>
                 </span>
-                <Badge variant={p.stock <= 5 ? 'outline' : 'secondary'} className={p.stock === 0 ? 'text-destructive' : p.stock <= 5 ? 'text-yellow-600' : ''}>
+                <Badge variant={p.stock <= 5 ? 'outline' : 'secondary'} className={p.stock === 0 ? 'text-destructive' : p.stock <= 5 ? 'text-warning' : ''}>
                   {p.stock === 0 ? t('pos.stock.outOfStock') : `${t('pos.detail.quantity')}: ${p.stock}`}
                 </Badge>
               </button>

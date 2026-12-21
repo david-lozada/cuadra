@@ -28,13 +28,13 @@ export function BarChart({ data, valueFormatter, className }: BarChartProps) {
     <div className={`flex items-end gap-3 h-32 ${className ?? ''}`}>
       {data.map((d) => (
         <div key={d.label} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-          <span className="text-xs font-medium">{formatValue(d.value)}</span>
+          <span className="text-xs font-medium tabular-nums">{formatValue(d.value)}</span>
           <div
             className="w-full rounded-t transition-all"
             style={{
               height: `${(d.value / maxValue) * 100}%`,
               minHeight: '4px',
-              backgroundColor: 'var(--color-card-1, oklch(0.55 0.18 260))',
+              backgroundColor: 'var(--chart-1)',
             }}
           />
           <span className="text-[10px] text-muted-foreground">{d.label}</span>

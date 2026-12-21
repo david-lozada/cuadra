@@ -18,10 +18,10 @@ interface PurchaseOrderListProps {
 }
 
 const STATUS_BADGE: Record<string, { className: string; dot: string }> = {
-  DRAFT: { className: 'bg-muted text-muted-foreground', dot: 'bg-gray-400' },
-  ISSUED: { className: 'bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400', dot: 'bg-blue-500' },
-  RECEIVED: { className: 'bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-400', dot: 'bg-green-500' },
-  ANNULLED: { className: 'bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400', dot: 'bg-red-500' },
+  DRAFT: { className: 'bg-muted text-muted-foreground', dot: 'bg-muted-foreground' },
+  ISSUED: { className: 'bg-elevated text-highlight', dot: 'bg-highlight' },
+  RECEIVED: { className: 'bg-success-surface text-success', dot: 'bg-success' },
+  ANNULLED: { className: 'bg-danger-surface text-destructive', dot: 'bg-destructive' },
 };
 
 function StatusDot({ status }: { status?: string }) {
@@ -34,7 +34,7 @@ function ProgressBar({ received, total }: { received: number; total: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className="h-full bg-green-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-success rounded-full transition-all" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs tabular-nums text-muted-foreground whitespace-nowrap">
         {received}/{total}

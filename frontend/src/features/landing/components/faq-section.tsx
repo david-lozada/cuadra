@@ -22,10 +22,10 @@ export function FaqSection() {
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-[#1a2332]">
+        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-foreground">
           {t('landing.faq.title')}
         </h2>
-        <p className="mt-3 neo-muted text-[#5a6578]">{t('landing.faq.subtitle')}</p>
+        <p className="mt-3 neo-muted text-muted-foreground">{t('landing.faq.subtitle')}</p>
       </motion.div>
 
       <div className="space-y-3">
@@ -42,12 +42,12 @@ export function FaqSection() {
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? null : key)}
               >
-                <span className="font-heading text-sm font-bold neo-ink text-[#1a2332] sm:text-base">
+                <span className="font-heading text-sm font-bold neo-ink text-foreground sm:text-base">
                   {t(`landing.faq.${key}.q`)}
                 </span>
                 <ChevronDown
                   className={cn(
-                    'size-5 shrink-0 neo-muted text-[#5a6578] transition-transform duration-200',
+                    'size-5 shrink-0 neo-muted text-muted-foreground transition-transform duration-200',
                     isOpen && 'rotate-180',
                   )}
                   aria-hidden
@@ -62,7 +62,7 @@ export function FaqSection() {
                     transition={{ duration: reduceMotion ? 0 : 0.25 }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-4 text-sm leading-relaxed neo-muted text-[#5a6578]">
+                    <p className="px-5 pb-4 text-sm leading-relaxed neo-muted text-muted-foreground">
                       {t(`landing.faq.${key}.a`)}
                     </p>
                   </motion.div>

@@ -279,7 +279,7 @@ export default function ProductsPage() {
                     onChange={(e) => handleDollarPriceChange(e.target.value ? Number(e.target.value) : 0)}
                     className={pvpOverride ? 'border-amber-400' : ''} />
                   <button type="button" onClick={togglePvpOverride}
-                    className={`p-2 rounded-md border border-border/50 transition-colors ${pvpOverride ? 'bg-amber-100 border-amber-400 text-amber-700' : 'bg-muted text-muted-foreground'}`}
+                    className={`p-2 rounded-md border border-border/50 transition-colors ${pvpOverride ? 'bg-warning-surface border-warning/40 text-warning' : 'bg-muted text-muted-foreground'}`}
                     title={t('products.field.pvpOverride')}>
                     <Pencil className="h-4 w-4" />
                   </button>

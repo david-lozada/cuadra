@@ -434,7 +434,7 @@ export function PurchaseOrderForm({
                         <td className="py-1 text-xs">{d.product?.name ?? `#${d.idProduct}`}</td>
                         <td className="text-right py-1 text-xs">{d.quantity}</td>
                         <td className="text-right py-1 text-xs">
-                          <span className={pending > 0 ? 'text-yellow-600 font-medium' : 'text-green-600'}>{d.receivedQuantity ?? 0}</span>
+                          <span className={`tabular-nums ${pending > 0 ? 'text-warning font-medium' : 'text-success'}`}>{d.receivedQuantity ?? 0}</span>
                         </td>
                         {canEdit && selectedItem.status !== 'ANNULLED' && selectedItem.status !== 'DRAFT' && (
                           <td className="py-1 pl-1">
@@ -449,7 +449,7 @@ export function PurchaseOrderForm({
                                   <Package className="h-3 w-3" />
                                 </Button>
                               </div>
-                            ) : <span className="text-xs text-green-600">✓</span>}
+                            ) : <span className="text-xs text-success">✓</span>}
                           </td>
                         )}
                       </tr>

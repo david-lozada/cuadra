@@ -17,9 +17,9 @@ function formatDate(dateStr: string) {
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-    approved: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-    rejected: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+    pending: 'bg-warning-surface text-warning',
+    approved: 'bg-success-surface text-success',
+    rejected: 'bg-danger-surface text-destructive',
   };
   return <Badge variant="outline" className={colors[status] ?? ''}>{status}</Badge>;
 }
@@ -79,10 +79,10 @@ export default function AdminSubscriptionPaymentsPage() {
       render: (row) =>
         row.status === 'pending' ? (
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" className="text-green-600 h-7 text-xs" onClick={() => reviewMutation.mutate({ id: row.id, status: 'approved' })}>
+            <Button size="sm" variant="outline" className="text-success h-7 text-xs" onClick={() => reviewMutation.mutate({ id: row.id, status: 'approved' })}>
               {t('subscription.admin.approve')}
             </Button>
-            <Button size="sm" variant="outline" className="text-red-600 h-7 text-xs" onClick={() => reviewMutation.mutate({ id: row.id, status: 'rejected' })}>
+            <Button size="sm" variant="outline" className="text-destructive h-7 text-xs" onClick={() => reviewMutation.mutate({ id: row.id, status: 'rejected' })}>
               {t('subscription.admin.reject')}
             </Button>
           </div>

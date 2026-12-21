@@ -23,10 +23,10 @@ export function HowItWorksSection() {
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-[#1a2332]">
+        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-foreground">
           {t('landing.how.title')}
         </h2>
-        <p className="mt-3 neo-muted text-[#5a6578]">{t('landing.how.subtitle')}</p>
+        <p className="mt-3 neo-muted text-muted-foreground">{t('landing.how.subtitle')}</p>
       </motion.div>
 
       <ol className="grid gap-5 md:grid-cols-3">
@@ -39,13 +39,13 @@ export function HowItWorksSection() {
             transition={{ duration: reduceMotion ? 0 : 0.5, delay: reduceMotion ? 0 : i * 0.15 }}
           >
             <NeoSurface className="h-full p-6">
-              <span className="font-heading text-3xl font-extrabold neo-accent text-[#3e93c1]/40">
+              <span className="font-heading text-3xl font-extrabold neo-accent text-primary/40">
                 {step.num}
               </span>
-              <h3 className="mt-3 font-heading text-lg font-bold neo-ink text-[#1a2332]">
+              <h3 className="mt-3 font-heading text-lg font-bold neo-ink text-foreground">
                 {t(step.titleKey)}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed neo-muted text-[#5a6578]">{t(step.descKey)}</p>
+              <p className="mt-2 text-sm leading-relaxed neo-muted text-muted-foreground">{t(step.descKey)}</p>
             </NeoSurface>
           </motion.li>
         ))}

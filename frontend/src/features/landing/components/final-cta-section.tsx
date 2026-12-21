@@ -18,10 +18,10 @@ export function FinalCtaSection() {
         transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
         <NeoSurface className="px-6 py-12 text-center sm:px-10">
-          <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-[#1a2332]">
+          <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-foreground">
             {t('landing.finalCta.title')}
           </h2>
-          <p className="mx-auto mt-3 max-w-md neo-muted text-[#5a6578]">
+          <p className="mx-auto mt-3 max-w-md neo-muted text-muted-foreground">
             {t('landing.finalCta.subtitle')}
           </p>
           <Link

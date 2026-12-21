@@ -28,7 +28,7 @@ export function ProductRow({ product, onAdd, highlighted }: ProductRowProps) {
     product.stock === 0
       ? 'text-destructive'
       : product.stock <= 5
-        ? 'text-amber-600'
+        ? 'text-warning'
         : 'text-muted-foreground';
 
   return (
