@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { ContextService } from '../../modules/tenant/context.service';
+import { buildPrismaDatasourceUrl } from './database-url';
 
 /** Org-scoped models. Invite is admin-global (listed across orgs, claimed by unique code). */
 export const TENANT_SCOPED_MODELS: readonly string[] = [
@@ -34,13 +35,10 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   constructor(private readonly contextService?: ContextService) {
-    const dbUrl = process.env.DATABASE_URL ?? '';
-    const connectionLimit = process.env.DATABASE_CONNECTION_LIMIT || '5';
-    const sep = dbUrl.includes('?') ? '&' : '?';
     super({
       datasources: {
         db: {
-          url: `${dbUrl}${sep}connection_limit=${connectionLimit}`,
+          url: buildPrismaDatasourceUrl(process.env.DATABASE_URL),
         },
       },
     });
