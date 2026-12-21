@@ -41,7 +41,7 @@ export function RecentOrdersPanel({ orders }: Props) {
               <td className="py-2.5 pr-4">{order.id}</td>
               <td className="py-2.5 pr-4 font-mono">{order.code ?? '—'}</td>
               <td className="py-2.5 pr-4">{order.supplierName}</td>
-              <td className="py-2.5 pr-4 text-right font-medium">{formatAmount(order.amount)}</td>
+              <td className="py-2.5 pr-4 text-right font-medium tabular-nums">{formatAmount(order.amount)}</td>
               <td className="py-2.5 text-right text-muted-foreground">{formatDate(order.date)}</td>
             </tr>
           ))}

@@ -183,7 +183,7 @@ export function CartPanel({
         )}
 
         <Button className="w-full mt-2" size="lg" onClick={onCheckout}>
-          {t('pos.payment.checkout')} — Bs. {(hasWithholding ? netToCollect : total + totalTax).toFixed(2)}
+          <span className="tabular-nums">{t('pos.payment.checkout')} — Bs. {(hasWithholding ? netToCollect : total + totalTax).toFixed(2)}</span>
         </Button>
       </div>
     </div>

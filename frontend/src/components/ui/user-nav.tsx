@@ -44,7 +44,7 @@ export function UserNav() {
         onClick={() => setOpen(!open)}
       >
         <Avatar className="h-8 w-8">
-          <AvatarFallback className="bg-[#3e93c1] text-white text-xs">
+          <AvatarFallback className="bg-primary text-primary-foreground text-xs">
             {userInitial}
           </AvatarFallback>
         </Avatar>
@@ -56,25 +56,25 @@ export function UserNav() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -4 }}
             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-            className="absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl border-0 neo-raised bg-[#e4e9f2] p-1 text-[#1a2332] shadow-none"
+            className="absolute right-0 top-full z-50 mt-2 w-48 rounded-lg border border-border neo-raised bg-card p-1 text-foreground shadow-none"
             data-slot="dropdown-menu-content"
           >
             <div className="px-2 py-1.5">
               <p className="text-sm font-medium">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="truncate text-xs text-[#5a6578]">{user?.email}</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
-            <div className="my-1 h-px bg-[#c5cedc]/60" />
+            <div className="my-1 h-px bg-border" />
             <button
               type="button"
               onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
-              className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-[#1a2332] transition-colors hover:bg-[#d8dee9]/60"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-muted"
             >
-              <Languages className="h-4 w-4 text-[#3e93c1]" />
+              <Languages className="h-4 w-4 text-primary" />
               {locale === 'es' ? 'English' : 'Español'}
             </button>
-            <div className="my-1 h-px bg-[#c5cedc]/60" />
+            <div className="my-1 h-px bg-border" />
             {lockNav ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -89,7 +89,7 @@ export function UserNav() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-destructive transition-colors hover:bg-[#d8dee9]/60"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-destructive transition-colors hover:bg-muted"
               >
                 <LogOut className="h-4 w-4" />
                 {t('nav.logout')}

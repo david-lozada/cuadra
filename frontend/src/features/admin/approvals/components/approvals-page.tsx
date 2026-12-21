@@ -92,9 +92,9 @@ export default function AdminApprovalsPage() {
     {
       field: 'status',
       render: (row) => {
-        if (row.status === 'approved') return <span className="text-green-600 font-medium">{t('admin.approvals.status.approved')}</span>;
-        if (row.status === 'rejected') return <span className="text-red-600 font-medium">{t('admin.approvals.status.rejected')}</span>;
-        return <span className="text-amber-600 font-medium">{t('admin.approvals.status.pending')}</span>;
+        if (row.status === 'approved') return <span className="text-success font-medium">{t('admin.approvals.status.approved')}</span>;
+        if (row.status === 'rejected') return <span className="text-destructive font-medium">{t('admin.approvals.status.rejected')}</span>;
+        return <span className="text-warning font-medium">{t('admin.approvals.status.pending')}</span>;
       },
       headerName: t('admin.approvals.field.status'),
     },
@@ -103,10 +103,10 @@ export default function AdminApprovalsPage() {
       render: (row) =>
         row.status === 'pending' ? (
           <div className="flex gap-1 justify-end">
-            <Button size="sm" variant="outline" className="text-green-600" onClick={() => handleApprove(row)}>
+            <Button size="sm" variant="outline" className="text-success" onClick={() => handleApprove(row)}>
               <Check className="h-4 w-4 mr-1" /> {t('admin.approvals.approve')}
             </Button>
-            <Button size="sm" variant="outline" className="text-red-600" onClick={() => { setRejectTarget(row); setRejectReason(''); }}>
+            <Button size="sm" variant="outline" className="text-destructive" onClick={() => { setRejectTarget(row); setRejectReason(''); }}>
               <X className="h-4 w-4 mr-1" /> {t('admin.approvals.reject')}
             </Button>
           </div>

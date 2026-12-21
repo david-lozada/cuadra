@@ -68,10 +68,10 @@ export function VisitedTabs({ iconMap, tabs: propTabs }: VisitedTabsProps) {
             }}
             className={`group flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-xl shrink-0 transition-all ${
               tabLocked
-                ? 'cursor-not-allowed opacity-50 text-[#5a6578]'
+                ? 'cursor-not-allowed opacity-50 text-muted-foreground'
                 : active
-                ? 'neo-nav-active text-[#3e93c1] font-medium cursor-pointer'
-                : 'text-[#5a6578] hover:text-[#1a2332] cursor-pointer'
+                ? 'neo-nav-active text-primary font-medium cursor-pointer'
+                : 'text-muted-foreground hover:text-foreground cursor-pointer'
             }`}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />

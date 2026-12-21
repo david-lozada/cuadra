@@ -57,10 +57,10 @@ function LiveDot({ status }: { status: StreamStatus }) {
         : t('dashboard.live.idle');
   const color =
     status === 'live'
-      ? 'bg-emerald-500'
+      ? 'bg-success'
       : status === 'idle'
         ? 'bg-muted-foreground'
-        : 'bg-amber-500 animate-pulse';
+        : 'bg-warning animate-pulse';
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -75,7 +75,7 @@ function Delta({ pct }: { pct: number | null }) {
   const { text, tone } = formatPct(pct);
   const cls =
     tone === 'up'
-      ? 'text-emerald-600 dark:text-emerald-400'
+      ? 'text-success'
       : tone === 'down'
         ? 'text-destructive'
         : 'text-muted-foreground';
@@ -105,12 +105,12 @@ function KpiCell({
   return (
     <Card className="neo-raised min-w-0 border-0 shadow-none">
       <CardContent className="p-4">
-        <p className="text-xs text-[#5a6578] truncate">{label}</p>
-        <p className={`text-2xl font-bold mt-1 tracking-tight tabular-nums ${warn ? 'text-destructive' : 'text-[#1a2332]'}`}>
+        <p className="text-xs text-muted-foreground truncate">{label}</p>
+        <p className={`text-2xl font-bold mt-1 tracking-tight tabular-nums ${warn ? 'text-destructive' : 'text-foreground'}`}>
           {value}
         </p>
         {hint !== undefined ? (
-          <p className="text-xs text-[#5a6578] mt-1">{hint}</p>
+          <p className="text-xs text-muted-foreground mt-1">{hint}</p>
         ) : (
           <div className="mt-1">
             <Delta pct={delta ?? null} />
@@ -139,7 +139,7 @@ function SalesFeed({ sales }: { sales: DashboardSaleFeedItem[] }) {
       {sales.map((s, i) => (
         <li key={s.id} className="flex items-center gap-3 py-2.5 text-sm">
           <span
-            className={`h-2 w-2 rounded-full shrink-0 ${i === 0 ? 'bg-emerald-500' : 'bg-muted-foreground/30'}`}
+            className={`h-2 w-2 rounded-full shrink-0 ${i === 0 ? 'bg-success' : 'bg-muted-foreground/30'}`}
           />
           <span className="font-medium truncate w-20">{s.code ?? '—'}</span>
           <span className="truncate flex-1 text-muted-foreground">{s.customerName}</span>
@@ -165,7 +165,7 @@ function StockPanel({ alerts }: { alerts: DashboardStockAlert[] }) {
       {alerts.map((a) => (
         <li key={a.id} className="flex items-center gap-2 text-sm">
           <AlertTriangle
-            className={`h-4 w-4 shrink-0 ${a.totalExistence <= 0 ? 'text-destructive' : 'text-amber-500'}`}
+            className={`h-4 w-4 shrink-0 ${a.totalExistence <= 0 ? 'text-destructive' : 'text-warning'}`}
           />
           <span className="truncate flex-1">{a.name}</span>
           <span
@@ -256,8 +256,8 @@ function Row2Panels({
       <Card className="neo-raised min-h-0 border-0 shadow-none">
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <ShoppingCart className="h-4 w-4 text-[#3e93c1]" />
-            <h3 className="text-sm font-semibold text-[#1a2332]">{t('dashboard.live.salesFeed')}</h3>
+            <ShoppingCart className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">{t('dashboard.live.salesFeed')}</h3>
           </div>
           <SalesFeed sales={sales} />
         </CardContent>
@@ -266,8 +266,8 @@ function Row2Panels({
       <Card className="neo-raised min-h-0 border-0 shadow-none">
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-[#3e93c1]" />
-            <h3 className="text-sm font-semibold text-[#1a2332]">{t('dashboard.analytics.stockAlerts')}</h3>
+            <AlertTriangle className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">{t('dashboard.analytics.stockAlerts')}</h3>
           </div>
           <StockPanel alerts={alerts} />
         </CardContent>
@@ -277,8 +277,8 @@ function Row2Panels({
         <Card className="neo-raised min-h-0 border-0 shadow-none">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Wallet className="h-4 w-4 text-[#3e93c1]" />
-              <h3 className="text-sm font-semibold text-[#1a2332]">{t('dashboard.arap.title')}</h3>
+              <Wallet className="h-4 w-4 text-primary" />
+              <h3 className="text-sm font-semibold text-foreground">{t('dashboard.arap.title')}</h3>
             </div>
             <ArApPanel arAp={arAp} />
           </CardContent>

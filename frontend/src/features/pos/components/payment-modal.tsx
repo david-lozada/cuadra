@@ -311,9 +311,9 @@ export function PaymentModal({
 
           {/* Status bar */}
           <div className={`border border-border/50 rounded-lg p-3 space-y-1.5 ${
-            isExact && lines.length > 0 ? 'bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800' :
-            isOver ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800' :
-            paidVes > 0 ? 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/20 dark:border-yellow-800' :
+            isExact && lines.length > 0 ? 'bg-success-surface border-success/30' :
+            isOver ? 'bg-danger-surface border-destructive/30' :
+            paidVes > 0 ? 'bg-warning-surface border-warning/30' :
             'bg-muted/30'
           }`}>
             <div className="flex justify-between text-xs text-muted-foreground">
@@ -327,9 +327,9 @@ export function PaymentModal({
               </div>
             )}
             <div className={`flex justify-between text-sm font-semibold ${
-              isExact && lines.length > 0 ? 'text-green-600 dark:text-green-400' :
+              isExact && lines.length > 0 ? 'text-success' :
               isOver ? 'text-destructive' :
-              'text-yellow-600 dark:text-yellow-400'
+              'text-warning'
             }`}>
               <span>
                 {isExact && lines.length > 0 ? t('pos.payment.complete') :

@@ -89,7 +89,7 @@ export const DesktopSidebar = ({
     <>
       <motion.div
         className={cn(
-          "h-full px-4 py-4 hidden md:flex md:flex-col bg-[#e4e9f2] w-[300px] shrink-0 rounded-2xl neo-raised",
+          "h-full px-4 py-4 hidden md:flex md:flex-col bg-sidebar text-sidebar-foreground w-[300px] shrink-0 rounded-lg neo-raised",
           className,
         )}
         data-sidebar="desktop"
@@ -121,7 +121,7 @@ export const MobileSidebar = ({
     <>
       <div
         className={cn(
-          "h-14 px-4 flex flex-row md:hidden items-center justify-between bg-[#e4e9f2] w-full rounded-2xl neo-raised",
+          "h-14 px-4 flex flex-row md:hidden items-center justify-between bg-sidebar text-sidebar-foreground w-full rounded-lg neo-raised",
         )}
         data-sidebar="mobile-bar"
         {...props}

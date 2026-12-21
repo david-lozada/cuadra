@@ -23,7 +23,7 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
 
   const stockColor =
     product.stock === 0 ? 'text-destructive border-destructive/30' :
-    product.stock <= 5 ? 'text-yellow-600 border-yellow-600/30' : '';
+    product.stock <= 5 ? 'text-warning border-warning/30' : '';
 
   return (
     <button

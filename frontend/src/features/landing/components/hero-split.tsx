@@ -34,19 +34,19 @@ export function HeroSplit() {
     >
       <div>
         <motion.p
-          className="mb-3 font-heading text-sm font-bold tracking-wide neo-accent text-[#3e93c1]"
+          className="mb-3 font-heading text-sm font-bold tracking-wide neo-accent text-primary"
           {...fadeUp(0.15)}
         >
           Cuadra
         </motion.p>
         <motion.h1
-          className="font-heading text-4xl font-extrabold leading-[1.1] tracking-tight neo-ink text-[#1a2332] sm:text-5xl"
+          className="font-heading text-4xl font-extrabold leading-[1.1] tracking-tight neo-ink text-foreground sm:text-5xl"
           {...fadeUp(0.28)}
         >
           {t('common.slogan')}
         </motion.h1>
         <motion.p
-          className="mt-4 max-w-md text-base leading-relaxed neo-muted text-[#5a6578] sm:text-lg"
+          className="mt-4 max-w-md text-base leading-relaxed neo-muted text-muted-foreground sm:text-lg"
           {...fadeUp(0.4)}
         >
           {t('landing.hero.subtitle')}
@@ -61,17 +61,17 @@ export function HeroSplit() {
           </Link>
           <a
             href="#como-funciona"
-            className="neo-raised neo-press inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold neo-ink text-[#1a2332]"
+            className="neo-raised neo-press inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold neo-ink text-foreground"
           >
             <Play className="size-4" aria-hidden />
             {t('landing.hero.ctaSecondary')}
           </a>
         </motion.div>
         <motion.div
-          className="neo-raised mt-6 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium neo-muted text-[#5a6578]"
+          className="neo-raised mt-6 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium neo-muted text-muted-foreground"
           {...fadeUp(0.64)}
         >
-          <span className="size-2 rounded-full bg-[#12b886]" aria-hidden />
+          <span className="size-2 rounded-full bg-success" aria-hidden />
           {t('landing.hero.syncOnline')}
         </motion.div>
       </div>

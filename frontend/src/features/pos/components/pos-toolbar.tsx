@@ -82,7 +82,7 @@ export function PosToolbar({ exchangeRate, onPark, onUndo, canUndo, hasItems, on
           </Tooltip>
         )}
         {exchangeRate > 0 && (
-          <span className="text-xs text-muted-foreground">Tasa: {exchangeRate.toFixed(2)} Bs./USD</span>
+          <span className="text-xs text-muted-foreground tabular-nums">Tasa: {exchangeRate.toFixed(2)} Bs./USD</span>
         )}
       </div>
     </div>

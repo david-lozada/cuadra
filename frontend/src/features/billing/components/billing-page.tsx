@@ -134,7 +134,7 @@ export default function BillingPage() {
                         <CardTitle className="text-base">{plan.label}</CardTitle>
                         {isCurrent && <Badge className="text-[10px] h-5">{t('billing.currentPlan')}</Badge>}
                       </div>
-                      <CardDescription className="text-lg font-bold text-foreground mt-0.5">
+                      <CardDescription className="text-lg font-bold text-foreground mt-0.5 tabular-nums">
                         ${price}
                         <span className="text-[11px] font-normal text-muted-foreground">
                           {plan.interval === 'monthly' ? t('billing.perMonth') : t('billing.perYear')}

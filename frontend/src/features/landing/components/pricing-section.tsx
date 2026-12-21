@@ -60,10 +60,10 @@ export function PricingSection() {
         viewport={{ once: true, margin: '-80px' }}
         transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-[#1a2332]">
+        <h2 className="font-heading text-3xl font-extrabold tracking-tight neo-ink text-foreground">
           {t('landing.pricing.title')}
         </h2>
-        <p className="mt-3 neo-muted text-[#5a6578]">{t('landing.pricing.subtitle')}</p>
+        <p className="mt-3 neo-muted text-muted-foreground">{t('landing.pricing.subtitle')}</p>
       </motion.div>
 
       <div className="grid gap-5 md:grid-cols-3">
@@ -78,28 +78,28 @@ export function PricingSection() {
             <NeoSurface
               className={cn(
                 'flex h-full flex-col p-6',
-                plan.highlighted && 'ring-2 ring-[#3e93c1]/40',
+                plan.highlighted && 'ring-2 ring-primary/40',
               )}
             >
               {plan.highlighted && (
-                <span className="mb-3 inline-flex w-fit rounded-full bg-[#3e93c1]/15 px-2.5 py-0.5 text-xs font-semibold neo-accent text-[#3e93c1]">
+                <span className="mb-3 inline-flex w-fit rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold neo-accent text-primary">
                   {t('landing.pricing.popular')}
                 </span>
               )}
-              <h3 className="font-heading text-xl font-bold neo-ink text-[#1a2332]">
+              <h3 className="font-heading text-xl font-bold neo-ink text-foreground">
                 {t(plan.nameKey)}
               </h3>
-              <p className="mt-1 text-sm neo-muted text-[#5a6578]">{t(plan.descKey)}</p>
-              <p className="mt-4 font-heading text-3xl font-extrabold neo-ink text-[#1a2332]">
+              <p className="mt-1 text-sm neo-muted text-muted-foreground">{t(plan.descKey)}</p>
+              <p className="mt-4 font-heading text-3xl font-extrabold neo-ink text-foreground">
                 {t(plan.priceKey)}
-                <span className="ml-1 text-sm font-medium neo-muted text-[#5a6578]">
+                <span className="ml-1 text-sm font-medium neo-muted text-muted-foreground">
                   {t('landing.pricing.perMonth')}
                 </span>
               </p>
               <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm neo-ink text-[#1a2332]">
-                    <Check className="mt-0.5 size-4 shrink-0 text-[#12b886]" aria-hidden />
+                  <li key={f} className="flex items-start gap-2 text-sm neo-ink text-foreground">
+                    <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
                     {t(f)}
                   </li>
                 ))}
@@ -110,7 +110,7 @@ export function PricingSection() {
                   'mt-6 inline-flex justify-center rounded-2xl px-4 py-3 text-sm font-semibold',
                   plan.highlighted
                     ? 'neo-cta'
-                    : 'neo-raised neo-press neo-ink text-[#1a2332]',
+                    : 'neo-raised neo-press neo-ink text-foreground',
                 )}
               >
                 {t('landing.pricing.cta')}
@@ -119,7 +119,7 @@ export function PricingSection() {
           </motion.div>
         ))}
       </div>
-      <p className="mt-6 text-center text-sm neo-muted text-[#5a6578]">
+      <p className="mt-6 text-center text-sm neo-muted text-muted-foreground">
         {t('landing.pricing.enterpriseNote')}
       </p>
     </section>

@@ -22,7 +22,7 @@ export default function ActiveSessionBadge() {
       <TooltipContent>
         <p>{tp('registerSession.aperturaActiva', { name: session.cashRegister?.name ?? '' })}</p>
         {session.initialCash > 0 && (
-          <p className="text-xs">{t('registerSession.initialCash')}: Bs. {session.initialCash.toFixed(2)}</p>
+          <p className="text-xs tabular-nums">{t('registerSession.initialCash')}: Bs. {session.initialCash.toFixed(2)}</p>
         )}
       </TooltipContent>
     </Tooltip>

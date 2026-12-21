@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Inventory and Point of Sale system',
     start_url: '/dashboard',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#1e3a5f',
+    background_color: '#14181D',
+    theme_color: '#14181D',
     icons: [
       {
         src: '/icon-192.png',

@@ -32,9 +32,9 @@ export default function SettlementView({ settlement, session }: SettlementViewPr
         <Row label={t('registerSession.initialCash')} value={session.initialCash} />
         <Row label={t('registerSession.expectedCash')} value={settlement.expectedCash} />
         <Row label={t('registerSession.countedCash')} value={settlement.countedCash} />
-        <div className={`border-t pt-1.5 font-semibold flex justify-between ${isSurplus ? 'text-green-600' : 'text-red-600'}`}>
+        <div className={`border-t pt-1.5 font-semibold flex justify-between ${isSurplus ? 'text-success' : 'text-destructive'}`}>
           <span>{t('registerSession.difference')}</span>
-          <span>{settlement.difference >= 0 ? '+' : ''}{settlement.difference.toFixed(2)}</span>
+          <span className="tabular-nums">{settlement.difference >= 0 ? '+' : ''}{settlement.difference.toFixed(2)}</span>
         </div>
         <p className="text-xs text-muted-foreground text-right">
           {isSurplus ? t('registerSession.sobrante') : t('registerSession.faltante')}
@@ -48,7 +48,7 @@ function Row({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex justify-between">
       <span className="text-muted-foreground">{label}</span>
-      <span>Bs. {value.toFixed(2)}</span>
+      <span className="tabular-nums">Bs. {value.toFixed(2)}</span>
     </div>
   );
 }

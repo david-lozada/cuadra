@@ -89,7 +89,7 @@ export function ParkedOrders({ currentCartCount, onResume, refreshTrigger, varia
                   <span className="text-xs text-muted-foreground">{formatRelative(o.createdAt)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {itemLabel} — Bs. {o.total.toFixed(2)}{o.totalUsd > 0 ? ` / $${o.totalUsd.toFixed(2)}` : ''}
+                  <span className="tabular-nums">{itemLabel} — Bs. {o.total.toFixed(2)}{o.totalUsd > 0 ? ` / $${o.totalUsd.toFixed(2)}` : ''}</span>
                 </p>
                 {o.customerName && (
                   <p className="text-xs text-muted-foreground">{o.customerName}</p>

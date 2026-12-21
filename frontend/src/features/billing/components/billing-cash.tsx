@@ -40,7 +40,7 @@ export function BillingCash({ plan, open, onOpenChange }: BillingCashProps) {
         <div className="space-y-6">
           <div className="rounded-lg border border-border/50 p-4 text-center">
             <p className="text-sm text-muted-foreground mb-1">{t('subscription.payment.amountToPay')}</p>
-            <p className="text-3xl font-bold">${amountUsd.toFixed(2)}</p>
+            <p className="text-3xl font-bold tabular-nums">${amountUsd.toFixed(2)}</p>
           </div>
           <div className="bg-muted rounded-lg p-3 text-sm space-y-2">
             <p className="leading-relaxed">{t('subscription.payment.cashInstructions')}</p>

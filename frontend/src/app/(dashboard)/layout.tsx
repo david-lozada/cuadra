@@ -164,20 +164,20 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <TooltipProvider>
-    <div className="soft-tech flex h-screen flex-col overflow-hidden bg-[#e4e9f2] text-[#1a2332] md:flex-row print:h-auto print:block print:overflow-visible">
+    <div className="soft-tech flex h-screen flex-col overflow-hidden bg-background text-foreground md:flex-row print:h-auto print:block print:overflow-visible">
       <div className="print:hidden p-3 md:pr-1">
       <Sidebar open={sidebarOpen} setOpen={setSidebarOpen}>
         <SidebarBody className="justify-between gap-6">
           <div className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
             <div className="relative h-[44px] flex items-center">
               <div className={`transition-all duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <h2 className="text-lg font-bold font-heading text-[#3e93c1]">Cuadra</h2>
-                <p className="text-xs text-[#5a6578]">
+                <h2 className="text-lg font-bold font-heading text-primary">Cuadra</h2>
+                <p className="text-xs text-muted-foreground">
                   {user?.firstName} {user?.lastName}
                 </p>
               </div>
               <div className={`absolute inset-0 flex items-center transition-all duration-300 ${sidebarOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                <div className="h-5 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-[#3e93c1]" />
+                <div className="h-5 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-primary" />
               </div>
             </div>
             <nav className="mt-6 flex flex-col gap-1">
@@ -233,7 +233,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                   : 'text-muted-foreground hover:text-foreground'
                               }`}
                             >
-                              {(() => { const Icon = iconMap[item.key] || LayoutDashboard; return <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-[#3e93c1]' : 'text-muted-foreground'}`} />; })()}
+                              {(() => { const Icon = iconMap[item.key] || LayoutDashboard; return <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-primary' : 'text-muted-foreground'}`} />; })()}
                               <span className="group-hover/sidebar:translate-x-1 transition duration-150">{t(item.label)}</span>
                             </ServerLockLink>
                           );
@@ -252,7 +252,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                             link={{
                               label: t(item.label),
                               href: item.path,
-                              icon: <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-[#3e93c1]' : 'text-muted-foreground'}`} />,
+                              icon: <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-primary' : 'text-muted-foreground'}`} />,
                             }}
                             disabled={lockNav && !item.path.startsWith('/pos')}
                             lockMessage={lockMessage}
@@ -288,9 +288,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <main className="flex-1 flex flex-col overflow-hidden transition-[padding] duration-300 print:h-auto print:block print:overflow-visible" style={{ paddingRight: 'var(--panel-offset, 0px)' }}>
         <div data-app-header className="neo-raised mx-3 mt-3 mb-0 flex items-center justify-between rounded-2xl px-6 py-3 md:mx-5 md:px-6 shrink-0 relative print:hidden z-10">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold font-heading text-[#3e93c1]">{pageTitle}</h1>
+            <h1 className="text-lg font-semibold font-heading text-primary">{pageTitle}</h1>
             {showWelcome && (
-              <p className="text-sm text-[#5a6578] hidden sm:block">
+              <p className="text-sm text-muted-foreground hidden sm:block">
                 {tp('dashboard.welcome', { name: `${user?.firstName} ${user?.lastName}` })}
               </p>
             )}
@@ -305,7 +305,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
         <div className={`flex-1 overflow-x-hidden px-4 md:px-6 pb-6 pt-2 print:h-auto print:overflow-visible print:block print:px-4 print:pb-4 ${fillPage ? 'min-h-0 overflow-hidden' : 'overflow-y-auto'}`}>
           <div className={`w-full h-full ${fillPage ? 'min-h-0' : ''} print:h-auto`}>
-            <Suspense fallback={<div className="flex items-center justify-center h-64"><p className="text-[#5a6578]">{t('common.loading')}</p></div>}>
+            <Suspense fallback={<div className="flex items-center justify-center h-64"><p className="text-muted-foreground">{t('common.loading')}</p></div>}>
               <ErrorBoundary>
                 {children}
               </ErrorBoundary>

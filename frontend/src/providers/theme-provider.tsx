@@ -3,10 +3,10 @@
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { ReactNode } from 'react';
 
-/** Soft Tech option A: light-only skin for dashboard + auth. */
+/** Obsidian Night Shift: dark-only skin for dashboard, auth, and marketing. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <NextThemesProvider attribute="class" forcedTheme="light" enableSystem={false}>
+    <NextThemesProvider attribute="class" forcedTheme="dark" enableSystem={false}>
       {children}
     </NextThemesProvider>
   );
