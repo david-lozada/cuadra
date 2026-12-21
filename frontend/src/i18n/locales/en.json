@@ -44,7 +44,8 @@
     "error": {
       "save": "Error saving",
       "load": "Error loading",
-      "delete": "Error deleting"
+      "delete": "Error deleting",
+      "openProof": "Could not open proof"
     },
     "upgrade_required": "This feature requires a higher plan. Upgrade your plan to access."
   },

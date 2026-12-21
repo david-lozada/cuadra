@@ -44,7 +44,8 @@
     "error": {
       "save": "Error al guardar",
       "load": "Error al cargar",
-      "delete": "Error al eliminar"
+      "delete": "Error al eliminar",
+      "openProof": "No se pudo abrir el comprobante"
     },
     "upgrade_required": "Esta función requiere un plan superior. Actualiza tu plan para acceder."
   },

@@ -12,6 +12,7 @@ import { SlideForm } from '@/components/ui/slide-form';
 import { useI18n } from '@/i18n';
 import { useSubscriptionPayment } from '../hooks/use-subscription-payment';
 import { uploadFile } from '@/lib/api/upload';
+import { ProofLink } from '@/components/ui/proof-link';
 import type { Plan } from '../models/billing.model';
 
 import { VENEZUELA_BANKS, getBankName } from '@/lib/venezuela-banks';
@@ -115,9 +116,9 @@ export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilP
             <Label>{t('subscription.payment.proofImage')}</Label>
             {proofImage ? (
               <div className="flex items-center gap-2">
-                <a href={proofImage} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate flex-1 inline-flex items-center gap-1">
+                <ProofLink path={proofImage} className="text-sm truncate flex-1">
                   <Eye className="h-4 w-4" /> {proofImage.split('/').pop()}
-                </a>
+                </ProofLink>
                 <Button type="button" variant="ghost" size="icon" onClick={() => setProofImage('')} aria-label={t('common.delete')}>
                   <X className="h-4 w-4" />
                 </Button>

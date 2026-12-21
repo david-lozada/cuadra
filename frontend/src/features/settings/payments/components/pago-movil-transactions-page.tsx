@@ -18,6 +18,7 @@ import { PagoMovilTransaction, CreatePagoMovilTransactionRequest } from '../mode
 import { sileo } from 'sileo';
 import { uploadFile } from '@/lib/api/upload';
 import { extractApiError } from '@/lib/api/extract-api-error';
+import { ProofLink } from '@/components/ui/proof-link';
 
 import { VENEZUELA_BANKS, getBankName } from '@/lib/venezuela-banks';
 
@@ -70,10 +71,10 @@ export default function PagoMovilTransactionsPage() {
       headerName: t('pagoMovil.transactions.field.proofImage'),
       render: (row) =>
         row.proofImage ? (
-          <a href={row.proofImage} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+          <ProofLink path={row.proofImage}>
             <Eye className="h-4 w-4" />
             {t('common.view')}
-          </a>
+          </ProofLink>
         ) : (
           <span className="text-muted-foreground text-sm">{t('common.none')}</span>
         ),
@@ -186,9 +187,9 @@ export default function PagoMovilTransactionsPage() {
               <Label>{t('pagoMovil.transactions.field.proofImage')}</Label>
               {formData.proofImage ? (
                 <div className="flex items-center gap-2">
-                  <a href={formData.proofImage} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline truncate flex-1">
+                  <ProofLink path={formData.proofImage} className="text-sm truncate flex-1">
                     {formData.proofImage.split('/').pop()}
-                  </a>
+                  </ProofLink>
                   <Button type="button" variant="ghost" size="icon" onClick={handleRemoveProof} title={t('common.delete')} aria-label={t('common.delete')}>
                     <X className="h-4 w-4" />
                   </Button>
@@ -235,10 +236,10 @@ export default function PagoMovilTransactionsPage() {
               <span className="font-medium">#{tx.id}</span>
               <span className="text-xs text-muted-foreground">{getBankName(tx.bankId)}</span>
               {tx.proofImage && (
-                <a href={tx.proofImage} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1 text-xs">
+                <ProofLink path={tx.proofImage} className="text-xs">
                   <Eye className="h-3 w-3" />
                   {t('common.view')}
-                </a>
+                </ProofLink>
               )}
               <Button size="sm" variant="outline" className="text-green-600 h-7 text-xs"
                 onClick={() => setReviewDialog({ open: true, id: tx.id, action: 'approved' })}>
