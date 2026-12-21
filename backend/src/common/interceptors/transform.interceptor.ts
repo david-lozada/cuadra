@@ -3,6 +3,7 @@ import {
   NestInterceptor,
   ExecutionContext,
   CallHandler,
+  StreamableFile,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -59,6 +60,10 @@ export class TransformInterceptor<T> implements NestInterceptor<
 
         if (responseBody === null || responseBody === undefined) {
           return { data: null as T };
+        }
+
+        if (body instanceof StreamableFile) {
+          return body as unknown as ApiResponse<T>;
         }
 
         if (Array.isArray(responseBody)) {

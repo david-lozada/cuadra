@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Param,
-  Res,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
@@ -11,25 +10,13 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import type { Response } from 'express';
-import { extname, join } from 'path';
-import {
-  createReadStream,
-  existsSync,
-  mkdirSync,
-  openSync,
-  readSync,
-  closeSync,
-  unlinkSync,
-} from 'fs';
+import { memoryStorage } from 'multer';
 import {
   MinOrgLevel,
   ROLE_LEVEL,
 } from '../../common/decorators/min-level.decorator';
+import { UploadsStorageService } from './uploads-storage.service';
 
-const UPLOAD_DIR = join(process.cwd(), 'uploads');
-mkdirSync(UPLOAD_DIR, { recursive: true });
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = [
   'image/jpeg',
@@ -45,14 +32,9 @@ const MAGIC_BYTES: Record<string, number[][]> = {
   'application/pdf': [[0x25, 0x50, 0x44, 0x46]],
 };
 
-function validateMagicBytes(filePath: string, mimeType: string): boolean {
+function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
   const signatures = MAGIC_BYTES[mimeType];
   if (!signatures) return true;
-
-  const fd = openSync(filePath, 'r');
-  const buffer = Buffer.alloc(8);
-  readSync(fd, buffer, 0, 8, 0);
-  closeSync(fd);
 
   return signatures.some((sig) =>
     buffer.subarray(0, sig.length).equals(Buffer.from(sig)),
@@ -62,16 +44,12 @@ function validateMagicBytes(filePath: string, mimeType: string): boolean {
 @Controller('uploads')
 @MinOrgLevel(ROLE_LEVEL.employee)
 export class UploadsController {
+  constructor(private readonly storage: UploadsStorageService) {}
+
   @Post('proof')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: UPLOAD_DIR,
-        filename: (_req, file, cb) => {
-          const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          cb(null, `${unique}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: { fileSize: MAX_SIZE },
       fileFilter: (_req, file, cb) => {
         if (ALLOWED_TYPES.includes(file.mimetype)) {
@@ -87,47 +65,39 @@ export class UploadsController {
       },
     }),
   )
-  uploadProof(@UploadedFile() file: Express.Multer.File) {
-    if (!file) {
+  async uploadProof(@UploadedFile() file: Express.Multer.File) {
+    if (!file?.buffer) {
       throw new BadRequestException('File is required');
     }
 
-    if (!validateMagicBytes(file.path, file.mimetype)) {
-      unlinkSync(file.path);
+    if (!validateMagicBytes(file.buffer, file.mimetype)) {
       throw new BadRequestException(
         'File content does not match its declared type',
       );
     }
 
+    const stored = await this.storage.save({
+      buffer: file.buffer,
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+    });
+
     return {
-      data: {
-        filename: file.filename,
-        originalName: file.originalname,
-        path: `/uploads/${file.filename}`,
-        size: file.size,
-      },
+      data: stored,
       message: 'UPLOAD.SUCCESS',
     };
   }
 
   @Get(':filename')
-  serveFile(
-    @Param('filename') filename: string,
-    @Res({ passthrough: true }) _res: Response,
-  ) {
-    const filePath = join(UPLOAD_DIR, filename);
-
-    const resolvedPath = filePath.replace(/\\/g, '/');
-    const resolvedDir = UPLOAD_DIR.replace(/\\/g, '/');
-    if (!resolvedPath.startsWith(resolvedDir)) {
-      throw new BadRequestException('Invalid file path');
-    }
-
-    if (!existsSync(filePath)) {
+  async serveFile(@Param('filename') filename: string) {
+    const opened = await this.storage.open(filename);
+    if (!opened) {
       throw new NotFoundException('File not found');
     }
 
-    const file = createReadStream(filePath);
-    return new StreamableFile(file);
+    return new StreamableFile(opened.stream, {
+      type: opened.contentType,
+      disposition: `inline; filename="${filename}"`,
+    });
   }
 }
