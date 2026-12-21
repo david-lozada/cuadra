@@ -57,4 +57,13 @@ describe('Health (e2e)', () => {
 
     await request(app.getHttpServer()).head('/api/health').expect(200);
   });
+
+  it('GET /api/health/live stays up without querying the database', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/health/live')
+      .expect(200);
+
+    expect(res.body.data.status).toBe('ok');
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+  });
 });

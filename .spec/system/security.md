@@ -350,15 +350,14 @@ export class ReportsController {
 ```typescript
 // main.ts — Configuración global
 app.enableCors({
-  origin: process.env.NODE_ENV === 'production'
-    ? ['https://cuadra.app', 'https://admin.cuadra.app']
-    : ['http://localhost:3000'],
-  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,              // Cookies (refresh token)
-  maxAge: 86400,                  // Cache preflight por 24h
+  origin: process.env.FRONTEND_URL, // comma-separated Pages + custom domains
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Accept-Language', 'x-organization-id'],
+  credentials: true,
 });
 ```
+
+Helmet `Cross-Origin-Resource-Policy` is `cross-origin` so a Cloudflare Pages frontend can read API responses. Express `trust proxy` is enabled in production/Render (`TRUST_PROXY`, default 1 hop; use `2` when Cloudflare sits in front of the API) so `ThrottlerGuard` keys off the real client IP. JSON/urlencoded bodies are capped at `5mb` for offline POS sync batches.
 
 ### Headers de Seguridad (Helmet)
 

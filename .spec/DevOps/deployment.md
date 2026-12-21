@@ -184,7 +184,7 @@ app.enableCors({
 });
 ```
 
-Para producción: `FRONTEND_URL=https://cuadra.app`.
+Para producción: `FRONTEND_URL=https://cuadra.app`. Varios orígenes (Pages + dominio propio) se separan por coma. Helmet usa `Cross-Origin-Resource-Policy: cross-origin` para que el frontend estático pueda leer respuestas del API.
 
 #### PWA / Service Worker
 
@@ -442,7 +442,7 @@ git reset --hard
 Hechos del compose actual (`docker-compose.prod.yml`):
 
 - Un solo servicio `backend`. No hay `replicas`, `update_config` ni rolling.
-- Nest **no** llama `enableShutdownHooks()`. Docker mata el proceso; requests in-flight se pierden.
+- Nest llama `enableShutdownHooks()` y Prisma se desconecta en `SIGTERM`/`SIGINT`, de modo que un rolling deploy puede drenar requests in-flight.
 - Nginx `depends_on: backend: condition: service_healthy` — no proxya `/api` hasta health 200.
 - `prisma migrate deploy` corre **después** de levantar el contenedor nuevo. Si el código exige un schema que aún no está, hay una ventana rota.
 - El build escribe `frontend/out` mientras nginx lo sirve → riesgo de HTML/JS a medias.
@@ -471,7 +471,7 @@ Réplicas, blue/green, Kubernetes. Cuando haya varios locales **y** deploys de d
 
 | Mejora | Para qué |
 |---|---|
-| `app.enableShutdownHooks()` + `stop_grace_period: 30s` en compose | Terminar requests in-flight |
+| `stop_grace_period: 30s` en compose (Nest ya drena con `enableShutdownHooks()`) | Terminar requests in-flight |
 | Migración **additive** *antes* de recrear el contenedor | Evitar ventana código-nuevo / schema-viejo |
 | Publicar `frontend/out` de forma atómica (`out-new` → swap) | No servir HTML a medias |
 | Dos instancias backend + `upstream` nginx + rolling (un contenedor a la vez, healthcheck, luego el otro) | El API no desaparece |
@@ -485,6 +485,8 @@ Hasta que duela: no implementar esto. Un restart de 30s es recuperable; una migr
 
 ### Health Check Endpoint
 
+Readiness (incluye base de datos):
+
 ```
 GET /api/health
 ```
@@ -497,7 +499,16 @@ GET /api/health
 }
 ```
 
-When the DB is down the handler responds with **HTTP 503** and `database: "disconnected"` (Docker/`curl -f` treat this as unhealthy).
+When the DB is down the handler responds with **HTTP 503** and `database: "disconnected"` (Docker/`curl -f` treat this as unhealthy). El POS usa este endpoint para saber si el API puede sincronizar.
+
+Liveness (proceso vivo, sin consultar la BD):
+
+```
+GET /api/health/live
+HEAD /api/health/live
+```
+
+Úsalo para probes que solo deben comprobar que Nest responde.
 
 ### Docker Health Checks
 

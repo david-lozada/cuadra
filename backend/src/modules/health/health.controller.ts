@@ -6,13 +6,32 @@ import {
   HttpStatus,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { Public } from '../../common/decorators/public.decorator';
 
 @Controller('health')
 @Public()
+@SkipThrottle()
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
+
+  @Get('live')
+  live() {
+    return {
+      data: {
+        status: 'ok',
+        timestamp: new Date().toISOString(),
+      },
+      message: null,
+    };
+  }
+
+  @Head('live')
+  @HttpCode(HttpStatus.OK)
+  headLive() {
+    return;
+  }
 
   @Get()
   async check() {
