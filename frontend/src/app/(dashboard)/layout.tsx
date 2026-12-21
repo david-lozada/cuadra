@@ -190,7 +190,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         onClick={() => toggleGroup(gi)}
-                        className={`group/sidebar absolute inset-0 flex w-full items-center justify-between pl-1 pr-3 py-1.5 text-xs uppercase tracking-wider text-muted-foreground/60 font-semibold hover:text-foreground transition-colors overflow-hidden ${
+                        className={`group/sidebar absolute inset-0 flex w-full items-center justify-between pl-1 pr-3 py-1.5 text-xs uppercase tracking-wider text-muted-foreground font-semibold hover:text-foreground transition-colors overflow-hidden ${
                           sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                       >
