@@ -56,7 +56,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 
 ## 3. Business rules
 
-1. **Create** siempre persiste `status: DRAFT` (ignora `status` del DTO si viene). El cobro del POS no emite solo: la emisión es `POST /sales/:id/issue` (regla MVP **B** del plan alpha; sync/push sigue creando borrador).
+1. **Create** siempre persiste `status: DRAFT` (ignora `status` del DTO si viene). El cobro del POS no emite solo: la emisión es `POST /sales/:id/issue` (regla MVP **B** del plan alpha; sync/push sigue creando borrador). El servidor recalcula subtotales, IVA de línea, `amount`, `totalTax` y retención; persiste `taxName`/`taxPercentage`/`taxAmount`/`taxAmountUsd` y el costo unitario `unitCostUsd` del producto. Totales adulterados → `SALE_007`.
 2. Create descuenta la fila de stock más antigua del producto (y la siguiente si no alcanza), escribe una salida de kardex por fila y recalcula `product.totalExistence`. Si no hay existencia, `SALE_005` y no quedan movimientos. Ver [stocks.md](stocks.md).
 3. **Issue** (`DRAFT` → `ISSUED`) exige al menos un ítem con cantidad > 0 (`SALE_003` si no). No vuelve a descontar stock ni abre otra CXC: esos efectos ya ocurrieron en create y se conservan. Otro estado, o una carrera que ya cambió el borrador, → `SALE_001`.
 4. **Update** solo si `isMutable`; si no → `SALE_001` (`AppException`).
@@ -101,6 +101,7 @@ Throttle create/update/delete: 30/min
 | `SALE_004` | Crédito sin cliente | Sí |
 | `SALE_005` | Existencia insuficiente — la venta no se guarda | Sí |
 | `SALE_006` | Anulación sin motivo | Sí |
+| `SALE_007` | Totales de línea/cabecera/pago no coinciden con el recálculo | Sí |
 
 ---
 

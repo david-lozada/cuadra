@@ -47,11 +47,11 @@ Filas anteriores al kardex pueden tener `balanceAfter` nulo. La pantalla y el re
 ## 3. Business rules
 
 1. Toda cambio de `existence` pasa por `recordMovement` en la misma transacción: actualiza la fila, recalcula `totalExistence` y agrega el `StockDet`.
-2. Una venta descuenta la fila más antigua (`createdAt`, luego `id`) que tenga existencia. Si no alcanza, continúa con la siguiente. Cada fila tocada genera una salida.
+2. Una venta descuenta la fila más antigua (`createdAt`, luego `id`) que tenga existencia y `available: true`. Si no alcanza, continúa con la siguiente. Cada fila tocada genera una salida. Filas desactivadas no son vendibles.
 3. Si la existencia del producto no cubre la venta, `SALE_005` y la transacción no deja movimientos.
 4. Eliminar un borrador, o anular una venta emitida, escribe entradas sobre las mismas filas que la salida. No borra la salida. La anulación usa la observación «Devolución por anulación»; el borrado, «Devolución por venta eliminada». Si la venta es anterior al kardex, la entrada va a la fila más antigua.
 5. Recibir un pedido escribe una entrada en la fila de ese producto y proveedor.
-6. Crear o editar existencia a mano escribe el delta como entrada o salida (`referenceType = stock`). Desactivar la fila no mueve existencia.
+6. Crear o editar existencia a mano escribe el delta como entrada o salida (`referenceType = stock`). Existencia negativa → `STOCK_001`. Desactivar la fila no mueve existencia, pero esa fila deja de sumar a la existencia vendible.
 7. Al desplegar el kardex, cada fila con existencia distinta de cero recibe un saldo inicial. El saldo corre en el orden de creación de esas filas.
 
 ---

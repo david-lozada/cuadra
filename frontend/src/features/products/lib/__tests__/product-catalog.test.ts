@@ -4,7 +4,9 @@ import {
   catalogKpis,
   computePvpUsd,
   computePvpVes,
+  exclusiveTaxAmount,
   matchesProductFilters,
+  priceWithExclusiveTax,
   productPvpUsd,
   productPvpVes,
 } from '@/features/products/lib/product-catalog';
@@ -32,6 +34,15 @@ describe('product catalog pricing', () => {
   it('computes PVP from cost and margin', () => {
     expect(computePvpUsd(2.77, 27.6)).toBeCloseTo(3.53452, 4);
     expect(computePvpVes(3.53, 112.45)).toBeCloseTo(396.9485, 3);
+  });
+
+  it('C5: PVP 116 @ 16% muestra IVA a agregar 18.56 y total 134.56', () => {
+    expect(exclusiveTaxAmount(116, 16)).toBeCloseTo(18.56, 2);
+    expect(priceWithExclusiveTax(116, 16)).toBeCloseTo(134.56, 2);
+  });
+
+  it('C6: BCV=0 no convierte el PVP USD a 0 bolívares', () => {
+    expect(computePvpVes(10, 0)).toBeNull();
   });
 
   it('prefers stored dollarPrice and live BCV for VES', () => {

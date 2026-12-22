@@ -42,7 +42,9 @@ export class StocksController {
   @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   getAlerts(@Query('threshold') threshold?: string) {
-    return this.stocksService.getAlerts(threshold ? Number(threshold) : 5);
+    return this.stocksService.getAlerts(
+      threshold != null && threshold !== '' ? Number(threshold) : undefined,
+    );
   }
 
   @Get('kardex')

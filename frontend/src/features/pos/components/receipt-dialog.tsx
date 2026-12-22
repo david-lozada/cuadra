@@ -17,6 +17,8 @@ interface ReceiptDialogProps {
   items: CartItem[];
   total: number;
   totalUsd: number;
+  withholdingAmount?: number;
+  withholdingAmountUsd?: number;
   customerName?: string;
   customerTaxId?: string;
   payments: SalePayment[];
@@ -32,7 +34,7 @@ const METHOD_LABELS: Record<number, string> = {
   [PaymentMethod.Credit]: 'credit',
 };
 
-export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, customerName, customerTaxId, payments, exchangeRate }: ReceiptDialogProps) {
+export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, withholdingAmount = 0, withholdingAmountUsd = 0, customerName, customerTaxId, payments, exchangeRate }: ReceiptDialogProps) {
   const { t } = useI18n();
   const [company, setCompany] = useState<{ name: string; rif?: string; phone?: string } | null>(null);
 
@@ -49,8 +51,10 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
   const handlePrint = () => window.print();
 
   const totalTax = items.reduce((s, i) => s + (i.taxAmount || 0), 0);
+  const totalTaxUsd = items.reduce((s, i) => s + (i.taxAmountUsd || 0), 0);
   const subtotal = total;
-  const grandTotal = total + totalTax;
+  const grandTotal = total + totalTax - withholdingAmount;
+  const grandTotalUsd = totalUsd + totalTaxUsd - withholdingAmountUsd;
 
   const receiptContent = (
     <div id="pos-receipt" className="space-y-3 text-sm">
@@ -89,14 +93,20 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
             <span className="tabular-nums">{formatBs(totalTax)}</span>
           </div>
         )}
+        {withholdingAmount > 0 && (
+          <div className="flex justify-between text-muted-foreground">
+            <span>{t('pos.withholding.label')}</span>
+            <span className="tabular-nums">-{formatBs(withholdingAmount)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-base font-bold pt-1 border-t border-border/50">
           <span>TOTAL</span>
           <span className="tabular-nums">{formatBs(grandTotal)}</span>
         </div>
-        {totalUsd > 0 && (
+        {grandTotalUsd > 0 && (
           <div className="flex justify-between text-muted-foreground">
             <span>Total USD</span>
-            <span className="tabular-nums">{formatUsd(totalUsd)}</span>
+            <span className="tabular-nums">{formatUsd(grandTotalUsd)}</span>
           </div>
         )}
       </div>

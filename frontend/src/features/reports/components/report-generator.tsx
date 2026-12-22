@@ -17,6 +17,7 @@ import { useReportTypes, useGenerateReport } from '../hooks/use-reports';
 import type { ParamField } from '../models/report.model';
 import { getReportTypeDescription, getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
+import { caracasFirstOfMonth, caracasFirstOfYear, caracasLastMonthRange, caracasYmd } from '@/lib/caracas-date';
 
 const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   sales_summary: BarChart3,
@@ -37,25 +38,19 @@ interface ReportGeneratorProps {
 }
 
 function today(): string {
-  return new Date().toISOString().substring(0, 10);
+  return caracasYmd();
 }
 
 function firstOfMonth(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+  return caracasFirstOfMonth();
 }
 
 function firstOfYear(): string {
-  return `${new Date().getFullYear()}-01-01`;
+  return caracasFirstOfYear();
 }
 
 function lastMonthRange(): { from: string; to: string } {
-  const d = new Date();
-  d.setDate(0);
-  const lastDay = d.toISOString().substring(0, 10);
-  d.setDate(1);
-  const firstDay = d.toISOString().substring(0, 10);
-  return { from: firstDay, to: lastDay };
+  return caracasLastMonthRange();
 }
 
 const DATE_PRESETS = [

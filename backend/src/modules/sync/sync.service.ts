@@ -15,6 +15,7 @@ export interface SyncProductWithStock {
   dollarPrice: number | null;
   baseCost: number | null;
   margin: number;
+  minStock: number;
   idTax: string | null;
   idBrand: string | null;
   idCategory: string | null;
@@ -74,11 +75,15 @@ export class SyncService {
           dollarPrice: true,
           baseCost: true,
           margin: true,
+          minStock: true,
           idTax: true,
           idBrand: true,
           idCategory: true,
           updatedAt: true,
-          stocks: { select: { existence: true } },
+          stocks: {
+            where: { available: true, deletedAt: null },
+            select: { existence: true },
+          },
         },
         orderBy,
         take,
@@ -208,6 +213,7 @@ export class SyncService {
       dollarPrice: p.dollarPrice != null ? Number(p.dollarPrice) : null,
       baseCost: p.baseCost != null ? Number(p.baseCost) : null,
       margin: p.margin,
+      minStock: p.minStock,
       idTax: p.idTax,
       idBrand: p.idBrand,
       idCategory: p.idCategory,
@@ -256,6 +262,8 @@ export class SyncService {
             where: {
               idProduct: { in: relevantProductIds },
               organizationId: orgId,
+              available: true,
+              deletedAt: null,
             },
             select: { idProduct: true, existence: true },
           })

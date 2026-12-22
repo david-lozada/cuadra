@@ -279,7 +279,7 @@ export function SaleHistory({ onSelectSale, variant = 'accordion' }: SaleHistory
               </div>
               <span className="flex items-center gap-2 shrink-0 ml-2">
                 <span className="text-xs text-muted-foreground">{time}</span>
-                <span className="text-xs font-medium tabular-nums">Bs. {data.amount?.toFixed(2)}</span>
+                <span className="text-xs font-medium tabular-nums">Bs. {((data.amount ?? 0) + (data.totalTax ?? 0) - (data.withholdingAmount ?? 0)).toFixed(2)}</span>
               </span>
             </div>
           );

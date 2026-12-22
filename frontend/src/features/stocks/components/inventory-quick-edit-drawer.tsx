@@ -21,7 +21,8 @@ import {
   costVes,
   formatUsd,
   formatVes,
-  includedTaxVes,
+  exclusiveTaxVes,
+  priceWithExclusiveTaxVes,
   inventoryStatus,
   marginPercent,
   productMinStock,
@@ -135,7 +136,8 @@ function DrawerBody({
   const usd = bcvRate > 0 ? draft.priceVes / bcvRate : usdReference({ ...product, price: draft.priceVes }, bcvRate);
   const margin = marginPercent(draft.priceVes, draft.costVes);
   const taxPercent = product.tax?.percentage ?? 0;
-  const taxAmount = includedTaxVes(draft.priceVes, taxPercent);
+  const taxAmount = exclusiveTaxVes(draft.priceVes, taxPercent);
+  const totalWithTax = priceWithExclusiveTaxVes(draft.priceVes, taxPercent);
 
   const statusProduct = useMemo(
     () => ({ ...product, stock: draft.stock, minStock: draft.minStock, price: draft.priceVes }),
@@ -241,6 +243,7 @@ function DrawerBody({
               margin={margin}
               taxPercent={taxPercent}
               taxAmount={taxAmount}
+              totalWithTax={totalWithTax}
               locale={locale}
               tp={tp}
               t={t}
@@ -257,6 +260,7 @@ function DrawerBody({
               margin={margin}
               taxPercent={taxPercent}
               taxAmount={taxAmount}
+              totalWithTax={totalWithTax}
               locale={locale}
               tp={tp}
               t={t}
@@ -414,6 +418,7 @@ function CalcBlock({
   margin,
   taxPercent,
   taxAmount,
+  totalWithTax,
   locale,
   tp,
   t,
@@ -423,6 +428,7 @@ function CalcBlock({
   margin: number;
   taxPercent: number;
   taxAmount: number;
+  totalWithTax: number;
   locale: string;
   tp: (key: string, params: Record<string, string>) => string;
   t: (key: string) => string;
@@ -439,10 +445,16 @@ function CalcBlock({
       />
       <CalcRow label={t('products.field.margin')} value={`${margin.toFixed(1)}%`} valueClass="text-primary" />
       {taxPercent > 0 && (
-        <CalcRow
-          label={tp('stocks.drawer.taxIncluded', { percent: String(taxPercent) })}
-          value={formatVes(taxAmount, locale)}
-        />
+        <>
+          <CalcRow
+            label={tp('stocks.drawer.taxToAdd', { percent: String(taxPercent) })}
+            value={formatVes(taxAmount, locale)}
+          />
+          <CalcRow
+            label={t('stocks.drawer.totalWithTax')}
+            value={formatVes(totalWithTax, locale)}
+          />
+        </>
       )}
     </div>
   );

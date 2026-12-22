@@ -62,6 +62,7 @@ El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `in
 
 - `sales_summary`, `sales_by_customer` y `sales_by_product` incluyen `DRAFT` e `ISSUED` (y filas legacy con `status` nulo). Excluyen `ANNULLED`. El POS sigue cobrando en borrador, así que el resumen del día no se vacía hasta que alguien emite.
 - `fiscal_iva` cuenta solo `ISSUED`. `DRAFT` y `ANNULLED` quedan fuera.
+- Filtros de fecha de plantillas fijas usan días calendario `America/Caracas` semiabiertos: inicio `00:00` Caracas, fin exclusivo el día siguiente. `fiscal_iva` suma `sale_details.tax_amount` y, si la línea no tiene impuesto persistido, cae al `sales.total_tax` de cabecera.
 - Categorías UI: sales, inventory, fiscal, financial.
 - CSV, Excel y PDF (`window.print()`) disponibles en el viewer. La página de reportes incluye una barra de exportación CxC/CxP.
 

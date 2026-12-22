@@ -14,7 +14,8 @@ import {
   computePvpVes,
   formatUsd,
   formatVes,
-  includedTaxAmount,
+  exclusiveTaxAmount,
+  priceWithExclusiveTax,
   isLowStock,
   productStock,
 } from '@/features/products/lib/product-catalog';
@@ -137,12 +138,13 @@ function DrawerBody({
 
   const computedPvpUsd = computePvpUsd(draft.baseCost, draft.margin);
   const displayPvpUsd = draft.pvpOverride ? draft.dollarPrice : computedPvpUsd;
-  const displayPvpVes = computePvpVes(displayPvpUsd, bcvRate);
+  const displayPvpVes = computePvpVes(displayPvpUsd, bcvRate) ?? (product?.price ?? 0);
   const profitUsd = displayPvpUsd - draft.baseCost;
-  const profitVes = computePvpVes(profitUsd, bcvRate);
+  const profitVes = computePvpVes(profitUsd, bcvRate) ?? 0;
   const selectedTax = taxes.find((tax) => tax.id === draft.idTax);
   const taxPercent = selectedTax?.percentage ?? product?.tax?.percentage ?? 0;
-  const taxVes = includedTaxAmount(displayPvpVes, taxPercent);
+  const taxVes = exclusiveTaxAmount(displayPvpVes, taxPercent);
+  const totalWithTaxVes = priceWithExclusiveTax(displayPvpVes, taxPercent);
   const stock = product ? productStock(product) : 0;
   const low = product ? isLowStock({ ...product, minStock: draft.minStock, stock }) : false;
 
@@ -295,6 +297,7 @@ function DrawerBody({
             profitVes={profitVes}
             taxPercent={taxPercent}
             taxVes={taxVes}
+            totalWithTaxVes={totalWithTaxVes}
             rateLabel={rateLabel}
             locale={locale}
             onCost={setCost}
@@ -314,6 +317,7 @@ function DrawerBody({
             profitVes={profitVes}
             taxPercent={taxPercent}
             taxVes={taxVes}
+            totalWithTaxVes={totalWithTaxVes}
             rateLabel={rateLabel}
             locale={locale}
             onCost={setCost}
@@ -383,6 +387,7 @@ function PriceSection({
   profitVes,
   taxPercent,
   taxVes,
+  totalWithTaxVes,
   rateLabel,
   locale,
   onCost,
@@ -398,6 +403,7 @@ function PriceSection({
   profitVes: number;
   taxPercent: number;
   taxVes: number;
+  totalWithTaxVes: number;
   rateLabel: string;
   locale: string;
   onCost: (value: number) => void;
@@ -481,7 +487,10 @@ function PriceSection({
             valueClass="text-primary"
           />
           {taxPercent > 0 && (
-            <CalcRow label={tp('products.drawer.taxIncluded', { percent: String(taxPercent) })} value={formatVes(taxVes, locale)} />
+            <>
+              <CalcRow label={tp('products.drawer.taxToAdd', { percent: String(taxPercent) })} value={formatVes(taxVes, locale)} />
+              <CalcRow label={t('products.drawer.totalWithTax')} value={formatVes(totalWithTaxVes, locale)} />
+            </>
           )}
         </div>
       </div>

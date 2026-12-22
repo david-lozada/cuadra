@@ -22,7 +22,10 @@ function renderValue(value: unknown): string {
   return '';
 }
 
-async function queryText(type: string): Promise<string> {
+async function queryText(
+  type: string,
+  params: Record<string, unknown> = {},
+): Promise<string> {
   const definition = reportRegistry.find((entry) => entry.type === type);
   if (!definition) throw new Error(`missing report ${type}`);
   const prisma = {
@@ -31,7 +34,7 @@ async function queryText(type: string): Promise<string> {
   };
   const text = await definition.query(
     'ffffffff-ffff-ffff-ffff-ffffffffffff',
-    {},
+    params,
     prisma as unknown as Parameters<typeof definition.query>[2],
   );
   return String(text);
@@ -57,5 +60,24 @@ describe('report sale status filters', () => {
     expect(text).toContain("s.status = 'ISSUED'");
     expect(text).not.toContain('DRAFT');
     expect(text).not.toContain('ANNULLED');
+  });
+});
+
+describe('report calculation bounds', () => {
+  it('C1: fiscal_iva suma tax_amount de línea y cae a total_tax si la línea es NULL', async () => {
+    const text = await queryText('fiscal_iva');
+    expect(text).toContain('SUM(sd.tax_amount) AS tax_amount');
+    expect(text).not.toContain('COALESCE(SUM(sd.tax_amount), 0)');
+    expect(text).toContain('COALESCE(lines.tax_amount, issued.total_tax)');
+  });
+
+  it('C4: sales_summary usa límites America/Caracas semiabiertos para dateTo=2026-12-22', async () => {
+    const text = await queryText('sales_summary', {
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-22',
+    });
+    expect(text).toContain("AT TIME ZONE 'America/Caracas'");
+    expect(text).toContain("INTERVAL '1 day'");
+    expect(text).not.toContain('s.date <=');
   });
 });

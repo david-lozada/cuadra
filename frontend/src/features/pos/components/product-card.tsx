@@ -22,7 +22,7 @@ export function ProductCard({
   onAdd,
 }: ProductCardProps) {
   const { t, tp } = useI18n();
-  const tone = stockTone(product.stock);
+  const tone = stockTone(product.stock, product.minStock);
   const outOfStock = tone === 'out';
   const { unitPrice, unitPriceUsd } = resolveProductPrices(product, exchangeRate);
   const meta = [product.code, categoryName].filter(Boolean).join(' · ');

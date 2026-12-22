@@ -939,6 +939,7 @@ model SalesDet {
   taxPercentage  Float?     @map("tax_percentage")
   taxAmount      Decimal?   @db.Decimal(18,4) @map("tax_amount")
   taxAmountUsd   Decimal?   @db.Decimal(18,4) @map("tax_amount_usd")
+  unitCostUsd    Decimal?   @db.Decimal(18,4) @map("unit_cost_usd")
   observation    String?  @map("observation")
   version        Int      @default(0) @map("version")
   createdAt      DateTime @default(now()) @map("created_at")

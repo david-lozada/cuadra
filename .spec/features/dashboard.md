@@ -42,7 +42,7 @@ Dar a cada rol una vista operativa **útil y en tiempo casi real** al abrir el h
 | `kpis.todaySalesCount` | Ventas del día local |
 | `kpis.todayRevenue` | Suma `amount` del día |
 | `kpis.avgTicket` | Revenue / count (0 si count=0) |
-| `kpis.lowStockCount` | Productos bajo umbral |
+| `kpis.lowStockCount` | Productos con `totalExistence <= minStock` (fallback 5 si `minStock` es nulo) |
 | `kpis.vsYesterday` | Deltas relativos count/revenue/ticket (`pct` o `null` si ayer=0) |
 | `recentSales[]` | Últimas N (default 20): `id`, `code`, `amount`, `customerName`, `createdAt` |
 | `stockAlerts[]` | Productos bajo umbral: `id`, `name`, `totalExistence` |
@@ -69,7 +69,7 @@ Publish **nunca** bloquea ni falla la venta/stock write (fail-open + log).
 ## 3. Business rules / invariants
 
 1. **“Hoy”** = día calendario en timezone de la org (default VE `America/Caracas`), no UTC midnight.
-2. **Estados de venta en KPIs/feed:** incluir lo que el POS persiste hoy (**DRAFT** inclusive) hasta que ISSUED sea el default; **excluir `ANNULLED`** cuando exista.
+2. **Estados de venta en KPIs/feed:** incluir lo que el POS persiste hoy (**DRAFT** inclusive) hasta que ISSUED sea el default; **excluir `ANNULLED`**. `getSalesAnalytics` también excluye `ANNULLED` y agrupa meses en `America/Caracas`.
 3. **Idempotencia UI:** feed keyed por `sale.id` — upsert, no duplicar.
 4. **RBAC datos:** employee nunca recibe `arAp` en overview ni eventos AR/AP futuros.
 5. **Plan:** `@PlanLevel('free')` (dashboard ya está en free).

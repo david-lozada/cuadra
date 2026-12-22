@@ -79,7 +79,11 @@ export function marginPercent(saleVes: number, costVesAmount: number): number {
   return ((saleVes - costVesAmount) / costVesAmount) * 100;
 }
 
-export function includedTaxVes(saleVes: number, taxPercent: number): number {
-  if (taxPercent <= 0) return 0;
-  return saleVes * (taxPercent / (100 + taxPercent));
+export function exclusiveTaxVes(priceVes: number, taxPercent: number): number {
+  if (taxPercent <= 0 || priceVes <= 0) return 0;
+  return priceVes * (taxPercent / 100);
+}
+
+export function priceWithExclusiveTaxVes(priceVes: number, taxPercent: number): number {
+  return priceVes + exclusiveTaxVes(priceVes, taxPercent);
 }

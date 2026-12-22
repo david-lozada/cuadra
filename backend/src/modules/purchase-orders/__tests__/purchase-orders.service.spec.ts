@@ -221,4 +221,97 @@ describe('PurchaseOrdersService', () => {
       });
     });
   });
+
+  describe('receive', () => {
+    it('C7/M8: debe lanzar PO_009 al recibir un pedido DRAFT o ANNULLED', async () => {
+      mockPrisma.purchaseOrder.findUnique.mockResolvedValue({
+        id: poId,
+        status: 'DRAFT',
+        details: [],
+        supplier: null,
+        accountsPayables: [],
+        withholdingRecords: [],
+      });
+      await expect(
+        service.receive(poId, { details: [] }),
+      ).rejects.toMatchObject({ errorCode: 'PO_009' });
+
+      mockPrisma.purchaseOrder.findUnique.mockResolvedValue({
+        id: poId,
+        status: 'ANNULLED',
+        details: [],
+        supplier: null,
+        accountsPayables: [],
+        withholdingRecords: [],
+      });
+      await expect(
+        service.receive(poId, { details: [] }),
+      ).rejects.toMatchObject({ errorCode: 'PO_009' });
+    });
+
+    it('C7: CXP guarda 9860 cuando la factura es 11600 y la retención 1740', async () => {
+      const lineId = '00000000-0000-0000-0000-000000000010';
+      const productId = '00000000-0000-0000-0000-000000000099';
+      mockPrisma.purchaseOrder.findUnique.mockResolvedValue({
+        id: poId,
+        status: 'ISSUED',
+        code: 'OC-2026-001',
+        idSupplier: '00000000-0000-0000-0000-000000000088',
+        amount: 11600,
+        details: [
+          {
+            id: lineId,
+            idProduct: productId,
+            quantity: 1,
+            receivedQuantity: 0,
+          },
+        ],
+        supplier: null,
+        accountsPayables: [],
+        withholdingRecords: [{ withheldAmount: 1740 }],
+      });
+
+      const apCreate = jest.fn().mockResolvedValue({});
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          const tx = {
+            stock: {
+              findMany: jest.fn().mockResolvedValue([]),
+              create: jest.fn().mockResolvedValue({
+                id: 'stock-1',
+                idProduct: productId,
+              }),
+            },
+            purchaseOrderDet: {
+              update: jest.fn().mockResolvedValue({}),
+              findMany: jest
+                .fn()
+                .mockResolvedValue([{ receivedQuantity: 1, quantity: 1 }]),
+            },
+            purchaseOrder: {
+              update: jest.fn().mockResolvedValue({}),
+              findFirst: jest.fn().mockResolvedValue({
+                amount: 11600,
+                withholdingRecords: [{ withheldAmount: 1740 }],
+              }),
+            },
+            accountsPayable: {
+              findFirst: jest.fn().mockResolvedValue(null),
+              create: apCreate,
+            },
+          };
+          return fn(tx);
+        },
+      );
+
+      await service.receive(poId, {
+        details: [{ id: lineId, quantity: 1 }],
+      });
+      expect(apCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ amount: 9860 }),
+        }),
+      );
+    });
+  });
 });
