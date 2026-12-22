@@ -56,3 +56,20 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false
+      # Render Free blocks outbound SMTP. Resend sends over HTTPS (port 443).
+      # Set RESEND_API_KEY in the Dashboard. MAIL_FROM must be a verified sender.
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: noreply@cuadra.app
+      # Optional SMTP fallback when EMAIL_PROVIDER=nodemailer|smtp (paid instances).
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false

@@ -3,7 +3,7 @@ import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PasswordResetService } from '../password-reset.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
-import { MailService } from '../../../shared/mail/mail.service';
+import { EmailService } from '../../../shared/mail/email.service';
 import { AuthFactory } from '../auth.factory';
 
 jest.mock('bcrypt');
@@ -25,7 +25,7 @@ describe('PasswordResetService', () => {
     generatePasswordResetToken: jest.fn(),
     compareRefreshToken: jest.fn(),
   };
-  const mockMail = { sendPasswordResetEmail: jest.fn() };
+  const mockMail = { sendPasswordReset: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -33,7 +33,7 @@ describe('PasswordResetService', () => {
         PasswordResetService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: AuthFactory, useValue: mockAuthFactory },
-        { provide: MailService, useValue: mockMail },
+        { provide: EmailService, useValue: mockMail },
       ],
     }).compile();
 
@@ -59,7 +59,7 @@ describe('PasswordResetService', () => {
       });
       mockPrisma.passwordResetToken.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.passwordResetToken.create.mockResolvedValue({});
-      mockMail.sendPasswordResetEmail.mockResolvedValue(true);
+      mockMail.sendPasswordReset.mockResolvedValue(true);
 
       const result = await service.issueForUser(user);
 
@@ -74,7 +74,7 @@ describe('PasswordResetService', () => {
           userId: user.id,
         }),
       });
-      expect(mockMail.sendPasswordResetEmail).toHaveBeenCalledWith(
+      expect(mockMail.sendPasswordReset).toHaveBeenCalledWith(
         expect.objectContaining({
           to: user.email,
           resetUrl: expect.stringContaining(
@@ -89,7 +89,7 @@ describe('PasswordResetService', () => {
       await expect(
         service.issueForUser({ ...user, isActive: false }),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(mockMail.sendPasswordResetEmail).not.toHaveBeenCalled();
+      expect(mockMail.sendPasswordReset).not.toHaveBeenCalled();
     });
   });
 

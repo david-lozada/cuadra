@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
-import { MailService } from '../../shared/mail/mail.service';
+import { EmailService } from '../../shared/mail/email.service';
 import { ContextService } from '../tenant/context.service';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { UploadsStorageService } from '../uploads/uploads-storage.service';
@@ -47,7 +47,7 @@ export class SubscriptionPaymentService {
     private readonly context: ContextService,
     private readonly orgPlanCache: OrgPlanCache,
     private readonly auditLog: AuditLogService,
-    private readonly mail: MailService,
+    private readonly mail: EmailService,
     private readonly uploads: UploadsStorageService,
   ) {}
 
@@ -352,21 +352,19 @@ export class SubscriptionPaymentService {
       select: { name: true },
     });
     const recipients = await this.platformAdminEmails();
-    const intervalLabel =
-      params.billingInterval === 'annual' ? 'anual' : 'mensual';
-    const subject = `Nuevo pago de suscripción — ${org?.name ?? 'organización'}`;
-    const text = [
-      `Se recibió un pago de suscripción pendiente de revisión.`,
-      '',
-      `Organización: ${org?.name ?? params.organizationId}`,
-      `Plan: ${params.planLabel}`,
-      `Intervalo: ${intervalLabel}`,
-      `Monto: $${params.amountUsd.toFixed(2)} USD`,
-      `Método: ${params.method}`,
-    ].join('\n');
+    const organizationName = org?.name ?? params.organizationId;
 
     await Promise.all(
-      recipients.map((to) => this.mail.send({ to, subject, text })),
+      recipients.map((to) =>
+        this.mail.sendSubscriptionPaymentSubmitted({
+          to,
+          organizationName,
+          planLabel: params.planLabel,
+          billingInterval: params.billingInterval,
+          amountUsd: params.amountUsd,
+          method: params.method,
+        }),
+      ),
     );
   }
 
@@ -395,30 +393,22 @@ export class SubscriptionPaymentService {
     ];
     if (recipients.length === 0) return;
 
-    const approved = params.status === 'approved';
-    const subject = approved
-      ? `Pago de suscripción aprobado — ${params.organizationName}`
-      : `Pago de suscripción rechazado — ${params.organizationName}`;
-    const text = approved
-      ? [
-          `El pago de suscripción de ${params.organizationName} fue aprobado.`,
-          `Plan: ${params.planLabel}`,
-          params.expiresAt
-            ? `Nueva fecha de vencimiento: ${params.expiresAt.toLocaleDateString('es-VE')}`
-            : '',
-        ]
-          .filter(Boolean)
-          .join('\n')
-      : [
-          `El pago de suscripción de ${params.organizationName} fue rechazado.`,
-          `Plan: ${params.planLabel}`,
-          params.notes ? `Motivo: ${params.notes}` : '',
-        ]
-          .filter(Boolean)
-          .join('\n');
-
     await Promise.all(
-      recipients.map((to) => this.mail.send({ to, subject, text })),
+      recipients.map((to) =>
+        params.status === 'approved'
+          ? this.mail.sendSubscriptionApproved({
+              to,
+              organizationName: params.organizationName,
+              planLabel: params.planLabel,
+              expiresAt: params.expiresAt,
+            })
+          : this.mail.sendSubscriptionRejected({
+              to,
+              organizationName: params.organizationName,
+              planLabel: params.planLabel,
+              notes: params.notes,
+            }),
+      ),
     );
   }
 

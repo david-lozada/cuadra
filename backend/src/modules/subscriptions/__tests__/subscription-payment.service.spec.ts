@@ -19,7 +19,12 @@ describe('SubscriptionPaymentService', () => {
     prisma: unknown,
     extras?: {
       auditLog?: { log: jest.Mock };
-      mail?: { send: jest.Mock };
+      mail?: {
+        send?: jest.Mock;
+        sendSubscriptionPaymentSubmitted?: jest.Mock;
+        sendSubscriptionApproved?: jest.Mock;
+        sendSubscriptionRejected?: jest.Mock;
+      };
       storage?: { open: jest.Mock };
     },
   ) {
@@ -28,7 +33,11 @@ describe('SubscriptionPaymentService', () => {
     const auditLog = extras?.auditLog ?? {
       log: jest.fn().mockResolvedValue(undefined),
     };
-    const mail = extras?.mail ?? { send: jest.fn().mockResolvedValue(true) };
+    const mail = extras?.mail ?? {
+      sendSubscriptionPaymentSubmitted: jest.fn().mockResolvedValue(true),
+      sendSubscriptionApproved: jest.fn().mockResolvedValue(true),
+      sendSubscriptionRejected: jest.fn().mockResolvedValue(true),
+    };
     const storage = extras?.storage ?? { open: jest.fn() };
     const service = new SubscriptionPaymentService(
       prisma as never,
@@ -135,7 +144,11 @@ describe('SubscriptionPaymentService', () => {
         findMany: jest.fn().mockResolvedValue([{ email: 'admin@cuadra.app' }]),
       },
     };
-    const mail = { send: jest.fn().mockRejectedValue(new Error('smtp down')) };
+    const mail = {
+      sendSubscriptionPaymentSubmitted: jest
+        .fn()
+        .mockRejectedValue(new Error('smtp down')),
+    };
     const { service, context } = createService(prisma, { mail });
 
     await context.run({ organizationId: orgId }, async () => {
@@ -145,7 +158,7 @@ describe('SubscriptionPaymentService', () => {
       );
       expect(payment.id).toBe(paymentId);
     });
-    expect(mail.send).toHaveBeenCalled();
+    expect(mail.sendSubscriptionPaymentSubmitted).toHaveBeenCalled();
   });
 
   it('extends an approved annual payment by 365 days', async () => {
@@ -264,7 +277,7 @@ describe('SubscriptionPaymentService', () => {
         }),
       }),
     );
-    expect(mail.send).not.toHaveBeenCalled();
+    expect(mail.sendSubscriptionRejected).not.toHaveBeenCalled();
   });
 
   it('opens a stored proof for platform admin review', async () => {

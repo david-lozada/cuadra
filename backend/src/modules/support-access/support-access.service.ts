@@ -10,7 +10,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
-import { MailService } from '../../shared/mail/mail.service';
+import { EmailService } from '../../shared/mail/email.service';
 import { AdminApprovalsService } from '../admin/admin-approvals.service';
 import { CreateSupportAccessRequestDto } from './dto/create-support-access-request.dto';
 import { GrantSupportAccessDto } from './dto/grant-support-access.dto';
@@ -48,7 +48,7 @@ export class SupportAccessService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-    private readonly mailService: MailService,
+    private readonly mailService: EmailService,
     private readonly approvalsService: AdminApprovalsService,
   ) {}
 
@@ -715,32 +715,15 @@ export class SupportAccessService {
     ).replace(/\/$/, '');
     const settingsUrl = `${frontendUrl}/settings/`;
     const requesterName = this.displayName(request.requestedBy);
-    const expires = request.expiresAt.toLocaleString('es-VE');
 
     try {
-      await this.mailService.send({
+      await this.mailService.sendImpersonationRequest({
         to: email,
-        subject: 'Solicitud de acceso de soporte — Cuadra',
-        text: [
-          `${requesterName} del equipo de Cuadra solicitó acceso de soporte a tu cuenta.`,
-          '',
-          `Motivo: ${request.reason}`,
-          `Duración solicitada: ${request.durationMinutes} minutos.`,
-          '',
-          'Abre esta página para aceptar o rechazar la solicitud:',
-          settingsUrl,
-          '',
-          `La solicitud vence el ${expires}.`,
-          '',
-          'Si no esperabas este mensaje, puedes rechazar la solicitud.',
-        ].join('\n'),
-        html: `
-          <p><strong>${escapeHtml(requesterName)}</strong> del equipo de Cuadra solicitó acceso de soporte a tu cuenta.</p>
-          <p>Motivo: ${escapeHtml(request.reason)}</p>
-          <p>Duración solicitada: ${request.durationMinutes} minutos.</p>
-          <p><a href="${escapeHtml(settingsUrl)}">Revisar solicitud de acceso de soporte</a></p>
-          <p style="color:#666;font-size:14px">La solicitud vence el ${escapeHtml(expires)}.</p>
-        `.trim(),
+        requesterName,
+        reason: request.reason,
+        durationMinutes: request.durationMinutes,
+        expiresAt: request.expiresAt,
+        settingsUrl,
       });
     } catch (err) {
       this.logger.warn(
@@ -860,12 +843,4 @@ export class SupportAccessService {
 
     await Promise.all(writes);
   }
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../shared/prisma/prisma.service';
-import { MailService } from '../../shared/mail/mail.service';
+import { EmailService } from '../../shared/mail/email.service';
 import { AuthFactory } from './auth.factory';
 
 export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
@@ -15,7 +15,7 @@ export class PasswordResetService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly authFactory: AuthFactory,
-    private readonly mail: MailService,
+    private readonly mail: EmailService,
   ) {}
 
   async issueForUser(user: {
@@ -50,7 +50,7 @@ export class PasswordResetService {
     ).replace(/\/$/, '');
     const resetUrl = `${frontendUrl}/reset-password/?token=${encodeURIComponent(raw)}`;
 
-    const emailSent = await this.mail.sendPasswordResetEmail({
+    const emailSent = await this.mail.sendPasswordReset({
       to: user.email,
       resetUrl,
       expiresAt,

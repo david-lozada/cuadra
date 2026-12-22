@@ -41,9 +41,9 @@ Impersonación de soporte (consentimiento del cliente): ver [features/support-ac
 
 `registerWithInvite` asigna `User.idRole` al rol de sistema `employee` (JWT `@MinLevel`). El rol de la invitación queda en `UserOrganization.roleId` (`orgRole`). No copiar un rol org a `idRole`: eso haría que un ejecutivo de org parezca tener nivel 80 de sistema y rompe el panel admin.
 
-Invites admin: `POST /api/admin/invites` crea el invite y, si `SMTP_*` está configurado, envía el link por correo (`FRONTEND_URL/invite/?code={uuid}`). Sin SMTP el invite se crea igual (copy-link). `GET /api/admin/invites` lista **todas** las invitaciones (no filtra por org activa); orden `createdAt desc`. Ruta de aceptación query (no `/invite/[code]`) por `output: 'export'`.
+Invites admin: `POST /api/admin/invites` crea el invite y, si hay un proveedor de correo configurado (`EMAIL_PROVIDER`, `RESEND_API_KEY` o `SMTP_*`), envía el link por correo (`FRONTEND_URL/invite/?code={uuid}`). Sin proveedor el invite se crea igual (copy-link). `GET /api/admin/invites` lista **todas** las invitaciones (no filtra por org activa); orden `createdAt desc`. Ruta de aceptación query (no `/invite/[code]`) por `output: 'export'`.
 
-Invites de organización: `POST/GET /api/users/invites`, `POST /api/users/invites/:id/resend`, `DELETE /api/users/invites/:id` (`@MinOrgLevel(manager)`). El invite queda scoped a la org activa. Ejecutivo puede invitar `executive` / `manager` / `employee`; manager solo `employee`. Siempre se devuelve `inviteUrl` aunque SMTP no esté configurado. Mutaciones bloqueadas durante impersonación de soporte.
+Invites de organización: `POST/GET /api/users/invites`, `POST /api/users/invites/:id/resend`, `DELETE /api/users/invites/:id` (`@MinOrgLevel(manager)`). El invite queda scoped a la org activa. Ejecutivo puede invitar `executive` / `manager` / `employee`; manager solo `employee`. Siempre se devuelve `inviteUrl` aunque el correo no esté configurado. Mutaciones bloqueadas durante impersonación de soporte.
 
 ### Rate Limiting específico para Auth
 

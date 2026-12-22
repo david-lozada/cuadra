@@ -7,7 +7,7 @@ import {
 import { AdminService } from '../admin.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
-import { MailService } from '../../../shared/mail/mail.service';
+import { EmailService } from '../../../shared/mail/email.service';
 import { OrgPlanCache } from '../../../shared/cache/org-plan-cache.service';
 import { PasswordResetService } from '../../auth/password-reset.service';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
@@ -61,7 +61,7 @@ describe('AdminService archive lifecycle', () => {
         AdminService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: ContextService, useValue: { getCurrent: () => ({}) } },
-        { provide: MailService, useValue: { sendInviteEmail: jest.fn() } },
+        { provide: EmailService, useValue: { sendInvite: jest.fn() } },
         { provide: OrgPlanCache, useValue: mockOrgPlanCache },
         {
           provide: PasswordResetService,

@@ -244,11 +244,16 @@ RATE_LIMIT_TTL="60"
 RATE_LIMIT_MAX="100"
 
 # ── Email (Opcional en dev) ──
+# EMAIL_PROVIDER=resend | nodemailer | smtp
+# Si se omite: Resend si RESEND_API_KEY está definido; si no, Nodemailer si SMTP_HOST está definido.
+# Render Free bloquea SMTP saliente: usar Resend por HTTPS (puerto 443).
+EMAIL_PROVIDER=""
+RESEND_API_KEY=""
+MAIL_FROM="noreply@cuadra.app"
 SMTP_HOST=""
 SMTP_PORT="587"
 SMTP_USER=""
 SMTP_PASS=""
-MAIL_FROM="noreply@cuadra.app"
 
 # ── Storage (Opcional en dev) ──
 STORAGE_PROVIDER="local"          # local | s3

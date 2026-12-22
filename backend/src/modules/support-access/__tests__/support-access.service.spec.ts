@@ -9,7 +9,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { SupportAccessService } from '../support-access.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
-import { MailService } from '../../../shared/mail/mail.service';
+import { EmailService } from '../../../shared/mail/email.service';
 import { AdminApprovalsService } from '../../admin/admin-approvals.service';
 
 describe('SupportAccessService', () => {
@@ -45,7 +45,9 @@ describe('SupportAccessService', () => {
   };
 
   const mockJwt = { sign: jest.fn().mockReturnValue('impersonation.jwt') };
-  const mockMail = { send: jest.fn().mockResolvedValue(false) };
+  const mockMail = {
+    sendImpersonationRequest: jest.fn().mockResolvedValue(false),
+  };
   const mockApprovals = { log: jest.fn().mockResolvedValue({}) };
 
   const customer = {
@@ -100,7 +102,7 @@ describe('SupportAccessService', () => {
         SupportAccessService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: JwtService, useValue: mockJwt },
-        { provide: MailService, useValue: mockMail },
+        { provide: EmailService, useValue: mockMail },
         { provide: AdminApprovalsService, useValue: mockApprovals },
       ],
     }).compile();
@@ -391,7 +393,7 @@ describe('SupportAccessService', () => {
         entityId: pendingRequest.id,
       }),
     );
-    expect(mockMail.send).toHaveBeenCalled();
+    expect(mockMail.sendImpersonationRequest).toHaveBeenCalled();
   });
 
   it('still creates the request when mail delivery fails', async () => {
@@ -408,7 +410,7 @@ describe('SupportAccessService', () => {
     });
     mockPrisma.supportAccessRequest.findFirst.mockResolvedValue(null);
     mockPrisma.supportAccessRequest.create.mockResolvedValue(pendingRequest);
-    mockMail.send.mockRejectedValue(new Error('smtp down'));
+    mockMail.sendImpersonationRequest.mockRejectedValue(new Error('smtp down'));
 
     const result = await service.createRequest(admin, {
       targetUserId: 'customer-1',
