@@ -13,6 +13,7 @@ import { LOGIN_THROTTLE_TTL_MS, loginThrottleLimit } from './login-throttle';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RegisterWithInviteDto } from './dto/register-with-invite.dto';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -95,6 +96,19 @@ export class AuthController {
       );
     }
     return this.authService.logout(userId);
+  }
+
+  @Public()
+  @Throttle({
+    default: {
+      limit: process.env.NODE_ENV === 'test' ? 100 : 3,
+      ttl: 3600000,
+    },
+  })
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.authService.resetPassword(dto);
   }
 
   @Post('change-password')

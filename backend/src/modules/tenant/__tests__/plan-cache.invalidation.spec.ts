@@ -181,6 +181,7 @@ describe('plan cache invalidation', () => {
       context,
       { sendInviteEmail: jest.fn() } as never,
       orgPlanCache,
+      { issueForUser: jest.fn() } as never,
     );
   });
 

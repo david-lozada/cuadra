@@ -90,6 +90,19 @@
       "signInRequired": "An account already exists for {{email}}. Sign in to accept the invitation.",
       "signIn": "Sign in"
     },
+    "reset": {
+      "title": "Reset password",
+      "subtitle": "Choose a new password for your account.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Save password",
+      "submitting": "Saving...",
+      "success": "Your password was updated. You can sign in now.",
+      "invalid": "This password reset link is invalid or has expired",
+      "mismatch": "Passwords do not match",
+      "error": "Could not reset the password",
+      "backToLogin": "Back to sign in"
+    },
     "pin": {
       "unlockTitle": "Enter PIN",
       "unlockDescription": "Enter your PIN to access the app offline.",
@@ -1553,6 +1566,9 @@
       "impersonate": "Enter as support",
       "impersonateDisabled": "The customer must authorize support access",
       "impersonateError": "Could not start the support session",
+      "resetPassword": "Reset password",
+      "resetPasswordConfirm": "A one-time reset link will be sent to {{email}} so {{name}} can choose a new password. The link expires in 1 hour.",
+      "resetPasswordSent": "Password reset link sent",
       "field": {
         "id": "#",
         "name": "Name",
@@ -1571,7 +1587,8 @@
       "error": {
         "save": "Error saving user",
         "load": "Error loading users",
-        "permanentDelete": "Error permanently deleting user"
+        "permanentDelete": "Error permanently deleting user",
+        "resetPassword": "Error sending the password reset link"
       },
       "filter": {
         "organization": "Organization",
@@ -2545,6 +2562,8 @@
       "INVALID_REFRESH_TOKEN": "Your session expired. Please sign in again.",
       "USER_INACTIVE": "This account is deactivated",
       "PASSWORD_CHANGED": "Password updated",
+      "PASSWORD_RESET": "Password reset",
+      "RESET_TOKEN_INVALID": "This password reset link is invalid or has expired",
       "TOKEN_REFRESHED": "Session refreshed"
     },
     "ADMIN": {
@@ -2584,7 +2603,9 @@
       "STAFF_NOT_FOUND": "Platform staff member not found",
       "PLATFORM_USER_ORG_FORBIDDEN": "A platform user cannot belong to an organization",
       "STAFF_EXISTS": "Platform staff with those details already exists",
-      "STAFF_ROLE_REQUIRED": "Platform staff requires a platform role"
+      "STAFF_ROLE_REQUIRED": "Platform staff requires a platform role",
+      "PASSWORD_RESET_SENT": "Password reset link sent",
+      "PASSWORD_RESET_EMAIL_FAILED": "Could not send the password reset email"
     },
     "USER": {
       "CREATED": "User has been created",

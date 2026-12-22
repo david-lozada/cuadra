@@ -90,6 +90,19 @@
       "signInRequired": "Ya existe una cuenta con {{email}}. Inicia sesión para aceptar la invitación.",
       "signIn": "Iniciar sesión"
     },
+    "reset": {
+      "title": "Restablecer contraseña",
+      "subtitle": "Elige una nueva contraseña para tu cuenta.",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar contraseña",
+      "submit": "Guardar contraseña",
+      "submitting": "Guardando...",
+      "success": "Tu contraseña se actualizó. Ya puedes iniciar sesión.",
+      "invalid": "Este enlace para restablecer la contraseña no es válido o ya expiró",
+      "mismatch": "Las contraseñas no coinciden",
+      "error": "No se pudo restablecer la contraseña",
+      "backToLogin": "Volver a iniciar sesión"
+    },
     "pin": {
       "unlockTitle": "Ingresar PIN",
       "unlockDescription": "Ingresa tu PIN para acceder a la aplicación sin conexión.",
@@ -1553,6 +1566,9 @@
       "impersonate": "Entrar como soporte",
       "impersonateDisabled": "El cliente debe autorizar el acceso de soporte",
       "impersonateError": "No se pudo iniciar la sesión de soporte",
+      "resetPassword": "Restablecer contraseña",
+      "resetPasswordConfirm": "Se enviará un enlace de un solo uso a {{email}} para que {{name}} elija una nueva contraseña. El enlace caduca en 1 hora.",
+      "resetPasswordSent": "Enlace para restablecer la contraseña enviado",
       "field": {
         "id": "#",
         "name": "Nombre",
@@ -1571,7 +1587,8 @@
       "error": {
         "save": "Error al guardar usuario",
         "load": "Error al cargar usuarios",
-        "permanentDelete": "Error al eliminar el usuario permanentemente"
+        "permanentDelete": "Error al eliminar el usuario permanentemente",
+        "resetPassword": "Error al enviar el enlace para restablecer la contraseña"
       },
       "filter": {
         "organization": "Organización",
@@ -2545,6 +2562,8 @@
       "INVALID_REFRESH_TOKEN": "La sesión expiró. Vuelve a iniciar sesión.",
       "USER_INACTIVE": "Esta cuenta está desactivada",
       "PASSWORD_CHANGED": "Contraseña actualizada",
+      "PASSWORD_RESET": "Contraseña restablecida",
+      "RESET_TOKEN_INVALID": "Este enlace para restablecer la contraseña no es válido o ya expiró",
       "TOKEN_REFRESHED": "Sesión renovada"
     },
     "ADMIN": {
@@ -2584,7 +2603,9 @@
       "STAFF_NOT_FOUND": "Personal de plataforma no encontrado",
       "PLATFORM_USER_ORG_FORBIDDEN": "Un usuario de plataforma no puede pertenecer a una organización",
       "STAFF_EXISTS": "Ya existe personal de plataforma con esos datos",
-      "STAFF_ROLE_REQUIRED": "El personal de plataforma requiere un rol de plataforma"
+      "STAFF_ROLE_REQUIRED": "El personal de plataforma requiere un rol de plataforma",
+      "PASSWORD_RESET_SENT": "Enlace para restablecer la contraseña enviado",
+      "PASSWORD_RESET_EMAIL_FAILED": "No se pudo enviar el correo para restablecer la contraseña"
     },
     "USER": {
       "CREATED": "Usuario creado exitosamente",

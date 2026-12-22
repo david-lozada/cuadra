@@ -47,6 +47,23 @@ export class AuthFactory {
     hash: string;
     tokenId: string;
   }> {
+    return this.generateOpaqueToken();
+  }
+
+  /** Same opaque `tokenId.secret` + bcrypt hash used by refresh tokens. */
+  async generatePasswordResetToken(): Promise<{
+    raw: string;
+    hash: string;
+    tokenId: string;
+  }> {
+    return this.generateOpaqueToken();
+  }
+
+  private async generateOpaqueToken(): Promise<{
+    raw: string;
+    hash: string;
+    tokenId: string;
+  }> {
     const tokenId = crypto.randomUUID();
     const raw = crypto.randomBytes(32).toString('hex');
     const hash = await bcrypt.hash(raw, 10);

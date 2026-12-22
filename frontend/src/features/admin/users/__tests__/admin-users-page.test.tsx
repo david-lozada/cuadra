@@ -31,6 +31,12 @@ vi.mock('@/features/admin/users/hooks/use-admin-users', () => ({
   useAdminUsers: vi.fn(),
 }));
 
+vi.mock('@/features/admin/users/services/admin-users.service', () => ({
+  adminUsersService: {
+    resetPassword: vi.fn(),
+  },
+}));
+
 vi.mock('@/lib/api/api-client', () => ({
   default: {
     get: vi.fn(),
@@ -44,8 +50,10 @@ vi.mock('@/features/support-access/services/support-access.service', () => ({
 }));
 
 import { useAdminUsers } from '@/features/admin/users/hooks/use-admin-users';
+import { adminUsersService } from '@/features/admin/users/services/admin-users.service';
 import apiClient from '@/lib/api/api-client';
 import { supportAccessService } from '@/features/support-access/services/support-access.service';
+import { sileo } from 'sileo';
 
 class ResizeObserverStub {
   observe() {}
@@ -54,9 +62,13 @@ class ResizeObserverStub {
 }
 
 vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+HTMLElement.prototype.hasPointerCapture = () => false;
+HTMLElement.prototype.setPointerCapture = () => {};
+HTMLElement.prototype.releasePointerCapture = () => {};
 Element.prototype.scrollIntoView = () => {};
 
 const mockUseAdminUsers = vi.mocked(useAdminUsers);
+const mockResetPassword = vi.mocked(adminUsersService.resetPassword);
 const mockApiGet = vi.mocked(apiClient.get);
 const mockListActiveGrants = vi.mocked(supportAccessService.listActiveGrants);
 
@@ -131,24 +143,28 @@ function getConfirmButton(dialog: HTMLElement) {
   return within(dialog).getByRole('button', { name: 'admin.users.permanentDelete' });
 }
 
+function mockCatalogGets() {
+  mockApiGet.mockImplementation(async (url: string) => {
+    if (url === '/admin/roles') {
+      return {
+        data: {
+          data: [
+            { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
+          ],
+        },
+      };
+    }
+    if (url === '/admin/orgs?isActive=all') {
+      return { data: { data: [] } };
+    }
+    return { data: { data: [] } };
+  });
+}
+
 describe('AdminUsersPage permanent delete confirmation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockApiGet.mockImplementation(async (url: string) => {
-      if (url === '/admin/roles') {
-        return {
-          data: {
-            data: [
-              { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
-            ],
-          },
-        };
-      }
-      if (url === '/admin/orgs?isActive=all') {
-        return { data: { data: [] } };
-      }
-      return { data: { data: [] } };
-    });
+    mockCatalogGets();
     mockListActiveGrants.mockResolvedValue([]);
     mockUseAdminUsers.mockReturnValue({
       items: [USER_A, USER_B],
@@ -239,5 +255,58 @@ describe('AdminUsersPage permanent delete confirmation', () => {
       id: 'user-a',
       data: { isActive: false },
     });
+  });
+});
+
+describe('AdminUsersPage reset password', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCatalogGets();
+    mockListActiveGrants.mockResolvedValue([]);
+    mockUseAdminUsers.mockReturnValue({
+      items: [USER_A],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    } as unknown as ReturnType<typeof useAdminUsers>);
+  });
+
+  it('shows the reset password action and confirmation dialog', async () => {
+    renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'admin.users.resetPassword');
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('admin.users.resetPasswordConfirm')).toBeInTheDocument();
+  });
+
+  it('calls the reset API and shows success feedback', async () => {
+    mockResetPassword.mockResolvedValue(undefined);
+    renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'admin.users.resetPassword');
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.users.resetPassword' }));
+
+    await waitFor(() => {
+      expect(mockResetPassword).toHaveBeenCalledWith('user-a');
+    });
+    expect(sileo.success).toHaveBeenCalledWith({
+      description: 'admin.users.resetPasswordSent',
+    });
+  });
+
+  it('shows error feedback when the reset API fails', async () => {
+    mockResetPassword.mockRejectedValue(new Error('fail'));
+    renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'admin.users.resetPassword');
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.users.resetPassword' }));
+
+    await waitFor(() => {
+      expect(mockResetPassword).toHaveBeenCalledWith('user-a');
+    });
+    expect(sileo.success).not.toHaveBeenCalled();
   });
 });
