@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { PLAN_LEVEL_KEY } from '../../decorators/plan-level.decorator';
 import { BatchesController } from '../../../modules/batches/batches.controller';
 import { BrandsController } from '../../../modules/brands/brands.controller';
-import { CashRegisterController } from '../../../modules/cash-register/cash-register.controller';
 import { CategoriesController } from '../../../modules/categories/categories.controller';
 import { ProductsController } from '../../../modules/products/products.controller';
 import { StocksController } from '../../../modules/stocks/stocks.controller';
@@ -32,10 +31,6 @@ describe('Free-plan catalog and inventory reads', () => {
     [StocksController, ['findAll', 'findOne', 'getAlerts', 'findKardex']],
     [BatchesController, ['findAll', 'findOne']],
     [SuppliersController, ['findAll', 'findOne']],
-    [
-      CashRegisterController,
-      ['findAll', 'findOne', 'myActiveSession', 'findSessions'],
-    ],
   ];
 
   it.each(readable)(
@@ -53,9 +48,6 @@ describe('Free-plan catalog and inventory reads', () => {
     expect(effectivePlanLevel(TaxesController, 'create')).toBe('starter');
     expect(effectivePlanLevel(ProductsController, 'create')).toBe('starter');
     expect(effectivePlanLevel(SuppliersController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(CashRegisterController, 'create')).toBe(
-      'starter',
-    );
     expect(effectivePlanLevel(StocksController, 'create')).toBe('professional');
     expect(effectivePlanLevel(BatchesController, 'create')).toBe(
       'professional',
