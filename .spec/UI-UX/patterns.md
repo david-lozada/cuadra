@@ -183,8 +183,10 @@ Stack en móvil. Employee omite CXC/CXP. Sin KPI strip de 4 cards ni indicador �
 
 ### E — Marketing landing (Pure Matte)
 ```
-[ Nav sticky mate · Producto / Cómo funciona / Precios / FAQ · Entrar + Empezar gratis → /login ]
-[ Hero split: slogan “Control total. Cero estrés. Todo cuadra.” + CTAs | LivePosPreview POS + cierre BCV ]
+[ Nav sticky mate · Producto / Cómo funciona / Precios / FAQ · Entrar → /login ]
+[ Hero split: slogan “Control total. Cero estrés. Todo cuadra.” + Entrar + Ver cómo funciona + ¿Cómo obtengo acceso? | LivePosPreview POS + cierre BCV ]
+[ Acceso solo por autorización de SuperAdmin: diálogo “¿Cómo obtengo acceso?”; sin auto-registro público ]
+[ CTA Entrar: hover scale 1.02 + barrido teal único en el borde; press scale-down; estático si prefers-reduced-motion ]
 [ Cómo funciona 4 pasos · Bento · Un día con Cuadra (línea de progreso) · Confianza · Precios · FAQ · CTA · Footer ]
 [ Parallax mate + reveals blur-to-sharp + prefers-reduced-motion ]
 ```

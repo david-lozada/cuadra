@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@/i18n';
 import LandingPage from '../landing-page';
 
+const { routerPush } = vi.hoisted(() => ({ routerPush: vi.fn() }));
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push: routerPush }),
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
@@ -24,6 +26,21 @@ function renderLanding() {
     </I18nProvider>,
   );
 }
+
+afterEach(() => {
+  routerPush.mockReset();
+  vi.useRealTimers();
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+});
 
 describe('LandingPage redesign', () => {
   it('renders the official slogan, nav anchors, and existing auth routes', () => {
@@ -51,14 +68,54 @@ describe('LandingPage redesign', () => {
     expect(screen.getAllByRole('link', { name: 'FAQ' })[0]).toHaveAttribute('href', '#faq');
 
     const loginLinks = screen.getAllByRole('link', { name: 'Entrar' });
-    expect(loginLinks[0]).toHaveAttribute('href', '/login');
-    const startLinks = screen.getAllByRole('link', { name: 'Probar 14 días gratis' });
-    expect(startLinks.length).toBeGreaterThan(0);
-    startLinks.forEach((link) => expect(link).toHaveAttribute('href', '/login'));
+    expect(loginLinks.length).toBeGreaterThan(0);
+    loginLinks.forEach((link) => expect(link).toHaveAttribute('href', '/login'));
+    const animatedEntrar = loginLinks.filter((link) =>
+      link.classList.contains('landing-btn-entrar'),
+    );
+    expect(animatedEntrar.length).toBeGreaterThan(0);
+    animatedEntrar.forEach((link) => {
+      expect(link.className).toContain('landing-btn-entrar');
+    });
+    expect(screen.queryByRole('link', { name: 'Probar 14 días gratis' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Probar 14 días gratis' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver cómo funciona' })).toHaveAttribute(
       'href',
       '#como-funciona',
     );
+    expect(screen.getAllByRole('button', { name: '¿Cómo obtengo acceso?' }).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('opens an accessible access dialog that explains admin-authorized onboarding', async () => {
+    const user = userEvent.setup();
+    renderLanding();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: '¿Cómo obtengo acceso?' })[0]);
+
+    const dialog = screen.getByRole('dialog', { name: '¿Cómo obtengo acceso?' });
+    expect(dialog).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'El registro en Cuadra es solo por autorización de un administrador. No hay auto-registro abierto.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Un SuperAdmin crea y configura tu organización, y te envía o autoriza las credenciales iniciales o el enlace de invitación.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Cuando tu organización esté activa, entra directamente con Entrar.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir a Entrar' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Ir a Entrar' })).toHaveClass('landing-btn-entrar');
+
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('shows the four-step flow, bento features, day story, and honest trust strip', () => {
@@ -87,7 +144,7 @@ describe('LandingPage redesign', () => {
     expect(screen.queryByText('María G.')).not.toBeInTheDocument();
   });
 
-  it('shows the paid four-tier ladder, trial CTA, and annual toggle', async () => {
+  it('shows the paid four-tier ladder, unified Entrar CTA, and annual toggle', async () => {
     const user = userEvent.setup();
     renderLanding();
 
@@ -124,6 +181,44 @@ describe('LandingPage redesign', () => {
     expect(
       screen.getByRole('heading', { name: 'Haz que tu negocio cuadre todos los días.' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Entra con el acceso de tu organización y lleva caja, inventario y cuentas en el mismo lugar.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Entrar' }).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Probar 14 días gratis')).not.toBeInTheDocument();
+  });
+
+  it('presses Entrar briefly before navigating to login', async () => {
+    vi.useFakeTimers();
+    renderLanding();
+
+    fireEvent.click(screen.getAllByRole('link', { name: 'Entrar' })[0]);
+    expect(routerPush).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(120);
+    expect(routerPush).toHaveBeenCalledWith('/login');
+  });
+
+  it('navigates Entrar immediately when reduced motion is preferred', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+
+    renderLanding();
+    fireEvent.click(screen.getAllByRole('link', { name: 'Entrar' })[0]);
+    expect(routerPush).toHaveBeenCalledWith('/login');
+
+    window.matchMedia = originalMatchMedia;
   });
 });

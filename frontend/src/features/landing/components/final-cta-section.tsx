@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { useI18n } from '@/i18n';
+import { AccessInfoTrigger } from './access-info-dialog';
+import { LandingEntrarLink } from './landing-entrar-link';
 import { landingReveal } from '../lib/landing-motion';
 
 export function FinalCtaSection() {
@@ -20,12 +21,12 @@ export function FinalCtaSection() {
             {t('landing.finalCta.title')}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[#A1A8B3]">{t('landing.finalCta.subtitle')}</p>
-          <Link
-            href="/login"
-            className="landing-btn-brand mt-8 inline-flex rounded-2xl bg-[#5EEAD4] px-6 py-3.5 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#7af0dc]"
-          >
-            <span className="text-[#06201B]">{t('landing.finalCta.cta')}</span>
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <LandingEntrarLink className="landing-btn-brand inline-flex rounded-2xl bg-[#5EEAD4] px-6 py-3.5 text-sm font-semibold text-[#06201B] hover:bg-[#7af0dc]">
+              <span className="text-[#06201B]">{t('landing.finalCta.cta')}</span>
+            </LandingEntrarLink>
+            <AccessInfoTrigger />
+          </div>
         </div>
       </motion.div>
     </section>
