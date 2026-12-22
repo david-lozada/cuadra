@@ -1,10 +1,7 @@
 'use client';
 
 import { forwardRef } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Search, User, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { User, UserPlus } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { CustomerSearch } from './customer-search';
 
@@ -24,59 +21,53 @@ export const CustomerBar = forwardRef<HTMLInputElement, CustomerBarProps>(
     const hasCustomer = !!(customerId && customerName);
 
     return (
-      <div className="relative min-h-[3.25rem] shrink-0">
-        <AnimatePresence mode="wait" initial={false}>
-          {hasCustomer ? (
-            <motion.div
-              key="selected"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-2 px-4 py-2.5 border rounded-lg bg-primary/5 border-primary/20"
+      <div className="rounded-[9px] border border-[#2e3843] bg-[#161b21] px-2.5 py-2">
+        {hasCustomer ? (
+          <div className="flex items-center gap-2">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#262e37] text-[#93a1ae]">
+              <User className="h-[15px] w-[15px]" aria-hidden />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12.5px] font-semibold text-[#e6edf3]">{customerName}</p>
+              <p className="truncate text-[11px] text-[#93a1ae]">
+                {[customerTaxId, withholdingPercentage != null ? `${t('pos.withholding.agentBadge')} ${withholdingPercentage}%` : null]
+                  .filter(Boolean)
+                  .join(' · ') || t('pos.customer.noCustomer')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClearCustomer}
+              className="inline-flex h-[26px] items-center rounded-[7px] border border-[#2e3843] bg-[#1c2229] px-2 text-[11.5px] font-semibold text-[#e6edf3]"
             >
-              <User className="h-5 w-5 text-primary shrink-0" />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold truncate">{customerName}</span>
-                  {customerTaxId && (
-                    <span className="text-xs text-muted-foreground font-mono">{customerTaxId}</span>
-                  )}
-                  {withholdingPercentage != null && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-auto border-primary/40 text-primary">
-                      {t('pos.withholding.agentBadge')} {withholdingPercentage}%
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onClearCustomer}>
-                <X className="h-4 w-4" />
-              </Button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="search"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-2 px-4 py-2.5 border border-border/50 rounded-lg bg-card"
+              {t('pos.customer.change')}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#262e37] text-[#93a1ae]">
+              <User className="h-[15px] w-[15px]" aria-hidden />
+            </div>
+            <div className="min-w-0 flex-1">
+              <CustomerSearch
+                ref={ref}
+                autoFocus={false}
+                value={undefined}
+                onChange={onSelectCustomer}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={onQuickAdd}
+              aria-label={t('pos.customer.quickAdd')}
+              className="inline-flex h-[26px] items-center gap-1 rounded-[7px] border border-[#2e3843] bg-[#1c2229] px-2 text-[11.5px] font-semibold text-[#e6edf3]"
             >
-              <Search className="h-5 w-5 text-muted-foreground shrink-0" />
-              <div className="flex-1">
-                <CustomerSearch
-                  ref={ref}
-                  value={undefined}
-                  onChange={onSelectCustomer}
-                />
-              </div>
-              <Button variant="ghost" size="sm" className="shrink-0" onClick={onQuickAdd}>
-                {t('pos.customer.quickAdd')}
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <UserPlus className="h-3 w-3" aria-hidden />
+              {t('pos.customer.change')}
+            </button>
+          </div>
+        )}
       </div>
     );
-  }
+  },
 );

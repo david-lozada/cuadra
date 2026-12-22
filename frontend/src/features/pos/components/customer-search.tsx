@@ -9,11 +9,12 @@ import { localDb, type LocalCustomer } from '@/lib/sync/db';
 
 interface CustomerSearchProps {
   value?: string;
+  autoFocus?: boolean;
   onChange: (customerId: string | undefined, customerName?: string, customerTaxId?: string, withholdingPercentage?: number | null) => void;
 }
 
 export const CustomerSearch = forwardRef<HTMLInputElement, CustomerSearchProps>(
-  function CustomerSearch({ value, onChange }: CustomerSearchProps, ref) {
+  function CustomerSearch({ value, autoFocus = true, onChange }: CustomerSearchProps, ref) {
     const { t } = useI18n();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<LocalCustomer[]>([]);
@@ -95,7 +96,7 @@ export const CustomerSearch = forwardRef<HTMLInputElement, CustomerSearchProps>(
                 if (typeof ref === 'function') ref(node);
                 else if (ref) ref.current = node;
               }}
-              autoFocus
+              autoFocus={autoFocus}
               placeholder={t('pos.customer.search')}
               className="pl-9"
               value={query}
