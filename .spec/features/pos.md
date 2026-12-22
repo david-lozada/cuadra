@@ -47,7 +47,7 @@ Nav: `/pos`, `minLevel: 40`. Hoy **sin** `requiredFeature` en nav (gap vs plan `
 
 | Flujo | Comportamiento |
 |---|---|
-| Buscar producto | Dexie `products` por name/code (includes); chips de categoría con conteo; grid de cards; ↑↓/Enter; barcode buffer Enter (≥3 chars); `autoFocus` |
+| Buscar producto | Dexie `products` (poblado por `GET /sync/pull`, sin `@PlanLevel`) por name/code; chips de categoría con conteo; grid de cards; ↑↓/Enter; barcode buffer Enter (≥3 chars); `autoFocus`. No usa `GET /products` |
 | Catálogo UI | Fast-checkout split: search + barcode cue + chips + product cards (Bs. + $ ref + stock) a la izquierda; carrito fijo a la derecha |
 | Carrito | Zustand (`pos-store`); qty ≤ stock; taxes desde Dexie; subtotal / IVA / total |
 | Cliente | CustomerSearch en el carrito; quick-add; clear customer hotkey |

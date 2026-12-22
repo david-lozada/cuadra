@@ -53,6 +53,9 @@ vi.mock('@/features/products/hooks/use-products', () => ({
 import { useAuth } from '@/providers/auth-provider';
 import { useProducts } from '@/features/products/hooks/use-products';
 import { productService } from '@/features/products/services/product.service';
+import { categoryService } from '@/features/categories/services/category.service';
+import { brandService } from '@/features/brands/services/brand.service';
+import { taxService } from '@/features/taxes/services/tax.service';
 
 class ResizeObserverStub {
   observe() {}
@@ -211,5 +214,25 @@ describe('ProductsPage', () => {
     await waitFor(() => {
       expect(productService.delete).toHaveBeenCalledWith('1');
     });
+  });
+
+  it('still renders products when categories, brands, or taxes return 403', async () => {
+    const planError = {
+      response: {
+        status: 403,
+        data: { error: { code: 'HTTP_403', message: 'PLAN.UPGRADE_REQUIRED' } },
+      },
+    };
+    vi.mocked(categoryService.getAll).mockRejectedValueOnce(planError);
+    vi.mocked(brandService.getAll).mockRejectedValueOnce(planError);
+    vi.mocked(taxService.getAll).mockRejectedValueOnce(planError);
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Product 2').length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText('products.error.load')).not.toBeInTheDocument();
   });
 });

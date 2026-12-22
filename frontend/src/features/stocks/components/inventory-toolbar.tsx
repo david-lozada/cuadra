@@ -21,6 +21,7 @@ interface InventoryToolbarProps {
   categoryId: string;
   sort: InventorySort;
   categories: { id: string; name: string }[];
+  categoriesUnavailable?: boolean;
   counts: { total: number; low: number; out: number; available: number };
   onSearch: (value: string) => void;
   onFilter: (value: InventoryFilter) => void;
@@ -38,6 +39,7 @@ export function InventoryToolbar({
   categoryId,
   sort,
   categories,
+  categoriesUnavailable = false,
   counts,
   onSearch,
   onFilter,
@@ -97,19 +99,21 @@ export function InventoryToolbar({
           />
         </div>
         <div className="flex flex-wrap gap-2 lg:ml-auto">
-          <Select value={categoryId} onValueChange={onCategory}>
-            <SelectTrigger className="h-8">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('stocks.categoryAll')}</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.id}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {!categoriesUnavailable && (
+            <Select value={categoryId} onValueChange={onCategory}>
+              <SelectTrigger className="h-8" aria-label={t('stocks.categoryAll')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('stocks.categoryAll')}</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Select value={sort} onValueChange={(v) => onSort(v as InventorySort)}>
             <SelectTrigger className="h-8">
               <SelectValue />

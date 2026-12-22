@@ -177,7 +177,7 @@ export default function StocksPage() {
     }
   };
 
-  const pageError = error || catalog.loadError;
+  const pageError = error;
 
   return (
     <>
@@ -188,6 +188,7 @@ export default function StocksPage() {
           categoryId={catalog.categoryId}
           sort={catalog.sort}
           categories={catalog.categories}
+          categoriesUnavailable={catalog.categoriesUnavailable}
           counts={catalog.counts}
           onSearch={catalog.setSearch}
           onFilter={catalog.setFilter}

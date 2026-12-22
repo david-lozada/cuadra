@@ -67,22 +67,22 @@ export default function ProductsPage() {
     categoryService
       .getAll()
       .then((rows) => setCategories(rows.map((row) => ({ id: row.id, name: row.name }))))
-      .catch(() => setError(t('products.error.load')));
+      .catch(() => setCategories([]));
     brandService
       .getAll()
       .then((rows) => setBrands(rows.map((row) => ({ id: row.id, name: row.name }))))
-      .catch(() => setError(t('products.error.load')));
+      .catch(() => setBrands([]));
     taxService
       .getAll()
       .then((rows) => setTaxes(rows.map((row) => ({ id: row.id, name: row.name ?? '', percentage: row.percentage }))))
-      .catch(() => setError(t('products.error.load')));
+      .catch(() => setTaxes([]));
     exchangeRateService
       .getLatest()
       .then((day) => {
         if (day?.rateBcvUsd) setBcvRate(day.rateBcvUsd);
       })
       .catch(() => setBcvRate(0));
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     setPage(1);
