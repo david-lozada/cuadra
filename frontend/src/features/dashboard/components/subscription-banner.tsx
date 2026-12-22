@@ -6,13 +6,29 @@ import { useAuth } from '@/providers/auth-provider';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n';
+import { hasMinLevel, ROLE_LEVEL } from '@/lib/auth/roles';
 
 export function SubscriptionBanner() {
-  const { currentOrg } = useAuth();
+  const { currentOrg, effectiveRoleSlug } = useAuth();
   const { t, tp } = useI18n();
   const planName = currentOrg?.plan?.label ?? '';
+  const canManageBilling = hasMinLevel(effectiveRoleSlug, ROLE_LEVEL.executive);
 
   if (!currentOrg) return null;
+
+  const billingAction = canManageBilling ? (
+    <Link href="/billing">
+      <Button variant="outline" size="sm">
+        {currentOrg.subscriptionStatus === 'trialing'
+          ? t('subscription.banner.choosePlan')
+          : t('subscription.banner.renew')}
+      </Button>
+    </Link>
+  ) : (
+    <p className="text-sm text-muted-foreground">
+      {t('subscription.banner.contactExecutive')}
+    </p>
+  );
 
   if (currentOrg.subscriptionStatus === 'trialing' && currentOrg.subscriptionExpiresAt) {
     return (
@@ -24,11 +40,7 @@ export function SubscriptionBanner() {
             plan: planName,
           })}
         </AlertDescription>
-        <Link href="/billing">
-          <Button variant="outline" size="sm">
-            {t('subscription.banner.choosePlan')}
-          </Button>
-        </Link>
+        {billingAction}
       </Alert>
     );
   }
@@ -51,11 +63,7 @@ export function SubscriptionBanner() {
           plan: planName,
         })}
       </AlertDescription>
-      <Link href="/billing">
-        <Button variant="outline" size="sm">
-          {t('subscription.banner.renew')}
-        </Button>
-      </Link>
+      {billingAction}
     </Alert>
   );
 }

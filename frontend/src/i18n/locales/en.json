@@ -1907,7 +1907,11 @@
     "monthly": "Monthly",
     "annual": "Annual · 2 months free",
     "trialNote": "New organizations start with a 14-day free trial.",
-    "intervalAria": "Billing interval"
+    "intervalAria": "Billing interval",
+    "accessDenied": {
+      "title": "Billing is restricted",
+      "description": "Only the organization owner or an executive can view and manage the subscription."
+    }
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1991,7 +1995,8 @@
       "renew": "Renew",
       "renewPrompt": "Renew to keep your current plan.",
       "trialing": "Your {{plan}} free trial ends on {{date}}. Choose a plan to keep every feature.",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "contactExecutive": "Contact the organization owner or an executive to choose or renew a plan."
     },
     "status": {
       "inactive": "Your trial or subscription is inactive. Choose a paid plan to continue.",

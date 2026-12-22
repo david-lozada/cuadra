@@ -1907,7 +1907,11 @@
     "monthly": "Mensual",
     "annual": "Anual · 2 meses gratis",
     "trialNote": "Las organizaciones nuevas empiezan con 14 días de prueba gratis.",
-    "intervalAria": "Intervalo de facturación"
+    "intervalAria": "Intervalo de facturación",
+    "accessDenied": {
+      "title": "Facturación restringida",
+      "description": "Solo el dueño o un ejecutivo de la organización puede ver y gestionar la suscripción."
+    }
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -1991,7 +1995,8 @@
       "renew": "Renovar",
       "renewPrompt": "Renueva para mantener tu plan actual.",
       "trialing": "Tu prueba gratis de {{plan}} termina el {{date}}. Elige un plan para conservar todas las funciones.",
-      "choosePlan": "Elegir plan"
+      "choosePlan": "Elegir plan",
+      "contactExecutive": "Contacta al dueño o ejecutivo de tu organización para elegir o renovar un plan."
     },
     "status": {
       "inactive": "Tu prueba o suscripción está inactiva. Elige un plan de pago para continuar.",

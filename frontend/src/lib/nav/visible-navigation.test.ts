@@ -42,5 +42,24 @@ describe('filterVisibleGroups', () => {
     expect(paths).toContain('/pos');
     expect(paths).not.toContain('/users');
     expect(paths).not.toContain('/products');
+    expect(paths).not.toContain('/billing');
+  });
+
+  it('shows Facturación only to executives on the tenant shell', () => {
+    const managerPaths = filterVisibleGroups({
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'employee',
+      userFeatures: ['products'],
+      shell: 'tenant',
+    }).flatMap((group) => group.items.map((item) => item.path));
+    const executivePaths = filterVisibleGroups({
+      effectiveRoleSlug: 'executive',
+      systemRoleSlug: 'employee',
+      userFeatures: ['products'],
+      shell: 'tenant',
+    }).flatMap((group) => group.items.map((item) => item.path));
+
+    expect(managerPaths).not.toContain('/billing');
+    expect(executivePaths).toContain('/billing');
   });
 });

@@ -170,11 +170,12 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'GET', path: '/dashboard/sales-analytics', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
 
   // ─── Subscriptions (org-scoped) ───
-  { method: 'GET', path: '/subscription-payments/config', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/subscription-payments', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/subscription-payments/admin', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
-  { method: 'POST', path: '/subscription-payments', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['payment'] },
+  { method: 'GET', path: '/subscription-payments/config', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
+  { method: 'GET', path: '/subscription-payments/plans', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
+  { method: 'GET', path: '/subscription-payments', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
+  { method: 'GET', path: '/subscription-payments/admin', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'] },
+  { method: 'POST', path: '/subscription-payments', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
+  { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
 
   // ─── Pago Movil Transactions (org-scoped) ───
   { method: 'GET', path: '/pago-movil/transactions', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
@@ -188,8 +189,8 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'PATCH', path: '/pago-movil/config', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
   { method: 'DELETE', path: '/pago-movil/config', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
 
-  // ─── Payments (org-scoped, @MinOrgLevel(master) = 100 — unreachable) ───
-  { method: 'POST', path: '/payments/create-checkout-session', guardType: 'org', minLevel: 100, allowedRoles: [] },
+  // ─── Payments (org-scoped, @MinOrgLevel(executive) = 80) ───
+  { method: 'POST', path: '/payments/create-checkout-session', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
 ];
 
 export const ALL_ROLES = ['master', 'admin', 'executive', 'manager', 'employee'] as const;
