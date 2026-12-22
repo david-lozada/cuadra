@@ -146,8 +146,9 @@ export class AdminOrgsController {
 ```
 
 **Subscription payments (platform):**
-- `GET /subscription-payments/admin` y `PATCH /subscription-payments/:id/review` usan **`@MinLevel(admin)`** (rol de sistema).  
-- No usar `@MinOrgLevel` — un executive/manager de una org no puede listar ni aprobar pagos de otras orgs.
+- `GET /subscription-payments/admin`, `GET /subscription-payments/admin/:id/proof` y `PATCH /subscription-payments/:id/review` usan **`@MinLevel(admin)`** (rol de sistema).  
+- No usar `@MinOrgLevel` — un executive/manager de una org no puede listar ni aprobar pagos de otras orgs.  
+- El comprobante de un pago de suscripción se sirve a SuperAdmin por `GET /subscription-payments/admin/:id/proof`. `GET /uploads/:filename` sigue exigiendo `@MinOrgLevel(employee)` y no se abre a administradores de plataforma fuera de una sesión de soporte.
 
 **Endpoints orgánicos (org):**
 ```typescript

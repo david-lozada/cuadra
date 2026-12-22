@@ -24,6 +24,7 @@ interface OrgRow {
   name: string;
   slug: string;
   isActive: boolean;
+  archivedAt: Date | null;
   planId: string | null;
   plan: { id: string; name: string; features: string } | null;
   userMemberships: unknown[];
@@ -85,6 +86,7 @@ describe('plan cache invalidation', () => {
       name: 'Acme',
       slug: 'acme',
       isActive: true,
+      archivedAt: null,
       planId: plan.id,
       plan: { ...plan },
       userMemberships: [],
@@ -101,7 +103,14 @@ describe('plan cache invalidation', () => {
     context = new ContextService();
 
     prisma.organization.findUnique.mockImplementation(
-      (args: { where: { id?: string; slug?: string; isActive?: boolean } }) => {
+      (args: {
+        where: {
+          id?: string;
+          slug?: string;
+          isActive?: boolean;
+          archivedAt?: null;
+        };
+      }) => {
         orgFindUniqueCalls += 1;
         if (args.where.slug) {
           return Promise.resolve(args.where.slug === org.slug ? org : null);
@@ -109,6 +118,9 @@ describe('plan cache invalidation', () => {
         if (args.where.id && args.where.id !== org.id)
           return Promise.resolve(null);
         if (args.where.isActive === true && !org.isActive) {
+          return Promise.resolve(null);
+        }
+        if (args.where.archivedAt === null && org.archivedAt) {
           return Promise.resolve(null);
         }
         return Promise.resolve({
@@ -123,6 +135,9 @@ describe('plan cache invalidation', () => {
         if (typeof args.data.name === 'string') org.name = args.data.name;
         if (args.data.isActive !== undefined) {
           org.isActive = Boolean(args.data.isActive);
+        }
+        if (args.data.archivedAt !== undefined) {
+          org.archivedAt = (args.data.archivedAt as Date | null) ?? null;
         }
         if (args.data.planId !== undefined) {
           const planId = args.data.planId as string | null;
@@ -143,7 +158,8 @@ describe('plan cache invalidation', () => {
     ]);
     prisma.userOrganization.findUnique.mockResolvedValue({
       role: { slug: 'employee' },
-      user: { isActive: true },
+      user: { isActive: true, archivedAt: null },
+      organization: { isActive: true, archivedAt: null },
     });
     prisma.plan.findUnique.mockResolvedValue({ ...proPlan });
     prisma.plan.update.mockImplementation(
@@ -273,11 +289,11 @@ describe('plan cache invalidation', () => {
     expect(after.error).toBe('PLAN.NO_PLAN');
   });
 
-  test('removing an org drops the cached plan immediately', async () => {
+  test('archiving an org drops the cached plan immediately', async () => {
     resetOrg(proPlan);
     expect((await nextRequest()).allowed).toBe(true);
 
-    await admin.removeOrg(ORG_ID);
+    await admin.archiveOrg(ORG_ID, 'master-1');
 
     const after = await nextRequest();
     expect(after.plan).toBeUndefined();
@@ -421,8 +437,13 @@ describe('plan cache invalidation on billing writes', () => {
           status: 'pending',
           organizationId: ORG_ID,
           planId: PRO_PLAN_ID,
+          billingInterval: 'monthly',
+          amountUsd: 29,
+          plan: { label: 'Profesional' },
+          organization: { name: 'Org' },
         }),
       },
+      userOrganization: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(
         async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
       ),
@@ -431,6 +452,9 @@ describe('plan cache invalidation on billing writes', () => {
       prisma as never,
       new ContextService(),
       new OrgPlanCache(cache),
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
     );
 
     await service.review('pay-1', { status: 'approved' }, 'reviewer-1');
@@ -455,8 +479,13 @@ describe('plan cache invalidation on billing writes', () => {
           status: 'pending',
           organizationId: ORG_ID,
           planId: PRO_PLAN_ID,
+          billingInterval: 'monthly',
+          amountUsd: 29,
+          plan: { label: 'Profesional' },
+          organization: { name: 'Org' },
         }),
       },
+      userOrganization: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(
         async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
       ),
@@ -465,6 +494,9 @@ describe('plan cache invalidation on billing writes', () => {
       prisma as never,
       new ContextService(),
       new OrgPlanCache(cache),
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
     );
 
     await service.review('pay-1', { status: 'rejected' }, 'reviewer-1');

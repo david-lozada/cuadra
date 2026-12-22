@@ -156,6 +156,16 @@
     "UNAVAILABLE": "The assistant is not available right now.",
     "THREAD_NOT_FOUND": "We could not find that conversation."
   },
+  "SUBSCRIPTION": {
+    "PLAN_NOT_FOUND": "Plan not found",
+    "PLAN_INACTIVE": "This plan is not active",
+    "PAGO_MOVIL_INCOMPLETE": "Complete the Pago Móvil payment details",
+    "NOT_FOUND": "Subscription payment not found",
+    "ALREADY_REVIEWED": "This payment has already been reviewed",
+    "PENDING_EXISTS": "A subscription payment is already pending review",
+    "PROOF_NOT_FOUND": "No proof file was found for this payment",
+    "ANNUAL_UNAVAILABLE": "This plan does not have an annual price"
+  },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "The customer must authorize support access before impersonation.",
     "GRANTED": "Support access granted.",
@@ -169,6 +179,15 @@
     "ORG_REQUIRED": "Select an organization to manage support access.",
     "INVALID_DURATION": "The support access duration is invalid.",
     "NOT_IMPERSONATING": "There is no active support session.",
-    "SESSION_INVALID": "The support session is no longer valid."
+    "SESSION_INVALID": "The support session is no longer valid.",
+    "TARGET_NOT_TENANT": "Support access can only be requested for a customer user.",
+    "REQUEST_ALREADY_PENDING": "There is already a pending support access request for this user.",
+    "REQUEST_CREATED": "Support access request sent.",
+    "REQUEST_CANCELLED": "Support access request cancelled.",
+    "REQUEST_APPROVED": "Support access request accepted.",
+    "REQUEST_REJECTED": "Support access request rejected.",
+    "REQUEST_NOT_FOUND": "We could not find that support access request.",
+    "REQUEST_NOT_PENDING": "That support access request is no longer pending.",
+    "REQUEST_EXPIRED": "That support access request has expired."
   }
 }

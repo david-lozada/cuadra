@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AdminOrgsPage from '@/features/admin/organizations/components/admin-orgs-page';
 
@@ -13,7 +13,7 @@ vi.mock('@/i18n', () => ({
 
 vi.mock('@/providers/auth-provider', () => ({
   useAuth: () => ({
-    systemRoleSlug: 'admin',
+    systemRoleSlug: 'master',
   }),
 }));
 
@@ -35,6 +35,8 @@ vi.mock('@/features/admin/organizations/services/admin-orgs.service', () => ({
     assignUser: vi.fn(),
     removeUser: vi.fn(),
     changeUserRole: vi.fn(),
+    archive: vi.fn(),
+    restore: vi.fn(),
   },
 }));
 
@@ -205,5 +207,69 @@ describe('AdminOrgsPage member management', () => {
     });
     expect(await screen.findByText('admin.organizations.members.empty')).toBeInTheDocument();
     expect(screen.queryByText(/Ana\s+Pérez/)).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminOrgsPage archive lifecycle', () => {
+  const removeMutate = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCatalogGets();
+    mockUseAdminOrgs.mockReturnValue({
+      items: [orgRow],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminOrgs>);
+  });
+
+  it('shows archive and hides permanent delete for an active organization', async () => {
+    render(<AdminOrgsPage />);
+
+    expect(
+      (await screen.findAllByRole('button', { name: 'admin.organizations.archive' }))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('button', { name: 'admin.organizations.permanentDelete' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('requires typing cuadra before permanently deleting an archived organization', async () => {
+    const user = userEvent.setup();
+    mockUseAdminOrgs.mockReturnValue({
+      items: [{ ...orgRow, isActive: false, archivedAt: '2026-01-01T00:00:00.000Z' }],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminOrgs>);
+
+    render(<AdminOrgsPage />);
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledWith('/admin/plans');
+      expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
+      expect(mockApiGet).toHaveBeenCalledWith('/admin/users');
+    });
+    const deleteButtons = await screen.findAllByRole('button', {
+      name: 'admin.organizations.permanentDelete',
+    });
+    const desktopDelete =
+      deleteButtons.find((button) => button.closest('tr') && button.isConnected) ??
+      deleteButtons.find((button) => button.isConnected) ??
+      deleteButtons[0];
+    fireEvent.click(desktopDelete);
+    const dialog = await screen.findByRole('dialog');
+    const confirmButton = within(dialog).getByRole('button', {
+      name: 'admin.organizations.permanentDelete',
+    });
+    expect(confirmButton).toBeDisabled();
+
+    await user.type(within(dialog).getByPlaceholderText('cuadra'), 'cuadra');
+    expect(confirmButton).toBeEnabled();
+    await user.click(confirmButton);
+    expect(removeMutate).toHaveBeenCalledWith(ORG_ID, expect.any(Object));
   });
 });

@@ -59,6 +59,7 @@ export class AdminUsersController {
       query.limit,
       query.isActive,
       query.organizationId,
+      query.status,
     );
   }
 
@@ -66,6 +67,62 @@ export class AdminUsersController {
   @MinLevel(ROLE_LEVEL.admin)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.adminService.findOneUser(id);
+  }
+
+  @Post(':id/archive')
+  @MinLevel(ROLE_LEVEL.admin)
+  async archive(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') actorId: string,
+    @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
+    const result = await this.adminService.archiveUser(id, actorId, actorRole);
+    await this.approvalsService.log({
+      action: 'ARCHIVE_USER',
+      entity: 'User',
+      entityId: id,
+      description: `Archived user "${result.data.userName}" (${result.data.email})`,
+      performedById: actorId,
+      metadata: {
+        userName: result.data.userName,
+        email: result.data.email,
+      },
+    });
+    return result;
+  }
+
+  @Post(':id/restore')
+  @MinLevel(ROLE_LEVEL.admin)
+  async restore(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') actorId: string,
+    @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
+    const result = await this.adminService.restoreUser(id, actorId, actorRole);
+    await this.approvalsService.log({
+      action: 'RESTORE_USER',
+      entity: 'User',
+      entityId: id,
+      description: `Restored user "${result.data.userName}" (${result.data.email})`,
+      performedById: actorId,
+      metadata: {
+        userName: result.data.userName,
+        email: result.data.email,
+      },
+    });
+    return result;
   }
 
   @Post(':id/reset-password')

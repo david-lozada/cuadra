@@ -29,6 +29,6 @@ import { PasswordResetService } from '../auth/password-reset.service';
     PasswordResetService,
     AuthFactory,
   ],
-  exports: [AdminService],
+  exports: [AdminService, AdminApprovalsService],
 })
 export class AdminModule {}

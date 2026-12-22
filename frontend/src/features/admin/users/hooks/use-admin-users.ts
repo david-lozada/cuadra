@@ -13,14 +13,15 @@ function buildOptimistic(data: CreateAdminUserRequest, tempId: string): AdminUse
     email: data.email,
     idRole: data.idRole,
     isActive: data.isActive ?? true,
+    archivedAt: null,
     mustChangePassword: false,
   };
 }
 
-export function useAdminUsers(isActive?: string, organizationId?: string) {
+export function useAdminUsers(status?: string, organizationId?: string) {
   return useOptimisticCrud<AdminUser, CreateAdminUserRequest, UpdateAdminUserRequest>({
-    queryKey: ['adminUsers', isActive ?? 'true', organizationId ?? 'all'],
-    queryFn: () => adminUsersService.getAll(isActive, organizationId),
+    queryKey: ['adminUsers', status ?? 'active', organizationId ?? 'all'],
+    queryFn: () => adminUsersService.getAll(status ?? 'active', organizationId),
     createFn: (data) => adminUsersService.create(data),
     updateFn: (id, data) => adminUsersService.update(id, data),
     deleteFn: (id) => adminUsersService.permanentDelete(id),

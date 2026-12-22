@@ -1,6 +1,7 @@
 import apiClient from '@/lib/api/api-client';
 import {
   ActiveSupportGrant,
+  AdminSupportAccessRequest,
   ImpersonationStartResponse,
   SupportAccessDuration,
   SupportAccessStatus,
@@ -37,5 +38,34 @@ export const supportAccessService = {
 
   async stop(): Promise<void> {
     await apiClient.post('/admin/impersonation/stop');
+  },
+
+  async listRequests(): Promise<AdminSupportAccessRequest[]> {
+    const response = await apiClient.get('/admin/impersonation/requests');
+    return response.data.data;
+  },
+
+  async createRequest(payload: {
+    targetUserId: string;
+    reason: string;
+    durationMinutes: number;
+    organizationId?: string;
+  }): Promise<AdminSupportAccessRequest> {
+    const response = await apiClient.post('/admin/impersonation/requests', payload);
+    return response.data.data;
+  },
+
+  async cancelRequest(id: string): Promise<AdminSupportAccessRequest> {
+    const response = await apiClient.post(`/admin/impersonation/requests/${id}/cancel`);
+    return response.data.data;
+  },
+
+  async approveRequest(id: string): Promise<SupportAccessStatus> {
+    const response = await apiClient.post(`/support-access/requests/${id}/approve`);
+    return response.data.data;
+  },
+
+  async rejectRequest(id: string): Promise<void> {
+    await apiClient.post(`/support-access/requests/${id}/reject`);
   },
 };

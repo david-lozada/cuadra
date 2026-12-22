@@ -20,6 +20,7 @@ import { AppSidebar } from '@/components/app-shell/app-sidebar';
 import { CommandPalette } from '@/components/app-shell/command-palette';
 import { useNavBadges } from '@/components/app-shell/use-nav-badges';
 import { ImpersonationBanner } from '@/features/support-access/components/impersonation-banner';
+import { SupportAccessRequestBanner } from '@/features/support-access/components/support-access-request-banner';
 import {
   LayoutDashboard,
   Users,
@@ -205,6 +206,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     <TooltipProvider>
       <div className="soft-tech flex h-screen flex-col overflow-hidden bg-background text-foreground print:block print:h-auto print:overflow-visible">
         <ImpersonationBanner />
+        {shell === 'tenant' && <SupportAccessRequestBanner />}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row print:block print:h-auto print:overflow-visible">
         <div className="print:hidden">
           <Sidebar open={sidebarOpen} setOpen={setSidebarOpen}>

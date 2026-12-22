@@ -7,6 +7,7 @@ import {
   Body,
   ParseUUIDPipe,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 import { SubscriptionPaymentService } from './subscription-payment.service';
 import {
@@ -25,13 +26,19 @@ export class SubscriptionPaymentController {
   constructor(private readonly service: SubscriptionPaymentService) {}
 
   @Get('config')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   getConfig() {
     return this.service.getSystemConfig();
   }
 
+  @Get('plans')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  getPlans() {
+    return this.service.getActivePlans();
+  }
+
   @Get()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   findAll(@Query('status') status?: string) {
     return this.service.findAll(status);
   }
@@ -43,8 +50,19 @@ export class SubscriptionPaymentController {
     return this.service.findAllAdmin(status);
   }
 
+  /** Platform admin: view a submitted proof without tenant impersonation. */
+  @Get('admin/:id/proof')
+  @MinLevel(ROLE_LEVEL.admin)
+  async serveAdminProof(@Param('id', ParseUUIDPipe) id: string) {
+    const opened = await this.service.openAdminProof(id);
+    return new StreamableFile(opened.stream, {
+      type: opened.contentType,
+      disposition: `inline; filename="${opened.filename}"`,
+    });
+  }
+
   @Post()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   create(
     @Body() dto: CreateSubscriptionPaymentDto,
     @CurrentUser('id') userId: string,

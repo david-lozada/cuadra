@@ -118,11 +118,13 @@ describe('navigationGroups', () => {
     const pos = navigationConfig.find((item) => item.key === 'pos');
     const products = navigationConfig.find((item) => item.key === 'products');
     const users = navigationConfig.find((item) => item.key === 'users');
+    const billing = navigationConfig.find((item) => item.key === 'billing');
     const adminOrgs = navigationConfig.find((item) => item.key === 'adminOrganizations');
 
     expect(pos?.minLevel).toBe(40);
     expect(products?.requiredFeature).toBe('products');
     expect(users?.minLevel).toBe(60);
+    expect(billing?.minLevel).toBe(80);
     expect(adminOrgs?.minLevel).toBe(90);
   });
 

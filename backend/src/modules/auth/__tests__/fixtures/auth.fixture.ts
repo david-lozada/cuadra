@@ -122,6 +122,8 @@ export function createTestUserOrganization(
       id: orgId,
       name: 'Test Org',
       slug: 'test-org',
+      isActive: true,
+      archivedAt: null,
       plan: null,
       subscriptionStatus: 'active',
       subscriptionExpiresAt: null,

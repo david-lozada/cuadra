@@ -72,13 +72,14 @@ export class AuthGuard implements CanActivate {
         where: { id: payload.sub },
         select: {
           isActive: true,
+          archivedAt: true,
           email: true,
           role: { select: { slug: true } },
           kind: true,
         },
       });
 
-      if (!user || !user.isActive) {
+      if (!user || !user.isActive || user.archivedAt) {
         throw new UnauthorizedException();
       }
 
