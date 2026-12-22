@@ -234,16 +234,46 @@
   },
   "users": {
     "title": "Usuarios",
-    "new": "Nuevo Usuario",
-    "edit": "Editar Usuario",
+    "subtitle": "Personas con acceso a {{org}} · roles y estado de la cuenta",
+    "new": "Nuevo usuario",
+    "newHint": "Crea una cuenta y asígnale un rol en esta organización",
+    "edit": "Editar usuario",
     "delete": "Quitar de la organización",
+    "removeAction": "Quitar…",
+    "removeHint": "El usuario no se borra; se puede volver a asignar después.",
     "created": "Usuario creado exitosamente",
     "updated": "Usuario actualizado exitosamente",
     "deleted": "Usuario quitado de la organización",
     "deleteConfirm": "¿Quitar a {{name}} de esta organización? El usuario no se borra; se puede volver a asignar.",
     "empty": "No hay usuarios registrados",
+    "emptyHint": "Crea el primer usuario o ajusta los filtros.",
+    "tableLabel": "Tabla de usuarios",
+    "searchPlaceholder": "Buscar por nombre, usuario o correo…",
+    "roleAll": "Rol: Todos",
+    "showing": "Mostrando {{shown}} de {{total}} usuarios",
+    "memberOne": "usuario",
+    "memberMany": "usuarios",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "orgFallback": "esta organización",
+    "resetPassword": "Restablecer",
+    "passwordKeep": "dejar vacío para mantener la actual",
+    "activeTitle": "Usuario activo",
+    "activeHint": "Si se desactiva, no podrá iniciar sesión en esta organización",
+    "saveChanges": "Guardar cambios",
+    "modalHint": "Esc para cerrar · ⌘↵ para guardar",
+    "filter": {
+      "all": "Todos",
+      "active": "Activos",
+      "inactive": "Inactivos"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
     "field": {
       "id": "#",
+      "user": "Usuario",
       "firstName": "Nombre",
       "lastName": "Apellido",
       "userName": "Usuario",
@@ -252,12 +282,16 @@
       "passwordEdit": "Contraseña (dejar vacío para mantener)",
       "role": "Rol",
       "isActive": "Activo",
+      "status": "Estado",
+      "lastAccess": "Último acceso",
       "available": "Disponible"
     },
     "error": {
       "save": "Error al guardar usuario",
       "load": "Error al cargar usuarios",
-      "delete": "Error al eliminar usuario"
+      "delete": "Error al quitar usuario de la organización",
+      "required": "Completa nombre, apellido, usuario, correo y rol",
+      "passwordRequired": "La contraseña es obligatoria al crear un usuario"
     }
   },
   "customers": {
@@ -1074,12 +1108,26 @@
   },
   "roles": {
     "title": "Roles",
+    "subtitle": "Roles de la organización, nivel de acceso y alcance",
     "empty": "No hay roles registrados",
+    "emptyHint": "Los roles de la organización aparecerán aquí.",
+    "tableLabel": "Tabla de roles",
+    "showing": "{{count}} roles",
+    "level": "Nivel {{level}}",
+    "scope": {
+      "master": "Acceso total, incluye eliminar registros",
+      "admin": "Configura catálogo, usuarios y finanzas",
+      "executive": "Ventas, clientes y cuentas por cobrar",
+      "manager": "Gestiona inventario, compras y reportes",
+      "employee": "Punto de venta y consultas"
+    },
     "field": {
       "id": "#",
       "name": "Nombre",
       "slug": "Slug",
-      "description": "Descripción"
+      "description": "Descripción",
+      "level": "Nivel",
+      "members": "Miembros"
     }
   },
   "admin": {

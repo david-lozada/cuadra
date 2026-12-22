@@ -6,10 +6,12 @@ export interface User {
   email: string;
   idRole: string;
   isActive: boolean;
+  lastLogin?: string | null;
   role?: {
     id: string;
     name: string;
     slug: string;
+    level?: number;
   };
   createdAt: string;
   updatedAt: string;
