@@ -2414,7 +2414,6 @@
       "pricing": "Pricing",
       "faq": "FAQ",
       "login": "Log in",
-      "start": "Start 14-day trial",
       "menu": "Open menu",
       "closeMenu": "Close menu"
     },
@@ -2426,7 +2425,7 @@
       "headline": "Your register, inventory, and accounts, in order.",
       "subtitle": "Sell offline. Charge in VES and USD. The POS that keeps running when the internet drops.",
       "lead": "Sell in dollars and bolívares with the day's BCV rate, control your stock, and close the register without surprises.",
-      "ctaPrimary": "Start 14-day trial",
+      "ctaPrimary": "Log in",
       "ctaSecondary": "See how it works",
       "syncOnline": "Sync · Online"
     },
@@ -2590,7 +2589,7 @@
       "perMonth": "/ month",
       "perYear": "/ year",
       "popular": "Recommended",
-      "cta": "Start 14-day trial",
+      "cta": "Log in",
       "contactSales": "Contact sales",
       "from": "From",
       "trialNote": "14-day free trial on every plan.",
@@ -2683,8 +2682,17 @@
     "finalCta": {
       "eyebrow": "Start today",
       "title": "Make your business balance every day.",
-      "subtitle": "Start a 14-day free trial and keep register, inventory, and accounts in one place.",
-      "cta": "Start 14-day trial"
+      "subtitle": "Sign in with your organization access and keep register, inventory, and accounts in one place.",
+      "cta": "Log in"
+    },
+    "access": {
+      "trigger": "How do I get access?",
+      "title": "How do I get access?",
+      "description": "Cuadra access is activated with your organization; there is no public sign-up.",
+      "adminOnly": "Registration in Cuadra is only by administrator authorization. There is no open self-registration.",
+      "superAdmin": "A SuperAdmin creates and sets up your organization, and sends or authorizes your initial access credentials or invite link.",
+      "signIn": "Once your organization is active, sign in directly with Log in.",
+      "loginCta": "Go to Log in"
     },
     "footer": {
       "rights": "All rights reserved."

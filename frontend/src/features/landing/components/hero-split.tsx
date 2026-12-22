@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { LivePosPreview } from './live-pos-preview';
+import { AccessInfoTrigger } from './access-info-dialog';
+import { LandingEntrarLink } from './landing-entrar-link';
 import { landingEnter } from '../lib/landing-motion';
 
 export function HeroSplit() {
@@ -37,19 +38,17 @@ export function HeroSplit() {
           {t('landing.hero.lead')}
         </motion.p>
         <motion.div className="mt-8 flex flex-wrap items-center gap-3" {...landingEnter(reduceMotion, 0.36)}>
-          <Link
-            href="/login"
-            className="landing-btn-primary inline-flex items-center gap-2 rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#2dd4bf]"
-          >
+          <LandingEntrarLink className="landing-btn-primary inline-flex items-center gap-2 rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#06201B] hover:bg-[#2dd4bf]">
             <span className="text-[#06201B]">{t('landing.hero.ctaPrimary')}</span>
             <ArrowRight className="size-4 text-[#06201B]" aria-hidden />
-          </Link>
+          </LandingEntrarLink>
           <a
             href="#como-funciona"
             className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#181B20] px-5 py-3 text-sm font-semibold text-[#F5F7FA] transition-colors hover:border-[#14B8A6]/40"
           >
             {t('landing.hero.ctaSecondary')}
           </a>
+          <AccessInfoTrigger />
         </motion.div>
       </div>
 

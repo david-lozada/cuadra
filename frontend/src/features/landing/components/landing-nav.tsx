@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { CuadraLogo } from '@/components/brand/cuadra-logo';
+import { LandingEntrarLink } from './landing-entrar-link';
 
 const NAV_LINKS = [
   { href: '#producto', labelKey: 'landing.nav.product' },
@@ -48,18 +48,9 @@ export function LandingNav() {
           ))}
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/login"
-            className="rounded-xl px-3 py-2 text-sm font-semibold text-[#F5F7FA] transition-colors hover:bg-[#181B20]"
-          >
-            {t('landing.nav.login')}
-          </Link>
-          <Link
-            href="/login"
-            className="landing-btn-primary rounded-xl bg-[#14B8A6] px-4 py-2 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#2dd4bf]"
-          >
-            <span className="text-[#06201B]">{t('landing.nav.start')}</span>
-          </Link>
+          <LandingEntrarLink className="landing-btn-primary rounded-xl bg-[#14B8A6] px-4 py-2 text-sm font-semibold text-[#06201B] hover:bg-[#2dd4bf]">
+            <span className="text-[#06201B]">{t('landing.nav.login')}</span>
+          </LandingEntrarLink>
         </div>
         <button
           type="button"
@@ -80,16 +71,12 @@ export function LandingNav() {
                 {t(link.labelKey)}
               </a>
             ))}
-            <Link href="/login" className="rounded-lg px-1 py-3" onClick={() => setOpen(false)}>
-              {t('landing.nav.login')}
-            </Link>
-            <Link
-              href="/login"
+            <LandingEntrarLink
               className="landing-btn-primary mt-1 rounded-xl bg-[#14B8A6] px-4 py-3 text-center font-semibold text-[#06201B]"
               onClick={() => setOpen(false)}
             >
-              <span className="text-[#06201B]">{t('landing.nav.start')}</span>
-            </Link>
+              <span className="text-[#06201B]">{t('landing.nav.login')}</span>
+            </LandingEntrarLink>
           </div>
         </div>
       )}

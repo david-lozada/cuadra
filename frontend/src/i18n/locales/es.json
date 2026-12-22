@@ -2414,7 +2414,6 @@
       "pricing": "Precios",
       "faq": "FAQ",
       "login": "Entrar",
-      "start": "Probar 14 días gratis",
       "menu": "Abrir menú",
       "closeMenu": "Cerrar menú"
     },
@@ -2426,7 +2425,7 @@
       "headline": "Tu caja, tu inventario y tus cuentas, en orden.",
       "subtitle": "Vende offline. Cobra en VES y USD. El POS que no se detiene cuando cae internet.",
       "lead": "Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.",
-      "ctaPrimary": "Probar 14 días gratis",
+      "ctaPrimary": "Entrar",
       "ctaSecondary": "Ver cómo funciona",
       "syncOnline": "Sync · Online"
     },
@@ -2590,7 +2589,7 @@
       "perMonth": "/ mes",
       "perYear": "/ año",
       "popular": "Recomendado",
-      "cta": "Probar 14 días gratis",
+      "cta": "Entrar",
       "contactSales": "Hablar con ventas",
       "from": "Desde",
       "trialNote": "14 días de prueba gratis en todos los planes.",
@@ -2683,8 +2682,17 @@
     "finalCta": {
       "eyebrow": "Empieza hoy",
       "title": "Haz que tu negocio cuadre todos los días.",
-      "subtitle": "Prueba 14 días gratis y lleva caja, inventario y cuentas en el mismo lugar.",
-      "cta": "Probar 14 días gratis"
+      "subtitle": "Entra con el acceso de tu organización y lleva caja, inventario y cuentas en el mismo lugar.",
+      "cta": "Entrar"
+    },
+    "access": {
+      "trigger": "¿Cómo obtengo acceso?",
+      "title": "¿Cómo obtengo acceso?",
+      "description": "El acceso a Cuadra se activa con tu organización; no hay registro público.",
+      "adminOnly": "El registro en Cuadra es solo por autorización de un administrador. No hay auto-registro abierto.",
+      "superAdmin": "Un SuperAdmin crea y configura tu organización, y te envía o autoriza las credenciales iniciales o el enlace de invitación.",
+      "signIn": "Cuando tu organización esté activa, entra directamente con Entrar.",
+      "loginCta": "Ir a Entrar"
     },
     "footer": {
       "rights": "Todos los derechos reservados."

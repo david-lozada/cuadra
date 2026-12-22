@@ -755,6 +755,78 @@ textarea {
   color: #06201b;
 }
 
+@property --landing-entrar-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.landing-access-dialog {
+  min-height: 0;
+  height: auto;
+  background-color: #181b20;
+  color: #f5f7fa;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+a.landing-btn-entrar {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  transform: translateZ(0);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+a.landing-btn-entrar::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--landing-entrar-angle),
+    transparent 0deg,
+    transparent 236deg,
+    #14b8a6 292deg,
+    #5eead4 328deg,
+    #ccfbf1 344deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+
+a.landing-btn-entrar:hover {
+  transform: scale(1.02);
+}
+
+a.landing-btn-entrar:hover::before {
+  opacity: 1;
+  animation: landing-entrar-sweep 720ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+a.landing-btn-entrar:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+@keyframes landing-entrar-sweep {
+  from {
+    --landing-entrar-angle: 0deg;
+  }
+  to {
+    --landing-entrar-angle: 360deg;
+  }
+}
+
 .landing section[id] {
   scroll-margin-top: 5.5rem;
 }
@@ -767,5 +839,23 @@ html:has(.landing) {
 @media (prefers-reduced-motion: reduce) {
   html:has(.landing) {
     scroll-behavior: auto;
+  }
+
+  a.landing-btn-entrar,
+  a.landing-btn-entrar:hover,
+  a.landing-btn-entrar:active {
+    transform: none;
+    transition: none;
+  }
+
+  a.landing-btn-entrar::before,
+  a.landing-btn-entrar:hover::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  a.landing-btn-entrar:hover,
+  a.landing-btn-entrar:focus-visible {
+    box-shadow: 0 0 0 1px #14b8a6;
   }
 }

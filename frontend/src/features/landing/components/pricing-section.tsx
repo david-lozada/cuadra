@@ -7,6 +7,8 @@ import { Check } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { LandingCard } from './landing-card';
 import { LandingSectionHeader } from './landing-section-header';
+import { AccessInfoTrigger } from './access-info-dialog';
+import { LandingEntrarLink } from './landing-entrar-link';
 import { cn } from '@/lib/utils';
 import { LANDING_STAGGER, landingReveal } from '../lib/landing-motion';
 import {
@@ -115,25 +117,36 @@ export function PricingSection() {
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href="/login"
-                  className={cn(
-                    'mt-6 inline-flex justify-center rounded-2xl px-4 py-3 text-sm font-semibold',
-                    plan.highlighted
-                      ? 'landing-btn-primary bg-[#14B8A6] text-[#06201B] hover:bg-[#2dd4bf]'
-                      : 'border border-white/[0.08] bg-[#1D2128] text-[#F5F7FA] hover:border-[#14B8A6]/40',
-                  )}
-                >
-                  <span className={plan.highlighted ? 'text-[#06201B]' : undefined}>
-                    {plan.contactSales ? t('landing.pricing.contactSales') : t('landing.pricing.cta')}
-                  </span>
-                </Link>
+                {plan.contactSales ? (
+                  <Link
+                    href="/login"
+                    className="mt-6 inline-flex justify-center rounded-2xl border border-white/[0.08] bg-[#1D2128] px-4 py-3 text-sm font-semibold text-[#F5F7FA] hover:border-[#14B8A6]/40"
+                  >
+                    {t('landing.pricing.contactSales')}
+                  </Link>
+                ) : (
+                  <LandingEntrarLink
+                    className={cn(
+                      'mt-6 inline-flex justify-center rounded-2xl px-4 py-3 text-sm font-semibold',
+                      plan.highlighted
+                        ? 'landing-btn-primary bg-[#14B8A6] text-[#06201B] hover:bg-[#2dd4bf]'
+                        : 'border border-white/[0.08] bg-[#1D2128] text-[#F5F7FA] hover:border-[#14B8A6]/40',
+                    )}
+                  >
+                    <span className={plan.highlighted ? 'text-[#06201B]' : undefined}>
+                      {t('landing.pricing.cta')}
+                    </span>
+                  </LandingEntrarLink>
+                )}
               </LandingCard>
             </motion.div>
           );
         })}
       </div>
       <p className="mt-6 text-center text-sm text-[#9CA3AF]">{t('landing.pricing.enterpriseNote')}</p>
+      <div className="mt-6 flex justify-center">
+        <AccessInfoTrigger />
+      </div>
     </section>
   );
 }
