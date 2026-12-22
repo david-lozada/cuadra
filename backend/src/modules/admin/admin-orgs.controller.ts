@@ -71,9 +71,10 @@ export class AdminOrgsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateOrgDto,
     @CurrentUser('id') userId: string,
+    @CurrentUser('role') actorRole: string,
   ) {
     const before = await this.adminService.findOneOrg(id);
-    const result = await this.adminService.updateOrg(id, dto);
+    const result = await this.adminService.updateOrg(id, dto, actorRole);
     await this.approvalsService.log({
       action: 'UPDATE_ORG',
       entity: 'Organization',

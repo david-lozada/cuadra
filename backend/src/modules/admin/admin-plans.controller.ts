@@ -34,13 +34,13 @@ export class AdminPlansController {
   }
 
   @Get(':id')
-  @MinLevel(ROLE_LEVEL.master)
+  @MinLevel(ROLE_LEVEL.admin)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.adminService.findOnePlan(id);
   }
 
   @Post()
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.master)
   async create(@Body() dto: CreatePlanDto, @CurrentUser('id') userId: string) {
     const result = await this.adminService.createPlan(dto);
     await this.approvalsService.log({
@@ -59,7 +59,7 @@ export class AdminPlansController {
   }
 
   @Patch(':id')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.master)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdatePlanDto,

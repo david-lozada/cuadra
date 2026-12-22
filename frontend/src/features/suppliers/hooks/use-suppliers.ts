@@ -26,7 +26,7 @@ function buildOptimistic(data: CreateSupplierRequest, tempId: string): Supplier 
 export function useSuppliers() {
   return useOptimisticCrud<Supplier, CreateSupplierRequest, UpdateSupplierRequest>({
     queryKey: ['suppliers'],
-    queryFn: () => supplierService.getAll(),
+    queryFn: () => supplierService.getAll(true),
     createFn: (data) => supplierService.create(data),
     updateFn: (id, data) => supplierService.update(id, data),
     deleteFn: (id) => supplierService.delete(id),

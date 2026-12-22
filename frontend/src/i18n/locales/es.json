@@ -234,16 +234,46 @@
   },
   "users": {
     "title": "Usuarios",
-    "new": "Nuevo Usuario",
-    "edit": "Editar Usuario",
+    "subtitle": "Personas con acceso a {{org}} · roles y estado de la cuenta",
+    "new": "Nuevo usuario",
+    "newHint": "Crea una cuenta y asígnale un rol en esta organización",
+    "edit": "Editar usuario",
     "delete": "Quitar de la organización",
+    "removeAction": "Quitar…",
+    "removeHint": "El usuario no se borra; se puede volver a asignar después.",
     "created": "Usuario creado exitosamente",
     "updated": "Usuario actualizado exitosamente",
     "deleted": "Usuario quitado de la organización",
     "deleteConfirm": "¿Quitar a {{name}} de esta organización? El usuario no se borra; se puede volver a asignar.",
     "empty": "No hay usuarios registrados",
+    "emptyHint": "Crea el primer usuario o ajusta los filtros.",
+    "tableLabel": "Tabla de usuarios",
+    "searchPlaceholder": "Buscar por nombre, usuario o correo…",
+    "roleAll": "Rol: Todos",
+    "showing": "Mostrando {{shown}} de {{total}} usuarios",
+    "memberOne": "usuario",
+    "memberMany": "usuarios",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "orgFallback": "esta organización",
+    "resetPassword": "Restablecer",
+    "passwordKeep": "dejar vacío para mantener la actual",
+    "activeTitle": "Usuario activo",
+    "activeHint": "Si se desactiva, no podrá iniciar sesión en esta organización",
+    "saveChanges": "Guardar cambios",
+    "modalHint": "Esc para cerrar · ⌘↵ para guardar",
+    "filter": {
+      "all": "Todos",
+      "active": "Activos",
+      "inactive": "Inactivos"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
     "field": {
       "id": "#",
+      "user": "Usuario",
       "firstName": "Nombre",
       "lastName": "Apellido",
       "userName": "Usuario",
@@ -252,12 +282,16 @@
       "passwordEdit": "Contraseña (dejar vacío para mantener)",
       "role": "Rol",
       "isActive": "Activo",
+      "status": "Estado",
+      "lastAccess": "Último acceso",
       "available": "Disponible"
     },
     "error": {
       "save": "Error al guardar usuario",
       "load": "Error al cargar usuarios",
-      "delete": "Error al eliminar usuario"
+      "delete": "Error al quitar usuario de la organización",
+      "required": "Completa nombre, apellido, usuario, correo y rol",
+      "passwordRequired": "La contraseña es obligatoria al crear un usuario"
     }
   },
   "customers": {
@@ -286,7 +320,45 @@
     "error": {
       "save": "Error al guardar cliente",
       "load": "Error al cargar clientes",
-      "delete": "Error al eliminar cliente"
+      "delete": "Error al eliminar cliente",
+      "upload": "Error al subir el comprobante"
+    },
+    "subtitle": "Directorio de clientes · personas y empresas con datos fiscales",
+    "searchPlaceholder": "Buscar cliente, cédula o RIF…",
+    "agentPercent": "Agente {{percent}}%",
+    "kpi": {
+      "split": "{{people}} personas · {{companies}} empresas",
+      "receivable": "Saldo por cobrar",
+      "withholding": "Agentes de retención",
+      "withholdingHint": "retienen IVA"
+    },
+    "filter": {
+      "people": "Personas",
+      "companies": "Empresas",
+      "balance": "Con saldo",
+      "withholding": "Retención"
+    },
+    "table": {
+      "customer": "Cliente",
+      "idCardNumber": "Cédula / RIF",
+      "withholding": "Retención",
+      "status": "Estado"
+    },
+    "drawer": {
+      "file": "Ficha del cliente",
+      "newSale": "Nueva venta",
+      "statement": "Estado de cuenta",
+      "receivable": "Cuenta por cobrar",
+      "purchases90": "Compras (90 días)",
+      "sales": "ventas",
+      "openAccounts": "Cuentas pendientes",
+      "noBalance": "Sin cuentas pendientes",
+      "section": "Datos del cliente",
+      "fiscal": "Datos fiscales",
+      "withholdingHint": "Retiene IVA al pagar · requiere comprobante",
+      "available": "Cliente activo",
+      "availableHint": "Los clientes inactivos no aparecen al buscar en el POS",
+      "noActivity": "Sin ventas en los últimos 90 días"
     }
   },
   "accountsReceivable": {
@@ -482,6 +554,24 @@
       "save": "Error al guardar proveedor",
       "load": "Error al cargar proveedores",
       "delete": "Error al eliminar proveedor"
+    },
+    "subtitle": "Directorio de proveedores · datos fiscales y contacto",
+    "searchPlaceholder": "Buscar proveedor, RIF o contacto…",
+    "kpi": {
+      "payable": "Saldo por pagar",
+      "withholding": "Agentes de retención"
+    },
+    "filter": {
+      "balance": "Con saldo"
+    },
+    "drawer": {
+      "file": "Ficha del proveedor",
+      "statement": "Estado de cuenta",
+      "payable": "Cuenta por pagar",
+      "section": "Datos del proveedor",
+      "withholdingHint": "El proveedor es agente de retención",
+      "available": "Proveedor activo",
+      "availableHint": "Los proveedores inactivos no aparecen en compras"
     }
   },
   "companies": {
@@ -510,6 +600,21 @@
       "save": "Error al guardar empresa",
       "load": "Error al cargar empresas",
       "delete": "Error al eliminar empresa"
+    },
+    "subtitle": "Directorio de empresas · RIF, contacto y sitio web",
+    "searchPlaceholder": "Buscar empresa, RIF o correo…",
+    "kpi": {
+      "hint": "registradas en la organización",
+      "withholding": "Agentes de retención",
+      "website": "Con sitio web"
+    },
+    "filter": {
+      "website": "Con sitio web"
+    },
+    "drawer": {
+      "file": "Ficha de la empresa",
+      "section": "Datos de la empresa",
+      "withholdingHint": "Retiene IVA al pagar"
     }
   },
   "cashRegisters": {
@@ -1142,12 +1247,26 @@
   },
   "roles": {
     "title": "Roles",
+    "subtitle": "Roles de la organización, nivel de acceso y alcance",
     "empty": "No hay roles registrados",
+    "emptyHint": "Los roles de la organización aparecerán aquí.",
+    "tableLabel": "Tabla de roles",
+    "showing": "{{count}} roles",
+    "level": "Nivel {{level}}",
+    "scope": {
+      "master": "Acceso total, incluye eliminar registros",
+      "admin": "Configura catálogo, usuarios y finanzas",
+      "executive": "Ventas, clientes y cuentas por cobrar",
+      "manager": "Gestiona inventario, compras y reportes",
+      "employee": "Punto de venta y consultas"
+    },
     "field": {
       "id": "#",
       "name": "Nombre",
       "slug": "Slug",
-      "description": "Descripción"
+      "description": "Descripción",
+      "level": "Nivel",
+      "members": "Miembros"
     }
   },
   "admin": {
@@ -1668,7 +1787,6 @@
       "issueDate": "Emisión",
       "dueDate": "Vencimiento",
       "credit": "Abonado",
-      "balance": "Saldo",
       "aging": "Antigüedad",
       "agingOpen": "Abierto",
       "agingCurrent": "Al día",
@@ -1848,6 +1966,32 @@
       "stock": "¿Qué productos están bajos de stock?",
       "purchases": "¿Qué órdenes de compra están pendientes?",
       "iva": "Genera el reporte de IVA de este mes"
+    }
+  },
+  "directory": {
+    "export": "Exportar",
+    "whatsapp": "WhatsApp",
+    "unsaved": "Sin guardar",
+    "editing": "Editando",
+    "saveChanges": "Guardar cambios",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activePlural": "Activos",
+    "inactiveCount": "{{count}} inactivos",
+    "unavailable": "No disponible",
+    "yes": "Sí",
+    "showing": "Mostrando {{start}}–{{end}} de {{total}} {{noun}}",
+    "filter": {
+      "all": "Todos"
+    },
+    "sort": {
+      "name": "Ordenar: Nombre",
+      "id": "Ordenar: Cédula / RIF",
+      "balance": "Ordenar: Saldo"
+    },
+    "tab": {
+      "data": "Datos",
+      "activity": "Actividad"
     }
   }
 }

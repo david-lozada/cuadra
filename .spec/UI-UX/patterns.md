@@ -53,6 +53,7 @@ Antes de mergear un cambio de pantalla:
 | **Optimistic CRUD** | Catálogos estándar | `useOptimisticCrud` | Refetch manual sin feedback |
 | **Inventario: tabla + drawer** | `/stocks` | KPI strip + chips de estado + tabla de productos + drawer derecho de edición rápida. Kardex en pestaña Historial. Create/ajuste siguen en `SlideForm` | Tabla de filas de stock como vista principal; drawer que tape el contexto de la tabla |
 | **Productos: catálogo + drawer** | `/products` | KPI strip (total, activos, margen, stock bajo) + búsqueda/filtros + tabla (costo, PVP $ / Bs., margen, existencia vs mínimo) + barra de acciones masivas + drawer 420px de alta/edición | DataTable genérico; SlideForm para el alta/edición del catálogo |
+| **Directorio: tabla + ficha** | `/customers`, `/suppliers`, `/companies` | KPI strip + chips + tabla densa + drawer derecho de ficha con edición en línea, WhatsApp y retención. Create sigue en `SlideForm`. Saldos CxC/CxP solo si el API responde | DataTable genérico; saldos inventados; drawer que reemplace el alta |
 
 ### Forms
 
@@ -131,6 +132,17 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 [ Alert error? ]
 [ DataTable | Skeleton | EmptyState ]
 [ SlideForm panel ]
+[ ConfirmDialog ]
+```
+
+### A2 — Directorio Clientes / Proveedores / Empresas
+```
+[ Subtítulo + Exportar + Nuevo ]
+[ KPI strip ]
+[ Búsqueda + chips + orden ]
+[ Tabla densa | cards en móvil ]
+[ Drawer ficha: WhatsApp · edición en línea · Sin guardar · retención ]
+[ SlideForm de alta ]
 [ ConfirmDialog ]
 ```
 

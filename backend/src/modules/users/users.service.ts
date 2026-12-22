@@ -285,7 +285,13 @@ export class UsersService {
       });
     }
 
-    await this.userRepository.update(id, dto);
+    // Org-level edits must never overwrite User.idRole (platform/system role).
+    await this.userRepository.update(id, {
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      email: dto.email,
+      isActive: dto.isActive,
+    });
     const updated = await this.findById(id);
     return { data: updated, message: 'USER.UPDATED' };
   }

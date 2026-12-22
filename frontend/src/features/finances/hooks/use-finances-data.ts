@@ -24,11 +24,11 @@ export function useFinancesData(kind: FinanceKind) {
   });
   const customersQuery = useQuery({
     queryKey: ['customers'],
-    queryFn: () => customerService.getAll(),
+    queryFn: () => customerService.getAll(true),
   });
   const suppliersQuery = useQuery({
     queryKey: ['suppliers'],
-    queryFn: () => supplierService.getAll(),
+    queryFn: () => supplierService.getAll(true),
   });
   const rateQuery = useQuery({
     queryKey: ['exchange-rates', 'latest'],

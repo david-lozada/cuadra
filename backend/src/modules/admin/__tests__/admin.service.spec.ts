@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { AdminService } from '../admin.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
@@ -29,7 +29,7 @@ describe('AdminService invites', () => {
       update: jest.fn(),
     },
     role: { findUnique: jest.fn(), findFirst: jest.fn() },
-    organization: { findUnique: jest.fn() },
+    organization: { findUnique: jest.fn(), update: jest.fn() },
     userOrganization: {
       count: jest.fn(),
       create: jest.fn(),
@@ -203,6 +203,8 @@ describe('AdminService invites', () => {
       isActive: false,
       currentOrganizationId: null,
       password: 'old',
+      idRole: employeeId,
+      role: { slug: 'employee' },
     };
 
     function stubAssignableOrgRole() {
@@ -385,6 +387,432 @@ describe('AdminService invites', () => {
         ConflictException,
       );
       expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
+
+    test('admin no puede restaurar un master inactivo', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([
+        {
+          ...existing,
+          idRole: 'role-master',
+          role: { slug: 'master' },
+        },
+      ]);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: employeeId,
+        slug: 'employee',
+        type: 'org',
+      });
+      mockPrisma.role.findFirst.mockResolvedValue({
+        id: employeeId,
+        slug: 'employee',
+        type: 'org',
+      });
+
+      await expect(
+        service.createUser(
+          {
+            firstName: 'Ana',
+            lastName: 'Perez',
+            userName: 'anap',
+            email: 'ana@x.com',
+            password: 'secret12',
+            idRole: employeeId,
+          },
+          'admin',
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+      expect(bcrypt.hash).not.toHaveBeenCalled();
+    });
+
+    test('admin no puede restaurar otro admin inactivo', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([
+        {
+          ...existing,
+          idRole: 'role-admin',
+          role: { slug: 'admin' },
+        },
+      ]);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: employeeId,
+        slug: 'employee',
+        type: 'org',
+      });
+      mockPrisma.role.findFirst.mockResolvedValue({
+        id: employeeId,
+        slug: 'employee',
+        type: 'org',
+      });
+
+      await expect(
+        service.createUser(
+          {
+            firstName: 'Ana',
+            lastName: 'Perez',
+            userName: 'anap',
+            email: 'ana@x.com',
+            password: 'secret12',
+            idRole: employeeId,
+          },
+          'admin',
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('master si puede restaurar un master inactivo', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([
+        {
+          ...existing,
+          idRole: 'role-master',
+          role: { slug: 'master' },
+        },
+      ]);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-master',
+        slug: 'master',
+        type: 'system',
+      });
+      (bcrypt.genSalt as jest.Mock).mockResolvedValue('salt');
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed');
+      mockPrisma.user.update.mockResolvedValue(existing);
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ...existing,
+        isActive: true,
+        password: 'hashed',
+        role: { slug: 'master' },
+      });
+
+      const result = await service.createUser(
+        {
+          firstName: 'Ana',
+          lastName: 'Perez',
+          userName: 'anap',
+          email: 'ana@x.com',
+          password: 'secret12',
+          idRole: 'role-master',
+        },
+        'master',
+      );
+
+      expect(result.message).toBe('ADMIN.USER_CREATED');
+      expect(mockPrisma.user.update).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateUser() hierarchy and lockout', () => {
+    const masterUser = {
+      id: 'master-1',
+      email: 'master@x.com',
+      userName: 'master',
+      password: 'hashed',
+      firstName: 'M',
+      lastName: 'A',
+      idRole: 'role-master',
+      isActive: true,
+      role: { slug: 'master' },
+      organizations: [],
+    };
+    const adminUser = {
+      ...masterUser,
+      id: 'admin-1',
+      idRole: 'role-admin',
+      role: { slug: 'admin' },
+    };
+    const employeeUser = {
+      ...masterUser,
+      id: 'emp-1',
+      idRole: 'role-employee',
+      role: { slug: 'employee' },
+    };
+
+    beforeEach(() => {
+      setRoleLevels({
+        master: 100,
+        admin: 90,
+        executive: 80,
+        manager: 60,
+        employee: 40,
+      });
+    });
+
+    function stubTarget(user: typeof masterUser) {
+      mockPrisma.user.findUnique.mockImplementation(
+        (args: { where: { id: string }; select?: { isActive?: boolean } }) => {
+          if (args.select?.isActive) {
+            return Promise.resolve({ isActive: user.isActive });
+          }
+          return Promise.resolve(user);
+        },
+      );
+    }
+
+    test('admin no puede desactivar un master', async () => {
+      stubTarget(masterUser);
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { isActive: false },
+          'admin',
+          'admin-1',
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('admin no puede reactivar un master', async () => {
+      stubTarget({ ...masterUser, isActive: false });
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { isActive: true },
+          'admin',
+          'admin-1',
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('admin no puede modificar otro admin', async () => {
+      stubTarget(adminUser);
+
+      await expect(
+        service.updateUser(
+          adminUser.id,
+          { isActive: false },
+          'admin',
+          'admin-2',
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('admin si puede desactivar un employee', async () => {
+      stubTarget(employeeUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-employee',
+        slug: 'employee',
+      });
+      mockPrisma.user.update.mockResolvedValue({
+        ...employeeUser,
+        isActive: false,
+      });
+
+      const result = await service.updateUser(
+        employeeUser.id,
+        { isActive: false },
+        'admin',
+        'admin-1',
+      );
+
+      expect(result.message).toBe('ADMIN.USER_UPDATED');
+      expect(mockPrisma.user.update).toHaveBeenCalled();
+    });
+
+    test('bloquea que un master se desactive a si mismo', async () => {
+      stubTarget(masterUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-master',
+        slug: 'master',
+      });
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { isActive: false },
+          'master',
+          masterUser.id,
+        ),
+      ).rejects.toMatchObject({ message: 'ADMIN.SELF_LOCKOUT' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('bloquea que un master se degrade a si mismo', async () => {
+      stubTarget(masterUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-admin',
+        slug: 'admin',
+        type: 'system',
+      });
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { roleId: 'role-admin' },
+          'master',
+          masterUser.id,
+        ),
+      ).rejects.toMatchObject({ message: 'ADMIN.SELF_LOCKOUT' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('bloquea degradar al ultimo master activo', async () => {
+      stubTarget(masterUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-admin',
+        slug: 'admin',
+        type: 'system',
+      });
+      mockPrisma.user.count.mockResolvedValue(1);
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { roleId: 'role-admin' },
+          'master',
+          'other-master',
+        ),
+      ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('bloquea desactivar al ultimo master activo', async () => {
+      stubTarget(masterUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-master',
+        slug: 'master',
+      });
+      mockPrisma.user.count.mockResolvedValue(1);
+
+      await expect(
+        service.updateUser(
+          masterUser.id,
+          { isActive: false },
+          'master',
+          'other-master',
+        ),
+      ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('permite degradar un master si queda otro master activo', async () => {
+      stubTarget(masterUser);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-admin',
+        slug: 'admin',
+        type: 'system',
+      });
+      mockPrisma.user.count.mockResolvedValue(2);
+      mockPrisma.user.update.mockResolvedValue({
+        ...masterUser,
+        idRole: 'role-admin',
+        role: { slug: 'admin' },
+      });
+
+      const result = await service.updateUser(
+        masterUser.id,
+        { roleId: 'role-admin' },
+        'master',
+        'other-master',
+      );
+
+      expect(result.message).toBe('ADMIN.USER_UPDATED');
+      expect(mockPrisma.user.update).toHaveBeenCalled();
+    });
+  });
+
+  describe('deactivateUser()', () => {
+    const masterUser = {
+      id: 'master-1',
+      password: 'hashed',
+      idRole: 'role-master',
+      isActive: true,
+      role: { slug: 'master' },
+      organizations: [],
+    };
+
+    beforeEach(() => {
+      setRoleLevels({
+        master: 100,
+        admin: 90,
+        executive: 80,
+        manager: 60,
+        employee: 40,
+      });
+      mockPrisma.user.findUnique.mockImplementation(
+        (args: { select?: { isActive?: boolean } }) => {
+          if (args.select?.isActive) {
+            return Promise.resolve({ isActive: true });
+          }
+          return Promise.resolve(masterUser);
+        },
+      );
+    });
+
+    test('bloquea que un master se elimine a si mismo', async () => {
+      await expect(
+        service.deactivateUser(masterUser.id, masterUser.id, 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.SELF_LOCKOUT' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    test('bloquea eliminar al ultimo master activo', async () => {
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-master',
+        slug: 'master',
+      });
+      mockPrisma.user.count.mockResolvedValue(1);
+
+      await expect(
+        service.deactivateUser(masterUser.id, 'other-master', 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateOrg() suspension', () => {
+    const org = {
+      id: 'org-1',
+      name: 'Acme',
+      slug: 'acme',
+      planId: null,
+      isActive: true,
+      userMemberships: [],
+    };
+
+    test('admin no puede suspender una organizacion', async () => {
+      mockPrisma.organization.findUnique.mockResolvedValue(org);
+
+      await expect(
+        service.updateOrg(org.id, { isActive: false }, 'admin'),
+      ).rejects.toMatchObject({ message: 'ADMIN.ORG_SUSPEND_MASTER_ONLY' });
+      expect(mockPrisma.organization.update).not.toHaveBeenCalled();
+    });
+
+    test('admin si puede editar detalles que no suspenden', async () => {
+      mockPrisma.organization.findUnique.mockResolvedValue(org);
+      mockPrisma.organization.update.mockResolvedValue({
+        ...org,
+        name: 'Acme 2',
+      });
+
+      const result = await service.updateOrg(
+        org.id,
+        { name: 'Acme 2' },
+        'admin',
+      );
+
+      expect(result.message).toBe('ADMIN.ORG_UPDATED');
+      expect(mockPrisma.organization.update).toHaveBeenCalled();
+    });
+
+    test('master si puede suspender una organizacion', async () => {
+      mockPrisma.organization.findUnique.mockResolvedValue(org);
+      mockPrisma.organization.update.mockResolvedValue({
+        ...org,
+        isActive: false,
+      });
+
+      const result = await service.updateOrg(
+        org.id,
+        { isActive: false },
+        'master',
+      );
+
+      expect(result.message).toBe('ADMIN.ORG_UPDATED');
+      expect(mockPrisma.organization.update).toHaveBeenCalled();
     });
   });
 });

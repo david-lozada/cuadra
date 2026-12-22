@@ -1,10 +1,29 @@
 import apiClient from '@/lib/api/api-client';
+import { fetchAllPages, type PageResult } from '@/features/finances/lib/pagination';
 import { Company, CreateCompanyRequest, UpdateCompanyRequest } from '../models/company.model';
 
+function readPage(
+  payload: { data: Company[]; meta?: { total?: number; page?: number; limit?: number } },
+  page: number,
+  limit: number,
+): PageResult<Company> {
+  const data = payload.data ?? [];
+  return {
+    data,
+    total: payload.meta?.total ?? data.length,
+    page: payload.meta?.page ?? page,
+    limit: payload.meta?.limit ?? limit,
+  };
+}
+
 export const companyService = {
+  async getPage(page = 1, limit = 100): Promise<PageResult<Company>> {
+    const response = await apiClient.get('/companies', { params: { page, limit } });
+    return readPage(response.data, page, limit);
+  },
+
   async getAll(): Promise<Company[]> {
-    const response = await apiClient.get('/companies');
-    return response.data.data;
+    return fetchAllPages((page, limit) => this.getPage(page, limit));
   },
 
   async getById(id: string): Promise<Company> {

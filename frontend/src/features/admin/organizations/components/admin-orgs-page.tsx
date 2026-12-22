@@ -26,11 +26,15 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import apiClient from '@/lib/api/api-client';
 import { extractApiError } from '@/lib/api/extract-api-error';
+import { useAuth } from '@/providers/auth-provider';
+import { isMasterRole } from '@/lib/auth/roles';
 
 export default function AdminOrgsPage() {
   const [filterActive, setFilterActive] = useState('true');
   const { items: orgsData, isLoading: loading, create, update, remove } = useAdminOrgs(filterActive);
   const { t, tp } = useI18n();
+  const { systemRoleSlug } = useAuth();
+  const isMaster = isMasterRole(systemRoleSlug);
   const [formOpen, setFormOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
@@ -120,7 +124,7 @@ export default function AdminOrgsPage() {
       name: formData.name,
       slug: formData.slug || slugify(formData.name),
       planId: formData.planId || undefined,
-      isActive: formData.isActive,
+      ...(isMaster || !selectedOrg ? { isActive: formData.isActive } : {}),
     };
     if (selectedOrg) {
       update.mutate(
@@ -216,10 +220,12 @@ export default function AdminOrgsPage() {
               </SelectContent>
             </Select>
           </div>
+          {isMaster && (
           <div className="flex items-center gap-2">
             <Switch checked={formData.isActive ?? true} onCheckedChange={(c) => setFormData({ ...formData, isActive: c })} />
             <Label>{t('admin.organizations.field.isActive')}</Label>
           </div>
+          )}
           <Button onClick={handleSave} disabled={create.isPending || update.isPending} className="w-full">
             {create.isPending || update.isPending ? t('common.saving') : t('common.save')}
           </Button>
@@ -249,10 +255,14 @@ export default function AdminOrgsPage() {
         rows={orgsData}
         loading={loading}
         onEdit={openEdit}
-        onDelete={(org) => {
-          setDeleteTarget(org);
-          setDeleteOpen(true);
-        }}
+        onDelete={
+          isMaster
+            ? (org) => {
+                setDeleteTarget(org);
+                setDeleteOpen(true);
+              }
+            : undefined
+        }
         emptyMessage={t('admin.organizations.empty')}
       />
 

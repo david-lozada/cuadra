@@ -3,7 +3,7 @@ import { Role } from '../models/role.model';
 
 export const roleService = {
   async getAll(): Promise<Role[]> {
-    const response = await apiClient.get('/roles');
+    const response = await apiClient.get('/roles', { params: { limit: 100 } });
     return response.data.data;
   },
 };
