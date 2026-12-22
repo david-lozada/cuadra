@@ -1,31 +1,50 @@
 import { describe, expect, vi, beforeEach, it } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ProductsPage from '@/features/products/components/products-page';
 
 vi.mock('@/i18n', () => ({
-  useI18n: () => ({ t: (k: string) => k, tp: (k: string) => k }),
+  useI18n: () => ({ t: (k: string) => k, tp: (k: string) => k, locale: 'es' }),
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
   useAuth: vi.fn(),
 }));
 
-vi.mock('@/lib/api/api-client', () => ({
-  default: {
-    get: vi.fn().mockReturnValue(new Promise(() => {})),
-    post: vi.fn().mockReturnValue(new Promise(() => {})),
+vi.mock('@/features/categories/services/category.service', () => ({
+  categoryService: { getAll: vi.fn().mockResolvedValue([{ id: 'c1', name: 'Bebidas' }]) },
+}));
+
+vi.mock('@/features/brands/services/brand.service', () => ({
+  brandService: {
+    getAll: vi.fn().mockResolvedValue([{ id: 'b1', name: 'Fama de América' }]),
+    create: vi.fn(),
   },
 }));
 
+vi.mock('@/features/taxes/services/tax.service', () => ({
+  taxService: { getAll: vi.fn().mockResolvedValue([{ id: 't1', name: 'IVA', percentage: 16 }]) },
+}));
+
 vi.mock('@/features/exchange-rates/services/exchange-rate.service', () => ({
-  exchangeRateService: { getLatest: vi.fn().mockReturnValue(new Promise(() => {})) },
+  exchangeRateService: { getLatest: vi.fn().mockResolvedValue({ rateBcvUsd: 112.45 }) },
+}));
+
+vi.mock('@/features/products/services/product.service', () => ({
+  productService: {
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
+vi.mock('@/features/stocks/components/kardex-panel', () => ({
+  KardexPanel: () => <div>kardex</div>,
 }));
 
 vi.mock('sileo', () => ({
   sileo: { success: vi.fn() },
 }));
-
-const mockRemoveMutate = vi.fn();
 
 vi.mock('@/features/products/hooks/use-products', () => ({
   useProducts: vi.fn(),
@@ -33,6 +52,15 @@ vi.mock('@/features/products/hooks/use-products', () => ({
 
 import { useAuth } from '@/providers/auth-provider';
 import { useProducts } from '@/features/products/hooks/use-products';
+import { productService } from '@/features/products/services/product.service';
+
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 
 const mockUseAuth = vi.mocked(useAuth);
 const mockUseProducts = vi.mocked(useProducts);
@@ -44,9 +72,14 @@ const sampleProducts = [
     name: 'Product 1',
     price: 100,
     dollarPrice: 10,
-    margin: 20,
+    baseCost: 8,
+    margin: 25,
+    minStock: 12,
     available: true,
-    stock: 50,
+    stock: 3,
+    idCategory: 'c1',
+    category: { id: 'c1', name: 'Bebidas' },
+    brand: { id: 'b1', name: 'Fama de América' },
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
   },
@@ -56,7 +89,9 @@ const sampleProducts = [
     name: 'Product 2',
     price: 200,
     dollarPrice: 20,
+    baseCost: 16,
     margin: 15,
+    minStock: 5,
     available: true,
     stock: 30,
     createdAt: '2024-01-01T00:00:00.000Z',
@@ -87,10 +122,19 @@ function mockProductsLoaded(overrides?: Partial<ReturnType<typeof useProducts>>)
     isLoading: false,
     create: { mutate: vi.fn(), isPending: false },
     update: { mutate: vi.fn(), isPending: false },
-    remove: { mutate: mockRemoveMutate, isPending: false },
+    remove: { mutate: vi.fn(), isPending: false },
     ...overrides,
   };
   mockUseProducts.mockReturnValue(value);
+}
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <ProductsPage />
+    </QueryClientProvider>,
+  );
 }
 
 describe('ProductsPage', () => {
@@ -100,50 +144,72 @@ describe('ProductsPage', () => {
     mockProductsLoaded();
   });
 
-  it('renders DataTable with products', async () => {
-    render(<ProductsPage />);
+  it('renders catalog table with products and KPI strip', async () => {
+    renderPage();
 
     await waitFor(() => {
       expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
       expect(screen.getAllByText('Product 2').length).toBeGreaterThan(0);
     });
+    expect(screen.getByText('products.kpi.total')).toBeInTheDocument();
+    expect(screen.getByText('products.kpi.active')).toBeInTheDocument();
+    expect(screen.getByText('products.kpi.avgMargin')).toBeInTheDocument();
+    expect(screen.getByText('products.kpi.lowStock')).toBeInTheDocument();
   });
 
   it('shows loading skeleton while fetching', () => {
     mockProductsLoaded({ items: [], isLoading: true });
 
-    render(<ProductsPage />);
+    renderPage();
 
     expect(screen.queryByText('Product 1')).not.toBeInTheDocument();
     expect(screen.queryByText('Product 2')).not.toBeInTheDocument();
   });
 
-  it('opens SlideForm on "Crear" button click', async () => {
-    render(<ProductsPage />);
+  it('opens the create drawer from the new product button', async () => {
+    renderPage();
 
-    const createButton = screen.getByRole('button', { name: 'products.new' });
-    fireEvent.click(createButton);
+    fireEvent.click(screen.getByRole('button', { name: 'products.new' }));
 
     await waitFor(() => {
-      const titles = screen.getAllByText('products.new');
-      expect(titles.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getAllByText('products.new').length).toBeGreaterThanOrEqual(1);
     });
   });
 
-  it('calls delete with string ID on delete action', async () => {
-    render(<ProductsPage />);
+  it('shows the bulk action bar when a row is selected', async () => {
+    renderPage();
 
-    const deleteButtons = screen.getAllByRole('button', { name: 'common.delete' });
-    fireEvent.click(deleteButtons[0]);
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'products.selectProduct' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText('products.bulk.category')).toBeInTheDocument();
+      expect(screen.getByText('products.bulk.margin')).toBeInTheDocument();
+    });
+  });
+
+  it('deletes a product after confirm', async () => {
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'common.delete' }).length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'common.delete' })[0]);
 
     await waitFor(() => {
       expect(screen.getByText('products.delete')).toBeInTheDocument();
     });
 
     const dialog = screen.getByRole('dialog');
-    const confirmButton = within(dialog).getByRole('button', { name: 'common.delete' });
-    fireEvent.click(confirmButton);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'common.delete' }));
 
-    expect(mockRemoveMutate).toHaveBeenCalledWith('1', expect.any(Object));
+    await waitFor(() => {
+      expect(productService.delete).toHaveBeenCalledWith('1');
+    });
   });
 });

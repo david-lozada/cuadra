@@ -101,7 +101,7 @@ describe('GET /api/products includeStock validation', () => {
 
     expect(res.body.data[0].stock).toBe(15);
     expect(findAllWithStock).toHaveBeenCalledTimes(1);
-    expect(findAllWithStock).toHaveBeenCalledWith(2, 5);
+    expect(findAllWithStock).toHaveBeenCalledWith(2, 5, false);
     expect(findAll).not.toHaveBeenCalled();
   });
 
@@ -111,15 +111,25 @@ describe('GET /api/products includeStock validation', () => {
       .query({ includeStock: 'false', search: 'Laptop' })
       .expect(200);
 
-    expect(findAll).toHaveBeenCalledWith(1, 20, 'Laptop');
+    expect(findAll).toHaveBeenCalledWith(1, 20, 'Laptop', false);
     expect(findAllWithStock).not.toHaveBeenCalled();
   });
 
   test('debe listar sin stock cuando includeStock se omite', async () => {
     await request(app.getHttpServer()).get('/api/products').expect(200);
 
-    expect(findAll).toHaveBeenCalledWith(1, 20, undefined);
+    expect(findAll).toHaveBeenCalledWith(1, 20, undefined, false);
     expect(findAllWithStock).not.toHaveBeenCalled();
+  });
+
+  test('debe aceptar includeUnavailable=true y pasarlo al listado con stock', async () => {
+    await request(app.getHttpServer())
+      .get('/api/products')
+      .query({ includeStock: 'true', includeUnavailable: 'true' })
+      .expect(200);
+
+    expect(findAllWithStock).toHaveBeenCalledWith(1, 20, true);
+    expect(findAll).not.toHaveBeenCalled();
   });
 
   test('debe rechazar includeStock inválido', async () => {

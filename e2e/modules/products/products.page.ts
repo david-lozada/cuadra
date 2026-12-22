@@ -9,4 +9,8 @@ export class ProductsPage extends BasePage {
   async waitForLoad(): Promise<void> {
     await this.table.waitForVisible();
   }
+
+  async clickCreate(): Promise<void> {
+    await this.page.locator('[data-testid="create-btn"]').click();
+  }
 }

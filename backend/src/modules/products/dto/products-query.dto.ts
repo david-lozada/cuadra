@@ -13,4 +13,9 @@ export class ProductsQueryDto extends PaginationQueryDto {
   @Transform(({ value }) => toQueryBoolean(value))
   @IsBoolean()
   includeStock?: boolean;
+
+  @IsOptional()
+  @Transform(({ value }) => toQueryBoolean(value))
+  @IsBoolean()
+  includeUnavailable?: boolean;
 }

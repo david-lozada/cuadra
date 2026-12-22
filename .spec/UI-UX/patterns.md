@@ -52,6 +52,7 @@ Antes de mergear un cambio de pantalla:
 | **Success via Sileo** | Tras create/update/delete OK | `sileo.success({ description: t('…') })` | Toast de error; éxito solo con Alert |
 | **Optimistic CRUD** | Catálogos estándar | `useOptimisticCrud` | Refetch manual sin feedback |
 | **Inventario: tabla + drawer** | `/stocks` | KPI strip + chips de estado + tabla de productos + drawer derecho de edición rápida. Kardex en pestaña Historial. Create/ajuste siguen en `SlideForm` | Tabla de filas de stock como vista principal; drawer que tape el contexto de la tabla |
+| **Productos: catálogo + drawer** | `/products` | KPI strip (total, activos, margen, stock bajo) + búsqueda/filtros + tabla (costo, PVP $ / Bs., margen, existencia vs mínimo) + barra de acciones masivas + drawer 420px de alta/edición | DataTable genérico; SlideForm para el alta/edición del catálogo |
 
 ### Forms
 

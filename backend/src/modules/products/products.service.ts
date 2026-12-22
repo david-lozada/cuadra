@@ -98,11 +98,16 @@ export class ProductsService {
     return { data: product, message: 'PRODUCT.CREATED' };
   }
 
-  async findAll(page = 1, limit = 20, search?: string) {
+  async findAll(
+    page = 1,
+    limit = 20,
+    search?: string,
+    includeUnavailable = false,
+  ) {
     const orgId = this.contextService?.getCurrent()?.organizationId;
     const cacheKey =
       orgId && !search
-        ? `${this.productsListPrefix(orgId)}${page}:${limit}`
+        ? `${this.productsListPrefix(orgId)}${page}:${limit}:${includeUnavailable ? 'all' : 'active'}`
         : null;
 
     if (cacheKey) {
@@ -116,7 +121,9 @@ export class ProductsService {
     }
 
     const skip = (page - 1) * limit;
-    const where: Prisma.ProductWhereInput = { available: true };
+    const where: Prisma.ProductWhereInput = includeUnavailable
+      ? {}
+      : { available: true };
     if (search) {
       where.OR = [
         { name: { contains: search } },
@@ -170,11 +177,13 @@ export class ProductsService {
     return { data: product, message: 'PRODUCT.DELETED' };
   }
 
-  async findAllWithStock(page = 1, limit = 20) {
+  async findAllWithStock(page = 1, limit = 20, includeUnavailable = false) {
     const orgId = this.contextService.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
     const skip = (page - 1) * limit;
-    const where = { organizationId: orgId, available: true };
+    const where = includeUnavailable
+      ? { organizationId: orgId }
+      : { organizationId: orgId, available: true };
     const [products, total] = await Promise.all([
       this.prisma.product.findMany({
         where,

@@ -35,10 +35,20 @@ export class ProductsController {
   async findAll(@Query() query: ProductsQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
+    const includeUnavailable = query.includeUnavailable === true;
     if (query.includeStock === true) {
-      return this.productsService.findAllWithStock(page, limit);
+      return this.productsService.findAllWithStock(
+        page,
+        limit,
+        includeUnavailable,
+      );
     }
-    return this.productsService.findAll(page, limit, query.search);
+    return this.productsService.findAll(
+      page,
+      limit,
+      query.search,
+      includeUnavailable,
+    );
   }
 
   @Get(':id')
