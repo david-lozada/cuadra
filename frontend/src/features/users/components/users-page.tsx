@@ -24,6 +24,7 @@ import { UserFormDialog, type UserFormState } from '@/features/users/components/
 import { UserRoleCards } from '@/features/users/components/user-role-cards';
 import { UsersTable } from '@/features/users/components/users-table';
 import { InviteUserDialog } from '@/features/users/components/invite-user-dialog';
+import { UserCompaniesDialog } from '@/features/users/components/user-companies-dialog';
 import { OrgInvitesPanel } from '@/features/users/components/org-invites-panel';
 import { orgInviteService } from '@/features/users/services/org-invite.service';
 import type { OrgInvite } from '@/features/users/models/org-invite.model';
@@ -57,6 +58,7 @@ export default function UsersPage() {
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
   const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const canPermanentDelete = isMasterRole(systemRoleSlug);
+  const canAssignCompanies = hasMinLevel(effectiveRoleSlug, 80);
   const permanentDelete = useMutation({
     mutationFn: (id: string) => userService.permanentDelete(id),
     onSuccess: () => {
@@ -83,6 +85,7 @@ export default function UsersPage() {
   const [invites, setInvites] = useState<OrgInvite[]>([]);
   const [invitesLoading, setInvitesLoading] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<OrgInvite | null>(null);
+  const [companiesUser, setCompaniesUser] = useState<User | null>(null);
 
   const roles = useMemo(() => mergeRolesWithUsers(rolesData, usersData), [rolesData, usersData]);
   const assignableRoles = roles.filter((role) => canAssignRole(effectiveRoleSlug, role.slug));
@@ -401,8 +404,17 @@ export default function UsersPage() {
           setDeleteOpen(true);
         }}
         onPermanentDelete={openPermanentDelete}
+        onAssignCompanies={
+          canAssignCompanies ? (user) => setCompaniesUser(user) : undefined
+        }
       />
       )}
+
+      <UserCompaniesDialog
+        user={companiesUser}
+        open={Boolean(companiesUser)}
+        onClose={() => setCompaniesUser(null)}
+      />
 
       <InviteUserDialog
         open={inviteOpen}

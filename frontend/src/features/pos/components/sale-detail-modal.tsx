@@ -13,6 +13,8 @@ import type { SaleItem, SalePayment, CreateSaleRequest } from '../models/pos.mod
 import { PaymentMethod } from '../models/pos.model';
 import { sileo } from 'sileo';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
+import { useAuth } from '@/providers/auth-provider';
+import { hasMinLevel } from '@/lib/auth/roles';
 
 function isServerSaleId(id: string | undefined): boolean {
   return !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -36,6 +38,8 @@ const METHOD_LABELS: Record<number, string> = {
 
 export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: SaleDetailModalProps) {
   const { t, tp } = useI18n();
+  const { effectiveRoleSlug } = useAuth();
+  const canAnnul = hasMinLevel(effectiveRoleSlug, 60);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<CreateSaleRequest | null>(null);
   const [productNames, setProductNames] = useState<Record<string, string>>({});
@@ -214,12 +218,12 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
                 {acting ? t('common.processing') : t('pos.sales.issue')}
               </Button>
             )}
-            {canMutate && status === 'ISSUED' && !annulOpen && (
+            {canMutate && canAnnul && status === 'ISSUED' && !annulOpen && (
               <Button variant="destructive" className="w-full" onClick={() => setAnnulOpen(true)} disabled={acting}>
                 {t('pos.sales.annul')}
               </Button>
             )}
-            {canMutate && status === 'ISSUED' && annulOpen && (
+            {canMutate && canAnnul && status === 'ISSUED' && annulOpen && (
               <div className="space-y-2">
                 <Label htmlFor="annul-reason">{t('pos.sales.annulReason')}</Label>
                 <Input

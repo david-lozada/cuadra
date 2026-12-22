@@ -33,6 +33,8 @@ async function openAuthenticatedUrl(url: string, includeOrgHeader: boolean): Pro
   const orgId = localStorage.getItem('currentOrgId');
   if (token) headers.Authorization = `Bearer ${token}`;
   if (includeOrgHeader && orgId) headers['x-organization-id'] = orgId;
+  const companyId = localStorage.getItem('currentCompanyId');
+  if (includeOrgHeader && companyId) headers['x-company-id'] = companyId;
 
   const response = await fetch(url, { headers });
   if (!response.ok) {

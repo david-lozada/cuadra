@@ -342,6 +342,7 @@ describe('AdminService archive lifecycle', () => {
             tax: { deleteMany: jest.fn() },
             brand: { deleteMany: jest.fn() },
             category: { deleteMany: jest.fn() },
+            userCompany: { deleteMany: jest.fn() },
             company: {
               findMany: jest.fn().mockResolvedValue([]),
               deleteMany: jest.fn(),

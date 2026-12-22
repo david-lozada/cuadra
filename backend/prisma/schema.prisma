@@ -65,6 +65,7 @@ model User {
   passwordResetTokens    PasswordResetToken[]
   currentOrganization    Organization?             @relation("CurrentOrg", fields: [currentOrganizationId], references: [id])
   organizations          UserOrganization[]
+  companies              UserCompany[]
   invites                Invite[]                  @relation("InvitedBy")
   pagoMovilTransactions     PagoMovilTransaction[]
   reviewedSubscriptionPayments SubscriptionPayment[]  @relation("Reviewer")
@@ -272,9 +273,10 @@ model SubscriptionPayment {
 // USER ORGANIZATION (M:N pivot)
 // ────────────────────────────────────────────
 model UserOrganization {
-  userId         String @db.Uuid @map("user_id")
-  organizationId String @db.Uuid @map("organization_id")
-  roleId         String @db.Uuid @map("role_id")
+  userId         String  @db.Uuid @map("user_id")
+  organizationId String  @db.Uuid @map("organization_id")
+  roleId         String  @db.Uuid @map("role_id")
+  isActive       Boolean @default(true) @map("is_active")
 
   user         User         @relation(fields: [userId], references: [id])
   organization Organization @relation(fields: [organizationId], references: [id])
@@ -284,6 +286,25 @@ model UserOrganization {
   @@map("user_organizations")
   @@index([organizationId])
   @@index([roleId])
+  @@index([organizationId, isActive])
+}
+
+// ────────────────────────────────────────────
+// USER COMPANY (M:N pivot)
+// ────────────────────────────────────────────
+model UserCompany {
+  userId    String   @db.Uuid @map("user_id")
+  companyId String   @db.Uuid @map("company_id")
+  isDefault Boolean  @default(false) @map("is_default")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@id([userId, companyId])
+  @@map("user_companies")
+  @@index([companyId])
+  @@index([userId])
 }
 
 // ────────────────────────────────────────────
@@ -453,6 +474,11 @@ model Company {
 
   organization Organization @relation(fields: [organizationId], references: [id])
   licenses     License[]
+  users        UserCompany[]
+  sales        Sale[]
+  stocks       Stock[]
+  cashRegisters CashRegister[]
+  registerSessions RegisterSession[]
 
   @@map("companies")
   @@index([organizationId])
@@ -715,8 +741,10 @@ model Stock {
   updatedAt       DateTime  @updatedAt @map("updated_at")
   deletedAt       DateTime? @map("deleted_at")
   organizationId  String @db.Uuid @map("organization_id")
+  companyId       String? @db.Uuid @map("company_id")
 
   organization  Organization  @relation(fields: [organizationId], references: [id])
+  company       Company?      @relation(fields: [companyId], references: [id])
   product       Product       @relation(fields: [idProduct], references: [id])
   supplier      Supplier?     @relation(fields: [idSupplier], references: [id])
   batch         Batch?        @relation(fields: [idBatch], references: [id])
@@ -728,6 +756,7 @@ model Stock {
   @@index([organizationId, available])
   @@index([idProduct])
   @@index([idProduct, organizationId])
+  @@index([organizationId, companyId])
   @@index([idSupplier])
   @@index([idBatch])
   @@index([idPurchaseOrder])
@@ -930,9 +959,11 @@ model Sale {
   annulledAt             DateTime?  @map("annulled_at")
   annulmentReason        String?    @map("annulment_reason")
   organizationId         String @db.Uuid @map("organization_id")
+  companyId              String? @db.Uuid @map("company_id")
   registerSessionId     String? @db.Uuid @map("caja_apertura_id")
 
   organization               Organization        @relation(fields: [organizationId], references: [id])
+  company                    Company?            @relation(fields: [companyId], references: [id])
   customer                   Customer?           @relation(fields: [idCustomer], references: [id])
   details                    SalesDet[]
   payments                   SalePayment[]
@@ -945,6 +976,7 @@ model Sale {
   @@index([organizationId])
   @@index([organizationId, createdAt])
   @@index([organizationId, date])
+  @@index([organizationId, companyId])
   @@index([idCustomer])
   @@index([exchangeRateId])
   @@index([officialExchangeRateId])
@@ -1219,6 +1251,7 @@ enum RegisterSessionStatus {
 model CashRegister {
   id             String   @id @default(uuid()) @db.Uuid @map("id")
   organizationId String   @db.Uuid @map("organization_id")
+  companyId      String?  @db.Uuid @map("company_id")
   name           String   @map("name")
   code           String   @map("code")
   isActive       Boolean  @default(true) @map("is_active")
@@ -1229,10 +1262,12 @@ model CashRegister {
   sessions       RegisterSession[]
 
   organization   Organization @relation(fields: [organizationId], references: [id])
+  company        Company?     @relation(fields: [companyId], references: [id])
 
   @@unique([organizationId, code])
   @@map("cajas")
   @@index([organizationId])
+  @@index([organizationId, companyId])
 }
 
 model RegisterSession {
@@ -1240,6 +1275,7 @@ model RegisterSession {
   cashRegisterId  String               @db.Uuid @map("caja_id")
   userId          String               @db.Uuid @map("user_id")
   organizationId  String               @db.Uuid @map("organization_id")
+  companyId       String?              @db.Uuid @map("company_id")
   initialCash     Decimal              @default(0) @db.Decimal(18,4) @map("initial_cash")
   initialCashUsd  Decimal              @default(0) @db.Decimal(18,4) @map("initial_cash_usd")
   status          RegisterSessionStatus @default(abierta) @map("status")
@@ -1252,6 +1288,7 @@ model RegisterSession {
   cashRegister    CashRegister         @relation(fields: [cashRegisterId], references: [id])
   user            User                 @relation(fields: [userId], references: [id])
   organization    Organization         @relation(fields: [organizationId], references: [id])
+  company         Company?             @relation(fields: [companyId], references: [id])
   sales           Sale[]
   settlements     RegisterSettlement[]
 
@@ -1259,6 +1296,7 @@ model RegisterSession {
   @@index([cashRegisterId])
   @@index([userId])
   @@index([organizationId, status])
+  @@index([organizationId, companyId])
   @@index([userId, status])
 }
 

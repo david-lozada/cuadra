@@ -219,6 +219,7 @@
     "accountsReceivable": "Cuentas por Cobrar",
     "accountsPayable": "Cuentas por Pagar",
     "org": "Organización",
+    "company": "Empresa",
     "logout": "Cerrar Sesión",
     "profile": "Perfil",
     "lightMode": "Modo Claro",
@@ -311,6 +312,10 @@
     "orgFallback": "esta organización",
     "resetPassword": "Restablecer",
     "passwordKeep": "dejar vacío para mantener la actual",
+    "assignCompanies": "Asignar empresas",
+    "assignCompaniesHint": "Elige las empresas en las que esta persona puede operar.",
+    "companiesSaved": "Empresas actualizadas",
+    "noCompanies": "No hay empresas en esta organización.",
     "activeTitle": "Usuario activo",
     "activeHint": "Si se desactiva, no podrá iniciar sesión en esta organización",
     "saveChanges": "Guardar cambios",
@@ -2769,7 +2774,11 @@
       "CREATED": "Empresa creada exitosamente",
       "UPDATED": "Empresa actualizada exitosamente",
       "DELETED": "La empresa fue eliminada",
-      "NOT_FOUND": "Empresa no encontrada"
+      "NOT_FOUND": "Empresa no encontrada",
+      "ACCESS_DENIED": "No tienes acceso a esta empresa",
+      "EXECUTIVE_ALL_COMPANIES": "Los ejecutivos ya tienen acceso a todas las empresas",
+      "USER_ASSIGNED": "Usuario asignado a la empresa",
+      "USER_UNASSIGNED": "Usuario quitado de la empresa"
     },
     "TAX": {
       "CREATED": "Impuesto creado exitosamente",

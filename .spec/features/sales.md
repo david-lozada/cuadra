@@ -88,8 +88,8 @@ Throttle create/update/delete: 30/min
 | `GET` | `/:id` | UUID |
 | `PATCH` | `/:id` | Solo si DRAFT / mutable |
 | `POST` | `/:id/issue` | `DRAFT` → `ISSUED`. No mueve stock ni CXC de nuevo. Throttle 30/min |
-| `POST` | `/:id/annul` | Body `{ reason }`. `ISSUED` → `ANNULLED`, repone kardex y cierra CXC. Throttle 30/min |
-| `DELETE` | `/:id` | Solo borrador: soft-delete + entrada de kardex + cierra CXC |
+| `POST` | `/:id/annul` | Body `{ reason }`. `ISSUED` → `ANNULLED`, repone kardex y cierra CXC. Throttle 30/min. `@MinOrgLevel(manager)` |
+| `DELETE` | `/:id` | Solo borrador: soft-delete + entrada de kardex + cierra CXC. `@MinOrgLevel(executive)` |
 
 ### Error codes
 

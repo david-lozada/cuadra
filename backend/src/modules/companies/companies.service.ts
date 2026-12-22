@@ -2,12 +2,15 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../../modules/tenant/context.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
 import { Prisma } from '@prisma/client';
+import { listAccessibleCompanies, isExecutiveRole } from './company-access';
+import { AssignUserCompaniesDto } from './dto/assign-company-users.dto';
 
 @Injectable()
 export class CompaniesService {
@@ -24,21 +27,66 @@ export class CompaniesService {
     return orgId;
   }
 
+  private getActor() {
+    const ctx = this.contextService.getCurrent();
+    if (!ctx?.organizationId || !ctx.userId) {
+      throw new ForbiddenException();
+    }
+    return ctx;
+  }
+
   async create(dto: CreateCompanyDto) {
     const organizationId = this.getOrgId();
+    const existingCount = await this.prisma.company.count({
+      where: { organizationId, deletedAt: null },
+    });
     const company = await this.prisma.company.create({
       data: {
         ...dto,
         organizationId,
       } as unknown as Prisma.CompanyCreateInput,
     });
+
+    if (existingCount === 0) {
+      await this.backfillPrimaryCompany(organizationId, company.id);
+    }
+
+    const members = await this.prisma.userOrganization.findMany({
+      where: { organizationId, isActive: true },
+      include: { role: { select: { slug: true } } },
+    });
+    for (const member of members) {
+      if (member.role.slug === 'executive') {
+        await this.prisma.userCompany.upsert({
+          where: {
+            userId_companyId: { userId: member.userId, companyId: company.id },
+          },
+          create: {
+            userId: member.userId,
+            companyId: company.id,
+            isDefault: existingCount === 0,
+          },
+          update: {},
+        });
+      }
+    }
+
     return { data: company, message: 'COMPANY.CREATED' };
   }
 
   async findAll(page = 1, limit = 20) {
-    const organizationId = this.getOrgId();
+    const ctx = this.getActor();
     const skip = (page - 1) * limit;
-    const where = { organizationId };
+    const accessible = await listAccessibleCompanies(this.prisma, {
+      userId: ctx.userId!,
+      organizationId: ctx.organizationId,
+      orgRole: ctx.orgRole,
+    });
+    const ids = accessible.map((company) => company.id);
+    const where = {
+      organizationId: ctx.organizationId,
+      ...(isExecutiveRole(ctx.orgRole) ? {} : { id: { in: ids } }),
+    };
     const [data, total] = await Promise.all([
       this.prisma.company.findMany({ where, skip, take: limit }),
       this.prisma.company.count({ where }),
@@ -46,12 +94,32 @@ export class CompaniesService {
     return { data, total, page, limit };
   }
 
+  async findMine() {
+    const ctx = this.getActor();
+    const data = await listAccessibleCompanies(this.prisma, {
+      userId: ctx.userId!,
+      organizationId: ctx.organizationId,
+      orgRole: ctx.orgRole,
+    });
+    return { data };
+  }
+
   async findOne(id: string) {
-    const organizationId = this.getOrgId();
+    const ctx = this.getActor();
     const company = await this.prisma.company.findFirst({
-      where: { id, organizationId },
+      where: { id, organizationId: ctx.organizationId },
     });
     if (!company) throw new NotFoundException('COMPANY.NOT_FOUND');
+    if (!isExecutiveRole(ctx.orgRole)) {
+      const accessible = await listAccessibleCompanies(this.prisma, {
+        userId: ctx.userId!,
+        organizationId: ctx.organizationId,
+        orgRole: ctx.orgRole,
+      });
+      if (!accessible.some((row) => row.id === id)) {
+        throw new ForbiddenException('COMPANY.ACCESS_DENIED');
+      }
+    }
     return company;
   }
 
@@ -66,7 +134,152 @@ export class CompaniesService {
 
   async remove(id: string) {
     const company = await this.findOne(id);
+    await this.prisma.userCompany.deleteMany({ where: { companyId: id } });
     await this.prisma.company.delete({ where: { id } });
     return { data: company, message: 'COMPANY.DELETED' };
+  }
+
+  async listUserCompanies(userId: string) {
+    const organizationId = this.getOrgId();
+    await this.requireOrgMember(userId, organizationId);
+    const rows = await this.prisma.userCompany.findMany({
+      where: {
+        userId,
+        company: { organizationId, deletedAt: null },
+      },
+      include: { company: { select: { id: true, name: true, taxId: true } } },
+    });
+    return {
+      data: rows.map((row) => ({
+        companyId: row.companyId,
+        isDefault: row.isDefault,
+        company: row.company,
+      })),
+    };
+  }
+
+  async setUserCompanies(userId: string, dto: AssignUserCompaniesDto) {
+    const organizationId = this.getOrgId();
+    const membership = await this.requireOrgMember(userId, organizationId);
+    if (membership.role.slug === 'executive') {
+      throw new BadRequestException('COMPANY.EXECUTIVE_ALL_COMPANIES');
+    }
+
+    const uniqueIds = [...new Set(dto.companyIds)];
+    if (uniqueIds.length > 0) {
+      const companies = await this.prisma.company.findMany({
+        where: {
+          id: { in: uniqueIds },
+          organizationId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+      if (companies.length !== uniqueIds.length) {
+        throw new NotFoundException('COMPANY.NOT_FOUND');
+      }
+    }
+
+    const defaultCompanyId =
+      dto.defaultCompanyId && uniqueIds.includes(dto.defaultCompanyId)
+        ? dto.defaultCompanyId
+        : uniqueIds[0];
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userCompany.deleteMany({
+        where: {
+          userId,
+          company: { organizationId },
+        },
+      });
+      if (uniqueIds.length > 0) {
+        await tx.userCompany.createMany({
+          data: uniqueIds.map((companyId) => ({
+            userId,
+            companyId,
+            isDefault: companyId === defaultCompanyId,
+          })),
+        });
+      }
+    });
+
+    return this.listUserCompanies(userId);
+  }
+
+  async listCompanyUsers(companyId: string) {
+    await this.findOne(companyId);
+    const rows = await this.prisma.userCompany.findMany({
+      where: { companyId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            userName: true,
+          },
+        },
+      },
+    });
+    return { data: rows };
+  }
+
+  async assignCompanyUser(
+    companyId: string,
+    userId: string,
+    isDefault = false,
+  ) {
+    const organizationId = this.getOrgId();
+    await this.findOne(companyId);
+    const membership = await this.requireOrgMember(userId, organizationId);
+    if (membership.role.slug === 'executive') {
+      throw new BadRequestException('COMPANY.EXECUTIVE_ALL_COMPANIES');
+    }
+    const row = await this.prisma.userCompany.upsert({
+      where: { userId_companyId: { userId, companyId } },
+      create: { userId, companyId, isDefault },
+      update: { isDefault },
+    });
+    return { data: row, message: 'COMPANY.USER_ASSIGNED' };
+  }
+
+  async unassignCompanyUser(companyId: string, userId: string) {
+    await this.findOne(companyId);
+    await this.prisma.userCompany.deleteMany({
+      where: { companyId, userId },
+    });
+    return { data: { companyId, userId }, message: 'COMPANY.USER_UNASSIGNED' };
+  }
+
+  private async requireOrgMember(userId: string, organizationId: string) {
+    const membership = await this.prisma.userOrganization.findUnique({
+      where: { userId_organizationId: { userId, organizationId } },
+      include: { role: true },
+    });
+    if (!membership) throw new NotFoundException('USER.NOT_FOUND');
+    return membership;
+  }
+
+  private async backfillPrimaryCompany(
+    organizationId: string,
+    companyId: string,
+  ) {
+    await this.prisma.sale.updateMany({
+      where: { organizationId, companyId: null },
+      data: { companyId },
+    });
+    await this.prisma.cashRegister.updateMany({
+      where: { organizationId, companyId: null },
+      data: { companyId },
+    });
+    await this.prisma.registerSession.updateMany({
+      where: { organizationId, companyId: null },
+      data: { companyId },
+    });
+    await this.prisma.stock.updateMany({
+      where: { organizationId, companyId: null },
+      data: { companyId },
+    });
   }
 }

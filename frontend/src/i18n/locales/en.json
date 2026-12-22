@@ -219,6 +219,7 @@
     "accountsReceivable": "Accounts Receivable",
     "accountsPayable": "Accounts Payable",
     "org": "Organization",
+    "company": "Company",
     "logout": "Log Out",
     "profile": "Profile",
     "lightMode": "Light Mode",
@@ -311,6 +312,10 @@
     "orgFallback": "this organization",
     "resetPassword": "Reset",
     "passwordKeep": "leave blank to keep the current password",
+    "assignCompanies": "Assign companies",
+    "assignCompaniesHint": "Choose the companies this person can operate in.",
+    "companiesSaved": "Companies updated",
+    "noCompanies": "There are no companies in this organization.",
     "activeTitle": "Active user",
     "activeHint": "If deactivated, they cannot sign in to this organization",
     "saveChanges": "Save changes",
@@ -2769,7 +2774,11 @@
       "CREATED": "Company has been created",
       "UPDATED": "Company has been updated",
       "DELETED": "Company has been deleted",
-      "NOT_FOUND": "Company not found"
+      "NOT_FOUND": "Company not found",
+      "ACCESS_DENIED": "You do not have access to this company",
+      "EXECUTIVE_ALL_COMPANIES": "Executives already have access to every company",
+      "USER_ASSIGNED": "User assigned to company",
+      "USER_UNASSIGNED": "User removed from company"
     },
     "TAX": {
       "CREATED": "Tax has been created",

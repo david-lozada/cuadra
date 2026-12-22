@@ -58,10 +58,12 @@ export class StocksService {
       quantity: number;
       referenceId: string;
       observation?: string;
+      companyId?: string;
     },
   ) {
     return issueProductStock(tx, {
       ...input,
+      companyId: input.companyId ?? this.contextService.getCurrent()?.companyId,
       referenceType: StockReferenceType.Sale,
     });
   }
@@ -73,9 +75,13 @@ export class StocksService {
       saleId: string;
       lines: Array<{ productId: string; quantity: number }>;
       observation?: string;
+      companyId?: string;
     },
   ) {
-    return restoreSaleStock(tx, input);
+    return restoreSaleStock(tx, {
+      ...input,
+      companyId: input.companyId ?? this.contextService.getCurrent()?.companyId,
+    });
   }
 
   receive(
@@ -146,6 +152,7 @@ export class StocksService {
           idBatch: dto.idBatch,
           existence: 0,
           organizationId: orgId,
+          companyId: ctx?.companyId,
         },
       });
       if (dto.existence !== 0) {
@@ -175,7 +182,14 @@ export class StocksService {
     const skip = (page - 1) * limit;
     const where: Prisma.StockDetWhereInput = {
       balanceAfter: { not: null },
-      stock: { idProduct: productId, organizationId: orgId, deletedAt: null },
+      stock: {
+        idProduct: productId,
+        organizationId: orgId,
+        deletedAt: null,
+        ...(this.contextService.getCurrent()?.companyId
+          ? { companyId: this.contextService.getCurrent()?.companyId }
+          : {}),
+      },
     };
     const [rows, total] = await Promise.all([
       this.prisma.stockDet.findMany({

@@ -48,13 +48,13 @@ export class DashboardController {
   }
 
   @Get('analytics')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   getAnalytics() {
     return this.dashboardService.getAnalytics();
   }
 
   @Get('sales-analytics')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   getSalesAnalytics() {
     return this.dashboardService.getSalesAnalytics();
   }

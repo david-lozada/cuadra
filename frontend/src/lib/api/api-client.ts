@@ -40,6 +40,10 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     if (currentOrgId) {
       config.headers['x-organization-id'] = currentOrgId;
     }
+    const currentCompanyId = localStorage.getItem('currentCompanyId');
+    if (currentCompanyId) {
+      config.headers['x-company-id'] = currentCompanyId;
+    }
   }
   return config;
 });

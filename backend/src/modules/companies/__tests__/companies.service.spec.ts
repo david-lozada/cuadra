@@ -9,7 +9,11 @@ describe('CompaniesService org scope', () => {
 
   const mockOrgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
   const mockContext = {
-    getCurrent: () => ({ organizationId: mockOrgId }),
+    getCurrent: () => ({
+      organizationId: mockOrgId,
+      userId: 'user-1',
+      orgRole: 'executive',
+    }),
   };
 
   const mockPrisma = {
@@ -21,6 +25,16 @@ describe('CompaniesService org scope', () => {
       update: jest.fn(),
       delete: jest.fn(),
     },
+    userCompany: {
+      findMany: jest.fn(),
+      upsert: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    userOrganization: { findMany: jest.fn() },
+    sale: { updateMany: jest.fn() },
+    cashRegister: { updateMany: jest.fn() },
+    registerSession: { updateMany: jest.fn() },
+    stock: { updateMany: jest.fn() },
   };
 
   beforeEach(async () => {
@@ -34,6 +48,10 @@ describe('CompaniesService org scope', () => {
 
     service = module.get(CompaniesService);
     jest.clearAllMocks();
+    mockPrisma.company.count.mockResolvedValue(1);
+    mockPrisma.userOrganization.findMany.mockResolvedValue([]);
+    mockPrisma.company.findMany.mockResolvedValue([]);
+    mockPrisma.userCompany.findMany.mockResolvedValue([]);
   });
 
   it('create stamps organizationId', async () => {
@@ -80,6 +98,10 @@ describe('CompaniesService org scope', () => {
   it('throws Forbidden when no org context', async () => {
     mockContext.getCurrent = () => ({}) as never;
     await expect(service.findAll()).rejects.toBeInstanceOf(ForbiddenException);
-    mockContext.getCurrent = () => ({ organizationId: mockOrgId });
+    mockContext.getCurrent = () => ({
+      organizationId: mockOrgId,
+      userId: 'user-1',
+      orgRole: 'executive',
+    });
   });
 });
