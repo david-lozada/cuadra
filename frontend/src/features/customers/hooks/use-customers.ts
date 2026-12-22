@@ -25,7 +25,7 @@ function buildOptimistic(data: CreateCustomerRequest, tempId: string): Customer 
 export function useCustomers() {
   return useOptimisticCrud<Customer, CreateCustomerRequest, UpdateCustomerRequest>({
     queryKey: ['customers'],
-    queryFn: () => customerService.getAll(),
+    queryFn: () => customerService.getAll(true),
     createFn: (data) => customerService.create(data),
     updateFn: (id, data) => customerService.update(id, data),
     deleteFn: (id) => customerService.delete(id),

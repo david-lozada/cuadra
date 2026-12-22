@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
+import { RoleGuard } from '@/components/ui/role-guard';
 import {
   Select,
   SelectContent,
@@ -13,81 +14,100 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { DataTable, Column } from '@/components/ui/data-table';
-import { SlideForm } from '@/components/ui/slide-form';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { useUsers } from '@/features/users/hooks/use-users';
-import { User, CreateUserRequest } from '@/features/users/models/user.model';
+import type { CreateUserRequest, User } from '@/features/users/models/user.model';
+import { AccessTabs } from '@/features/users/components/access-tabs';
+import { UserFormDialog, type UserFormState } from '@/features/users/components/user-form-dialog';
+import { UserRoleCards } from '@/features/users/components/user-role-cards';
+import { UsersTable } from '@/features/users/components/users-table';
+import { countUsersByRole, mergeRolesWithUsers, userFullName } from '@/features/users/lib/user-display';
+import { roleDisplayName } from '@/features/users/lib/role-scope';
+import { useRoles } from '@/features/roles/hooks/use-roles';
 import { useI18n } from '@/i18n';
-import { RoleGuard } from '@/components/ui/role-guard';
 import { useAuth } from '@/providers/auth-provider';
-import { hasMinLevel, canAssignRole } from '@/lib/auth/roles';
+import { canAssignRole, hasMinLevel } from '@/lib/auth/roles';
 import { sileo } from 'sileo';
-import apiClient from '@/lib/api/api-client';
+
+const PAGE_SIZE = 10;
+const EMPTY_FORM: UserFormState = {
+  firstName: '',
+  lastName: '',
+  userName: '',
+  password: '',
+  email: '',
+  idRole: '',
+  isActive: true,
+};
+
+type StatusFilter = 'all' | 'active' | 'inactive';
 
 export default function UsersPage() {
   const { items: usersData, isLoading: loading, create, update, remove } = useUsers();
+  const { items: rolesData } = useRoles();
   const { t, tp } = useI18n();
-  const { effectiveRoleSlug } = useAuth();
-  const role = effectiveRoleSlug;
-  const canEdit = hasMinLevel(role, 60);
-  const canDelete = hasMinLevel(role, 100);
+  const { effectiveRoleSlug, currentOrg } = useAuth();
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState<CreateUserRequest & { isActive?: boolean }>({
-    firstName: '',
-    lastName: '',
-    userName: '',
-    password: '',
-    email: '',
-    idRole: '',
-  });
-  const [roles, setRoles] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [focusPassword, setFocusPassword] = useState(false);
+  const [formData, setFormData] = useState<UserFormState>(EMPTY_FORM);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [roleFilter, setRoleFilter] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  const assignableRoles = roles.filter((r) => canAssignRole(role, r.slug));
+  const roles = useMemo(() => mergeRolesWithUsers(rolesData, usersData), [rolesData, usersData]);
+  const assignableRoles = roles.filter((role) => canAssignRole(effectiveRoleSlug, role.slug));
+  const counts = useMemo(() => countUsersByRole(usersData), [usersData]);
+  const activeCount = usersData.filter((user) => user.isActive).length;
+  const inactiveCount = usersData.length - activeCount;
 
-  const columns: Column<User>[] = [
-    { field: 'firstName', headerName: t('users.field.firstName') },
-    { field: 'lastName', headerName: t('users.field.lastName') },
-    { field: 'userName', headerName: t('users.field.userName') },
-    { field: 'email', headerName: t('users.field.email') },
-    {
-      field: 'idRole',
-      headerName: t('users.field.role'),
-      render: (row) => row.role?.name ?? String(row.idRole),
-    },
-    {
-      field: 'isActive',
-      headerName: t('users.field.isActive'),
-      render: (row) => (row.isActive ? t('common.yes') : t('common.no')),
-    },
-  ];
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return usersData.filter((user) => {
+      if (statusFilter === 'active' && !user.isActive) return false;
+      if (statusFilter === 'inactive' && user.isActive) return false;
+      if (roleFilter && (user.role?.id ?? user.idRole) !== roleFilter) return false;
+      if (!q) return true;
+      const haystack = `${user.firstName} ${user.lastName} ${user.userName} ${user.email ?? ''}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [usersData, search, statusFilter, roleFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   useEffect(() => {
-    apiClient.get('/roles').then((r) => setRoles(r.data.data || [])).catch(() => console.warn('Failed to load roles'));
-  }, []);
+    setPage(1);
+  }, [search, statusFilter, roleFilter]);
 
   const openCreate = () => {
     setSelectedUser(null);
+    setFocusPassword(false);
     setError('');
-    setFormData({ firstName: '', lastName: '', userName: '', password: '', email: '', idRole: '' });
+    setFormData({ ...EMPTY_FORM, idRole: assignableRoles[assignableRoles.length - 1]?.id ?? '' });
     setFormOpen(true);
   };
 
-  const openEdit = (user: User) => {
+  const openEdit = (user: User, password = false) => {
     setSelectedUser(user);
+    setHighlightedId(user.id);
+    setFocusPassword(password);
     setError('');
     setFormData({
       firstName: user.firstName,
       lastName: user.lastName,
       userName: user.userName,
       password: '',
-      email: user.email,
+      email: user.email ?? '',
       idRole: user.idRole,
       isActive: user.isActive,
     });
@@ -96,12 +116,24 @@ export default function UsersPage() {
 
   const handleSave = () => {
     setError('');
-    setFormOpen(false);
+    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.userName.trim() || !formData.idRole) {
+      setError(t('users.error.required'));
+      return;
+    }
+    if (!selectedUser && !formData.password) {
+      setError(t('users.error.passwordRequired'));
+      return;
+    }
+    if (!selectedUser && !formData.email.trim()) {
+      setError(t('users.error.required'));
+      return;
+    }
+
     const isEdit = !!selectedUser;
     if (isEdit) {
       update.mutate(
         {
-          id: selectedUser!.id,
+          id: selectedUser.id,
           data: {
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -112,16 +144,35 @@ export default function UsersPage() {
           },
         },
         {
-          onSuccess: () => sileo.success({ description: t('users.updated') }),
-          onError: (err) => { setError(extractApiError(err) ?? t('users.error.save')); setFormOpen(true); },
+          onSuccess: () => {
+            sileo.success({ description: t('users.updated') });
+            setFormOpen(false);
+          },
+          onError: (err) => {
+            setError(extractApiError(err) ?? t('users.error.save'));
+          },
         },
       );
-    } else {
-      create.mutate(formData, {
-        onSuccess: () => sileo.success({ description: t('users.created') }),
-        onError: (err) => { setError(extractApiError(err) ?? t('users.error.save')); setFormOpen(true); },
-      });
+      return;
     }
+
+    const payload: CreateUserRequest = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      userName: formData.userName,
+      password: formData.password,
+      email: formData.email,
+      idRole: formData.idRole,
+    };
+    create.mutate(payload, {
+      onSuccess: () => {
+        sileo.success({ description: t('users.created') });
+        setFormOpen(false);
+      },
+      onError: (err) => {
+        setError(extractApiError(err) ?? t('users.error.save'));
+      },
+    });
   };
 
   const handleDelete = () => {
@@ -129,99 +180,159 @@ export default function UsersPage() {
     const targetId = deleteTarget.id;
     setDeleteOpen(false);
     setDeleteTarget(null);
+    setFormOpen(false);
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('users.deleted') }),
-      onError: (err) => { setError(extractApiError(err) ?? t('users.error.delete')); setDeleteOpen(true); },
+      onError: (err) => {
+        setError(extractApiError(err) ?? t('users.error.delete'));
+        setDeleteOpen(true);
+      },
     });
   };
 
+  const orgName = currentOrg?.name ?? t('users.orgFallback');
+
   return (
-    <SlideForm
-      open={formOpen}
-      title={selectedUser ? t('users.edit') : t('users.new')}
-      onClose={() => setFormOpen(false)}
-      panel={
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>{t('users.field.firstName')}</Label>
-            <Input value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} required />
-          </div>
-          <div className="space-y-2">
-            <Label>{t('users.field.lastName')}</Label>
-            <Input value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} required />
-          </div>
-          <div className="space-y-2">
-            <Label>{t('users.field.userName')}</Label>
-            <Input value={formData.userName} onChange={(e) => setFormData({ ...formData, userName: e.target.value })} required />
-          </div>
-          <div className="space-y-2">
-            <Label>{t('users.field.email')}</Label>
-            <Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
-          </div>
-          <div className="space-y-2">
-            <Label>{selectedUser ? t('users.field.passwordEdit') : t('users.field.password')}</Label>
-            <Input type="password" value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              required={!selectedUser} />
-          </div>
-          <div className="space-y-2">
-            <Label>{t('users.field.role')}</Label>
-            <Select value={formData.idRole || undefined} onValueChange={(v) => setFormData({ ...formData, idRole: v })}>
-              <SelectTrigger className="w-full"><SelectValue placeholder={t('users.field.role')} /></SelectTrigger>
-              <SelectContent>
-                {assignableRoles.map((r) => (
-                  <SelectItem key={r.id} value={String(r.id)}>{r.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {selectedUser && (
-            <div className="flex items-center gap-2">
-              <Switch checked={formData.isActive ?? true}
-                onCheckedChange={(c) => setFormData({ ...formData, isActive: c })} />
-              <Label>{t('users.field.isActive')}</Label>
-            </div>
-          )}
-          <Button onClick={handleSave} disabled={create.isPending || update.isPending} className="w-full">
-            {create.isPending || update.isPending ? t('common.saving') : t('common.save')}
-          </Button>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-heading text-[21px] font-bold tracking-tight">{t('users.title')}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+            {tp('users.subtitle', { org: orgName })}
+          </p>
         </div>
-      }
-    >
-      <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <RoleGuard minLevel={60}>
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('users.new')}
-          </Button>
-        </RoleGuard>
+        <div className="flex flex-wrap items-center gap-2">
+          <AccessTabs />
+          <RoleGuard minLevel={60}>
+            <Button onClick={openCreate} className="h-8 rounded-lg px-3 text-[12.5px]">
+              <Plus className="h-3.5 w-3.5" />
+              {t('users.new')}
+            </Button>
+          </RoleGuard>
+        </div>
       </div>
 
-      {error && <Alert variant="destructive" className="mb-4"><AlertDescription>{error}</AlertDescription></Alert>}
+      <UserRoleCards
+        roles={roles}
+        counts={counts}
+        selectedRoleId={roleFilter}
+        onSelect={setRoleFilter}
+      />
 
-      <DataTable
-        columns={columns}
-        rows={usersData}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-full max-w-[290px]">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('users.searchPlaceholder')}
+            className="h-[34px] rounded-lg bg-card pl-8 text-[12.5px]"
+          />
+        </div>
+        <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')} label={t('users.filter.all')} count={usersData.length} />
+        <FilterChip active={statusFilter === 'active'} onClick={() => setStatusFilter('active')} label={t('users.filter.active')} count={activeCount} />
+        <FilterChip active={statusFilter === 'inactive'} onClick={() => setStatusFilter('inactive')} label={t('users.filter.inactive')} count={inactiveCount} />
+        <div className="ml-auto">
+          <Select value={roleFilter ?? 'all'} onValueChange={(value) => setRoleFilter(value === 'all' ? null : value)}>
+            <SelectTrigger className="h-[30px] rounded-lg border border-border bg-card px-2.5 text-xs" aria-label={t('users.field.role')}>
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <SelectValue placeholder={t('users.roleAll')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('users.roleAll')}</SelectItem>
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.id}>
+                  {roleDisplayName(role, t)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {error && !formOpen && (
+        <Alert variant="destructive" className="mb-3">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      <UsersTable
+        users={pageRows}
         loading={loading}
-        onEdit={canEdit ? openEdit : undefined}
-        onDelete={canDelete ? (user) => {
+        selectedId={highlightedId}
+        canEdit={canEdit}
+        canDelete={canDelete}
+        page={currentPage}
+        pageSize={PAGE_SIZE}
+        total={filtered.length}
+        onPageChange={setPage}
+        onSelect={(user) => setHighlightedId(user.id)}
+        onEdit={(user) => openEdit(user)}
+        onResetPassword={(user) => openEdit(user, true)}
+        onRemove={(user) => {
           setDeleteTarget(user);
           setDeleteOpen(true);
-        } : undefined}
-        emptyMessage={t('users.empty')}
+        }}
+      />
+
+      <UserFormDialog
+        open={formOpen}
+        user={selectedUser}
+        formData={formData}
+        roles={assignableRoles}
+        error={error}
+        saving={create.isPending || update.isPending}
+        canRemove={canDelete}
+        focusPassword={focusPassword}
+        onChange={setFormData}
+        onClose={() => setFormOpen(false)}
+        onSave={handleSave}
+        onRemove={() => {
+          if (!selectedUser) return;
+          setDeleteTarget(selectedUser);
+          setDeleteOpen(true);
+        }}
       />
 
       <ConfirmDialog
         open={deleteOpen}
         title={t('users.delete')}
-        message={tp('users.deleteConfirm', { name: `${deleteTarget?.firstName} ${deleteTarget?.lastName}` })}
-        confirmLabel={t('common.delete')}
+        message={tp('users.deleteConfirm', { name: deleteTarget ? userFullName(deleteTarget) : '' })}
+        confirmLabel={t('users.removeAction')}
         onConfirm={handleDelete}
-        onCancel={() => { setDeleteOpen(false); setDeleteTarget(null); }}
+        onCancel={() => {
+          setDeleteOpen(false);
+          setDeleteTarget(null);
+        }}
         loading={remove.isPending}
       />
-      </div>
-    </SlideForm>
+    </div>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  label,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex h-[30px] items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] ${
+        active
+          ? 'border-primary/55 bg-primary/10 font-semibold text-primary'
+          : 'border-border bg-card font-medium text-muted-foreground'
+      }`}
+    >
+      {label}
+      <b className="text-[10.5px] font-semibold tabular-nums">{count}</b>
+    </button>
   );
 }

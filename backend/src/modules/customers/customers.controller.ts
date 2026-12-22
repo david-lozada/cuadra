@@ -33,7 +33,11 @@ export class CustomersController {
   @Get()
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
-    return this.customersService.findAll(pagination.page, pagination.limit);
+    return this.customersService.findAll(
+      pagination.page,
+      pagination.limit,
+      pagination.isActive,
+    );
   }
 
   @Get(':id')

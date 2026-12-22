@@ -37,6 +37,7 @@ export class SuppliersController {
       pagination.page,
       pagination.limit,
       pagination.search,
+      pagination.isActive,
     );
   }
 

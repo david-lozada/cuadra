@@ -3,7 +3,7 @@ import { User, CreateUserRequest, UpdateUserRequest } from '../models/user.model
 
 export const userService = {
   async getAll(): Promise<User[]> {
-    const response = await apiClient.get('/users');
+    const response = await apiClient.get('/users', { params: { limit: 100 } });
     return response.data.data;
   },
 

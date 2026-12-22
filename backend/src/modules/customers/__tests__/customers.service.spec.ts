@@ -77,9 +77,24 @@ describe('CustomersService', () => {
         where: { available: true },
         skip: 10,
         take: 10,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
       });
       expect(result.page).toBe(2);
       expect(result.limit).toBe(10);
+    });
+
+    test('debe incluir clientes inactivos cuando isActive=all', async () => {
+      mockPrisma.customer.findMany.mockResolvedValue([]);
+      mockPrisma.customer.count.mockResolvedValue(0);
+
+      await service.findAll(1, 20, 'all');
+
+      expect(mockPrisma.customer.findMany).toHaveBeenCalledWith({
+        where: {},
+        skip: 0,
+        take: 20,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
+      });
     });
   });
 
