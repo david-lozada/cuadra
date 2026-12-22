@@ -24,7 +24,7 @@ export function TableActionTooltip({ label, children, side = 'top' }: TableActio
   });
   const disabled = isDisabledElement(children);
   const trigger = disabled ? (
-    <span className="inline-flex" tabIndex={0}>
+    <span className="inline-flex">
       {child}
     </span>
   ) : (
