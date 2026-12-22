@@ -76,6 +76,7 @@ Antes de mergear un cambio de pantalla:
 | **Assistant page** | Preguntar ventas, stock, compras o generar un reporte ya existente | Ítem de menú debajo de Dashboard → `/assistant`. Conversación en el contenido de la página. Errores en `Alert`. El enlace de reporte abre `/reports?report=` | Sheet lateral en el header; chat dentro del POS; generar el reporte solo en el texto sin enlace |
 | **POS nav lock** | API down mientras la ruta es `/pos` | Sidebar, tabs, org y logout deshabilitados (excepto POS) + tooltip `sync.posNavLocked`; cobro local sigue | Congelar la caja; dejar salir a pantallas que pegan al API |
 | **App shell Obsidian** | Dashboard autenticado | Sidebar 232px agrupado (Operaciones / Catálogo / Finanzas / Sistema) + header 54px con ⌘K, pill BCV real, sync y CTA Abrir POS | Hover-collapse; grupos Compras/Ventas; tasa BCV inventada |
+| **Shells plataforma / tenant** | Login `kind = platform` vs cliente | Plataforma: `/admin/*` (orgs, staff, directorio tenant, planes, invites, pagos, approvals, bandeja de soporte). Tenant: `/dashboard`, POS, catálogo, settings. Staff de plataforma solo ve el shell tenant durante impersonación | Sidebar mixto con ítems de ambos mundos; OrgSwitcher para staff de plataforma |
 
 ### Marketing (público)
 

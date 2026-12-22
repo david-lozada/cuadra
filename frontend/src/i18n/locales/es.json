@@ -177,6 +177,7 @@
     "adminInvites": "Invitaciones",
     "adminApprovals": "Aprobaciones Pendientes",
     "adminSubscriptionPayments": "Suscripciones",
+    "adminSupport": "Bandeja de soporte",
     "settings": "Configuración",
     "shortcuts": "Atajos",
     "payments": "Pagos",
@@ -1401,6 +1402,17 @@
   },
   "admin": {
     "title": "Administración",
+    "home": {
+      "supportHint": "Abre la bandeja de soporte desde el menú cuando un cliente haya autorizado el acceso."
+    },
+    "support": {
+      "empty": "No hay autorizaciones de soporte activas",
+      "emptyHint": "Los clientes aparecen aquí después de autorizar el acceso de soporte.",
+      "expires": "Vence {{time}}",
+      "error": {
+        "load": "Error al cargar las autorizaciones de soporte"
+      }
+    },
     "organizations": {
       "title": "Organizaciones",
       "new": "Nueva Organización",

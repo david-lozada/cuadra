@@ -6,7 +6,16 @@ import {
   MIN_ORG_LEVEL_KEY,
 } from '../../decorators/min-level.decorator';
 
-function ctx(user: { role?: string; orgRole?: string } | undefined) {
+function ctx(
+  user:
+    | {
+        role?: string;
+        orgRole?: string;
+        kind?: string;
+        impersonationSessionId?: string;
+      }
+    | undefined,
+) {
   return {
     getHandler: () => ({}),
     getClass: () => ({}),
@@ -23,13 +32,28 @@ describe('RolesGuard', () => {
     guard = new RolesGuard(reflector as unknown as Reflector);
   });
 
-  it('lets platform admin through MinOrgLevel without orgRole', () => {
+  it('rejects ordinary platform admin on MinOrgLevel without a support session', () => {
     reflector.getAllAndOverride.mockImplementation((key: string) => {
       if (key === MIN_LEVEL_KEY) return undefined;
       if (key === MIN_ORG_LEVEL_KEY) return 60;
       return undefined;
     });
-    expect(guard.canActivate(ctx({ role: 'admin' }) as never)).toBe(true);
+    expect(() =>
+      guard.canActivate(ctx({ role: 'admin', kind: 'platform' }) as never),
+    ).toThrow(ForbiddenException);
+  });
+
+  it('lets a tenant manager through MinOrgLevel', () => {
+    reflector.getAllAndOverride.mockImplementation((key: string) => {
+      if (key === MIN_LEVEL_KEY) return undefined;
+      if (key === MIN_ORG_LEVEL_KEY) return 60;
+      return undefined;
+    });
+    expect(
+      guard.canActivate(
+        ctx({ role: 'employee', orgRole: 'manager', kind: 'tenant' }) as never,
+      ),
+    ).toBe(true);
   });
 
   it('rejects org user without orgRole on MinOrgLevel', () => {

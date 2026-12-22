@@ -10,10 +10,12 @@ export class AuthFactory {
   constructor(private readonly jwtService: JwtService) {}
 
   createAccessToken(user: UserEntity): string {
+    const kind = user.kind === 'platform' ? 'platform' : 'tenant';
     const payload = {
       sub: user.id,
       email: user.email,
       role: user.role?.slug,
+      kind,
       type: 'access',
     };
     return this.jwtService.sign(payload, {
@@ -30,6 +32,7 @@ export class AuthFactory {
       sub: user.id,
       email: user.email,
       role: user.role?.slug,
+      kind: 'tenant' as const,
       orgId,
       orgRole,
       type: 'access',

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { navigationConfig, navigationGroups } from '../navigation.config';
+import {
+  navigationConfig,
+  navigationGroups,
+  platformNavigationGroups,
+  tenantNavigationGroups,
+} from '../navigation.config';
 
 const EXISTING_PATHS = [
   '/dashboard',
@@ -28,6 +33,7 @@ const EXISTING_PATHS = [
   '/admin/invites',
   '/admin/approvals',
   '/admin/subscription-payments',
+  '/admin/support',
   '/settings',
   '/settings/shortcuts',
   '/settings/payments',
@@ -92,6 +98,19 @@ describe('navigationGroups', () => {
     expect(byKey.sistema).toEqual(
       expect.arrayContaining(['users', 'settings']),
     );
+    expect(byKey.sistema).not.toContain('adminOrganizations');
+  });
+
+  it('keeps platform routes on a separate shell', () => {
+    const tenantPaths = tenantNavigationGroups.flatMap((group) =>
+      group.items.map((item) => item.path),
+    );
+    const platformPaths = platformNavigationGroups.flatMap((group) =>
+      group.items.map((item) => item.path),
+    );
+    expect(tenantPaths.some((path) => path.startsWith('/admin'))).toBe(false);
+    expect(platformPaths.every((path) => path.startsWith('/admin'))).toBe(true);
+    expect(platformPaths).toContain('/admin/support');
   });
 
   it('preserves role levels and plan feature gates', () => {

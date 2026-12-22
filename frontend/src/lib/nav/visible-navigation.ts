@@ -1,37 +1,38 @@
-import { navigationGroups, type NavGroup, type NavItem } from '@/config/navigation.config';
+import {
+  platformNavigationGroups,
+  tenantNavigationGroups,
+  type NavGroup,
+  type NavItem,
+} from '@/config/navigation.config';
 import { hasMinLevel } from '@/lib/auth/roles';
+
+export type AppShellKind = 'platform' | 'tenant';
+
 interface VisibleNavInput {
   effectiveRoleSlug: string | null | undefined;
   systemRoleSlug: string | null | undefined;
   userFeatures: string[];
+  shell: AppShellKind;
 }
 
 export function filterVisibleGroups({
   effectiveRoleSlug,
   systemRoleSlug,
   userFeatures,
+  shell,
 }: VisibleNavInput): NavGroup[] {
-  const isSystemRole =
-    systemRoleSlug === 'master' ||
-    systemRoleSlug === 'admin' ||
-    systemRoleSlug === 'support';
   const featureSet = new Set(userFeatures);
-
-  const roleForNavItem = (path: string, minLevel: number) =>
-    path.startsWith('/admin') || minLevel >= 90 ? systemRoleSlug : effectiveRoleSlug;
+  const groups = shell === 'platform' ? platformNavigationGroups : tenantNavigationGroups;
+  const roleSlug = shell === 'platform' ? systemRoleSlug : effectiveRoleSlug;
 
   const visible: NavGroup[] = [];
-  for (const group of navigationGroups) {
+  for (const group of groups) {
     const items = group.items.filter((item) => {
-      const role = roleForNavItem(item.path, item.minLevel);
-      if (isSystemRole && item.path.startsWith('/admin')) {
-        return hasMinLevel(systemRoleSlug ?? '', item.minLevel);
+      if (!hasMinLevel(roleSlug ?? '', item.minLevel)) return false;
+      if (shell === 'tenant' && item.requiredFeature && !featureSet.has(item.requiredFeature)) {
+        return false;
       }
-      if (isSystemRole) return true;
-      return (
-        hasMinLevel(role ?? '', item.minLevel) &&
-        (!item.requiredFeature || featureSet.has(item.requiredFeature))
-      );
+      return true;
     });
     if (items.length > 0) {
       visible.push({ ...group, items });

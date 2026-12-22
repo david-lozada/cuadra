@@ -85,6 +85,8 @@ export class TenantMiddleware implements NestMiddleware {
     orgId?: string;
     orgRole?: string;
     role?: string;
+    kind?: string;
+    impersonationSessionId?: string;
   } {
     const authHeader = req.headers['authorization'];
     if (!authHeader || typeof authHeader !== 'string') return {};
@@ -96,6 +98,8 @@ export class TenantMiddleware implements NestMiddleware {
         orgId?: string;
         orgRole?: string;
         role?: string;
+        kind?: string;
+        impersonationSessionId?: string;
       };
     } catch {
       return {};
@@ -105,6 +109,12 @@ export class TenantMiddleware implements NestMiddleware {
   private async resolveOrgId(req: Request): Promise<string | undefined> {
     const tokenPayload = this.extractTokenPayload(req);
     const userId = tokenPayload.sub;
+    if (
+      tokenPayload.kind === 'platform' &&
+      !tokenPayload.impersonationSessionId
+    ) {
+      return undefined;
+    }
 
     const header = req.headers['x-organization-id'];
     if (header && userId) {

@@ -52,7 +52,7 @@ export default function CustomersPage() {
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const balancesQuery = useReceivableBalances(true);
   const balancesAvailable = balancesQuery.isSuccess;
   const rateQuery = useQuery({

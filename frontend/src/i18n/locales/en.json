@@ -177,6 +177,7 @@
     "adminInvites": "Invitations",
     "adminApprovals": "Pending Approvals",
     "adminSubscriptionPayments": "Subscriptions",
+    "adminSupport": "Support inbox",
     "settings": "Settings",
     "shortcuts": "Shortcuts",
     "payments": "Payments",
@@ -1401,6 +1402,17 @@
   },
   "admin": {
     "title": "Admin",
+    "home": {
+      "supportHint": "Open the support inbox from the sidebar when a customer has authorized access."
+    },
+    "support": {
+      "empty": "No active support grants",
+      "emptyHint": "Customers appear here after they authorize support access.",
+      "expires": "Expires {{time}}",
+      "error": {
+        "load": "Error loading support grants"
+      }
+    },
     "organizations": {
       "title": "Organizations",
       "new": "New Organization",

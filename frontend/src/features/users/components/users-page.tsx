@@ -51,7 +51,7 @@ export default function UsersPage() {
   const { user: currentUser, effectiveRoleSlug, currentOrg, systemRoleSlug } = useAuth();
   const queryClient = useQueryClient();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const canPermanentDelete = isMasterRole(systemRoleSlug);
   const permanentDelete = useMutation({
     mutationFn: (id: string) => userService.permanentDelete(id),

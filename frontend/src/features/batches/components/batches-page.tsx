@@ -30,7 +30,7 @@ export default function BatchesPage() {
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);

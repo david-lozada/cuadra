@@ -51,7 +51,7 @@ export default function CompaniesPage() {
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canEdit = hasMinLevel(effectiveRoleSlug, 80);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<CompanyFilter>('all');

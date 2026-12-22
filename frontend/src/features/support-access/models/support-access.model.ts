@@ -37,6 +37,7 @@ export interface ImpersonationStartResponse {
     userName: string;
     email: string;
     role?: { id: string; name: string; slug: string };
+    kind?: 'tenant' | 'platform';
     isActive: boolean;
     mustChangePassword: boolean;
   };

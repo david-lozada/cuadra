@@ -69,7 +69,7 @@ export class ProductsController {
   }
 
   @Delete(':id')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.productsService.remove(id);
   }

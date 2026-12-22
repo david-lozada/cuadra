@@ -408,6 +408,29 @@ describe('AuthService', () => {
     });
   });
 
+  describe('selectOrg()', () => {
+    test('rejects platform users', async () => {
+      mockUserRepository.findById.mockResolvedValue({
+        ...createTestUserEntity(),
+        kind: 'platform',
+      });
+
+      await expect(
+        service.selectOrg(
+          '00000000-0000-0000-0000-000000000001',
+          '10000000-0000-0000-0000-000000000001',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+      await expect(
+        service.selectOrg(
+          '00000000-0000-0000-0000-000000000001',
+          '10000000-0000-0000-0000-000000000001',
+        ),
+      ).rejects.toThrow('AUTH.PLATFORM_SELECT_ORG_FORBIDDEN');
+      expect(mockPrisma.userOrganization.findUnique).not.toHaveBeenCalled();
+    });
+  });
+
   describe('logout()', () => {
     test('debe eliminar todos los refresh tokens del usuario', async () => {
       const userId = '00000000-0000-0000-0000-000000000001';

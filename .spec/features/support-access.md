@@ -40,7 +40,7 @@ Un grant activo es `revokedAt = null` y `expiresAt > now`. Duraciones: `1h`, `4h
 1. El cliente autenticado con organización activa otorga o revoca **su** acceso.
 2. Revocar cierra grants activos y termina sesiones de impersonación ligadas.
 3. `POST /admin/impersonation/start` exige rol de sistema `master` o `admin` y un grant activo; si no, `403` `SUPPORT_ACCESS.CONSENT_REQUIRED`.
-4. El JWT de impersonación dura `min(1h, grant.expiresAt)` y lleva `impersonatedBy` + `impersonationSessionId`.
+4. El JWT de impersonación dura `min(1h, grant.expiresAt)` y lleva `kind: 'tenant'`, `impersonatedBy` + `impersonationSessionId`.
 5. Cada request con `impersonationSessionId` revalida sesión y grant; si caducó o se revocó → `401`.
 6. Durante impersonación se bloquean cambio de contraseña, logout que invalidaría tokens del cliente, borrado del usuario y `select-org`.
 
@@ -63,6 +63,7 @@ Un grant activo es `revokedAt = null` y `expiresAt > now`. Duraciones: `1h`, `4h
 
 - `/settings`: tarjeta Soporte / Acceso de soporte.
 - `/admin/users`: badge `Soporte autorizado` y botón **Entrar como soporte**.
+- `/admin/support`: bandeja de grants activos para iniciar impersonación.
 - Banner persistente: *Modo soporte: viendo como [Nombre] ([Organización])* + **Salir de soporte**.
 
 ---

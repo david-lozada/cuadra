@@ -11,9 +11,10 @@ import { SidebarUserFooter } from './sidebar-user-footer';
 interface AppSidebarProps {
   groups: NavGroup[];
   badges?: Partial<Record<string, number>>;
+  shell?: 'platform' | 'tenant';
 }
 
-export function AppSidebar({ groups, badges = {} }: AppSidebarProps) {
+export function AppSidebar({ groups, badges = {}, shell = 'tenant' }: AppSidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { lockNav } = usePosNavLock();
@@ -28,9 +29,11 @@ export function AppSidebar({ groups, badges = {} }: AppSidebarProps) {
         <div className="font-heading text-base font-bold tracking-[-0.2px]">{t('shell.brand')}</div>
       </div>
 
-      <div className="mb-2">
-        <OrgSwitcher />
-      </div>
+      {shell === 'tenant' && (
+        <div className="mb-2">
+          <OrgSwitcher />
+        </div>
+      )}
 
       <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={t('shell.navAria')}>
         {groups.map((group) => (

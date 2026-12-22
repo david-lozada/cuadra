@@ -225,6 +225,7 @@ export class SupportAccessService {
         sub: target.id,
         email: target.email,
         role: target.role?.slug,
+        kind: 'tenant',
         orgId: grant.organizationId,
         orgRole: membership.role.slug,
         type: 'access',
@@ -253,6 +254,7 @@ export class SupportAccessService {
                 slug: target.role.slug,
               }
             : undefined,
+          kind: 'tenant',
           isActive: target.isActive,
           mustChangePassword: target.mustChangePassword,
         },

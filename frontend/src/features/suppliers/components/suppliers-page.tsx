@@ -50,7 +50,7 @@ export default function SuppliersPage() {
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const balancesQuery = usePayableBalances(true);
   const balancesAvailable = balancesQuery.isSuccess;
 

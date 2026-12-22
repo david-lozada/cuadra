@@ -22,6 +22,7 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   groups: NavGroup[];
   canOpenPos: boolean;
+  enableTenantSearch?: boolean;
 }
 
 export function CommandPalette({
@@ -29,6 +30,7 @@ export function CommandPalette({
   onOpenChange,
   groups,
   canOpenPos,
+  enableTenantSearch = true,
 }: CommandPaletteProps) {
   const { t } = useI18n();
   const router = useRouter();
@@ -75,13 +77,13 @@ export function CommandPalette({
         keywords: ['pos', 'caja', 'venta'],
       });
     }
-    return actions;
-  }, [canOpenPos, t]);
+    return enableTenantSearch ? actions : [];
+  }, [canOpenPos, enableTenantSearch, t]);
 
   useEffect(() => {
     const needle = query.trim();
     if (!open) return;
-    if (needle.length < 2) {
+    if (!enableTenantSearch || needle.length < 2) {
       setRemoteItems([]);
       return;
     }
@@ -164,7 +166,7 @@ export function CommandPalette({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open, query, t]);
+  }, [open, query, t, enableTenantSearch]);
 
   const visible = filterCommandItems(query, [...actionItems, ...moduleItems]);
   const combined = [...visible, ...remoteItems];

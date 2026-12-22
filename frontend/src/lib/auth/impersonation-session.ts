@@ -75,6 +75,10 @@ export function clearImpersonationState(): void {
   localStorage.removeItem(META_KEY);
 }
 
+export function openImpersonatedDashboard(): void {
+  window.location.assign('/dashboard/');
+}
+
 export function applyImpersonationSession(input: {
   accessToken: string;
   user: unknown;

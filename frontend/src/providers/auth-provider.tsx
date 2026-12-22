@@ -10,7 +10,6 @@ import { isNetworkError } from '@/lib/api/is-network-error';
 import { PinSetup } from '@/features/auth/components/pin-setup';
 import { PinUnlock } from '@/features/auth/components/pin-unlock';
 import { useTabsStore } from '@/stores/tabs-store';
-import { higherRoleSlug } from '@/lib/auth/roles';
 import { accessTokenHasOrgId } from '@/lib/auth/access-token';
 
 interface AuthContextType {
@@ -279,12 +278,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         organizations,
         currentOrg,
         systemRoleSlug: user?.role?.slug ?? 'employee',
-        // Platform operators keep system privileges inside an org (max of both).
-        effectiveRoleSlug: higherRoleSlug(
-          user?.role?.slug,
+        // Tenant UI gates use the org membership role. Platform staff only
+        // reach tenant routes while impersonating, when the session is the tenant user.
+        effectiveRoleSlug:
           currentOrg?.role ??
-            organizations.find((o) => o.id === currentOrg?.id)?.role,
-        ),
+          organizations.find((o) => o.id === currentOrg?.id)?.role ??
+          user?.role?.slug ??
+          'employee',
         login,
         registerWithInvite,
         logout,

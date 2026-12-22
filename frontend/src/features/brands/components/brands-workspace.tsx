@@ -38,7 +38,7 @@ export function BrandsWorkspace({
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'inactive'>('all');
   const [page, setPage] = useState(1);

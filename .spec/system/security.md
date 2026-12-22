@@ -31,7 +31,9 @@ GET  /api/auth/invites/:code  → preview público (email, org, rol) si invite v
 POST /api/auth/register       → { code, firstName, lastName, userName, password } → crea user + membership + sesión
 ```
 
-Impersonación de soporte (consentimiento del cliente): ver [features/support-access.md](../features/support-access.md). El JWT de impersonación lleva `impersonatedBy` y `impersonationSessionId`; `AuthGuard` rechaza la sesión si el grant fue revocado o caducó.
+Claims JWT: plataforma `{ sub, kind: 'platform', role }` sin `orgId`; tenant `{ sub, kind: 'tenant', orgId, orgRole }`. `POST /auth/select-org` es solo tenant.
+
+Impersonación de soporte (consentimiento del cliente): ver [features/support-access.md](../features/support-access.md). El JWT de impersonación lleva `kind: 'tenant'`, `impersonatedBy` y `impersonationSessionId`; `AuthGuard` rechaza la sesión si el grant fue revocado o caducó.
 
 `registerWithInvite` asigna `User.idRole` al rol de sistema `employee` (JWT `@MinLevel`). El rol de la invitación queda en `UserOrganization.roleId` (`orgRole`). No copiar un rol org a `idRole`: eso haría que un ejecutivo de org parezca tener nivel 80 de sistema y rompe el panel admin.
 
@@ -105,8 +107,10 @@ export class RolesGuard implements CanActivate {
     }
     
     if (minOrgLevel !== undefined) {
-      // Platform master/admin operate in any org they have selected.
-      if (user?.role === 'master' || user?.role === 'admin') return true;
+      // Ordinary platform logins are not tenant operators.
+      if (user?.kind === 'platform' && !user?.impersonationSessionId) {
+        throw new ForbiddenException();
+      }
       if (!user?.orgRole) throw new ForbiddenException();
       const level = ROLE_LEVEL[user.orgRole as keyof typeof ROLE_LEVEL];
       if (level < minOrgLevel) throw new ForbiddenException();
@@ -222,7 +226,7 @@ Los módulos del panel de administración operan bajo un modelo **"execute then 
 
 Si la compensación falla → `ADMIN_APPROVAL_COMPENSATE_FAILED` (fail-closed; no marcar rejected sin revertir).
 
-**Frontend:** Approvals solo `master` (`minLevel: 100`). Resto del panel admin `minLevel: 90`. Nav `/admin/*` usa `systemRoleSlug`. En `/admin/organizations`, `/admin/users`, `/admin/plans` y `/admin/invites` se ocultan controles master-only (borrar, suspender org, crear/editar plan, editar/desactivar usuarios de nivel igual o superior) cuando el rol de sistema es `admin`. Gates de UI en módulos org (`RoleGuard`, `canEdit`/`canDelete`) usan `effectiveRoleSlug = max(system, org)` para que un `master` no pierda privilegios al entrar a una organización.
+**Frontend:** Approvals solo `master` (`minLevel: 100`). Resto del panel admin `minLevel: 90`. El shell de plataforma (`/admin/*`) usa `systemRoleSlug` y no muestra POS, catálogo ni caja. El shell tenant usa el rol de membresía org. Gates de UI en módulos org (`RoleGuard`, `canEdit`/`canDelete`) usan el `orgRole` de la membresía; el ejecutivo de org (80) puede borrar en su organización.
 
 ---
 
@@ -232,7 +236,7 @@ Si la compensación falla → `ADMIN_APPROVAL_COMPENSATE_FAILED` (fail-closed; n
 - Los permisos se asignan explícitamente con `@MinLevel()` o `@MinOrgLevel()`.  
 - Un endpoint sin decorador de nivel = endpoint público (ej. login, health check).
 - Los roles de sistema y org son independientes: tener `role: 'admin'` no otorga permisos orgánicos por defecto, y tener `orgRole: 'executive'` no otorga acceso al panel admin.  
-- **Excepción plataforma (`master`/`admin`):** los roles de sistema `master` y `admin` satisfacen cualquier `@MinOrgLevel` (bypass en `RolesGuard` vía `isPlatformOperator`). En tenant context, `master` se marca `isSuperAdmin`; `UsersService.getActorRoleSlug` trata a `master`/`admin` por su rol de sistema (no por la membresía org). Sigue haciendo falta membresía/tenant org para operar datos de esa org. El panel `/admin/*` sigue exigiendo `@MinLevel(admin)` (90+); un ejecutivo de org no entra ahí.
+- **Plataforma vs tenant:** un login `kind = platform` fuera de una sesión de impersonación no satisface `@MinOrgLevel` y `POST /auth/select-org` lo rechaza. El JWT de plataforma lleva `{ sub, kind: 'platform', role }` sin `orgId`. El JWT tenant lleva `{ sub, kind: 'tenant', orgId, orgRole }`. Durante impersonación el JWT sigue siendo el del usuario tenant (`kind: 'tenant'`) más `impersonatedBy` / `impersonationSessionId`. El panel `/admin/*` sigue exigiendo `@MinLevel(admin)` (90+); un ejecutivo de org no entra ahí.
 - Alta de usuario: `User.idRole` solo persiste roles `type: system`. Si el formulario/invitación manda un rol org, se guarda `employee` en `idRole` y el rol org en la membresía.  
 - `AuthGuard` revalida `role` (sistema) y `orgRole` (membresía) desde BD en cada request; no confiar solo en claims JWT stale.  
 - `GET /roles` (org) solo devuelve roles `type: org`. Catálogo completo: `GET /admin/roles` (`@MinLevel(admin)`). 
