@@ -20,6 +20,7 @@ describe('AdminService invites', () => {
       create: jest.fn(),
       findUnique: jest.fn(),
       delete: jest.fn(),
+      deleteMany: jest.fn(),
     },
     user: {
       findMany: jest.fn(),
@@ -27,6 +28,7 @@ describe('AdminService invites', () => {
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     },
     role: { findUnique: jest.fn(), findFirst: jest.fn() },
     organization: { findUnique: jest.fn(), update: jest.fn() },
@@ -34,7 +36,17 @@ describe('AdminService invites', () => {
       count: jest.fn(),
       create: jest.fn(),
       findUnique: jest.fn(),
+      deleteMany: jest.fn(),
     },
+    refreshToken: { deleteMany: jest.fn() },
+    assistantThread: { deleteMany: jest.fn() },
+    generatedReport: { deleteMany: jest.fn() },
+    registerSession: { count: jest.fn() },
+    registerSettlement: { count: jest.fn() },
+    pagoMovilTransaction: { count: jest.fn() },
+    subscriptionPayment: { count: jest.fn() },
+    adminApproval: { count: jest.fn() },
+    $transaction: jest.fn(),
   };
 
   const mockContext = { getCurrent: () => ({ organizationId: 'org-current' }) };
@@ -759,6 +771,136 @@ describe('AdminService invites', () => {
         service.deactivateUser(masterUser.id, 'other-master', 'master'),
       ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
       expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('permanentlyDeleteUser()', () => {
+    const mistakenUser = {
+      id: 'user-mistake',
+      email: 'mistake@x.com',
+      userName: 'mistake',
+      password: 'hashed',
+      firstName: 'Mis',
+      lastName: 'Take',
+      idRole: 'role-employee',
+      isActive: true,
+      role: { slug: 'employee' },
+      organizations: [],
+    };
+    const masterUser = {
+      id: 'master-1',
+      email: 'master@x.com',
+      userName: 'master',
+      password: 'hashed',
+      firstName: 'M',
+      lastName: 'A',
+      idRole: 'role-master',
+      isActive: true,
+      role: { slug: 'master' },
+      organizations: [],
+    };
+
+    function stubNoHistory() {
+      mockPrisma.registerSession.count.mockResolvedValue(0);
+      mockPrisma.registerSettlement.count.mockResolvedValue(0);
+      mockPrisma.pagoMovilTransaction.count.mockResolvedValue(0);
+      mockPrisma.subscriptionPayment.count.mockResolvedValue(0);
+      mockPrisma.adminApproval.count.mockResolvedValue(0);
+    }
+
+    beforeEach(() => {
+      setRoleLevels({
+        master: 100,
+        admin: 90,
+        executive: 80,
+        manager: 60,
+        employee: 40,
+      });
+      stubNoHistory();
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: typeof mockPrisma) => Promise<unknown>) =>
+          fn(mockPrisma),
+      );
+      mockPrisma.refreshToken.deleteMany.mockResolvedValue({ count: 1 });
+      mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 1 });
+      mockPrisma.invite.deleteMany.mockResolvedValue({ count: 0 });
+      mockPrisma.assistantThread.deleteMany.mockResolvedValue({ count: 0 });
+      mockPrisma.generatedReport.deleteMany.mockResolvedValue({ count: 0 });
+      mockPrisma.user.delete.mockResolvedValue(mistakenUser);
+    });
+
+    test('permite a un master eliminar permanentemente un usuario creado por error', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(mistakenUser);
+
+      const result = await service.permanentlyDeleteUser(
+        mistakenUser.id,
+        'master-1',
+        'master',
+      );
+
+      expect(result.message).toBe('ADMIN.USER_PERMANENTLY_DELETED');
+      expect(mockPrisma.refreshToken.deleteMany).toHaveBeenCalledWith({
+        where: { userId: mistakenUser.id },
+      });
+      expect(mockPrisma.userOrganization.deleteMany).toHaveBeenCalledWith({
+        where: { userId: mistakenUser.id },
+      });
+      expect(mockPrisma.invite.deleteMany).toHaveBeenCalledWith({
+        where: { invitedById: mistakenUser.id },
+      });
+      expect(mockPrisma.user.delete).toHaveBeenCalledWith({
+        where: { id: mistakenUser.id },
+      });
+    });
+
+    test('rechaza a un actor que no es master', async () => {
+      await expect(
+        service.permanentlyDeleteUser(mistakenUser.id, 'admin-1', 'admin'),
+      ).rejects.toMatchObject({
+        message: 'ADMIN.PERMANENT_DELETE_MASTER_ONLY',
+      });
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    test('bloquea que un master se elimine a si mismo', async () => {
+      await expect(
+        service.permanentlyDeleteUser(masterUser.id, masterUser.id, 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.SELF_PERMANENT_DELETE' });
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    test('bloquea eliminar permanentemente al ultimo master activo', async () => {
+      mockPrisma.user.findUnique.mockImplementation(
+        (args: { select?: { isActive?: boolean } }) => {
+          if (args.select?.isActive) {
+            return Promise.resolve({ isActive: true });
+          }
+          return Promise.resolve(masterUser);
+        },
+      );
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-master',
+        slug: 'master',
+      });
+      mockPrisma.user.count.mockResolvedValue(1);
+
+      await expect(
+        service.permanentlyDeleteUser(masterUser.id, 'other-master', 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    test('devuelve 409 si el usuario tiene historial transaccional', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(mistakenUser);
+      mockPrisma.registerSession.count.mockResolvedValue(1);
+
+      await expect(
+        service.permanentlyDeleteUser(mistakenUser.id, 'master-1', 'master'),
+      ).rejects.toBeInstanceOf(ConflictException);
+      await expect(
+        service.permanentlyDeleteUser(mistakenUser.id, 'master-1', 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.USER_HAS_HISTORY' });
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
     });
   });
 

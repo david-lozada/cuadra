@@ -26,8 +26,12 @@
     "INVITE_ORG_ROLE_REQUIRED": "Solo se pueden invitar con roles de organización",
     "INVITE_CREATED": "Invitación creada. Copia el link para compartirla",
     "INVITE_CREATED_EMAILED": "Invitación creada y enviada por correo",
-    "LAST_MASTER": "No se puede degradar ni desactivar la última cuenta master activa",
+    "LAST_MASTER": "No se puede degradar, desactivar ni eliminar la última cuenta master activa",
     "SELF_LOCKOUT": "No puedes degradar ni desactivar tu propia cuenta",
+    "SELF_PERMANENT_DELETE": "No puedes eliminar permanentemente tu propia cuenta",
+    "PERMANENT_DELETE_MASTER_ONLY": "Solo un master puede eliminar un usuario permanentemente",
+    "USER_HAS_HISTORY": "Este usuario tiene registros históricos (ventas, caja u otros movimientos) y no se puede eliminar. Desactívalo en su lugar.",
+    "USER_PERMANENTLY_DELETED": "Usuario eliminado permanentemente",
     "ORG_SUSPEND_MASTER_ONLY": "Solo un master puede suspender o reactivar una organización"
   },
   "USER": {

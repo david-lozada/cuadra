@@ -26,8 +26,12 @@
     "INVITE_ORG_ROLE_REQUIRED": "Only organization roles can be used for invitations",
     "INVITE_CREATED": "Invitation created. Copy the link to share it",
     "INVITE_CREATED_EMAILED": "Invitation created and emailed",
-    "LAST_MASTER": "The last active master account cannot be demoted or deactivated",
+    "LAST_MASTER": "The last active master account cannot be demoted, deactivated, or deleted",
     "SELF_LOCKOUT": "You cannot demote or deactivate your own account",
+    "SELF_PERMANENT_DELETE": "You cannot permanently delete your own account",
+    "PERMANENT_DELETE_MASTER_ONLY": "Only a master can permanently delete a user",
+    "USER_HAS_HISTORY": "This user has historical records (sales, cash register, or other activity) and cannot be deleted. Deactivate the account instead.",
+    "USER_PERMANENTLY_DELETED": "User permanently deleted",
     "ORG_SUSPEND_MASTER_ONLY": "Only a master can suspend or reactivate an organization"
   },
   "USER": {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Pencil, Plus, Shield, Users } from 'lucide-react';
+import { Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DataTable, Column } from '@/components/ui/data-table';
 import { SlideForm } from '@/components/ui/slide-form';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAdminUsers } from '@/features/admin/users/hooks/use-admin-users';
 import { AdminUser, CreateAdminUserRequest, UpdateAdminUserRequest } from '@/features/admin/users/models/admin-user.model';
 import { useI18n } from '@/i18n';
@@ -25,18 +26,21 @@ import { Role } from '@/features/roles/models/role.model';
 import apiClient from '@/lib/api/api-client';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { useAuth } from '@/providers/auth-provider';
-import { canAssignRole, canManageAdminUser } from '@/lib/auth/roles';
+import { canAssignRole, canManageAdminUser, isMasterRole } from '@/lib/auth/roles';
 
 export default function AdminUsersPage() {
   const [filterActive, setFilterActive] = useState('true');
   const [filterOrg, setFilterOrg] = useState('all');
-  const { items: usersData, isLoading: loading, create, update } = useAdminUsers(
+  const { items: usersData, isLoading: loading, create, update, remove } = useAdminUsers(
     filterActive,
     filterOrg === 'all' ? undefined : filterOrg,
   );
-  const { t } = useI18n();
-  const { systemRoleSlug } = useAuth();
+  const { t, tp } = useI18n();
+  const { systemRoleSlug, user: currentUser } = useAuth();
+  const isMaster = isMasterRole(systemRoleSlug);
   const [formOpen, setFormOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
   const [orgs, setOrgs] = useState<{ id: string; name: string }[]>([]);
@@ -101,17 +105,39 @@ export default function AdminUsersPage() {
       field: 'rowActions',
       headerName: '',
       mobile: 'action',
-      render: (row) =>
-        canManageAdminUser(systemRoleSlug, row.role?.slug) ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => openEdit(row)}
-            aria-label={t('common.edit')}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-        ) : null,
+      render: (row) => {
+        const canEdit = canManageAdminUser(systemRoleSlug, row.role?.slug);
+        const canPermanentlyDelete = isMaster && row.id !== currentUser?.id;
+        if (!canEdit && !canPermanentlyDelete) return null;
+        return (
+          <div className="flex items-center justify-end gap-1">
+            {canEdit && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => openEdit(row)}
+                aria-label={t('common.edit')}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            {canPermanentlyDelete && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setDeleteTarget(row);
+                  setDeleteOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.users.permanentDelete')}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -127,6 +153,24 @@ export default function AdminUsersPage() {
     setError('');
     setEditData({ isActive: user.isActive, roleId: user.idRole });
     setFormOpen(true);
+  };
+
+  const handlePermanentDelete = () => {
+    if (!deleteTarget) return;
+    const targetId = deleteTarget.id;
+    setError('');
+    remove.mutate(targetId, {
+      onSuccess: () => {
+        setDeleteOpen(false);
+        setDeleteTarget(null);
+        sileo.success({ description: t('admin.users.permanentlyDeleted') });
+      },
+      onError: (err) => {
+        setError(extractApiError(err) ?? t('admin.users.error.permanentDelete'));
+        setDeleteOpen(false);
+        setDeleteTarget(null);
+      },
+    });
   };
 
   const handleSave = () => {
@@ -319,6 +363,22 @@ export default function AdminUsersPage() {
         emptyMessage={t('admin.users.empty')}
       />
       </div>
+      <ConfirmDialog
+        open={deleteOpen}
+        title={t('admin.users.permanentDelete')}
+        message={tp('admin.users.permanentDeleteConfirm', {
+          name: deleteTarget
+            ? `${deleteTarget.firstName} ${deleteTarget.lastName}`.trim()
+            : '',
+        })}
+        confirmLabel={t('admin.users.permanentDelete')}
+        onConfirm={handlePermanentDelete}
+        onCancel={() => {
+          setDeleteOpen(false);
+          setDeleteTarget(null);
+        }}
+        loading={remove.isPending}
+      />
     </SlideForm>
   );
 }

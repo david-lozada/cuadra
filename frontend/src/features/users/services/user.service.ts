@@ -25,4 +25,8 @@ export const userService = {
   async delete(id: string): Promise<void> {
     await apiClient.delete(`/users/${id}`);
   },
+
+  async permanentDelete(id: string): Promise<void> {
+    await apiClient.delete(`/users/${id}/permanent`);
+  },
 };

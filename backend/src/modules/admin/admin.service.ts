@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
 import * as crypto from 'crypto';
@@ -601,6 +602,71 @@ export class AdminService {
       data: { isActive: false },
     });
     return { data: stripPassword(user), message: 'ADMIN.USER_DELETED' };
+  }
+
+  async permanentlyDeleteUser(id: string, actorId: string, actorSlug: string) {
+    if (actorSlug !== 'master') {
+      throw new ForbiddenException('ADMIN.PERMANENT_DELETE_MASTER_ONLY');
+    }
+    if (actorId === id) {
+      throw new ForbiddenException('ADMIN.SELF_PERMANENT_DELETE');
+    }
+
+    const user = await this.findOneUser(id);
+    await this.assertLastMasterRemains(id, user.role?.slug, false, user.idRole);
+
+    if (await this.userHasTransactionalHistory(id)) {
+      throw new ConflictException('ADMIN.USER_HAS_HISTORY');
+    }
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.refreshToken.deleteMany({ where: { userId: id } });
+        await tx.userOrganization.deleteMany({ where: { userId: id } });
+        await tx.invite.deleteMany({ where: { invitedById: id } });
+        await tx.assistantThread.deleteMany({ where: { userId: id } });
+        await tx.generatedReport.deleteMany({ where: { userId: id } });
+        await tx.user.delete({ where: { id } });
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === 'P2003' || error.code === 'P2014')
+      ) {
+        throw new ConflictException('ADMIN.USER_HAS_HISTORY');
+      }
+      throw error;
+    }
+
+    return { data: user, message: 'ADMIN.USER_PERMANENTLY_DELETED' };
+  }
+
+  private async userHasTransactionalHistory(userId: string): Promise<boolean> {
+    const [
+      registerSessions,
+      settlements,
+      pagoMovilTransactions,
+      reviewedPayments,
+      approvalsPerformed,
+      approvalsApproved,
+    ] = await Promise.all([
+      this.prisma.registerSession.count({ where: { userId } }),
+      this.prisma.registerSettlement.count({ where: { closedById: userId } }),
+      this.prisma.pagoMovilTransaction.count({ where: { userId } }),
+      this.prisma.subscriptionPayment.count({ where: { reviewedBy: userId } }),
+      this.prisma.adminApproval.count({ where: { performedById: userId } }),
+      this.prisma.adminApproval.count({ where: { approvedById: userId } }),
+    ]);
+
+    return (
+      registerSessions +
+        settlements +
+        pagoMovilTransactions +
+        reviewedPayments +
+        approvalsPerformed +
+        approvalsApproved >
+      0
+    );
   }
 
   private assertNotSelfLockout(

@@ -23,7 +23,7 @@ export function useAdminUsers(isActive?: string, organizationId?: string) {
     queryFn: () => adminUsersService.getAll(isActive, organizationId),
     createFn: (data) => adminUsersService.create(data),
     updateFn: (id, data) => adminUsersService.update(id, data),
-    deleteFn: (id) => adminUsersService.deactivate(id),
+    deleteFn: (id) => adminUsersService.permanentDelete(id),
     buildOptimistic,
   });
 }

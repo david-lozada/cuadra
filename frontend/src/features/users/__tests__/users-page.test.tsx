@@ -1,6 +1,18 @@
 import { describe, expect, vi, beforeEach, it } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import UsersPage from '@/features/users/components/users-page';
+
+function renderUsersPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <UsersPage />
+    </QueryClientProvider>,
+  );
+}
 
 vi.mock('@/i18n', () => ({
   useI18n: () => ({
@@ -97,7 +109,9 @@ const sampleRoles = [
 describe('UsersPage', () => {
   beforeEach(() => {
     mockUseAuth.mockReturnValue({
+      user: { id: 'master-1' },
       effectiveRoleSlug: 'master',
+      systemRoleSlug: 'master',
       currentOrg: { id: 'o1', name: 'Default Organization', slug: 'default', plan: null, subscriptionStatus: 'inactive', subscriptionExpiresAt: null },
     } as ReturnType<typeof useAuth>);
     mockUseUsers.mockReturnValue({
@@ -116,7 +130,7 @@ describe('UsersPage', () => {
   });
 
   it('renders role cards, user rows, and last access dashes', () => {
-    render(<UsersPage />);
+    renderUsersPage();
     expect(screen.getAllByText('users.title').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Gerente').length).toBeGreaterThan(0);
     expect(screen.getByText('Carmen Rodríguez')).toBeInTheDocument();
@@ -125,17 +139,18 @@ describe('UsersPage', () => {
   });
 
   it('filters users when a role card is selected', () => {
-    render(<UsersPage />);
+    renderUsersPage();
     fireEvent.click(screen.getByRole('button', { name: /Gerente/i }));
     expect(screen.getByText('Carmen Rodríguez')).toBeInTheDocument();
     expect(screen.queryByText('Miguel Torres')).not.toBeInTheDocument();
   });
 
   it('opens the centered edit modal with the danger zone', () => {
-    render(<UsersPage />);
+    renderUsersPage();
     fireEvent.click(screen.getAllByLabelText('common.edit')[0]);
     expect(screen.getByText('users.edit')).toBeInTheDocument();
     expect(screen.getByText('users.delete')).toBeInTheDocument();
     expect(screen.getByText('users.removeHint')).toBeInTheDocument();
+    expect(screen.getAllByText('users.permanentDelete').length).toBeGreaterThan(0);
   });
 });

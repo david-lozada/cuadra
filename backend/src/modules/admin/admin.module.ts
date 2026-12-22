@@ -20,5 +20,6 @@ import { PrismaModule } from '../../shared/prisma/prisma.module';
     AdminRolesController,
   ],
   providers: [AdminService, AdminApprovalsService],
+  exports: [AdminService],
 })
 export class AdminModule {}

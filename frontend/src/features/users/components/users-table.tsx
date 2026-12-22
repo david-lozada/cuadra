@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyRound, MoreHorizontal, Pencil, Users } from 'lucide-react';
+import { KeyRound, MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { User } from '@/features/users/models/user.model';
@@ -14,6 +14,8 @@ interface UsersTableProps {
   selectedId: string | null;
   canEdit: boolean;
   canDelete: boolean;
+  canPermanentDelete?: boolean;
+  currentUserId?: string | null;
   page: number;
   pageSize: number;
   total: number;
@@ -22,6 +24,7 @@ interface UsersTableProps {
   onEdit: (user: User) => void;
   onResetPassword: (user: User) => void;
   onRemove: (user: User) => void;
+  onPermanentDelete?: (user: User) => void;
 }
 
 export function UsersTable({
@@ -30,6 +33,8 @@ export function UsersTable({
   selectedId,
   canEdit,
   canDelete,
+  canPermanentDelete = false,
+  currentUserId,
   page,
   pageSize,
   total,
@@ -38,6 +43,7 @@ export function UsersTable({
   onEdit,
   onResetPassword,
   onRemove,
+  onPermanentDelete,
 }: UsersTableProps) {
   const { t, tp, locale } = useI18n();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -71,7 +77,7 @@ export function UsersTable({
               <th className="px-2.5 py-2.5">{t('users.field.role')}</th>
               <th className="px-2.5 py-2.5">{t('users.field.status')}</th>
               <th className="px-2.5 py-2.5">{t('users.field.lastAccess')}</th>
-              <th className="w-24 px-2.5 py-2.5" />
+              <th className="w-32 px-2.5 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -134,7 +140,7 @@ export function UsersTable({
                       yesterday: t('users.yesterday'),
                     })}
                   </td>
-                  <td className="h-[46px] w-24 px-2.5">
+                  <td className="h-[46px] w-32 px-2.5">
                     <div className="flex justify-end gap-1 text-muted-foreground">
                       {canEdit && (
                         <button
@@ -173,6 +179,19 @@ export function UsersTable({
                           }}
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {canPermanentDelete && user.id !== currentUserId && onPermanentDelete && (
+                        <button
+                          type="button"
+                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-destructive"
+                          aria-label={t('users.permanentDelete')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onPermanentDelete(user);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </div>

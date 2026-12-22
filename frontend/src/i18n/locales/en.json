@@ -246,6 +246,9 @@
     "updated": "User updated successfully",
     "deleted": "User removed from the organization",
     "deleteConfirm": "Remove {{name}} from this organization? The account is not deleted and can be assigned again.",
+    "permanentDelete": "Delete permanently",
+    "permanentDeleteConfirm": "Permanently delete {{name}}? This action cannot be undone.",
+    "permanentlyDeleted": "User permanently deleted",
     "empty": "No users registered",
     "emptyHint": "Create the first user or adjust the filters.",
     "tableLabel": "Users table",
@@ -291,6 +294,7 @@
       "save": "Error saving user",
       "load": "Error loading users",
       "delete": "Error removing user from the organization",
+      "permanentDelete": "Error permanently deleting user",
       "required": "Fill in first name, last name, username, email, and role",
       "passwordRequired": "Password is required when creating a user"
     }
@@ -1411,6 +1415,9 @@
       "edit": "Edit Admin User",
       "created": "User created successfully",
       "updated": "User updated successfully",
+      "permanentDelete": "Delete permanently",
+      "permanentDeleteConfirm": "Permanently delete {{name}}? This action cannot be undone.",
+      "permanentlyDeleted": "User permanently deleted",
       "empty": "No users registered",
       "badge": {
         "system": "System"
@@ -1432,7 +1439,8 @@
       },
       "error": {
         "save": "Error saving user",
-        "load": "Error loading users"
+        "load": "Error loading users",
+        "permanentDelete": "Error permanently deleting user"
       },
       "filter": {
         "organization": "Organization",
