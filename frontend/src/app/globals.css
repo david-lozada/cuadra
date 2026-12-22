@@ -162,25 +162,49 @@ a {
   text-decoration: none;
 }
 
-/* ── Sileo toast overrides ── */
-:root,
-.dark {
-  --sileo-state-success: #6ee7b7;
+/* ── Sileo toast overrides ──
+   Sileo draws the visible pill with SVG fill, not the toast <button> box.
+   Keep the 350px wrapper, canvas, and SVG fully transparent so only the
+   themed pill/card is visible. Success uses --primary (#5eead4). */
+html.dark,
+html.dark [data-sileo-viewport] {
+  /* Beat Sileo's runtime :root defaults, which inject after globals.css. */
+  --sileo-state-success: #5eead4;
   --sileo-state-error: #fca5a5;
   --sileo-state-warning: #fcd34d;
   --sileo-state-info: #7dd3fc;
   --sileo-state-loading: #93a1ae;
   --sileo-state-action: #5eead4;
+  --sileo-fill: #1c2229;
 }
 
+[data-sileo-viewport],
 [data-sileo-toast],
-[data-sileo-description] {
-  color: #e6edf3 !important;
+[data-sileo-canvas],
+[data-sileo-svg] {
+  background: transparent;
+  background-color: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
 }
 
-[data-sileo-toast] {
-  background-color: #1c2229 !important;
-  border: 1px solid #2e3843 !important;
+[data-sileo-svg] {
+  overflow: visible;
+}
+
+[data-sileo-pill],
+[data-sileo-body] {
+  fill: var(--sileo-fill);
+}
+
+[data-sileo-description] {
+  color: var(--card-foreground) !important;
+}
+
+[data-sileo-toast]:focus,
+[data-sileo-toast]:focus-visible {
+  outline: none;
 }
 
 @media print {

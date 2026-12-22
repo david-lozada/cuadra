@@ -59,7 +59,7 @@ Mapa completo: [.spec/README.md](.spec/README.md).
 ## Sileo Toast Notifications
 
 ### Setup
-- `Toaster` is rendered globally in `frontend/src/app/layout.tsx`.
+- `AppToaster` is rendered globally in `frontend/src/app/layout.tsx`.
 - All feature pages import: `import { sileo } from 'sileo'`.
 
 ### Patterns
