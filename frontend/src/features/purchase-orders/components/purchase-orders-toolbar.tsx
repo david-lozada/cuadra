@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RoleGuard } from '@/components/ui/role-guard';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import { DirectoryFilterChip } from '@/features/directory/components/directory-filter-chip';
 import { useI18n } from '@/i18n';
 import { PurchaseOrderStatus } from '../models/purchase-order.model';
@@ -44,6 +45,7 @@ export function PurchaseOrdersToolbar({
   onCreate,
 }: PurchaseOrdersToolbarProps) {
   const { t, tp, locale } = useI18n();
+  const canWriteByPlan = usePlanLevel('professional');
   const rateLabel =
     bcvRate > 0
       ? bcvRate.toLocaleString(locale === 'en' ? 'en-US' : 'es-VE', {
@@ -61,12 +63,14 @@ export function PurchaseOrdersToolbar({
             <Download className="h-3.5 w-3.5" />
             {t('purchaseOrders.export')}
           </Button>
-          <RoleGuard minLevel={60}>
-            <Button onClick={onCreate} data-testid="create-btn">
-              <Plus className="h-3.5 w-3.5" />
-              {t('purchaseOrders.new')}
-            </Button>
-          </RoleGuard>
+          {canWriteByPlan && (
+            <RoleGuard minLevel={60}>
+              <Button onClick={onCreate} data-testid="create-btn">
+                <Plus className="h-3.5 w-3.5" />
+                {t('purchaseOrders.new')}
+              </Button>
+            </RoleGuard>
+          )}
         </div>
       </div>
 

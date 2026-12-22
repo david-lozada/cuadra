@@ -39,7 +39,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 type HubTab = 'categories' | 'brands' | 'taxes';
 
@@ -65,8 +66,9 @@ export default function CategoriesPage() {
   const { items: taxes } = useTaxes();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canWriteByPlan = usePlanLevel('starter');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 100) && canWriteByPlan;
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<CategoryFilter>('all');
@@ -153,7 +155,7 @@ export default function CategoriesPage() {
             sileo.success({ description: t('categories.updated') });
             setFormOpen(false);
           },
-          onError: (err) => setError(extractApiError(err) ?? t('categories.error.save')),
+          onError: (err) => setError(userFacingApiError(err, t('categories.error.save'))),
         },
       );
       return;
@@ -163,7 +165,7 @@ export default function CategoriesPage() {
         sileo.success({ description: t('categories.created') });
         setFormOpen(false);
       },
-      onError: (err) => setError(extractApiError(err) ?? t('categories.error.save')),
+      onError: (err) => setError(userFacingApiError(err, t('categories.error.save'))),
     });
   };
 
@@ -175,7 +177,7 @@ export default function CategoriesPage() {
         setDeleteTarget(null);
         setFormOpen(false);
       },
-      onError: (err) => setError(extractApiError(err) ?? t('categories.error.delete')),
+      onError: (err) => setError(userFacingApiError(err, t('categories.error.delete'))),
     });
   };
 
@@ -201,7 +203,7 @@ export default function CategoriesPage() {
               { value: 'taxes', label: t('taxes.title') },
             ]}
           />
-          {tab === 'categories' && (
+          {tab === 'categories' && canWriteByPlan && (
             <RoleGuard minLevel={60}>
               <Button className="h-8 rounded-lg" onClick={() => openCreate()}>
                 <Plus className="h-3.5 w-3.5" />
@@ -209,7 +211,7 @@ export default function CategoriesPage() {
               </Button>
             </RoleGuard>
           )}
-          {tab === 'brands' && (
+          {tab === 'brands' && canWriteByPlan && (
             <RoleGuard minLevel={60}>
               <Button className="h-8 rounded-lg" onClick={() => setBrandCreateSignal((n) => n + 1)}>
                 <Plus className="h-3.5 w-3.5" />

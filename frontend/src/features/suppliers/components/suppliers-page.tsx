@@ -26,7 +26,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 type SupplierFilter = 'all' | 'active' | 'balance' | 'withholding';
 type SupplierSort = 'name' | 'id' | 'balance';
@@ -49,8 +50,9 @@ export default function SuppliersPage() {
   const { items: suppliers, isLoading, create, update, remove } = useSuppliers();
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canWriteByPlan = usePlanLevel('starter');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 100) && canWriteByPlan;
   const balancesQuery = usePayableBalances(true);
   const balancesAvailable = balancesQuery.isSuccess;
 
@@ -107,7 +109,7 @@ export default function SuppliersPage() {
       {
         onSuccess: () => sileo.success({ description: t('suppliers.created') }),
         onError: (err) => {
-          setError(extractApiError(err) ?? t('suppliers.error.save'));
+          setError(userFacingApiError(err, t('suppliers.error.save')));
           setFormOpen(true);
         },
       },
@@ -121,7 +123,7 @@ export default function SuppliersPage() {
       { id: selectedLive.id, data: toSupplierUpdate(draft) },
       {
         onSuccess: () => sileo.success({ description: t('suppliers.updated') }),
-        onError: (err) => setDrawerError(extractApiError(err) ?? t('suppliers.error.save')),
+        onError: (err) => setDrawerError(userFacingApiError(err, t('suppliers.error.save'))),
       },
     );
   };
@@ -135,7 +137,7 @@ export default function SuppliersPage() {
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('suppliers.deleted') }),
       onError: (err) => {
-        setError(extractApiError(err) ?? t('suppliers.error.delete'));
+        setError(userFacingApiError(err, t('suppliers.error.delete')));
         setDeleteOpen(true);
       },
     });
@@ -193,12 +195,14 @@ export default function SuppliersPage() {
               <Download className="h-3.5 w-3.5" />
               {t('directory.export')}
             </Button>
-            <RoleGuard minLevel={60}>
-              <Button onClick={() => { setSelected(null); setError(''); setFormData(EMPTY_FORM); setFormOpen(true); }}>
-                <Plus className="h-3.5 w-3.5" />
-                {t('suppliers.new')}
-              </Button>
-            </RoleGuard>
+            {canWriteByPlan && (
+              <RoleGuard minLevel={60}>
+                <Button onClick={() => { setSelected(null); setError(''); setFormData(EMPTY_FORM); setFormOpen(true); }}>
+                  <Plus className="h-3.5 w-3.5" />
+                  {t('suppliers.new')}
+                </Button>
+              </RoleGuard>
+            )}
           </div>
         </div>
 

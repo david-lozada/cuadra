@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { authService, InvitePreview } from '@/features/auth/services/auth.service';
 
 function InviteAcceptFormInner() {
@@ -47,7 +47,7 @@ function InviteAcceptFormInner() {
         }
       } catch (err) {
         if (!cancelled) {
-          setPreviewError(extractApiError(err) ?? t('auth.invite.invalid'));
+          setPreviewError(userFacingApiError(err, t('auth.invite.invalid')));
         }
       } finally {
         if (!cancelled) setLoadingPreview(false);
@@ -73,7 +73,7 @@ function InviteAcceptFormInner() {
       });
       router.push('/dashboard');
     } catch (err) {
-      setError(extractApiError(err) ?? t('auth.invite.error'));
+      setError(userFacingApiError(err, t('auth.invite.error')));
     } finally {
       setLoading(false);
     }

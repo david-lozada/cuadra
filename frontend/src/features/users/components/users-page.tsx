@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useUsers } from '@/features/users/hooks/use-users';
 import { userService } from '@/features/users/services/user.service';
 import type { CreateUserRequest, User } from '@/features/users/models/user.model';
@@ -161,7 +161,7 @@ export default function UsersPage() {
             setFormOpen(false);
           },
           onError: (err) => {
-            setError(extractApiError(err) ?? t('users.error.save'));
+            setError(userFacingApiError(err, t('users.error.save')));
           },
         },
       );
@@ -182,7 +182,7 @@ export default function UsersPage() {
         setFormOpen(false);
       },
       onError: (err) => {
-        setError(extractApiError(err) ?? t('users.error.save'));
+        setError(userFacingApiError(err, t('users.error.save')));
       },
     });
   };
@@ -196,7 +196,7 @@ export default function UsersPage() {
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('users.deleted') }),
       onError: (err) => {
-        setError(extractApiError(err) ?? t('users.error.delete'));
+        setError(userFacingApiError(err, t('users.error.delete')));
         setDeleteOpen(true);
       },
     });
@@ -220,7 +220,7 @@ export default function UsersPage() {
         setFormOpen(false);
       },
       onError: (err) => {
-        setError(extractApiError(err) ?? t('users.error.permanentDelete'));
+        setError(userFacingApiError(err, t('users.error.permanentDelete')));
         setPermanentDeleteOpen(false);
         setPermanentDeleteTarget(null);
       },

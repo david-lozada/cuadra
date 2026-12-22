@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/features/dashboard/lib/format-money';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useFinancesData } from '../hooks/use-finances-data';
 import { AgingStrip } from './aging-strip';
 import { CashflowAgingPanels } from './cashflow-aging-panels';
@@ -225,7 +225,7 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
           sileo.success({ description: t(`${ns}.paymentRegistered`) });
         },
         onError: (err) => {
-          setPayment((prev) => ({ ...prev, error: extractApiError(err) ?? t(`${ns}.error.payment`) }));
+          setPayment((prev) => ({ ...prev, error: userFacingApiError(err, t(`${ns}.error.payment`)) }));
         },
       },
     );

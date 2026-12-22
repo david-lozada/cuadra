@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -31,7 +31,7 @@ export default function LoginForm() {
         router.push('/dashboard');
       }
     } catch (err) {
-      setError(extractApiError(err) ?? t('auth.error'));
+      setError(userFacingApiError(err, t('auth.error')));
     } finally {
       setLoading(false);
     }

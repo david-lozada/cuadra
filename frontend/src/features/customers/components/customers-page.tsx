@@ -27,7 +27,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useQuery } from '@tanstack/react-query';
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 
@@ -121,7 +121,7 @@ export default function CustomersPage() {
       {
         onSuccess: () => sileo.success({ description: t('customers.created') }),
         onError: (err) => {
-          setError(extractApiError(err) ?? t('customers.error.save'));
+          setError(userFacingApiError(err, t('customers.error.save')));
           setFormOpen(true);
         },
       },
@@ -135,7 +135,7 @@ export default function CustomersPage() {
       { id: selectedLive.id, data: toCustomerUpdate(draft) },
       {
         onSuccess: () => sileo.success({ description: t('customers.updated') }),
-        onError: (err) => setDrawerError(extractApiError(err) ?? t('customers.error.save')),
+        onError: (err) => setDrawerError(userFacingApiError(err, t('customers.error.save'))),
       },
     );
   };
@@ -149,7 +149,7 @@ export default function CustomersPage() {
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('customers.deleted') }),
       onError: (err) => {
-        setError(extractApiError(err) ?? t('customers.error.delete'));
+        setError(userFacingApiError(err, t('customers.error.delete')));
         setDeleteOpen(true);
       },
     });

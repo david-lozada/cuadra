@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Role } from '../models/role.model';
 import { roleService } from '../services/role.service';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 export function useRoles() {
   const [items, setItems] = useState<Role[]>([]);
@@ -16,10 +17,7 @@ export function useRoles() {
       const data = await roleService.getAll();
       setItems(data);
     } catch (err) {
-      const msg = (err && typeof err === 'object' && 'response' in err)
-        ? ((err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ?? 'Error al cargar roles')
-        : 'Error al cargar roles';
-      setError(msg);
+      setError(userFacingApiError(err, 'Error al cargar roles'));
     } finally {
       setLoading(false);
     }

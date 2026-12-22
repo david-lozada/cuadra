@@ -141,10 +141,11 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
 - Catálogo `/products`: KPI strip + búsqueda/filtros + tabla densa + drawer derecho de alta/edición. Delete: `ConfirmDialog`.
 - Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de edición rápida.
-- Create button: `RoleGuard minLevel={60}`.
-- Edit: `hasMinLevel(role, 60)`; Delete: `hasMinLevel(role, 100)`.
+- Create button: `RoleGuard minLevel={60}` **y** plan `starter`+ (`usePlanLevel('starter')`). En `free` no se renderizan crear, editar, borrar ni acciones masivas de escritura. Export CSV sí.
+- Edit: `hasMinLevel(role, 60)` y plan `starter`+; Delete: `hasMinLevel(role, 100)` y plan `starter`+.
 - Success: `sileo.success` + i18n `products.{created,updated,deleted}`.
-- Errors: inline `<Alert variant="destructive">`, no toast de error.
+- Validación local: inline `<Alert variant="destructive">`.
+- Errores de API: `sileo.error` con copy `apiError.*`. Restricciones `PLAN.*`: `sileo.warning` con copy `plan.*`. Nunca el key crudo ni un banner rojo.
 - Strings: keys bajo `products.*` en `es.json` / `en.json` (mantener sync).
 
 ### Columns

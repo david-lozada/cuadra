@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useI18n } from '@/i18n';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { applyImpersonationSession } from '@/lib/auth/impersonation-session';
 import { supportAccessService } from '@/features/support-access/services/support-access.service';
 import { ActiveSupportGrant } from '@/features/support-access/models/support-access.model';
@@ -42,7 +42,8 @@ export function ImpersonateUserButton({
       });
       window.location.href = '/dashboard/';
     } catch (err) {
-      onError(extractApiError(err) ?? t('admin.users.impersonateError'));
+      const message = userFacingApiError(err, t('admin.users.impersonateError'));
+      if (message) onError(message);
     }
   };
 

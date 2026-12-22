@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useI18n } from '@/i18n';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { supportAccessService } from '../services/support-access.service';
 import {
   SupportAccessDuration,
@@ -49,7 +49,7 @@ export function SupportAccessCard() {
       const data = await supportAccessService.getStatus();
       setStatus(data);
     } catch (err) {
-      setError(extractApiError(err) ?? t('settings.support.error.load'));
+      setError(userFacingApiError(err, t('settings.support.error.load')));
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export function SupportAccessCard() {
       await supportAccessService.grant(duration);
       await load();
     } catch (err) {
-      setError(extractApiError(err) ?? t('settings.support.error.save'));
+      setError(userFacingApiError(err, t('settings.support.error.save')));
     } finally {
       setSaving(false);
     }
@@ -85,7 +85,7 @@ export function SupportAccessCard() {
       await supportAccessService.revoke();
       await load();
     } catch (err) {
-      setError(extractApiError(err) ?? t('settings.support.error.save'));
+      setError(userFacingApiError(err, t('settings.support.error.save')));
     } finally {
       setSaving(false);
     }

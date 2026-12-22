@@ -16,8 +16,7 @@ import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Rece
 import { useReportTypes, useGenerateReport } from '../hooks/use-reports';
 import type { ParamField } from '../models/report.model';
 import { getReportTypeDescription, getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
-import { sileo } from 'sileo';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 
 const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   sales_summary: BarChart3,
@@ -103,7 +102,7 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
       setIsExpanded(false);
       onGenerated(report.id);
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('reports.error.generate') });
+      toastUserFacingApiError(err, t('reports.error.generate'));
     }
   };
 
