@@ -13,6 +13,7 @@ function buildOptimistic(data: CreateProductRequest, tempId: string): Product {
     dollarPrice: data.dollarPrice,
     baseCost: data.baseCost,
     margin: data.margin ?? 20,
+    minStock: data.minStock ?? 5,
     idTax: data.idTax,
     idBrand: data.idBrand,
     idCategory: data.idCategory,

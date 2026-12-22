@@ -109,6 +109,7 @@ describe('ProductsService', () => {
           dollarPrice: '750.0000',
           baseCost: null,
           margin: 20,
+          minStock: 12,
           available: true,
           organizationId: mockOrgId,
           tax: { id: 'tax-1', name: 'IVA 16%', percentage: 16 },
@@ -126,6 +127,7 @@ describe('ProductsService', () => {
         price: number;
         dollarPrice?: number | null;
         baseCost?: number | null;
+        minStock?: number;
       };
 
       expect(result.data).toHaveLength(1);
@@ -134,6 +136,7 @@ describe('ProductsService', () => {
       expect(row.price).toBe(45000);
       expect(row.dollarPrice).toBe(750);
       expect(row.baseCost).toBeNull();
+      expect(row.minStock).toBe(12);
       expect(result.total).toBe(1);
     });
   });

@@ -15,6 +15,7 @@ export interface ProductWithStock {
   price: number;
   dollarPrice: number | null;
   baseCost: number | null;
+  minStock: number;
   available: boolean;
   organizationId: string;
   tax?: { id: string; name: string | null; percentage: number } | null;
@@ -195,6 +196,7 @@ export class ProductsService {
       dollarPrice:
         product.dollarPrice == null ? null : Number(product.dollarPrice),
       baseCost: product.baseCost == null ? null : Number(product.baseCost),
+      minStock: product.minStock ?? 5,
       stock: product.stocks.reduce(
         (sum: number, s: { existence: number }) => sum + s.existence,
         0,

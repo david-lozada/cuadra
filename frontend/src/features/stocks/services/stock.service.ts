@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/api-client';
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import { Stock, StockAlert, CreateStockRequest, UpdateStockRequest, KardexPage } from '../models/stock.model';
 
 export const stockService = {
@@ -8,8 +9,7 @@ export const stockService = {
   },
 
   async getAll(): Promise<Stock[]> {
-    const response = await apiClient.get('/stocks');
-    return response.data.data;
+    return fetchAllPages<Stock>('/stocks');
   },
 
   async getById(id: string): Promise<Stock> {

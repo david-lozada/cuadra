@@ -68,7 +68,13 @@ Plan: `@PlanLevel('professional')`. Lectura: `@MinOrgLevel(employee)`. Escritura
 
 ## 5. UI
 
-En Inventario, cada fila abre el kardex del producto (todas sus filas de stock) en el panel lateral. Columnas: fecha, documento, tipo, entrada, salida, saldo, observación.
+Inventario (`/stocks`) lista productos (no filas de stock): KPIs, chips de estado (`Todo`, `Stock bajo`, `Agotados`, `Disponibles`), tabla con nivel de stock y panel derecho de edición rápida. Click en una fila abre el panel sin perder el contexto de la tabla.
+
+- Stock bajo: `stock > 0` y `stock <= minStock` (default `5`).
+- Agotado: `stock <= 0`.
+- Disponible: `stock > minStock`.
+- El panel edita nombre, categoría, stock, mínimo, costo y PVP vía `PATCH /products` y ajuste de existencia en `stocks`. El kardex del producto vive en la pestaña Historial.
+- Alta/edición/baja de entradas de stock se conserva en **Ajuste de stock**.
 
 El reporte Movimientos de Inventario lee las mismas filas con `balance_after`.
 
