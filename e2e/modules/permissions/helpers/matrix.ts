@@ -172,9 +172,10 @@ export const ENDPOINTS: EndpointTest[] = [
   // ─── Subscriptions (org-scoped) ───
   { method: 'GET', path: '/subscription-payments/config', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
   { method: 'GET', path: '/subscription-payments', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/subscription-payments/admin', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
+  { method: 'GET', path: '/subscription-payments/admin', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'] },
+  { method: 'GET', path: '/subscription-payments/admin/:id/proof', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
   { method: 'POST', path: '/subscription-payments', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['payment'] },
+  { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
 
   // ─── Pago Movil Transactions (org-scoped) ───
   { method: 'GET', path: '/pago-movil/transactions', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },

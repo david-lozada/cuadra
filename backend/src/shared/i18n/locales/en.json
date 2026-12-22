@@ -156,6 +156,16 @@
     "UNAVAILABLE": "The assistant is not available right now.",
     "THREAD_NOT_FOUND": "We could not find that conversation."
   },
+  "SUBSCRIPTION": {
+    "PLAN_NOT_FOUND": "Plan not found",
+    "PLAN_INACTIVE": "This plan is not active",
+    "PAGO_MOVIL_INCOMPLETE": "Complete the Pago Móvil payment details",
+    "NOT_FOUND": "Subscription payment not found",
+    "ALREADY_REVIEWED": "This payment has already been reviewed",
+    "PENDING_EXISTS": "A subscription payment is already pending review",
+    "PROOF_NOT_FOUND": "No proof file was found for this payment",
+    "ANNUAL_UNAVAILABLE": "This plan does not have an annual price"
+  },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "The customer must authorize support access before impersonation.",
     "GRANTED": "Support access granted.",

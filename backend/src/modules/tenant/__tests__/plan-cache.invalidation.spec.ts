@@ -421,8 +421,13 @@ describe('plan cache invalidation on billing writes', () => {
           status: 'pending',
           organizationId: ORG_ID,
           planId: PRO_PLAN_ID,
+          billingInterval: 'monthly',
+          amountUsd: 29,
+          plan: { label: 'Profesional' },
+          organization: { name: 'Org' },
         }),
       },
+      userOrganization: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(
         async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
       ),
@@ -431,6 +436,9 @@ describe('plan cache invalidation on billing writes', () => {
       prisma as never,
       new ContextService(),
       new OrgPlanCache(cache),
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
     );
 
     await service.review('pay-1', { status: 'approved' }, 'reviewer-1');
@@ -455,8 +463,13 @@ describe('plan cache invalidation on billing writes', () => {
           status: 'pending',
           organizationId: ORG_ID,
           planId: PRO_PLAN_ID,
+          billingInterval: 'monthly',
+          amountUsd: 29,
+          plan: { label: 'Profesional' },
+          organization: { name: 'Org' },
         }),
       },
+      userOrganization: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn(
         async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
       ),
@@ -465,6 +478,9 @@ describe('plan cache invalidation on billing writes', () => {
       prisma as never,
       new ContextService(),
       new OrgPlanCache(cache),
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
     );
 
     await service.review('pay-1', { status: 'rejected' }, 'reviewer-1');

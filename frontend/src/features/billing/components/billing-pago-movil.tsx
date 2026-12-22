@@ -15,6 +15,9 @@ import { uploadFile } from '@/lib/api/upload';
 import { ProofLink } from '@/components/ui/proof-link';
 import type { Plan } from '../models/billing.model';
 import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
+import { isPagoMovilFormComplete, vesEquivalent } from '../lib/pago-movil-form';
+import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
+import { formatBcvRate } from '@/lib/exchange/format-bcv';
 
 import { VENEZUELA_BANKS, getBankName } from '@/lib/venezuela-banks';
 
@@ -23,9 +26,16 @@ interface BillingPagoMovilProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   interval?: BillingInterval;
+  onSubmitted?: () => void;
 }
 
-export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly' }: BillingPagoMovilProps) {
+export function BillingPagoMovil({
+  plan,
+  open,
+  onOpenChange,
+  interval = 'monthly',
+  onSubmitted,
+}: BillingPagoMovilProps) {
   const { t } = useI18n();
   const { config, loadConfig, submitting, create } = useSubscriptionPayment();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -36,13 +46,19 @@ export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly
   const [proofImage, setProofImage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [exchangeRate, setExchangeRate] = useState<number | null>(null);
 
   const amountUsd = planAmountUsd(plan, interval);
+  const amountVes = vesEquivalent(amountUsd, exchangeRate);
 
   useEffect(() => {
     if (open) {
       loadConfig();
       setError('');
+      exchangeRateService
+        .getLatest()
+        .then((day) => setExchangeRate(day?.rateBcvUsd ?? null))
+        .catch(() => setExchangeRate(null));
     }
   }, [open, loadConfig]);
 
@@ -62,8 +78,8 @@ export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly
   };
 
   const handleSubmit = async () => {
-    if (!reference.trim()) {
-      setError(t('subscription.payment.error.referenceRequired'));
+    if (!isPagoMovilFormComplete({ bankId, phoneNumber, reference })) {
+      setError(t('subscription.payment.error.pagoMovilIncomplete'));
       return;
     }
     setError('');
@@ -76,7 +92,10 @@ export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly
       reference,
       proofImage: proofImage || undefined,
     });
-    if (ok) onOpenChange(false);
+    if (ok) {
+      onSubmitted?.();
+      onOpenChange(false);
+    }
   };
 
   return (
@@ -93,8 +112,13 @@ export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly
               {config.pagoMovil.idNumber && <p><span className="text-muted-foreground">ID:</span> {config.pagoMovil.idNumber}</p>}
             </div>
           )}
-          <div className="rounded-lg border border-border/50 p-3">
+          <div className="rounded-lg border border-border/50 p-3 space-y-1">
             <p className="text-lg font-bold tabular-nums">${amountUsd.toFixed(2)}</p>
+            {amountVes != null && exchangeRate != null && (
+              <p className="text-sm text-muted-foreground">
+                {formatBcvRate(amountVes)} {t('subscription.payment.atRate')} {formatBcvRate(exchangeRate)}
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label>{t('subscription.payment.yourBank')}</Label>
@@ -137,7 +161,7 @@ export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly
             )}
           </div>
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-          <Button onClick={handleSubmit} disabled={submitting} className="w-full">
+          <Button type="button" onClick={handleSubmit} disabled={submitting} className="w-full">
             <Banknote className="mr-2 h-4 w-4" />
             {submitting ? t('common.saving') : t('subscription.payment.submit')}
           </Button>

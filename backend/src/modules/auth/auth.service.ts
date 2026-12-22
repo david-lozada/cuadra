@@ -38,6 +38,7 @@ interface UserOrganizationWithRelations {
     } | null;
     subscriptionStatus: string;
     subscriptionExpiresAt: Date | null;
+    billingInterval?: string;
   };
   role: {
     id: string;
@@ -365,6 +366,7 @@ export class AuthService {
               : null,
             subscriptionStatus: org.subscriptionStatus,
             subscriptionExpiresAt: org.subscriptionExpiresAt,
+            billingInterval: org.billingInterval,
             role: org.role,
           },
         },
@@ -465,6 +467,7 @@ export class AuthService {
             : null,
           subscriptionStatus: membership.organization.subscriptionStatus,
           subscriptionExpiresAt: membership.organization.subscriptionExpiresAt,
+          billingInterval: membership.organization.billingInterval,
           role: membership.role.slug,
         },
       },
@@ -633,6 +636,7 @@ export class AuthService {
       role: uo.role.slug,
       subscriptionStatus: uo.organization.subscriptionStatus,
       subscriptionExpiresAt: uo.organization.subscriptionExpiresAt,
+      billingInterval: uo.organization.billingInterval,
     }));
   }
 }

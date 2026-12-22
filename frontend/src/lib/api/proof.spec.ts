@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { isDirectlyOpenableProofUrl, openProof, resolveProofFetchUrl } from './proof';
+import {
+  isDirectlyOpenableProofUrl,
+  openAdminSubscriptionProof,
+  openProof,
+  resolveAdminSubscriptionProofUrl,
+  resolveProofFetchUrl,
+} from './proof';
 
 describe('proof viewing helpers', () => {
   const originalOpen = window.open;
@@ -62,6 +68,33 @@ describe('proof viewing helpers', () => {
         headers: expect.objectContaining({
           Authorization: 'Bearer test-token',
           'x-organization-id': 'org-1',
+        }),
+      }),
+    );
+    expect(window.open).toHaveBeenCalledWith(
+      'blob:proof',
+      '_blank',
+      'noopener,noreferrer',
+    );
+  });
+
+  it('opens platform admin proofs through the subscription payment proof route', async () => {
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      blob: async () => new Blob(['proof'], { type: 'image/jpeg' }),
+    } as Response);
+
+    expect(
+      resolveAdminSubscriptionProofUrl('pay-1', 'http://localhost:4000/api'),
+    ).toBe('http://localhost:4000/api/subscription-payments/admin/pay-1/proof');
+
+    await openAdminSubscriptionProof('pay-1');
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/subscription-payments/admin/pay-1/proof'),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-token',
         }),
       }),
     );

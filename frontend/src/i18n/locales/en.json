@@ -1870,8 +1870,11 @@
     },
     "monthly": "Monthly",
     "annual": "Annual · 2 months free",
+    "annualShort": "Annual",
     "trialNote": "New organizations start with a 14-day free trial.",
-    "intervalAria": "Billing interval"
+    "intervalAria": "Billing interval",
+    "renew": "Renew this plan",
+    "switchInterval": "Switch billing interval"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1923,10 +1926,22 @@
       "cashSubmit": "Request plan change",
       "submitted": "Request submitted. Waiting for admin confirmation.",
       "atRate": "at rate",
+      "historyTitle": "My Subscription Payments",
+      "historyEmpty": "You have not submitted any subscription payments yet.",
+      "submittedAt": "Submitted",
+      "rejectionReason": "Rejection reason",
+      "pendingBlocked": "You already have a pending subscription payment. Wait for the administrator to review it before sending another.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
       "error": {
         "referenceRequired": "Reference number is required",
+        "pagoMovilIncomplete": "Complete the bank, phone, and reference number",
         "create": "Error creating request",
-        "upload": "Error uploading proof"
+        "upload": "Error uploading proof",
+        "loadHistory": "Error loading your subscription payments"
       }
     },
     "admin": {
@@ -1936,7 +1951,11 @@
         "method": "Method",
         "amount": "Amount",
         "status": "Status",
-        "createdAt": "Date"
+        "createdAt": "Date",
+        "interval": "Interval",
+        "payer": "Payer",
+        "proof": "Proof",
+        "notes": "Notes"
       },
       "approve": "Approve",
       "reject": "Reject",
@@ -1945,6 +1964,13 @@
       "filterPending": "Pending",
       "filterAll": "All",
       "empty": "No subscription requests",
+      "viewProof": "View proof",
+      "approveTitle": "Confirm approval",
+      "approveMessage": "You are about to approve the payment from {{organization}} for {{plan}} ({{interval}}) of ${{amount}} USD.",
+      "rejectTitle": "Reject payment",
+      "rejectMessage": "You can include a rejection reason. The executive will see it in their payment history.",
+      "rejectReason": "Reason (optional)",
+      "rejectReasonPlaceholder": "E.g. unreadable reference or incorrect amount",
       "error": {
         "load": "Error loading requests",
         "review": "Error reviewing request"
@@ -2729,7 +2755,10 @@
       "PLAN_INACTIVE": "This plan is not active",
       "PAGO_MOVIL_INCOMPLETE": "Complete the Pago Móvil payment details",
       "NOT_FOUND": "Subscription payment not found",
-      "ALREADY_REVIEWED": "This payment has already been reviewed"
+      "ALREADY_REVIEWED": "This payment has already been reviewed",
+      "PENDING_EXISTS": "A subscription payment is already pending review",
+      "PROOF_NOT_FOUND": "No proof file was found for this payment",
+      "ANNUAL_UNAVAILABLE": "This plan does not have an annual price"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "You reached today's question limit.",
