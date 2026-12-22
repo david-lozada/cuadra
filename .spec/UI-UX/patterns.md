@@ -84,6 +84,7 @@ Antes de mergear un cambio de pantalla:
 | **App shell Obsidian** | Dashboard autenticado | Sidebar 232px agrupado (Operaciones / Catálogo / Finanzas / Sistema) + header 54px con ⌘K, pill BCV real, sync y CTA Abrir POS | Hover-collapse; grupos Compras/Ventas; tasa BCV inventada |
 | **Shells plataforma / tenant** | Login `kind = platform` vs cliente | Plataforma: `/admin/*` (orgs, staff, directorio tenant, planes, invites, pagos, approvals, bandeja de soporte). Tenant: `/dashboard`, POS, catálogo, settings. Staff de plataforma solo ve el shell tenant durante impersonación | Sidebar mixto con ítems de ambos mundos; OrgSwitcher para staff de plataforma |
 | **Banner de solicitud de soporte** | Tenant autenticado con solicitud `pending` | Banner no intrusivo bajo el de impersonación, copy i18n y enlace a `/settings/#support-access`. Oculto durante impersonación | Modal bloqueante al entrar; banner durante modo soporte |
+| **Selector de cliente en bandeja de soporte** | Diálogo **Solicitar acceso** en `/admin/support` | Input con icono `Search`, filtrado en vivo por nombre o correo, listbox con nombre/email/badges, chip del seleccionado, limpiar, teclado, Esc y clic fuera | Select nativo + input de búsqueda separados; lista paginada sin `search` |
 
 ### Marketing (público)
 
