@@ -1,5 +1,11 @@
-import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AppException } from '../../common/errors';
+import { PLAN_ORDER } from '../../common/plans/plan-catalog';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../../modules/tenant/context.service';
@@ -151,10 +157,22 @@ export class StocksService {
       .slice(0, 10);
   }
 
+  private assertBatchAssignmentAllowed(idBatch?: string) {
+    if (!idBatch) return;
+    const ctx = this.contextService?.getCurrent();
+    if (ctx?.isSuperAdmin || ctx?.systemRole === 'master') return;
+    const planName = ctx?.plan?.name;
+    const current = planName ? PLAN_ORDER[planName] : undefined;
+    if (current === undefined || current < PLAN_ORDER.negocio) {
+      throw new ForbiddenException('PLAN.UPGRADE_REQUIRED');
+    }
+  }
+
   async create(dto: CreateStockDto) {
     const ctx = this.contextService?.getCurrent();
     const orgId = ctx?.organizationId;
     if (!orgId) throw new Error('No organization context');
+    this.assertBatchAssignmentAllowed(dto.idBatch);
     if (dto.existence < 0) {
       throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
     }
@@ -279,6 +297,7 @@ export class StocksService {
   async update(id: string, dto: UpdateStockDto) {
     const orgId = this.contextService?.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
+    this.assertBatchAssignmentAllowed(dto.idBatch);
     if (dto.existence !== undefined && dto.existence < 0) {
       throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
     }

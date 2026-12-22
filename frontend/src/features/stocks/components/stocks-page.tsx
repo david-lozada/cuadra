@@ -35,7 +35,8 @@ export default function StocksPage() {
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteStockByPlan = usePlanLevel('profesional');
+  const canWriteStockByPlan = usePlanLevel('basico');
+  const canAssignBatch = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteStockByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteStockByPlan;
 
@@ -96,7 +97,7 @@ export default function StocksPage() {
           data: {
             idProduct: formData.idProduct,
             idSupplier: formData.idSupplier,
-            idBatch: formData.idBatch,
+            idBatch: canAssignBatch ? formData.idBatch : undefined,
             existence: formData.existence,
             available: formData.available,
           },
@@ -104,7 +105,13 @@ export default function StocksPage() {
         afterSave,
       );
     } else {
-      create.mutate(formData, afterSave);
+      create.mutate(
+        {
+          ...formData,
+          idBatch: canAssignBatch ? formData.idBatch : undefined,
+        },
+        afterSave,
+      );
     }
   };
 
@@ -256,6 +263,7 @@ export default function StocksPage() {
         categories={catalog.categories}
         bcvRate={catalog.bcvRate}
         canEdit={canEdit}
+        canAssignBatch={canAssignBatch}
         saving={savingDrawer}
         error={drawerError}
         onClose={closeDrawer}
@@ -271,6 +279,7 @@ export default function StocksPage() {
             formData={formData}
             selectedStock={selectedStock}
             saving={create.isPending || update.isPending}
+            canAssignBatch={canAssignBatch}
             onChange={setFormData}
             onSave={handleSaveStock}
           />

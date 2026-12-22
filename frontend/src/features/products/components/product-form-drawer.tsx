@@ -25,6 +25,7 @@ import {
   type ProductDraft,
 } from '@/features/products/lib/product-draft';
 import { brandService } from '@/features/brands/services/brand.service';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useI18n } from '@/i18n';
 
 type DrawerTab = 'general' | 'prices' | 'stock' | 'history';
@@ -130,6 +131,7 @@ function DrawerBody({
   onBrandCreated,
 }: Omit<ProductFormDrawerProps, 'open'> & { product: Product | null }) {
   const { t, locale } = useI18n();
+  const canCreateBrand = usePlanLevel('negocio');
   const [tab, setTab] = useState<DrawerTab>('general');
   const [draft, setDraft] = useState<ProductDraft>(() => (product ? draftFromProduct(product) : emptyProductDraft()));
   const [newBrandName, setNewBrandName] = useState('');
@@ -278,6 +280,7 @@ function DrawerBody({
             categories={categories}
             brands={brands}
             taxes={taxes}
+            canCreateBrand={canCreateBrand}
             showNewBrand={showNewBrand}
             newBrandName={newBrandName}
             onDraft={setDraft}

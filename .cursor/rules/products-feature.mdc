@@ -15,6 +15,6 @@ Key invariants (do not reinvent):
 - Tenant: always `organizationId`; never cross-org.
 - Pricing: `PVP_USD = baseCost × (1 + margin/100)`; `PVP_VES = PVP_USD × BCV rate` (override allowed via explicit `dollarPrice`).
 - `DELETE` API sets `available: false` (deactivate), not hard delete.
-- Plan: `@PlanLevel('starter')`. RBAC: read ≥40, write ≥60, delete ≥100.
+- Plan: `@PlanLevel('basico')`. RBAC: read ≥40, write ≥60, delete ≥80.
 - Frontend service file is `product.service.ts` (singular). Backend lives under `modules/products/`.
 - i18n keys under `products.*` in both `es.json` and `en.json`.

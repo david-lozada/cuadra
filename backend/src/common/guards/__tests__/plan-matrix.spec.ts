@@ -9,6 +9,8 @@ import { PurchaseOrdersController } from '../../../modules/purchase-orders/purch
 import { ReportsController } from '../../../modules/reports/reports.controller';
 import { SuppliersController } from '../../../modules/suppliers/suppliers.controller';
 import { AccountsReceivableController } from '../../../modules/accounts-receivable/accounts-receivable.controller';
+import { ProductsController } from '../../../modules/products/products.controller';
+import { StocksController } from '../../../modules/stocks/stocks.controller';
 
 type ControllerClass = new (...args: never[]) => object;
 
@@ -106,5 +108,16 @@ describe('approved plan feature matrix', () => {
     expect(effectivePlanLevel(AccountsReceivableController, 'findAll')).toBe(
       'basico',
     );
+  });
+
+  it('lets Básico create and edit products and basic inventory', () => {
+    expect(effectivePlanLevel(ProductsController, 'findAll')).toBe('basico');
+    expect(effectivePlanLevel(ProductsController, 'create')).toBe('basico');
+    expect(effectivePlanLevel(ProductsController, 'update')).toBe('basico');
+    expect(effectivePlanLevel(ProductsController, 'remove')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'findAll')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'create')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'update')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'remove')).toBe('basico');
   });
 });

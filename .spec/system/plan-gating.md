@@ -25,15 +25,15 @@ Nombres canónicos de plan en código:
 
 | Min plan | Módulos |
 |---|---|
-| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable. **Lecturas GET** de products, brands, categories, taxes, suppliers, purchase-orders, stocks, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
-| `negocio` | **escrituras** de products, brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable |
-| `profesional` | **escrituras** de stocks; reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
+| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
+| `negocio` | **escrituras** de brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable. Asignar un lote (`idBatch`) a una fila de stock también exige Negocio |
+| `profesional` | reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
 | `empresarial` | mismo alcance que Profesional + `maxUsers` 999 y `priority_support` |
 | *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
 
-Las lecturas GET de catálogo e inventario usan `@PlanLevel('basico')` en el handler para sobreescribir el `@PlanLevel` del controller. Un 403 en una query secundaria (p. ej. categorías) no debe vaciar `/products` ni `/stocks`.
+Las lecturas GET de catálogos hermanos (brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates) usan `@PlanLevel('basico')` en el handler para sobreescribir el `@PlanLevel` del controller. Products y stocks quedan en `basico` también para escrituras. Un 403 en una query secundaria (p. ej. categorías) no debe vaciar `/products` ni `/stocks`.
 
 ---
 
@@ -51,7 +51,7 @@ Rutas directas plan-gated renderizan `PlanUpgradeScreen` con CTA a `/billing`.
 
 `useFeature()` existe; adopción en UI aún parcial.
 
-`usePlanLevel(required)` / `hasPlanLevel(planName, required)` comparan `currentOrg.plan.name` contra `PLAN_ORDER`, con el mismo bypass de sistema `master` que el guard. En `/products` y catálogos hermanos, los controles de escritura (`negocio`+) no se renderizan si el plan no alcanza. CSV export del catálogo sigue disponible en `basico`.
+`usePlanLevel(required)` / `hasPlanLevel(planName, required)` comparan `currentOrg.plan.name` contra `PLAN_ORDER`, con el mismo bypass de sistema `master` que el guard. En `/products` y `/stocks`, crear/editar productos e inventario básico está disponible desde `basico` si el rol alcanza. En catálogos hermanos (categorías, marcas, impuestos) los controles de escritura (`negocio`+) no se renderizan si el plan no alcanza. CSV export del catálogo sigue disponible en `basico`. Los controles de lotes en el ajuste de stock y el alta inline de marcas desde el form de producto siguen en `negocio`.
 
 Si una llamada plan-gated igual responde `PLAN.*`, el frontend traduce el código a copy en español y lo muestra con `sileo.warning` (nunca el key crudo ni un banner/toast de error). El resto de códigos de API (`AUTH.*`, `USER.*`, `SALE_001`, …) se traducen con `apiError.*` y se muestran con `sileo.error`.
 

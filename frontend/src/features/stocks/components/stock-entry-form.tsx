@@ -13,11 +13,19 @@ interface StockEntryFormProps {
   formData: CreateStockRequest & { available?: boolean };
   selectedStock: Stock | null;
   saving: boolean;
+  canAssignBatch?: boolean;
   onChange: (data: CreateStockRequest & { available?: boolean }) => void;
   onSave: () => void;
 }
 
-export function StockEntryForm({ formData, selectedStock, saving, onChange, onSave }: StockEntryFormProps) {
+export function StockEntryForm({
+  formData,
+  selectedStock,
+  saving,
+  canAssignBatch = true,
+  onChange,
+  onSave,
+}: StockEntryFormProps) {
   const { t } = useI18n();
 
   return (
@@ -49,20 +57,22 @@ export function StockEntryForm({ formData, selectedStock, saving, onChange, onSa
           getKey={(s: { id: string }) => s.id}
         />
       </div>
-      <div className="space-y-2">
-        <Label>{t('stocks.field.batch')}</Label>
-        <SearchableSelect
-          value={formData.idBatch}
-          onChange={(v) => onChange({ ...formData, idBatch: v })}
-          placeholder={t('common.none')}
-          emptyText={t('common.noResults')}
-          allowClear
-          selectedLabel={selectedStock?.batch?.code}
-          searchFn={(term) => apiClient.get('/batches', { params: { search: term, limit: 10 } }).then((r) => r.data.data)}
-          renderItem={(b: { id: string; code: string }) => b.code}
-          getKey={(b: { id: string }) => b.id}
-        />
-      </div>
+      {canAssignBatch && (
+        <div className="space-y-2">
+          <Label>{t('stocks.field.batch')}</Label>
+          <SearchableSelect
+            value={formData.idBatch}
+            onChange={(v) => onChange({ ...formData, idBatch: v })}
+            placeholder={t('common.none')}
+            emptyText={t('common.noResults')}
+            allowClear
+            selectedLabel={selectedStock?.batch?.code}
+            searchFn={(term) => apiClient.get('/batches', { params: { search: term, limit: 10 } }).then((r) => r.data.data)}
+            renderItem={(b: { id: string; code: string }) => b.code}
+            getKey={(b: { id: string }) => b.id}
+          />
+        </div>
+      )}
       <div className="space-y-2">
         <Label>{t('stocks.field.existence')}</Label>
         <Input

@@ -120,10 +120,10 @@ function mockMasterRole() {
   });
 }
 
-function mockFreePlanManager() {
+function mockBasicoPlan(role: 'manager' | 'employee' | 'executive') {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mockUseAuth as any).mockReturnValue({
-    user: { role: { id: '2', name: 'Manager', slug: 'manager' } },
+    user: { role: { id: '2', name: role, slug: role } },
     token: 'token',
     isAuthenticated: true,
     isLoading: false,
@@ -135,10 +135,10 @@ function mockFreePlanManager() {
       plan: { name: 'basico', label: 'Básico', features: '[]' },
       subscriptionStatus: 'active',
       subscriptionExpiresAt: null,
-      role: 'manager',
+      role,
     },
-    effectiveRoleSlug: 'manager',
-    systemRoleSlug: 'manager',
+    effectiveRoleSlug: role,
+    systemRoleSlug: role,
     login: vi.fn(),
     logout: vi.fn(),
     selectOrg: vi.fn(),
@@ -263,8 +263,36 @@ describe('ProductsPage', () => {
     expect(screen.queryByText('products.error.load')).not.toBeInTheDocument();
   });
 
-  it('hides negocio mutation controls on the basico plan and keeps CSV export', async () => {
-    mockFreePlanManager();
+  it('lets a basico manager create and edit products while keeping CSV export', async () => {
+    mockBasicoPlan('manager');
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+    });
+
+    expect(screen.getByTestId('create-btn')).toBeInTheDocument();
+    expect(screen.getAllByTestId('edit-btn').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('delete-btn')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'products.export' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('create-btn'));
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+  });
+
+  it('lets a basico executive deactivate products', async () => {
+    mockBasicoPlan('executive');
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('delete-btn').length).toBeGreaterThan(0);
+    });
+  });
+
+  it('hides product mutation controls for a basico employee', async () => {
+    mockBasicoPlan('employee');
     renderPage();
 
     await waitFor(() => {
@@ -275,15 +303,6 @@ describe('ProductsPage', () => {
     expect(screen.queryByTestId('edit-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('delete-btn')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'products.export' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'products.selectProduct' })[0]);
-
-    await waitFor(() => {
-      expect(screen.getByText('products.export')).toBeInTheDocument();
-    });
-    expect(screen.queryByText('products.bulk.category')).not.toBeInTheDocument();
-    expect(screen.queryByText('products.bulk.margin')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'common.delete' })).not.toBeInTheDocument();
   });
 
   it('shows a warning toast instead of a raw PLAN key when bulk margin update is plan-gated', async () => {
