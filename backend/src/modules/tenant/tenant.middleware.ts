@@ -1,15 +1,25 @@
-import { Injectable, NestMiddleware } from '@nestjs/common';
+import { ForbiddenException, Injectable, NestMiddleware } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request, Response, NextFunction } from 'express';
 import { ContextService, TenantContext } from './context.service';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
+import { readExplicitOrganizationId } from './resolve-request-org';
 
 interface CachedOrgPlan {
   organizationId: string;
   organizationSlug: string;
   planName?: string;
   features: string[];
+}
+
+interface TokenPayload {
+  sub?: string;
+  orgId?: string;
+  orgRole?: string;
+  role?: string;
+  kind?: string;
+  impersonationSessionId?: string;
 }
 
 @Injectable()
@@ -22,23 +32,29 @@ export class TenantMiddleware implements NestMiddleware {
   ) {}
 
   async use(req: Request, res: Response, next: NextFunction) {
-    const orgId = await this.resolveOrgId(req);
-    if (!orgId) {
+    const tokenPayload = this.extractTokenPayload(req);
+    const resolved = await this.resolveOrgContext(req, tokenPayload);
+    if (!resolved) {
       await this.contextService.run({} as TenantContext, async () => {
         next();
       });
       return;
     }
 
-    let cached = await this.orgPlanCache.get<CachedOrgPlan>(orgId);
+    let cached = await this.orgPlanCache.get<CachedOrgPlan>(
+      resolved.organizationId,
+    );
 
     if (!cached) {
       const org = await this.prisma.organization.findUnique({
-        where: { id: orgId, isActive: true },
+        where: { id: resolved.organizationId, isActive: true },
         include: { plan: true },
       });
 
       if (!org) {
+        if (resolved.explicit) {
+          throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
+        }
         await this.contextService.run({} as TenantContext, async () => {
           next();
         });
@@ -58,15 +74,14 @@ export class TenantMiddleware implements NestMiddleware {
         planName: org.plan?.name,
         features,
       };
-      await this.orgPlanCache.set(orgId, cached);
+      await this.orgPlanCache.set(resolved.organizationId, cached);
     }
 
-    const tokenPayload = this.extractTokenPayload(req);
     const systemRole = tokenPayload.role;
     const ctx: TenantContext = {
       organizationId: cached.organizationId,
       organizationSlug: cached.organizationSlug,
-      orgRole: tokenPayload.orgRole,
+      orgRole: resolved.orgRole,
       systemRole,
       isSuperAdmin: systemRole === 'master',
       plan: cached.planName
@@ -80,34 +95,24 @@ export class TenantMiddleware implements NestMiddleware {
     });
   }
 
-  private extractTokenPayload(req: Request): {
-    sub?: string;
-    orgId?: string;
-    orgRole?: string;
-    role?: string;
-    kind?: string;
-    impersonationSessionId?: string;
-  } {
+  private extractTokenPayload(req: Request): TokenPayload {
     const authHeader = req.headers['authorization'];
     if (!authHeader || typeof authHeader !== 'string') return {};
     const [type, token] = authHeader.split(' ');
     if (type !== 'Bearer' || !token) return {};
     try {
-      return this.jwtService.verify(token) as {
-        sub?: string;
-        orgId?: string;
-        orgRole?: string;
-        role?: string;
-        kind?: string;
-        impersonationSessionId?: string;
-      };
+      return this.jwtService.verify(token) as TokenPayload;
     } catch {
       return {};
     }
   }
 
-  private async resolveOrgId(req: Request): Promise<string | undefined> {
-    const tokenPayload = this.extractTokenPayload(req);
+  private async resolveOrgContext(
+    req: Request,
+    tokenPayload: TokenPayload,
+  ): Promise<
+    { organizationId: string; orgRole?: string; explicit: boolean } | undefined
+  > {
     const userId = tokenPayload.sub;
     if (
       tokenPayload.kind === 'platform' &&
@@ -116,27 +121,42 @@ export class TenantMiddleware implements NestMiddleware {
       return undefined;
     }
 
-    const header = req.headers['x-organization-id'];
-    if (header && userId) {
-      const requestedOrgId = header as string;
-      const membership = await this.prisma.userOrganization.findUnique({
-        where: {
-          userId_organizationId: {
-            userId,
-            organizationId: requestedOrgId,
-          },
+    const explicit = readExplicitOrganizationId(req);
+    const requestedOrgId =
+      explicit.organizationId ?? tokenPayload.orgId ?? undefined;
+    if (!requestedOrgId) return undefined;
+
+    if (!userId) {
+      if (explicit.explicit) {
+        throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
+      }
+      return undefined;
+    }
+
+    const membership = await this.prisma.userOrganization.findUnique({
+      where: {
+        userId_organizationId: {
+          userId,
+          organizationId: requestedOrgId,
         },
-      });
-      if (membership) return requestedOrgId;
+      },
+      include: {
+        role: { select: { slug: true } },
+        user: { select: { isActive: true } },
+      },
+    });
+
+    if (!membership || !membership.user.isActive) {
+      if (explicit.explicit) {
+        throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
+      }
+      return undefined;
     }
 
-    if (tokenPayload.orgId) return tokenPayload.orgId;
-
-    const cookie = req.cookies?.['organization_id'];
-    if (cookie) {
-      return String(cookie);
-    }
-
-    return undefined;
+    return {
+      organizationId: requestedOrgId,
+      orgRole: membership.role.slug,
+      explicit: explicit.explicit,
+    };
   }
 }

@@ -12,7 +12,7 @@ function buildOptimistic(data: CreateUserRequest, tempId: string): User {
     userName: data.userName,
     email: data.email,
     idRole: data.idRole,
-    isActive: true,
+    isActive: data.isActive ?? true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

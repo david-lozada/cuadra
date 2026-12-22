@@ -17,7 +17,8 @@
     "INVITE_ROLE_INVALID": "La invitación tiene un rol inválido",
     "INVITE_ALREADY_USED": "Esta invitación ya fue utilizada",
     "EMAIL_ALREADY_EXISTS": "El correo ya está registrado",
-    "USERNAME_ALREADY_EXISTS": "El nombre de usuario ya está en uso"
+    "USERNAME_ALREADY_EXISTS": "El nombre de usuario ya está en uso",
+    "INVITE_EMAIL_MISMATCH": "Esta invitación es para otro correo. Cierra sesión e inicia con la cuenta invitada."
   },
   "ADMIN": {
     "MAX_USERS_REACHED": "Límite de usuarios alcanzado. Actualiza tu plan para añadir más usuarios.",
@@ -43,7 +44,17 @@
     "IDENTITY_CONFLICT": "El correo y el nombre de usuario pertenecen a cuentas distintas",
     "NOT_FOUND": "Usuario no encontrado",
     "ROLE_NOT_FOUND": "Rol no encontrado",
-    "ROLE_HIERARCHY": "No puedes asignar o gestionar este rol"
+    "ROLE_HIERARCHY": "No puedes asignar o gestionar este rol",
+    "PLATFORM_ROLE_FORBIDDEN": "Este rol de plataforma no se puede asignar a un usuario de organización",
+    "SELF_LOCKOUT": "No puedes degradar, desactivar ni quitarte de la organización",
+    "LAST_EXECUTIVE": "No se puede degradar, desactivar ni quitar al último ejecutivo activo de la organización",
+    "ACCOUNT_EXISTS_USE_INVITE": "Ya existe una cuenta con ese correo. Usa Invitar por correo para que acepte unirse.",
+    "PASSWORD_INVALID": "La contraseña debe tener entre 5 y 25 caracteres",
+    "INVITE_CREATED": "Invitación creada. Copia el enlace para compartirla",
+    "INVITE_CREATED_EMAILED": "Invitación creada y enviada por correo",
+    "INVITE_RESENT": "Invitación reenviada",
+    "INVITE_REVOKED": "Invitación revocada",
+    "INVITE_ALREADY_PENDING": "Ya hay una invitación pendiente para ese correo"
   },
   "CUSTOMER": {
     "CREATED": "Cliente creado exitosamente",

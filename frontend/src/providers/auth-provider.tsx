@@ -25,6 +25,7 @@ interface AuthContextType {
   systemRoleSlug: string;
   login: (email: string, password: string) => Promise<{ organizations?: OrganizationInfo[]; user?: User }>;
   registerWithInvite: (data: RegisterWithInviteRequest) => Promise<{ organizations?: OrganizationInfo[]; user?: User }>;
+  acceptInvite: (code: string) => Promise<void>;
   logout: () => Promise<void>;
   selectOrg: (organizationId: string) => Promise<void>;
 }
@@ -226,19 +227,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return applyLoginResponse(response);
   }, [applyLoginResponse]);
 
+  const applyOrgSession = useCallback(
+    (response: {
+      accessToken: string;
+      refreshToken: string;
+      expiresIn: number;
+      user: User;
+      organization: OrganizationDetail;
+    }) => {
+      setToken(response.accessToken);
+      setUser(response.user);
+      setCurrentOrg(response.organization);
+      localStorage.setItem(TOKEN_KEY, response.accessToken);
+      localStorage.setItem(REFRESH_KEY, response.refreshToken);
+      localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+      persistOrg(response.organization);
+      scheduleRefresh(response.refreshToken, response.expiresIn);
+      syncEngine.start();
+      void syncEngine.onOrgSwitch();
+    },
+    [scheduleRefresh],
+  );
+
   const selectOrg = useCallback(async (organizationId: string) => {
     const response = await authService.selectOrg(organizationId);
-    setToken(response.accessToken);
-    setUser(response.user);
-    setCurrentOrg(response.organization);
-    localStorage.setItem(TOKEN_KEY, response.accessToken);
-    localStorage.setItem(REFRESH_KEY, response.refreshToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
-    persistOrg(response.organization);
-    scheduleRefresh(response.refreshToken, response.expiresIn);
-    syncEngine.start();
-    void syncEngine.onOrgSwitch();
-  }, [scheduleRefresh]);
+    applyOrgSession(response);
+  }, [applyOrgSession]);
+
+  const acceptInvite = useCallback(async (code: string) => {
+    const response = await authService.acceptInvite(code);
+    applyOrgSession(response);
+  }, [applyOrgSession]);
 
   const logout = useCallback(async () => {
     try {
@@ -287,6 +306,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           'employee',
         login,
         registerWithInvite,
+        acceptInvite,
         logout,
         selectOrg,
       }}

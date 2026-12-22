@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
@@ -10,10 +10,12 @@ import { useUiStore } from '@/stores/ui-store';
 import { useI18n } from '@/i18n';
 import LoginForm from '@/features/auth/components/login-form';
 import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
+import { safeInternalRedirect } from '@/lib/auth/safe-redirect';
 
-export default function LoginPage() {
+function LoginPageInner() {
   const { isAuthenticated, isLoading, user, organizations } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { t } = useI18n();
   const reduceMotion = useReducedMotion();
   const [checkingBootstrap, setCheckingBootstrap] = useState(true);
@@ -42,13 +44,18 @@ export default function LoginPage() {
         router.replace(postLoginPath(user, organizations));
         return;
       }
+      const redirect = safeInternalRedirect(searchParams.get('redirect'));
+      if (redirect) {
+        router.replace(redirect);
+        return;
+      }
       const savedOrgId = localStorage.getItem('currentOrgId');
       const lastPath = useUiStore.getState().lastVisitedPath;
       useUiStore.getState().clearLastVisitedPath();
       const target = savedOrgId && lastPath ? lastPath : savedOrgId ? '/dashboard' : postLoginPath(user, organizations);
       router.replace(target);
     }
-  }, [isLoading, isAuthenticated, checkingBootstrap, router, user, organizations]);
+  }, [isLoading, isAuthenticated, checkingBootstrap, router, user, organizations, searchParams]);
 
   if (isLoading || checkingBootstrap) {
     return <div className="min-h-screen bg-background" aria-busy="true" />;
@@ -122,5 +129,13 @@ export default function LoginPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
+      <LoginPageInner />
+    </Suspense>
   );
 }

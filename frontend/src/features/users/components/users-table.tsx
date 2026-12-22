@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { User } from '@/features/users/models/user.model';
 import { formatLastAccess, roleLevel, userFullName, userInitials } from '@/features/users/lib/user-display';
 import { roleDisplayName } from '@/features/users/lib/role-scope';
+import { canManageOrgMember } from '@/lib/auth/roles';
 import { useI18n } from '@/i18n';
 
 interface UsersTableProps {
@@ -16,6 +17,7 @@ interface UsersTableProps {
   canDelete: boolean;
   canPermanentDelete?: boolean;
   currentUserId?: string | null;
+  actorRoleSlug?: string;
   page: number;
   pageSize: number;
   total: number;
@@ -35,6 +37,7 @@ export function UsersTable({
   canDelete,
   canPermanentDelete = false,
   currentUserId,
+  actorRoleSlug,
   page,
   pageSize,
   total,
@@ -84,6 +87,8 @@ export function UsersTable({
             {users.map((user) => {
               const selected = selectedId === user.id;
               const level = roleLevel(user.role);
+              const canManageRow = canManageOrgMember(actorRoleSlug, user.role?.slug);
+              const isSelf = user.id === currentUserId;
               return (
                 <tr
                   key={user.id}
@@ -142,7 +147,7 @@ export function UsersTable({
                   </td>
                   <td className="h-[46px] w-32 px-2.5">
                     <div className="flex justify-end gap-1 text-muted-foreground">
-                      {canEdit && (
+                      {canEdit && canManageRow && (
                         <button
                           type="button"
                           className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
@@ -155,7 +160,7 @@ export function UsersTable({
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                       )}
-                      {canEdit && (
+                      {canEdit && canManageRow && (
                         <button
                           type="button"
                           className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
@@ -168,7 +173,7 @@ export function UsersTable({
                           <KeyRound className="h-3.5 w-3.5" />
                         </button>
                       )}
-                      {canDelete && (
+                      {canDelete && canManageRow && !isSelf && (
                         <button
                           type="button"
                           className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"

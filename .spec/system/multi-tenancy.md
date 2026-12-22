@@ -16,9 +16,10 @@
 ## 2. TenantMiddleware
 
 1. Resuelve organización del usuario autenticado.
-2. Valida membership si hay header/cookie de org.
-3. Carga plan + features (cache ~600s) en el contexto.
-4. Super-admin / master puede operar sin filtro de org en algunos paths admin.
+2. Si hay `x-organization-id` o cookie `organization_id`, **siempre** verifica membresía activa en esa org. Un switch no autorizado responde 403 (`AUTH.NOT_ORG_MEMBER`).
+3. `orgRole` del contexto y de `request.user` sale de la membresía **viva** de la org destino — nunca del `orgRole` del JWT de otra org.
+4. Carga plan + features (cache ~600s) en el contexto.
+5. Super-admin / master puede operar sin filtro de org en algunos paths admin.
 
 ---
 

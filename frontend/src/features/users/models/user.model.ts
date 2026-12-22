@@ -24,6 +24,7 @@ export interface CreateUserRequest {
   password: string;
   email: string;
   idRole: string;
+  isActive?: boolean;
 }
 
 export interface UpdateUserRequest {

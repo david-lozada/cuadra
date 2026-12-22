@@ -57,6 +57,21 @@ export class AuthController {
     return this.authService.registerWithInvite(dto);
   }
 
+  @Post('invites/:code/accept')
+  @HttpCode(200)
+  async acceptInvite(
+    @Param('code') code: string,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
+    return this.authService.acceptInvite(code, userId);
+  }
+
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('refresh')

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { postLoginPath } from '@/lib/auth/post-login-path';
+import { safeInternalRedirect } from '@/lib/auth/safe-redirect';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -19,6 +20,7 @@ export default function LoginForm() {
   const { login } = useAuth();
   const { t } = useI18n();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +28,8 @@ export default function LoginForm() {
     setLoading(true);
     try {
       const { organizations, user } = await login(email, password);
-      router.push(postLoginPath(user, organizations));
+      const redirect = safeInternalRedirect(searchParams.get('redirect'));
+      router.push(redirect ?? postLoginPath(user, organizations));
     } catch (err) {
       setError(userFacingApiError(err, t('auth.error')));
     } finally {

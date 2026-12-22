@@ -6,6 +6,7 @@ export interface InvitePreview {
   organization: { id: string; name: string; slug: string };
   role: { id: string; name: string; slug: string };
   expiresAt: string;
+  accountExists: boolean;
 }
 
 export interface RegisterWithInviteRequest {
@@ -29,6 +30,11 @@ export const authService = {
 
   async registerWithInvite(data: RegisterWithInviteRequest): Promise<LoginResponse> {
     const response = await apiClient.post('/auth/register', data);
+    return response.data.data;
+  },
+
+  async acceptInvite(code: string): Promise<SelectOrgResponse> {
+    const response = await apiClient.post(`/auth/invites/${code}/accept`);
     return response.data.data;
   },
 
