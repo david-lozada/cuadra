@@ -10,6 +10,17 @@ import { ContextService } from '../tenant/context.service';
 import { reportRegistry } from './report-registry';
 import type { GenerateReportDto } from './dto/generate-report.dto';
 import type { ReportQueryDto } from './dto/report-query.dto';
+import type { DynamicReportQueryDto } from './dto/dynamic-report-query.dto';
+import type {
+  CreateSavedReportDto,
+  UpdateSavedReportDto,
+} from './dto/saved-report.dto';
+import { listCatalog } from './dynamic-report.catalog';
+import {
+  executeDynamicQuery,
+  validateDynamicQuery,
+} from './dynamic-report.engine';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Injectable()
 export class ReportsService {
@@ -182,5 +193,97 @@ export class ReportsService {
 
     await this.prisma.generatedReport.delete({ where: { id } });
     return { message: 'Report deleted' };
+  }
+
+  getDynamicCatalog() {
+    return listCatalog();
+  }
+
+  async queryDynamic(dto: DynamicReportQueryDto) {
+    const orgId = this.getOrgId();
+    return executeDynamicQuery(this.prisma, orgId, dto);
+  }
+
+  async listSaved(query: PaginationQueryDto) {
+    const orgId = this.getOrgId();
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const where = { organizationId: orgId };
+    const [total, items] = await Promise.all([
+      this.prisma.savedReport.count({ where }),
+      this.prisma.savedReport.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { updatedAt: 'desc' },
+      }),
+    ]);
+    return {
+      data: items,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
+
+  async getSaved(id: string) {
+    const orgId = this.getOrgId();
+    const report = await this.prisma.savedReport.findFirst({
+      where: { id, organizationId: orgId },
+    });
+    if (!report) {
+      throw new NotFoundException('Saved report not found');
+    }
+    return report;
+  }
+
+  async createSaved(dto: CreateSavedReportDto, userId: string) {
+    const orgId = this.getOrgId();
+    this.assertSavedConfig(dto.config);
+    return this.prisma.savedReport.create({
+      data: {
+        organizationId: orgId,
+        userId,
+        name: dto.name.trim(),
+        config: dto.config as Prisma.InputJsonValue,
+      },
+    });
+  }
+
+  async updateSaved(id: string, dto: UpdateSavedReportDto) {
+    const existing = await this.getSaved(id);
+    if (dto.config) this.assertSavedConfig(dto.config);
+    return this.prisma.savedReport.update({
+      where: { id: existing.id },
+      data: {
+        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+        ...(dto.config !== undefined
+          ? { config: dto.config as Prisma.InputJsonValue }
+          : {}),
+      },
+    });
+  }
+
+  async removeSaved(id: string) {
+    const existing = await this.getSaved(id);
+    await this.prisma.savedReport.delete({ where: { id: existing.id } });
+    return { message: 'Saved report deleted' };
+  }
+
+  private assertSavedConfig(config: Record<string, unknown>) {
+    const dto = {
+      source: config.source,
+      groupBy: config.groupBy,
+      metrics: config.metrics,
+      filters: config.filters,
+      dateFrom: config.dateFrom,
+      dateTo: config.dateTo,
+      compare: config.compare,
+      visualization: config.visualization,
+    } as DynamicReportQueryDto;
+    validateDynamicQuery(dto);
   }
 }

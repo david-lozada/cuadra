@@ -34,6 +34,7 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 interface ReportGeneratorProps {
   category: string;
   onGenerated: (reportId?: string) => void;
+  initialType?: string;
 }
 
 function today(): string {
@@ -65,15 +66,15 @@ const DATE_PRESETS = [
   { key: 'thisYear', label: 'reports.presets.thisYear', get: () => ({ from: firstOfYear(), to: today() }) },
 ];
 
-export function ReportGenerator({ category, onGenerated }: ReportGeneratorProps) {
+export function ReportGenerator({ category, onGenerated, initialType }: ReportGeneratorProps) {
   const { t } = useI18n();
   const { data: types } = useReportTypes();
   const generateMutation = useGenerateReport();
 
   const filteredTypes = (types ?? []).filter((rt) => rt.category === category);
-  const [selectedType, setSelectedType] = useState<string>('');
+  const [selectedType, setSelectedType] = useState<string>(initialType ?? '');
   const [params, setParams] = useState<Record<string, string>>({});
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(Boolean(initialType));
 
   const selectedDefinition = filteredTypes.find((rt) => rt.type === selectedType);
 

@@ -23,6 +23,7 @@ export const TENANT_SCOPED_MODELS: readonly string[] = [
   'PagoMovilConfig',
   'PagoMovilTransaction',
   'GeneratedReport',
+  'SavedReport',
   'CashRegister',
   'RegisterSession',
   'RegisterSettlement',
@@ -70,6 +71,7 @@ export class PrismaService
       'PagoMovilConfig',
       'PagoMovilTransaction',
       'GeneratedReport',
+      'SavedReport',
     ];
     const rawDelegates: Record<
       string,
@@ -150,6 +152,7 @@ export class PrismaService
               'PagoMovilConfig',
               'PagoMovilTransaction',
               'GeneratedReport',
+              'SavedReport',
               'CashRegister',
             ];
             const readOps = ['findUnique', 'findFirst', 'findMany', 'count'];

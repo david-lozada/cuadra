@@ -1816,7 +1816,9 @@
     "error": {
       "generate": "Error generating report",
       "load": "Error loading report",
-      "delete": "Error deleting report"
+      "delete": "Error deleting report",
+      "save": "Error saving report",
+      "share": "Could not copy the link"
     },
     "empty": {
       "title": "No reports generated",
@@ -1907,6 +1909,116 @@
     },
     "charts": {
       "monthlySales": "Monthly Sales"
+    },
+    "builder": {
+      "defaultTitle": "Sales by category",
+      "editTitle": "Edit title",
+      "untitled": "New report",
+      "title": "Report builder",
+      "liveHint": "Changes show up instantly",
+      "live": "Live",
+      "source": "Data source",
+      "groupByTitle": "Group by",
+      "oneDimension": "1 dimension",
+      "metricsTitle": "Metrics / columns",
+      "metricsCount": "{{selected}} of {{total}}",
+      "filtersTitle": "Dynamic filters",
+      "matchAll": "match all",
+      "addFilter": "Add filter",
+      "filterField": "Filter field",
+      "filterOperator": "Filter operator",
+      "filterValue": "Filter value",
+      "removeFilter": "Remove filter",
+      "visualization": "Visualization",
+      "reset": "Reset",
+      "apply": "Apply changes",
+      "saved": "Saved",
+      "unsaved": "Unsaved",
+      "savedList": "Saved",
+      "newReport": "New report",
+      "templates": "Templates",
+      "templatesCount": "Templates · 9",
+      "openTemplates": "Open fixed templates",
+      "shareAction": "Share",
+      "csv": "CSV",
+      "pdf": "PDF",
+      "save": "Save report",
+      "savedToast": "Report saved",
+      "shared": "Link copied",
+      "compare": "Compare",
+      "usd": "USD $",
+      "ves": "Bs.",
+      "share": "% of total",
+      "totalGroups": "Total · {{count}} groups",
+      "subtitle": "Reports · source {{source}} · grouped by {{groupBy}} · {{count}} groups",
+      "chartTitle": "{{metric}} by {{groupBy}}",
+      "chart": {
+        "primary": "Value"
+      },
+      "sources": {
+        "sales": "Sales",
+        "inventory": "Inventory",
+        "purchase_orders": "Orders",
+        "receivables": "AR",
+        "payables": "AP",
+        "cash_registers": "Registers",
+        "customers": "Customers"
+      },
+      "groupBy": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "category": "Category",
+        "payment_method": "Payment method",
+        "customer": "Customer",
+        "supplier": "Supplier",
+        "cashier": "Cashier",
+        "product": "Product",
+        "status": "Status"
+      },
+      "metrics": {
+        "revenue": "Revenue",
+        "units": "Units",
+        "count": "Sales",
+        "cost": "Cost",
+        "margin": "Margin %",
+        "avg_ticket": "Avg ticket",
+        "tax": "Tax (VAT)",
+        "discounts": "Discounts",
+        "balance": "Balance",
+        "inventory_value": "Inventory value",
+        "profit": "Profit"
+      },
+      "fields": {
+        "status": "Status",
+        "category": "Category",
+        "payment_method": "Payment method",
+        "customer": "Customer",
+        "product": "Product",
+        "cashier": "Cashier",
+        "supplier": "Supplier",
+        "date": "Date",
+        "revenue": "Revenue",
+        "units": "Units",
+        "balance": "Balance"
+      },
+      "operators": {
+        "eq": "is",
+        "neq": "is not",
+        "gt": "greater than",
+        "gte": "at least",
+        "lt": "less than",
+        "lte": "at most",
+        "in": "in",
+        "contains": "contains",
+        "between": "between"
+      },
+      "viz": {
+        "table": "Table",
+        "bars": "Bars",
+        "line": "Line",
+        "combined": "Combined"
+      }
     }
   },
   "landing": {
