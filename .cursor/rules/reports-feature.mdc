@@ -15,3 +15,4 @@ Rules:
 - Do not call management summaries “libro de ventas SENIAT” without fiscal document identity.
 - Prefer calendar-month presets; filter out DRAFT from fiscal totals unless explicitly opted in.
 - Engine stays registry-driven; no parallel query frameworks.
+- Dynamic builder queries must use allowlists + parameterized SQL scoped to `organizationId`. Keep the 9 fixed templates reachable.

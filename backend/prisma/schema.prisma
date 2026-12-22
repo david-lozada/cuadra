@@ -60,6 +60,7 @@ model User {
   pagoMovilTransactions     PagoMovilTransaction[]
   reviewedSubscriptionPayments SubscriptionPayment[]  @relation("Reviewer")
   generatedReports      GeneratedReport[]
+  savedReports          SavedReport[]
   assistantThreads      AssistantThread[]
   registerSessions      RegisterSession[]
   closedSettlements     RegisterSettlement[] @relation("SettlementClosedBy")
@@ -155,6 +156,7 @@ model Organization {
   auditLogs             AuditLog[]
   subscriptionPayments  SubscriptionPayment[]
   generatedReports      GeneratedReport[]
+  savedReports          SavedReport[]
   assistantThreads      AssistantThread[]
   cashRegisters          CashRegister[]
   registerSessions       RegisterSession[]
@@ -1107,6 +1109,28 @@ model GeneratedReport {
   @@index([organizationId, category])
   @@index([organizationId, type])
   @@index([organizationId, createdAt])
+  @@index([userId])
+}
+
+// ────────────────────────────────────────────
+// SAVED CUSTOM REPORT
+// ────────────────────────────────────────────
+model SavedReport {
+  id             String    @id @default(uuid()) @db.Uuid @map("id")
+  organizationId String    @db.Uuid @map("organization_id")
+  userId         String    @db.Uuid @map("user_id")
+  name           String    @map("name")
+  config         Json      @map("config") @db.JsonB
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz()
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@map("saved_reports")
+  @@index([organizationId, updatedAt])
+  @@index([organizationId, name])
   @@index([userId])
 }
 

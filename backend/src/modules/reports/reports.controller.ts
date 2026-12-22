@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Param,
   Body,
@@ -13,6 +14,12 @@ import type { Request } from 'express';
 import { ReportsService } from './reports.service';
 import { GenerateReportDto } from './dto/generate-report.dto';
 import { ReportQueryDto } from './dto/report-query.dto';
+import { DynamicReportQueryDto } from './dto/dynamic-report-query.dto';
+import {
+  CreateSavedReportDto,
+  UpdateSavedReportDto,
+} from './dto/saved-report.dto';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import {
   MinOrgLevel,
   ROLE_LEVEL,
@@ -51,6 +58,55 @@ export class ReportsController {
   @MinOrgLevel(ROLE_LEVEL.employee)
   getTypes() {
     return this.reportsService.getTypes();
+  }
+
+  @Get('dynamic/catalog')
+  @MinOrgLevel(ROLE_LEVEL.employee)
+  getDynamicCatalog() {
+    return this.reportsService.getDynamicCatalog();
+  }
+
+  @Post('dynamic/query')
+  @MinOrgLevel(ROLE_LEVEL.employee)
+  queryDynamic(@Body() dto: DynamicReportQueryDto) {
+    return this.reportsService.queryDynamic(dto);
+  }
+
+  @Get('saved')
+  @MinOrgLevel(ROLE_LEVEL.employee)
+  listSaved(@Query() query: PaginationQueryDto) {
+    return this.reportsService.listSaved(query);
+  }
+
+  @Post('saved')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  createSaved(
+    @Body() dto: CreateSavedReportDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const userId = req.user?.id ?? 'unknown';
+    return this.reportsService.createSaved(dto, userId);
+  }
+
+  @Get('saved/:id')
+  @MinOrgLevel(ROLE_LEVEL.employee)
+  getSaved(@Param('id', ParseUUIDPipe) id: string) {
+    return this.reportsService.getSaved(id);
+  }
+
+  @Patch('saved/:id')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  updateSaved(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateSavedReportDto,
+  ) {
+    return this.reportsService.updateSaved(id, dto);
+  }
+
+  @Delete('saved/:id')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  removeSaved(@Param('id', ParseUUIDPipe) id: string) {
+    return this.reportsService.removeSaved(id);
   }
 
   @Get(':id')

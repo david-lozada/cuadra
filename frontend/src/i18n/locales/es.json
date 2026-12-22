@@ -1816,7 +1816,9 @@
     "error": {
       "generate": "Error al generar el reporte",
       "load": "Error al cargar el reporte",
-      "delete": "Error al eliminar el reporte"
+      "delete": "Error al eliminar el reporte",
+      "save": "Error al guardar el reporte",
+      "share": "No se pudo copiar el enlace"
     },
     "empty": {
       "title": "No hay reportes generados",
@@ -1907,6 +1909,116 @@
     },
     "charts": {
       "monthlySales": "Ventas por Mes"
+    },
+    "builder": {
+      "defaultTitle": "Ventas por categoría",
+      "editTitle": "Editar título",
+      "untitled": "Nuevo reporte",
+      "title": "Constructor de reporte",
+      "liveHint": "Los cambios se reflejan al instante",
+      "live": "En vivo",
+      "source": "Fuente de datos",
+      "groupByTitle": "Agrupar por",
+      "oneDimension": "1 dimensión",
+      "metricsTitle": "Métricas / columnas",
+      "metricsCount": "{{selected}} de {{total}}",
+      "filtersTitle": "Filtros dinámicos",
+      "matchAll": "coinciden todos",
+      "addFilter": "Añadir filtro",
+      "filterField": "Campo del filtro",
+      "filterOperator": "Operador del filtro",
+      "filterValue": "Valor del filtro",
+      "removeFilter": "Quitar filtro",
+      "visualization": "Visualización",
+      "reset": "Restablecer",
+      "apply": "Aplicar cambios",
+      "saved": "Guardado",
+      "unsaved": "Sin guardar",
+      "savedList": "Guardados",
+      "newReport": "Nuevo reporte",
+      "templates": "Plantillas",
+      "templatesCount": "Plantillas · 9",
+      "openTemplates": "Abrir plantillas fijas",
+      "shareAction": "Compartir",
+      "csv": "CSV",
+      "pdf": "PDF",
+      "save": "Guardar reporte",
+      "savedToast": "Reporte guardado",
+      "shared": "Enlace copiado",
+      "compare": "Comparar",
+      "usd": "USD $",
+      "ves": "Bs.",
+      "share": "% total",
+      "totalGroups": "Total · {{count}} grupos",
+      "subtitle": "Reportes · fuente {{source}} · agrupado por {{groupBy}} · {{count}} grupos",
+      "chartTitle": "{{metric}} por {{groupBy}}",
+      "chart": {
+        "primary": "Valor"
+      },
+      "sources": {
+        "sales": "Ventas",
+        "inventory": "Inventario",
+        "purchase_orders": "Pedidos",
+        "receivables": "CxC",
+        "payables": "CxP",
+        "cash_registers": "Cajas",
+        "customers": "Clientes"
+      },
+      "groupBy": {
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes",
+        "category": "Categoría",
+        "payment_method": "Método de pago",
+        "customer": "Cliente",
+        "supplier": "Proveedor",
+        "cashier": "Cajero",
+        "product": "Producto",
+        "status": "Estado"
+      },
+      "metrics": {
+        "revenue": "Ingresos",
+        "units": "Unidades",
+        "count": "Ventas",
+        "cost": "Costo",
+        "margin": "Margen %",
+        "avg_ticket": "Ticket promedio",
+        "tax": "Impuestos (IVA)",
+        "discounts": "Descuentos",
+        "balance": "Saldo",
+        "inventory_value": "Valor inventario",
+        "profit": "Ganancia"
+      },
+      "fields": {
+        "status": "Estado",
+        "category": "Categoría",
+        "payment_method": "Método de pago",
+        "customer": "Cliente",
+        "product": "Producto",
+        "cashier": "Cajero",
+        "supplier": "Proveedor",
+        "date": "Fecha",
+        "revenue": "Ingresos",
+        "units": "Unidades",
+        "balance": "Saldo"
+      },
+      "operators": {
+        "eq": "es",
+        "neq": "no es",
+        "gt": "mayor que",
+        "gte": "mayor o igual",
+        "lt": "menor que",
+        "lte": "menor o igual",
+        "in": "en",
+        "contains": "contiene",
+        "between": "entre"
+      },
+      "viz": {
+        "table": "Tabla",
+        "bars": "Barras",
+        "line": "Línea",
+        "combined": "Combinado"
+      }
     }
   },
   "landing": {

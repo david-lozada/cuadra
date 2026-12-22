@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** analytics / contabilidad de gestión  
-> **last-verified:** 2026-12-18  
+> **last-verified:** 2026-12-22  
 > **code:** `backend/src/modules/reports/` · `frontend/src/features/reports/`  
 > **Design histórico:** [plans/reports-module-design.md](../plans/reports-module-design.md) (`done` engine; backlog fiscal abajo)
 
@@ -31,6 +31,7 @@ Generar reportes parametrizados, persistir resultados (`generated_reports`), vis
 |---|---|
 | Registry | `report-registry.ts` — un objeto por tipo |
 | API | `POST /reports`, `GET /reports`, `GET /reports/types`, `GET /reports/:id`, `DELETE /reports/:id` |
+| Dynamic API | `GET /reports/dynamic/catalog`, `POST /reports/dynamic/query`, saved CRUD `GET/POST /reports/saved`, `GET/PATCH/DELETE /reports/saved/:id` |
 | Plan | `@PlanLevel('free')` |
 | RBAC | `@MinOrgLevel(employee)` |
 | Persistencia | `GeneratedReport` — immutable snapshot; regenerar = nuevo registro |
@@ -38,6 +39,8 @@ Generar reportes parametrizados, persistir resultados (`generated_reports`), vis
 | Categories UI hoy | `sales`, `inventory` (fiscal/financial en DTO pero sin tipos en registry) |
 
 Raw SQL en registry es excepción documentada (analytics); siempre parametrizado.
+
+El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `inventory`, `purchase_orders`, `receivables`, `payables`, `cash_registers`, `customers`) con `organization_id` del tenant. Las 9 plantillas fijas siguen en `Plantillas · 9`. Definiciones custom se persisten en `saved_reports`.
 
 ---
 
