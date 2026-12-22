@@ -14,23 +14,24 @@ export function HeroSplit() {
   return (
     <section
       id="top"
-      className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:py-16"
+      className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-12 lg:px-10 lg:py-16"
     >
       <div>
         <motion.p
-          className="mb-3 font-heading text-sm font-bold tracking-wide text-[#0F766E]"
+          className="mb-3 text-xs font-semibold tracking-[0.18em] text-[#14B8A6] uppercase"
           {...landingEnter(reduceMotion, 0.08)}
         >
-          Cuadra
+          {t('landing.hero.eyebrow')}
         </motion.p>
         <motion.h1
-          className="font-heading text-4xl font-extrabold leading-[1.1] tracking-tight text-[#14201E] sm:text-5xl"
+          className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[#F5F7FA] sm:text-5xl"
           {...landingEnter(reduceMotion, 0.16)}
         >
-          {t('landing.hero.headline')}
+          {t('landing.hero.sloganLead')}{' '}
+          <span className="text-[#5EEAD4]">{t('landing.hero.sloganHighlight')}</span>
         </motion.h1>
         <motion.p
-          className="mt-4 max-w-md text-base leading-relaxed text-[#5B6764] sm:text-lg"
+          className="mt-4 max-w-md text-base leading-relaxed text-[#A1A8B3] sm:text-lg"
           {...landingEnter(reduceMotion, 0.26)}
         >
           {t('landing.hero.lead')}
@@ -38,14 +39,14 @@ export function HeroSplit() {
         <motion.div className="mt-8 flex flex-wrap items-center gap-3" {...landingEnter(reduceMotion, 0.36)}>
           <Link
             href="/login"
-            className="landing-btn-primary inline-flex items-center gap-2 rounded-2xl bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0d675f]"
+            className="landing-btn-primary inline-flex items-center gap-2 rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#2dd4bf]"
           >
-            <span className="text-white">{t('landing.hero.ctaPrimary')}</span>
-            <ArrowRight className="size-4 text-white" aria-hidden />
+            <span className="text-[#06201B]">{t('landing.hero.ctaPrimary')}</span>
+            <ArrowRight className="size-4 text-[#06201B]" aria-hidden />
           </Link>
           <a
             href="#como-funciona"
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#E7E0D4] bg-white px-5 py-3 text-sm font-semibold text-[#14201E] transition-colors hover:border-[#0F766E]/40"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#181B20] px-5 py-3 text-sm font-semibold text-[#F5F7FA] transition-colors hover:border-[#14B8A6]/40"
           >
             {t('landing.hero.ctaSecondary')}
           </a>

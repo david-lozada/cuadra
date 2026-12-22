@@ -18,12 +18,12 @@ export function CurrencyToggle({
 
   return (
     <div
-      className="relative inline-flex rounded-full border border-[#E7E0D4] bg-[#FBF8F2] p-1"
+      className="relative inline-flex rounded-full border border-white/[0.08] bg-[#111315] p-1"
       role="group"
       aria-label={t('landing.pos.previewLabel')}
     >
       <motion.span
-        className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-[#0F766E]"
+        className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-[#14B8A6]"
         animate={{ x: value === 'USD' ? 0 : '100%' }}
         transition={reduceMotion ? { duration: 0 } : LANDING_SPRING}
         aria-hidden
@@ -34,7 +34,7 @@ export function CurrencyToggle({
           type="button"
           className={cn(
             'relative z-10 min-w-14 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-            value === currency ? 'text-white' : 'text-[#5B6764]',
+            value === currency ? 'text-[#06201B]' : 'text-[#9CA3AF]',
           )}
           aria-pressed={value === currency}
           aria-label={

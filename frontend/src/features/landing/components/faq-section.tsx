@@ -5,7 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { landingReveal } from '../lib/landing-motion';
+import { LandingSectionHeader } from './landing-section-header';
 
 const FAQ_KEYS = ['offline', 'pricing', 'pagoMovil', 'devices', 'sync', 'support'] as const;
 
@@ -16,12 +16,12 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-10">
-      <motion.div className="mb-10 text-center" {...landingReveal(reduceMotion)}>
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[#14201E]">
-          {t('landing.faq.title')}
-        </h2>
-        <p className="mt-3 text-[#5B6764]">{t('landing.faq.subtitle')}</p>
-      </motion.div>
+      <LandingSectionHeader
+        eyebrow={t('landing.faq.eyebrow')}
+        title={t('landing.faq.title')}
+        subtitle={t('landing.faq.subtitle')}
+        align="center"
+      />
 
       <div className="space-y-3">
         {FAQ_KEYS.map((key) => {
@@ -30,8 +30,8 @@ export function FaqSection() {
             <div
               key={key}
               className={cn(
-                'rounded-2xl border bg-white',
-                isOpen ? 'border-[#0F766E]/30' : 'border-[#E7E0D4]',
+                'rounded-2xl border bg-[#181B20]',
+                isOpen ? 'border-[#14B8A6]/40' : 'border-white/[0.08]',
               )}
             >
               <button
@@ -40,13 +40,13 @@ export function FaqSection() {
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? null : key)}
               >
-                <span className="font-heading text-sm font-bold text-[#14201E] sm:text-base">
+                <span className="font-heading text-sm font-semibold text-[#F5F7FA] sm:text-base">
                   {t(`landing.faq.${key}.q`)}
                 </span>
                 <ChevronDown
                   className={cn(
-                    'size-5 shrink-0 text-[#5B6764] transition-transform duration-200',
-                    isOpen && 'rotate-180',
+                    'size-5 shrink-0 text-[#9CA3AF] transition-transform duration-200',
+                    isOpen && 'rotate-180 text-[#14B8A6]',
                   )}
                   aria-hidden
                 />
@@ -60,7 +60,7 @@ export function FaqSection() {
                     transition={{ duration: reduceMotion ? 0 : 0.25 }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-4 text-sm leading-relaxed text-[#5B6764]">
+                    <p className="px-5 pb-4 text-sm leading-relaxed text-[#9CA3AF]">
                       {t(`landing.faq.${key}.a`)}
                     </p>
                   </motion.div>

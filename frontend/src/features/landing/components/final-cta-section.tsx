@@ -10,13 +10,16 @@ export function FinalCtaSection() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10">
+    <section id="empezar" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10">
       <motion.div {...landingReveal(reduceMotion)}>
-        <div className="rounded-3xl bg-[#14201E] px-6 py-12 text-center sm:px-10">
-          <h2 className="font-heading text-3xl font-extrabold tracking-tight text-white">
+        <div className="rounded-3xl border border-[#14B8A6]/40 bg-[#181B20] px-6 py-12 text-center sm:px-10">
+          <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-[#14B8A6] uppercase">
+            {t('landing.finalCta.eyebrow')}
+          </p>
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-[#F5F7FA]">
             {t('landing.finalCta.title')}
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-[#D6DED9]">{t('landing.finalCta.subtitle')}</p>
+          <p className="mx-auto mt-3 max-w-md text-[#A1A8B3]">{t('landing.finalCta.subtitle')}</p>
           <Link
             href="/login"
             className="landing-btn-brand mt-8 inline-flex rounded-2xl bg-[#5EEAD4] px-6 py-3.5 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#7af0dc]"

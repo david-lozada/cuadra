@@ -4,20 +4,22 @@ export const LANDING_SPRING = { type: 'spring' as const, stiffness: 260, damping
 
 export const LANDING_VIEWPORT = { once: true, amount: 0.2 } as const;
 
+export const LANDING_STAGGER = 0.07;
+
 export function landingReveal(reduceMotion: boolean | null, delay = 0) {
   if (reduceMotion) {
     return {
       initial: false as const,
-      animate: { opacity: 1, y: 0 },
+      animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
       transition: { duration: 0 },
     };
   }
 
   return {
-    initial: { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
+    initial: { opacity: 0, y: 22, filter: 'blur(8px)' },
+    whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
     viewport: LANDING_VIEWPORT,
-    transition: { duration: 0.55, delay, ease: LANDING_EASE },
+    transition: { duration: 0.58, delay, ease: LANDING_EASE },
   };
 }
 
@@ -25,14 +27,14 @@ export function landingEnter(reduceMotion: boolean | null, delay = 0) {
   if (reduceMotion) {
     return {
       initial: false as const,
-      animate: { opacity: 1, y: 0 },
+      animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
       transition: { duration: 0 },
     };
   }
 
   return {
-    initial: { opacity: 0, y: 18 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.55, delay, ease: LANDING_EASE },
+    initial: { opacity: 0, y: 18, filter: 'blur(8px)' },
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    transition: { duration: 0.58, delay, ease: LANDING_EASE },
   };
 }

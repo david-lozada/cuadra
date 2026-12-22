@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useI18n } from '@/i18n';
 import { LandingCard } from './landing-card';
+import { LandingSectionHeader } from './landing-section-header';
 import { CurrencyToggle } from './currency-toggle';
 import { CashClosePreview } from './cash-close-preview';
 import { DEMO_BCV_RATE, formatDemoMoney, type DemoCurrency } from '../lib/landing-demo';
-import { LANDING_SPRING, landingReveal } from '../lib/landing-motion';
+import { LANDING_SPRING, LANDING_STAGGER, landingReveal } from '../lib/landing-motion';
 
 function InventoryGraphic({
   alert,
@@ -17,8 +18,8 @@ function InventoryGraphic({
   labels: [string, string, string];
 }) {
   const rows = [
-    { name: labels[0], width: '82%', tone: 'bg-[#0F766E]' },
-    { name: labels[1], width: '46%', tone: 'bg-[#0F766E]' },
+    { name: labels[0], width: '82%', tone: 'bg-[#14B8A6]' },
+    { name: labels[1], width: '46%', tone: 'bg-[#14B8A6]' },
     { name: labels[2], width: '18%', tone: 'bg-[#F2B33D]' },
   ];
 
@@ -26,15 +27,15 @@ function InventoryGraphic({
     <div className="mt-4 space-y-3">
       {rows.map((row) => (
         <div key={row.name}>
-          <div className="mb-1 flex justify-between text-xs text-[#5B6764]">
+          <div className="mb-1 flex justify-between text-xs text-[#9CA3AF]">
             <span>{row.name}</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-[#E7E0D4]">
+          <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
             <div className={`h-full rounded-full ${row.tone}`} style={{ width: row.width }} />
           </div>
         </div>
       ))}
-      <span className="inline-flex rounded-full bg-[#F2B33D]/20 px-2.5 py-1 text-xs font-semibold text-[#92400E]">
+      <span className="inline-flex rounded-full border border-[#F2B33D]/40 bg-[#F2B33D]/10 px-2.5 py-1 text-xs font-semibold text-[#F2B33D]">
         {alert}
       </span>
     </div>
@@ -51,18 +52,22 @@ function ReportsGraphic({ profitLabel, salesLabel }: { profitLabel: string; sale
         {bars.map((height) => (
           <div
             key={height}
-            className="flex-1 rounded-t-md bg-[#0F766E]/80"
+            className="flex-1 rounded-t-md bg-[#14B8A6]/80"
             style={{ height: `${height}%` }}
           />
         ))}
       </div>
       <div className="mt-3 flex justify-between text-sm">
-        <span className="text-[#5B6764]">{salesLabel}</span>
-        <span className="font-semibold tabular-nums text-[#14201E]">{formatDemoMoney(186.4, 'USD')}</span>
+        <span className="text-[#9CA3AF]">{salesLabel}</span>
+        <span className="font-mono font-medium tabular-nums text-[#F5F7FA]" data-numeric>
+          {formatDemoMoney(186.4, 'USD')}
+        </span>
       </div>
       <div className="mt-1 flex justify-between text-sm">
-        <span className="text-[#5B6764]">{profitLabel}</span>
-        <span className="font-semibold tabular-nums text-[#15803D]">{formatDemoMoney(54.2, 'USD')}</span>
+        <span className="text-[#9CA3AF]">{profitLabel}</span>
+        <span className="font-mono font-medium tabular-nums text-[#5EEAD4]" data-numeric>
+          {formatDemoMoney(54.2, 'USD')}
+        </span>
       </div>
     </div>
   );
@@ -77,27 +82,26 @@ export function BentoFeaturesSection() {
 
   return (
     <section id="producto" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10">
-      <motion.div className="mb-10 max-w-xl" {...landingReveal(reduceMotion)}>
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[#14201E]">
-          {t('landing.bento.title')}
-        </h2>
-        <p className="mt-3 text-[#5B6764]">{t('landing.bento.subtitle')}</p>
-      </motion.div>
+      <LandingSectionHeader
+        eyebrow={t('landing.bento.eyebrow')}
+        title={t('landing.bento.title')}
+        subtitle={t('landing.bento.subtitle')}
+      />
 
       <div className="grid gap-4 md:grid-cols-6">
         <motion.div className="md:col-span-3" {...landingReveal(reduceMotion, 0)}>
           <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} transition={LANDING_SPRING}>
             <LandingCard className="h-full p-5">
-              <h3 className="font-heading text-lg font-bold text-[#14201E]">
+              <h3 className="font-heading text-lg font-semibold text-[#F5F7FA]">
                 {t('landing.bento.currency.title')}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
                 {t('landing.bento.currency.desc')}
               </p>
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#FBF8F2] p-3">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#1D2128] p-3">
                 <div>
-                  <p className="text-xs text-[#5B6764]">{t('landing.pos.productCafe')}</p>
-                  <p className="font-heading text-xl font-extrabold tabular-nums text-[#0F766E]">
+                  <p className="text-xs text-[#9CA3AF]">{t('landing.pos.productCafe')}</p>
+                  <p className="font-heading text-xl font-semibold tabular-nums text-[#5EEAD4]" data-numeric>
                     {formatDemoMoney(sample, currency)}
                   </p>
                 </div>
@@ -107,34 +111,36 @@ export function BentoFeaturesSection() {
           </motion.div>
         </motion.div>
 
-        <motion.div className="md:col-span-3" {...landingReveal(reduceMotion, 0.1)}>
+        <motion.div className="md:col-span-3" {...landingReveal(reduceMotion, LANDING_STAGGER)}>
           <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} transition={LANDING_SPRING}>
             <LandingCard className="h-full p-5">
-              <h3 className="font-heading text-lg font-bold text-[#14201E]">{t('landing.bento.pos.title')}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">{t('landing.bento.pos.desc')}</p>
-              <div className="mt-4 rounded-xl border border-[#E7E0D4] bg-[#14201E] p-4 text-white">
+              <h3 className="font-heading text-lg font-semibold text-[#F5F7FA]">{t('landing.bento.pos.title')}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{t('landing.bento.pos.desc')}</p>
+              <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#111315] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm">{t('landing.pos.productHarina')}</span>
-                  <span className="rounded-full bg-[#5EEAD4] px-2 py-0.5 text-xs font-bold text-[#06201B]">
+                  <span className="text-sm text-[#F5F7FA]">{t('landing.pos.productHarina')}</span>
+                  <span className="rounded-full bg-[#5EEAD4] px-2 py-0.5 text-xs font-semibold text-[#06201B]">
                     $ · Bs
                   </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-sm text-[#5EEAD4]">
                   <span>{t('landing.bento.cash.pagoMovil')}</span>
-                  <span className="tabular-nums">{formatDemoMoney(1.2, 'USD')}</span>
+                  <span className="font-mono tabular-nums" data-numeric>
+                    {formatDemoMoney(1.2, 'USD')}
+                  </span>
                 </div>
               </div>
             </LandingCard>
           </motion.div>
         </motion.div>
 
-        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, 0.12)}>
+        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, LANDING_STAGGER * 2)}>
           <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} transition={LANDING_SPRING}>
             <LandingCard className="h-full p-5">
-              <h3 className="font-heading text-lg font-bold text-[#14201E]">
+              <h3 className="font-heading text-lg font-semibold text-[#F5F7FA]">
                 {t('landing.bento.inventory.title')}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
                 {t('landing.bento.inventory.desc')}
               </p>
               <InventoryGraphic
@@ -149,11 +155,11 @@ export function BentoFeaturesSection() {
           </motion.div>
         </motion.div>
 
-        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, 0.18)}>
+        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, LANDING_STAGGER * 3)}>
           <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} transition={LANDING_SPRING}>
             <LandingCard className="h-full p-5">
-              <h3 className="font-heading text-lg font-bold text-[#14201E]">{t('landing.bento.cash.title')}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">{t('landing.bento.cash.desc')}</p>
+              <h3 className="font-heading text-lg font-semibold text-[#F5F7FA]">{t('landing.bento.cash.title')}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{t('landing.bento.cash.desc')}</p>
               <div className="mt-4">
                 <CashClosePreview />
               </div>
@@ -161,13 +167,13 @@ export function BentoFeaturesSection() {
           </motion.div>
         </motion.div>
 
-        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, 0.24)}>
+        <motion.div className="md:col-span-2" {...landingReveal(reduceMotion, LANDING_STAGGER * 4)}>
           <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} transition={LANDING_SPRING}>
             <LandingCard className="h-full p-5">
-              <h3 className="font-heading text-lg font-bold text-[#14201E]">
+              <h3 className="font-heading text-lg font-semibold text-[#F5F7FA]">
                 {t('landing.bento.reports.title')}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">{t('landing.bento.reports.desc')}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{t('landing.bento.reports.desc')}</p>
               <ReportsGraphic
                 profitLabel={t('landing.bento.reports.profit')}
                 salesLabel={t('landing.bento.reports.sales')}

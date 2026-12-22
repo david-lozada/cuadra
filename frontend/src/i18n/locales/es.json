@@ -2160,7 +2160,10 @@
       "closeMenu": "Cerrar menú"
     },
     "hero": {
-      "title": "Control total. Cero estrés. Todo Cuadra.",
+      "title": "Control total. Cero estrés. Todo cuadra.",
+      "eyebrow": "POS, inventario y cierre BCV",
+      "sloganLead": "Control total. Cero estrés.",
+      "sloganHighlight": "Todo cuadra.",
       "headline": "Tu caja, tu inventario y tus cuentas, en orden.",
       "subtitle": "Vende offline. Cobra en VES y USD. El POS que no se detiene cuando cae internet.",
       "lead": "Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.",
@@ -2180,6 +2183,12 @@
       "product2": "Aceite 1L",
       "product3": "Arroz 1kg",
       "previewLabel": "Vista previa interactiva del punto de venta",
+      "windowTitle": "Cuadra · Caja 01",
+      "tabClose": "Cierre",
+      "cuadrado": "Cuadrado",
+      "closeTitle": "Cierre diario BCV",
+      "categoryFood": "Alimentos",
+      "categoryDrinks": "Bebidas",
       "demoRate": "Tasa de ejemplo",
       "demoHint": "Datos de demostración. No es la tasa BCV en vivo.",
       "rateValue": "Bs. {{rate}} / $",
@@ -2219,6 +2228,7 @@
       }
     },
     "how": {
+      "eyebrow": "Flujo",
       "title": "Cómo funciona Cuadra",
       "subtitle": "De la tasa del día al cierre, en cuatro pasos claros.",
       "step1": {
@@ -2239,6 +2249,7 @@
       }
     },
     "bento": {
+      "eyebrow": "Producto",
       "title": "Todo lo que tu negocio necesita ver de un vistazo",
       "subtitle": "Capacidades reales de Cuadra, explicadas con gráficos simples.",
       "currency": {
@@ -2272,6 +2283,7 @@
       }
     },
     "day": {
+      "eyebrow": "Operación",
       "title": "Un día con Cuadra",
       "subtitle": "De la apertura al cierre, sin calculadora ni sorpresas.",
       "morning": {
@@ -2296,6 +2308,7 @@
       }
     },
     "trust": {
+      "eyebrow": "Respaldo",
       "title": "Confianza y respaldo",
       "subtitle": "Operación continua, historial claro y respaldo para el día a día de tu negocio.",
       "offline": {
@@ -2312,6 +2325,7 @@
       }
     },
     "pricing": {
+      "eyebrow": "Precios",
       "title": "Planes simples",
       "subtitle": "Empieza gratis. Escala cuando tu negocio lo pida.",
       "perMonth": "/ mes",
@@ -2364,6 +2378,7 @@
       }
     },
     "faq": {
+      "eyebrow": "FAQ",
       "title": "Preguntas frecuentes",
       "subtitle": "Lo esencial antes de empezar.",
       "offline": {
@@ -2392,6 +2407,7 @@
       }
     },
     "finalCta": {
+      "eyebrow": "Empieza hoy",
       "title": "Haz que tu negocio cuadre todos los días.",
       "subtitle": "Empieza gratis y lleva caja, inventario y cuentas en el mismo lugar.",
       "cta": "Empezar gratis"

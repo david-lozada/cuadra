@@ -6,6 +6,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useUiStore } from '@/stores/ui-store';
 import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 import { LandingNav } from './landing-nav';
+import { LandingParallax } from './landing-parallax';
 import { HeroSplit } from './hero-split';
 import { HowItWorksSection } from './how-it-works-section';
 import { BentoFeaturesSection } from './bento-features-section';
@@ -38,19 +39,22 @@ export default function LandingPage() {
   }
 
   return (
-    <>
-      <LandingNav />
-      <main>
-        <HeroSplit />
-        <HowItWorksSection />
-        <BentoFeaturesSection />
-        <DayWithCuadraSection />
-        <TrustSection />
-        <PricingSection />
-        <FaqSection />
-        <FinalCtaSection />
-      </main>
-      <LandingFooter />
-    </>
+    <div className="relative overflow-x-clip">
+      <LandingParallax />
+      <div className="relative z-10">
+        <LandingNav />
+        <main>
+          <HeroSplit />
+          <HowItWorksSection />
+          <BentoFeaturesSection />
+          <DayWithCuadraSection />
+          <TrustSection />
+          <PricingSection />
+          <FaqSection />
+          <FinalCtaSection />
+        </main>
+        <LandingFooter />
+      </div>
+    </div>
   );
 }

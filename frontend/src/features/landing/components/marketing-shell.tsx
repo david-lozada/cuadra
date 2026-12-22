@@ -1,6 +1,19 @@
-export function MarketingShell({ children }: { children: React.ReactNode }) {
+import { cn } from '@/lib/utils';
+
+export function MarketingShell({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="landing min-h-screen bg-background font-sans text-foreground antialiased">
+    <div
+      className={cn(
+        'landing min-h-screen bg-[#111315] font-sans text-[#F5F7FA] antialiased',
+        className,
+      )}
+    >
       {children}
     </div>
   );

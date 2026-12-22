@@ -32,6 +32,12 @@ export const DEMO_PRODUCTS: DemoProduct[] = [
   { id: 'aceite-1l', nameKey: 'landing.pos.productAceite', priceUsd: 3.8, stock: 2 },
 ];
 
+export const INITIAL_DEMO_CART: DemoCartLine[] = [
+  { productId: 'harina-pan', quantity: 2 },
+  { productId: 'cafe-500g', quantity: 1 },
+  { productId: 'aceite-1l', quantity: 1 },
+];
+
 function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
