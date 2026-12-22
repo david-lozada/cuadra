@@ -30,7 +30,7 @@ export default function BatchesPage() {
   const { items: batches, isLoading, create, update, remove } = useBatches();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteByPlan = usePlanLevel('profesional');
+  const canWriteByPlan = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const [search, setSearch] = useState('');

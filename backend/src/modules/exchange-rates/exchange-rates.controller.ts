@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('exchange-rates')
-@PlanLevel('basico')
+@PlanLevel('negocio')
 export class ExchangeRatesController {
   constructor(private readonly exchangeRatesService: ExchangeRatesService) {}
 
@@ -37,18 +37,21 @@ export class ExchangeRatesController {
   }
 
   @Get()
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findAll(@Query() pagination: PaginationQueryDto) {
     return this.exchangeRatesService.findAll(pagination.page, pagination.limit);
   }
 
   @Get('latest')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findLatest() {
     return this.exchangeRatesService.findLatest();
   }
 
   @Get(':id')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.exchangeRatesService.findOne(id);

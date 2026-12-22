@@ -35,7 +35,7 @@ Creación: `SalesService.create` cuando unpaid = `sale.amount - sum(non-credit p
 ## 3. API
 
 Base: `/api/accounts-receivable`  
-Plan: `professional` · RBAC: employee+
+Plan: `basico` · RBAC: employee+
 
 | Method | Path | Notes |
 |---|---|---|

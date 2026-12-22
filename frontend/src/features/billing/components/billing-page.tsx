@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useI18n } from '@/i18n';
-import { parsePlanFeatures } from '@/lib/parse-features';
 import { cn } from '@/lib/utils';
+import { planFeatureCopyKeys } from '../lib/plan-feature-copy';
 import { RoleGuard } from '@/components/ui/role-guard';
 import { ROLE_LEVEL } from '@/lib/auth/roles';
 import { useBilling } from '../hooks/use-billing';
@@ -22,23 +22,6 @@ import type { SubscriptionPayment } from '../models/subscription-payment.model';
 import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
 import { subscriptionPaymentService } from '../services/subscription-payment.service';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
-
-const FEATURE_TO_KEY: Record<string, string> = {
-  suppliers: 'billing.feature.suppliers',
-  customers: 'billing.feature.customers',
-  products: 'billing.feature.products',
-  export: 'billing.feature.export',
-  purchase_orders: 'billing.feature.purchase_orders',
-  sales: 'billing.feature.sales',
-  inventory: 'billing.feature.inventory',
-  api_access: 'billing.feature.api_access',
-  audit_log: 'billing.feature.audit_log',
-  multiple_orgs: 'billing.feature.multiple_orgs',
-  white_label: 'billing.feature.white_label',
-  priority_support: 'billing.feature.priority_support',
-};
-
-const BASE_FEATURES = new Set(['basic_auth', 'multi_currency', 'basic_reports', 'advanced_reports']);
 
 function BillingAccessDenied() {
   const { t } = useI18n();
@@ -215,9 +198,7 @@ function BillingWorkspace() {
               .filter((p) => p.isActive)
               .map((plan) => {
                 const isCurrent = currentPlanName === plan.name;
-                const features = parsePlanFeatures(plan.features)
-                    .filter((f) => !BASE_FEATURES.has(f) && FEATURE_TO_KEY[f])
-                    .map((f) => t(FEATURE_TO_KEY[f]));
+                const features = planFeatureCopyKeys(plan.name).map((key) => t(key));
                 const price = planAmountUsd(plan, interval);
                 const isActiveCurrent = isCurrent && currentOrg?.subscriptionStatus === 'active';
                 const sameInterval = currentInterval === interval;

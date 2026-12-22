@@ -135,6 +135,28 @@ describe('PurchaseOrdersPage', () => {
     });
   });
 
+  it('shows a Negocio upgrade banner and hides create on the Básico plan', async () => {
+    (mockUseAuth as unknown as { mockReturnValue: (value: unknown) => void }).mockReturnValue({
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'employee',
+      currentOrg: { plan: { name: 'basico' } },
+    });
+    (mockUsePurchaseOrders as unknown as { mockReturnValue: (value: unknown) => void }).mockReturnValue({
+      items: [],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    });
+
+    renderPage();
+
+    expect(screen.getByText('plan.readonly.purchaseOrders')).toBeInTheDocument();
+    expect(screen.queryByTestId('create-btn')).not.toBeInTheDocument();
+    expect(screen.getByText('purchaseOrders.emptyHintReadonly')).toBeInTheDocument();
+    expect(screen.queryByText('purchaseOrders.emptyHint')).not.toBeInTheDocument();
+  });
+
   it('opens the detail drawer when a row is selected', async () => {
     renderPage();
     await waitFor(() => {

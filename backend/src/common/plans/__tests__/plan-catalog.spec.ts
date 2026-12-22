@@ -54,4 +54,41 @@ describe('canonical paid plans', () => {
       expect(planAmountCents(plan, 'annual')).toBe(plan.annualAmount);
     }
   });
+
+  it('stores the approved feature flags for each paid tier', () => {
+    const byName = Object.fromEntries(
+      CANONICAL_PLANS.map((plan) => [plan.name, plan.features]),
+    );
+
+    expect(byName.basico).toEqual(
+      expect.arrayContaining([
+        'sales',
+        'customers',
+        'products',
+        'inventory',
+        'suppliers',
+        'purchase_orders',
+      ]),
+    );
+    expect(byName.basico).not.toContain('basic_reports');
+    expect(byName.basico).not.toContain('advanced_reports');
+    expect(byName.basico).not.toContain('multiple_orgs');
+
+    expect(byName.negocio).toEqual(
+      expect.arrayContaining(['basic_reports', 'suppliers', 'purchase_orders']),
+    );
+    expect(byName.negocio).not.toContain('advanced_reports');
+    expect(byName.negocio).not.toContain('multiple_orgs');
+
+    expect(byName.profesional).toEqual(
+      expect.arrayContaining(['advanced_reports', 'multiple_orgs']),
+    );
+    expect(byName.empresarial).toEqual(
+      expect.arrayContaining([
+        'advanced_reports',
+        'multiple_orgs',
+        'priority_support',
+      ]),
+    );
+  });
 });

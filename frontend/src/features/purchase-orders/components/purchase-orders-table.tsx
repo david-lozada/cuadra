@@ -33,6 +33,7 @@ interface PurchaseOrdersTableProps {
   total: number;
   canEdit: boolean;
   canDelete: boolean;
+  emptyHint?: string;
   onPageChange: (page: number) => void;
   onSelect: (order: PurchaseOrder) => void;
   onReceive: (order: PurchaseOrder) => void;
@@ -57,6 +58,7 @@ export function PurchaseOrdersTable({
   total,
   canEdit,
   canDelete,
+  emptyHint,
   onPageChange,
   onSelect,
   onReceive,
@@ -82,7 +84,7 @@ export function PurchaseOrdersTable({
   if (orders.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card" data-testid="purchase-orders-table">
-        <EmptyState icon={Package} title={t('purchaseOrders.empty')} description={t('purchaseOrders.emptyHint')} />
+        <EmptyState icon={Package} title={t('purchaseOrders.empty')} description={emptyHint ?? t('purchaseOrders.emptyHint')} />
       </div>
     );
   }

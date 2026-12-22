@@ -115,6 +115,8 @@ describe('BillingPage access', () => {
 
     expect(screen.getByText('Básico')).toBeInTheDocument();
     expect(screen.queryByText('billing.accessDenied.title')).not.toBeInTheDocument();
+    expect(screen.getByText('landing.pricing.basico.f1')).toBeInTheDocument();
+    expect(screen.getByText('landing.pricing.basico.f3')).toBeInTheDocument();
   });
 });
 

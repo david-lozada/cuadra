@@ -28,6 +28,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
+import { PlanReadonlyBanner } from '@/components/plan/plan-readonly-banner';
 
 type SupplierFilter = 'all' | 'active' | 'balance' | 'withholding';
 type SupplierSort = 'name' | 'id' | 'balance';
@@ -179,6 +180,7 @@ export default function SuppliersPage() {
   return (
     <>
       <div className="flex flex-col gap-3">
+        {!canWriteByPlan && <PlanReadonlyBanner messageKey="plan.readonly.suppliers" />}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <p className="text-sm text-muted-foreground">{t('suppliers.subtitle')}</p>
           <div className="flex flex-wrap gap-2">
@@ -237,6 +239,7 @@ export default function SuppliersPage() {
         <SupplierTable
           loading={isLoading}
           emptyCatalog={suppliers.length === 0}
+          emptyDescription={canWriteByPlan ? undefined : t('plan.readonly.suppliers')}
           rows={pageRows}
           selectedId={selectedLive?.id ?? null}
           balancesAvailable={balancesAvailable}

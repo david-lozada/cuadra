@@ -37,7 +37,7 @@ interface AuthenticatedRequest extends Request {
 }
 
 @Controller('reports')
-@PlanLevel('basico')
+@PlanLevel('negocio')
 @MinOrgLevel(ROLE_LEVEL.manager)
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
@@ -62,24 +62,28 @@ export class ReportsController {
   }
 
   @Get('dynamic/catalog')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   getDynamicCatalog() {
     return this.reportsService.getDynamicCatalog();
   }
 
   @Post('dynamic/query')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   queryDynamic(@Body() dto: DynamicReportQueryDto) {
     return this.reportsService.queryDynamic(dto);
   }
 
   @Get('saved')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   listSaved(@Query() query: PaginationQueryDto) {
     return this.reportsService.listSaved(query);
   }
 
   @Post('saved')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   createSaved(
     @Body() dto: CreateSavedReportDto,
@@ -90,12 +94,14 @@ export class ReportsController {
   }
 
   @Get('saved/:id')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   getSaved(@Param('id', ParseUUIDPipe) id: string) {
     return this.reportsService.getSaved(id);
   }
 
   @Patch('saved/:id')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   updateSaved(
     @Param('id', ParseUUIDPipe) id: string,
@@ -105,6 +111,7 @@ export class ReportsController {
   }
 
   @Delete('saved/:id')
+  @PlanLevel('profesional')
   @MinOrgLevel(ROLE_LEVEL.manager)
   removeSaved(@Param('id', ParseUUIDPipe) id: string) {
     return this.reportsService.removeSaved(id);
