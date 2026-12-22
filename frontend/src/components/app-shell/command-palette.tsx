@@ -35,6 +35,14 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [remoteItems, setRemoteItems] = useState<CommandItem[]>([]);
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setQuery('');
+      setRemoteItems([]);
+    }
+    onOpenChange(next);
+  };
+
   const moduleItems = useMemo<CommandItem[]>(
     () =>
       groups.flatMap((group) =>
@@ -71,15 +79,9 @@ export function CommandPalette({
   }, [canOpenPos, t]);
 
   useEffect(() => {
-    if (!open) {
-      setQuery('');
-      setRemoteItems([]);
-    }
-  }, [open]);
-
-  useEffect(() => {
     const needle = query.trim();
-    if (!open || needle.length < 2) {
+    if (!open) return;
+    if (needle.length < 2) {
       setRemoteItems([]);
       return;
     }
@@ -168,12 +170,12 @@ export function CommandPalette({
   const combined = [...visible, ...remoteItems];
 
   const go = (href: string) => {
-    onOpenChange(false);
+    handleOpenChange(false);
     router.push(href);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="gap-0 overflow-hidden border-border bg-card p-0 sm:max-w-lg" showCloseButton={false}>
         <DialogHeader className="sr-only">
           <DialogTitle>{t('shell.searchTitle')}</DialogTitle>

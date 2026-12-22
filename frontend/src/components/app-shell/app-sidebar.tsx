@@ -76,9 +76,13 @@ export function AppSidebar({ groups, badges = {} }: AppSidebarProps) {
 }
 
 function isActivePath(pathname: string, path: string, groups: NavGroup[]): boolean {
-  const matches = groups
-    .flatMap((group) => group.items.map((item) => item.path))
-    .filter((candidate) => pathname === candidate || pathname.startsWith(`${candidate}/`))
-    .sort((a, b) => b.length - a.length);
-  return matches[0] === path;
+  let best = '';
+  for (const group of groups) {
+    for (const item of group.items) {
+      const candidate = item.path;
+      if (pathname !== candidate && !pathname.startsWith(`${candidate}/`)) continue;
+      if (candidate.length > best.length) best = candidate;
+    }
+  }
+  return best === path;
 }
