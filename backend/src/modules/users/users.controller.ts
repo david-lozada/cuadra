@@ -8,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Query,
+  ForbiddenException,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -51,7 +52,14 @@ export class UsersController {
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
+    @CurrentUser('id') actorId: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
   ) {
+    if (impersonationSessionId && (id === actorId || dto.password)) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.usersService.update(id, dto);
   }
 
@@ -61,13 +69,27 @@ export class UsersController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') actorId: string,
     @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
   ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.adminService.permanentlyDeleteUser(id, actorId, actorRole);
   }
 
   @Delete(':id')
   @MinOrgLevel(ROLE_LEVEL.master)
-  async delete(@Param('id', ParseUUIDPipe) id: string) {
+  async delete(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.usersService.delete(id);
   }
 }

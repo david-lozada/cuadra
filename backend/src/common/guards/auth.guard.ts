@@ -38,7 +38,16 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      const payload = await this.jwtService.verifyAsync(token);
+      const payload = await this.jwtService.verifyAsync<{
+        type?: string;
+        sub?: string;
+        email?: string;
+        role?: string;
+        orgId?: string;
+        orgRole?: string;
+        impersonationSessionId?: string;
+        impersonatedBy?: string;
+      }>(token);
 
       if (payload.type !== 'access') {
         throw new UnauthorizedException();
@@ -46,6 +55,10 @@ export class AuthGuard implements CanActivate {
 
       const orgId =
         typeof payload.orgId === 'string' ? payload.orgId : undefined;
+
+      if (typeof payload.sub !== 'string') {
+        throw new UnauthorizedException();
+      }
 
       const user = await this.prisma.user.findUnique({
         where: { id: payload.sub },
@@ -65,13 +78,29 @@ export class AuthGuard implements CanActivate {
         const membership = await this.prisma.userOrganization.findUnique({
           where: {
             userId_organizationId: {
-              userId: payload.sub as string,
+              userId: payload.sub,
               organizationId: orgId,
             },
           },
           select: { role: { select: { slug: true } } },
         });
         membershipOrgRole = membership?.role.slug;
+      }
+
+      const impersonationSessionId =
+        typeof payload.impersonationSessionId === 'string'
+          ? payload.impersonationSessionId
+          : undefined;
+      const impersonatedBy =
+        typeof payload.impersonatedBy === 'string'
+          ? payload.impersonatedBy
+          : undefined;
+
+      if (impersonationSessionId) {
+        await this.assertImpersonationSession(
+          impersonationSessionId,
+          payload.sub,
+        );
       }
 
       request.user = {
@@ -81,9 +110,32 @@ export class AuthGuard implements CanActivate {
         role: user.role?.slug ?? payload.role,
         orgId,
         orgRole: membershipOrgRole ?? payload.orgRole,
+        impersonationSessionId,
+        impersonatedBy,
       };
       return true;
     } catch {
+      throw new UnauthorizedException();
+    }
+  }
+
+  private async assertImpersonationSession(
+    sessionId: string,
+    targetUserId: string,
+  ): Promise<void> {
+    const now = new Date();
+    const session = await this.prisma.supportImpersonationSession.findUnique({
+      where: { id: sessionId },
+      include: { grant: true },
+    });
+    if (
+      !session ||
+      session.targetUserId !== targetUserId ||
+      session.endedAt ||
+      session.expiresAt <= now ||
+      session.grant.revokedAt ||
+      session.grant.expiresAt <= now
+    ) {
       throw new UnauthorizedException();
     }
   }

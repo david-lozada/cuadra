@@ -8,6 +8,7 @@ import {
   Body,
   ParseUUIDPipe,
   Query,
+  ForbiddenException,
 } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { AdminApprovalsService } from './admin-approvals.service';
@@ -105,7 +106,13 @@ export class AdminUsersController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') actorId: string,
     @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
   ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     const before = await this.adminService.findOneUser(id);
     const result = await this.adminService.permanentlyDeleteUser(
       id,
@@ -133,7 +140,13 @@ export class AdminUsersController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('id') actorId: string,
     @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
   ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.adminService.deactivateUser(id, actorId, actorRole);
   }
 }

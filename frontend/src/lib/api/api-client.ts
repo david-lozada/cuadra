@@ -2,6 +2,10 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { env } from '@/config/env';
 import { isNetworkError } from '@/lib/api/is-network-error';
 import { networkStatus } from '@/lib/sync/network-status';
+import {
+  isImpersonating,
+  restoreImpersonationBackup,
+} from '@/lib/auth/impersonation-session';
 
 const API_URL = env.NEXT_PUBLIC_API_URL;
 
@@ -68,6 +72,10 @@ apiClient.interceptors.response.use(
 
       const clearSessionAndRedirect = (err: unknown) => {
         processQueue(err, null);
+        if (isImpersonating() && restoreImpersonationBackup()) {
+          window.location.href = '/admin/users';
+          return Promise.reject(err);
+        }
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('user');
@@ -76,6 +84,9 @@ apiClient.interceptors.response.use(
       };
 
       try {
+        if (isImpersonating()) {
+          return clearSessionAndRedirect(error);
+        }
         const refreshToken = localStorage.getItem('refreshToken');
         if (!refreshToken) {
           return clearSessionAndRedirect(error);

@@ -144,5 +144,20 @@
     "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",
     "UNAVAILABLE": "El asistente no está disponible en este momento.",
     "THREAD_NOT_FOUND": "No encontramos esa conversación."
+  },
+  "SUPPORT_ACCESS": {
+    "CONSENT_REQUIRED": "El cliente debe autorizar el acceso de soporte antes de impersonar.",
+    "GRANTED": "Acceso de soporte autorizado.",
+    "REVOKED": "Acceso de soporte revocado.",
+    "IMPERSONATION_STARTED": "Sesión de soporte iniciada.",
+    "IMPERSONATION_STOPPED": "Sesión de soporte finalizada.",
+    "IMPERSONATION_MUTATION_BLOCKED": "Esta acción no está permitida durante una sesión de soporte.",
+    "CANNOT_IMPERSONATE_SELF": "No puedes impersonarte a ti mismo.",
+    "HIERARCHY": "No puedes impersonar a un usuario de igual o mayor privilegio.",
+    "FORBIDDEN": "Solo un administrador de plataforma puede iniciar soporte.",
+    "ORG_REQUIRED": "Selecciona una organización para gestionar el acceso de soporte.",
+    "INVALID_DURATION": "La duración del acceso de soporte no es válida.",
+    "NOT_IMPERSONATING": "No hay una sesión de soporte activa.",
+    "SESSION_INVALID": "La sesión de soporte ya no es válida."
   }
 }

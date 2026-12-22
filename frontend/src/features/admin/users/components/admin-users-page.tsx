@@ -27,6 +27,9 @@ import apiClient from '@/lib/api/api-client';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { canAssignRole, canManageAdminUser, isMasterRole } from '@/lib/auth/roles';
+import { supportAccessService } from '@/features/support-access/services/support-access.service';
+import { ActiveSupportGrant } from '@/features/support-access/models/support-access.model';
+import { ImpersonateUserButton } from './impersonate-user-button';
 
 export default function AdminUsersPage() {
   const [filterActive, setFilterActive] = useState('true');
@@ -38,6 +41,7 @@ export default function AdminUsersPage() {
   const { t, tp } = useI18n();
   const { systemRoleSlug, user: currentUser } = useAuth();
   const isMaster = isMasterRole(systemRoleSlug);
+  const [grants, setGrants] = useState<ActiveSupportGrant[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
@@ -74,7 +78,14 @@ export default function AdminUsersPage() {
       .get('/admin/orgs?isActive=all')
       .then((r) => setOrgs(r.data.data || []))
       .catch((err) => { setError(extractApiError(err) ?? t('admin.users.error.load')); });
+    supportAccessService
+      .listActiveGrants()
+      .then(setGrants)
+      .catch((err) => { setError(extractApiError(err) ?? t('admin.users.error.load')); });
   }, [t]);
+
+  const grantForUser = (userId: string) =>
+    grants.find((grant) => grant.userId === userId);
 
   const columns: Column<AdminUser>[] = [
     { field: 'name', render: (row) => `${row.firstName} ${row.lastName}`.trim(), headerName: t('admin.users.field.name') },
@@ -102,15 +113,36 @@ export default function AdminUsersPage() {
       return orgs || '0';
     }, headerName: t('admin.users.field.orgCount') },
     {
+      field: 'supportAccess',
+      headerName: t('admin.users.badge.supportAuthorized'),
+      render: (row) =>
+        grantForUser(row.id) ? (
+          <Badge variant="warning">{t('admin.users.badge.supportAuthorized')}</Badge>
+        ) : (
+          '—'
+        ),
+    },
+    {
       field: 'rowActions',
       headerName: '',
       mobile: 'action',
       render: (row) => {
+        const grant = grantForUser(row.id);
+        const blockedTarget =
+          row.id === currentUser?.id ||
+          row.role?.slug === 'master' ||
+          (systemRoleSlug === 'admin' && row.role?.slug === 'admin');
         const canEdit = canManageAdminUser(systemRoleSlug, row.role?.slug);
         const canPermanentlyDelete = isMaster && row.id !== currentUser?.id;
-        if (!canEdit && !canPermanentlyDelete) return null;
         return (
           <div className="flex items-center justify-end gap-1">
+            {!blockedTarget && (
+              <ImpersonateUserButton
+                user={row}
+                grant={grant}
+                onError={setError}
+              />
+            )}
             {canEdit && (
               <Button
                 variant="ghost"

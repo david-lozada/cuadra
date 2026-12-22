@@ -3,6 +3,7 @@
 import { useI18n } from '@/i18n';
 import { Palette } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { SupportAccessCard } from '@/features/support-access/components/support-access-card';
 
 export default function SettingsPage() {
   const { t } = useI18n();
@@ -23,6 +24,8 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <SupportAccessCard />
 
       <Card className="neo-raised border-0 shadow-none">
         <CardContent>

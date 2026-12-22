@@ -144,5 +144,20 @@
     "DAILY_LIMIT": "You reached today's question limit.",
     "UNAVAILABLE": "The assistant is not available right now.",
     "THREAD_NOT_FOUND": "We could not find that conversation."
+  },
+  "SUPPORT_ACCESS": {
+    "CONSENT_REQUIRED": "The customer must authorize support access before impersonation.",
+    "GRANTED": "Support access granted.",
+    "REVOKED": "Support access revoked.",
+    "IMPERSONATION_STARTED": "Support session started.",
+    "IMPERSONATION_STOPPED": "Support session ended.",
+    "IMPERSONATION_MUTATION_BLOCKED": "This action is not allowed during a support session.",
+    "CANNOT_IMPERSONATE_SELF": "You cannot impersonate yourself.",
+    "HIERARCHY": "You cannot impersonate a user with equal or higher privilege.",
+    "FORBIDDEN": "Only a platform administrator can start support.",
+    "ORG_REQUIRED": "Select an organization to manage support access.",
+    "INVALID_DURATION": "The support access duration is invalid.",
+    "NOT_IMPERSONATING": "There is no active support session.",
+    "SESSION_INVALID": "The support session is no longer valid."
   }
 }

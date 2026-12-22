@@ -1420,8 +1420,12 @@
       "permanentlyDeleted": "User permanently deleted",
       "empty": "No users registered",
       "badge": {
-        "system": "System"
+        "system": "System",
+        "supportAuthorized": "Support authorized"
       },
+      "impersonate": "Enter as support",
+      "impersonateDisabled": "The customer must authorize support access",
+      "impersonateError": "Could not start the support session",
       "field": {
         "id": "#",
         "name": "Name",
@@ -1578,7 +1582,30 @@
     "personalization": "Personalization",
     "theme": "Theme",
     "themeDescription": "Switch between light and dark mode",
-    "themeSoftTech": "Obsidian Night Shift is active: low-glare dark surfaces across the app."
+    "themeSoftTech": "Obsidian Night Shift is active: low-glare dark surfaces across the app.",
+    "support": {
+      "title": "Support / Support access",
+      "description": "Cuadra support can access your account only when you explicitly turn this on. Access is temporary and you can revoke it at any time.",
+      "duration": "Duration",
+      "duration1h": "1 hour",
+      "duration4h": "4 hours",
+      "duration24h": "24 hours",
+      "grant": "Allow support access",
+      "revoke": "Revoke access",
+      "activeUntil": "Support authorized until {{time}} ({{remaining}} remaining).",
+      "history": "Recent access",
+      "historyEmpty": "Support has not accessed your account yet.",
+      "historyItem": "{{name}} connected on {{time}}",
+      "error": {
+        "load": "Error loading support access",
+        "save": "Error updating support access"
+      }
+    }
+  },
+  "support": {
+    "banner": "Support mode: viewing as {{name}} ({{organization}})",
+    "remaining": "{{remaining}} remaining",
+    "leave": "Leave support"
   },
   "pagoMovil": {
     "config": {
