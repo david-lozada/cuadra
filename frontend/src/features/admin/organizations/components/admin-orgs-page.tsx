@@ -25,7 +25,7 @@ import { adminOrgsService } from '@/features/admin/organizations/services/admin-
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { isMasterRole } from '@/lib/auth/roles';
 
@@ -113,7 +113,7 @@ export default function AdminOrgsPage() {
       setMembersOrg(detail);
       setMembersOpen(true);
     } catch (err) {
-      setError(extractApiError(err) ?? t('admin.organizations.members.error.load'));
+      setError(userFacingApiError(err, t('admin.organizations.members.error.load')));
     }
   };
 
@@ -131,13 +131,13 @@ export default function AdminOrgsPage() {
         { id: selectedOrg.id, data },
         {
           onSuccess: () => sileo.success({ description: t('admin.organizations.updated') }),
-          onError: (err) => { setError(extractApiError(err) ?? t('admin.organizations.error.save')); setFormOpen(true); },
+          onError: (err) => { setError(userFacingApiError(err, t('admin.organizations.error.save'))); setFormOpen(true); },
         },
       );
     } else {
       create.mutate(data, {
         onSuccess: () => sileo.success({ description: t('admin.organizations.created') }),
-        onError: (err) => { setError(extractApiError(err) ?? t('admin.organizations.error.save')); setFormOpen(true); },
+        onError: (err) => { setError(userFacingApiError(err, t('admin.organizations.error.save'))); setFormOpen(true); },
       });
     }
   };
@@ -149,7 +149,7 @@ export default function AdminOrgsPage() {
     setDeleteTarget(null);
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('admin.organizations.deleted') }),
-      onError: (err) => { setError(extractApiError(err) ?? t('admin.organizations.error.delete')); setDeleteOpen(true); },
+      onError: (err) => { setError(userFacingApiError(err, t('admin.organizations.error.delete'))); setDeleteOpen(true); },
     });
   };
 
@@ -163,7 +163,7 @@ export default function AdminOrgsPage() {
       setMembersOrg(detail);
       setAssignData({ userId: '', roleId: '' });
     } catch (err) {
-      setError(extractApiError(err) ?? t('admin.organizations.members.error.assign'));
+      setError(userFacingApiError(err, t('admin.organizations.members.error.assign')));
     }
   };
 
@@ -175,7 +175,7 @@ export default function AdminOrgsPage() {
       const detail = await adminOrgsService.getById(membersOrg.id);
       setMembersOrg(detail);
     } catch (err) {
-      setError(extractApiError(err) ?? t('admin.organizations.members.error.remove'));
+      setError(userFacingApiError(err, t('admin.organizations.members.error.remove')));
     }
   };
 
@@ -187,7 +187,7 @@ export default function AdminOrgsPage() {
       const detail = await adminOrgsService.getById(membersOrg.id);
       setMembersOrg(detail);
     } catch (err) {
-      setError(extractApiError(err) ?? t('admin.organizations.members.error.changeRole'));
+      setError(userFacingApiError(err, t('admin.organizations.members.error.changeRole')));
     }
   };
 

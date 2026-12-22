@@ -25,7 +25,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError, toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 import { hasMinLevel } from '@/lib/auth/roles';
 
 const PAGE_SIZE = 12;
@@ -100,7 +100,7 @@ export default function ExchangeRatesPage() {
       sileo.success({ description: t('exchangeRates.synced') });
       refreshLatest();
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('exchangeRates.error.sync') });
+      toastUserFacingApiError(err, t('exchangeRates.error.sync'));
     } finally {
       setSyncing(false);
     }
@@ -117,7 +117,7 @@ export default function ExchangeRatesPage() {
             setFormOpen(false);
             refreshLatest();
           },
-          onError: (err) => setError(extractApiError(err) ?? t('exchangeRates.error.save')),
+          onError: (err) => setError(userFacingApiError(err, t('exchangeRates.error.save'))),
         },
       );
       return;
@@ -128,7 +128,7 @@ export default function ExchangeRatesPage() {
         setFormOpen(false);
         refreshLatest();
       },
-      onError: (err) => setError(extractApiError(err) ?? t('exchangeRates.error.save')),
+      onError: (err) => setError(userFacingApiError(err, t('exchangeRates.error.save'))),
     });
   };
 
@@ -141,7 +141,7 @@ export default function ExchangeRatesPage() {
         setFormOpen(false);
         refreshLatest();
       },
-      onError: (err) => setError(extractApiError(err) ?? t('exchangeRates.error.delete')),
+      onError: (err) => setError(userFacingApiError(err, t('exchangeRates.error.delete'))),
     });
   };
 

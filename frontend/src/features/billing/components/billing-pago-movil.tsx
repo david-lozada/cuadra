@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Upload, X, Eye, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -52,7 +52,7 @@ export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilP
       const path = await uploadFile(file);
       setProofImage(path);
     } catch (err) {
-      setError(extractApiError(err) ?? t('subscription.payment.error.upload'));
+      setError(userFacingApiError(err, t('subscription.payment.error.upload')));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { postLoginPath } from '@/lib/auth/post-login-path';
 
 export default function LoginForm() {
@@ -28,7 +28,7 @@ export default function LoginForm() {
       const { organizations, user } = await login(email, password);
       router.push(postLoginPath(user, organizations));
     } catch (err) {
-      setError(extractApiError(err) ?? t('auth.error'));
+      setError(userFacingApiError(err, t('auth.error')));
     } finally {
       setLoading(false);
     }

@@ -9,7 +9,7 @@ vi.mock('@/i18n', () => ({
 }));
 
 vi.mock('sileo', () => ({
-  sileo: { success: vi.fn() },
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
 vi.mock('@/lib/api/upload', () => ({

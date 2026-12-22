@@ -27,7 +27,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { Role } from '@/features/roles/models/role.model';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { canAssignRole, canManageAdminUser, isMasterRole } from '@/lib/auth/roles';
 
@@ -64,7 +64,7 @@ export default function AdminStaffPage() {
       .get('/admin/roles')
       .then((response) => setRoles(response.data.data || []))
       .catch((err) => {
-        setError(extractApiError(err) ?? t('admin.staff.error.load'));
+        setError(userFacingApiError(err, t('admin.staff.error.load')));
       });
   }, [t]);
 
@@ -143,7 +143,7 @@ export default function AdminStaffPage() {
         {
           onSuccess: () => sileo.success({ description: t('admin.staff.updated') }),
           onError: (err) => {
-            setError(extractApiError(err) ?? t('admin.staff.error.save'));
+            setError(userFacingApiError(err, t('admin.staff.error.save')));
             setFormOpen(true);
           },
         },
@@ -156,7 +156,7 @@ export default function AdminStaffPage() {
         sileo.success({ description: t('admin.staff.created') });
       },
       onError: (err) => {
-        setError(extractApiError(err) ?? t('admin.staff.error.save'));
+        setError(userFacingApiError(err, t('admin.staff.error.save')));
         setFormOpen(true);
       },
     });
@@ -332,7 +332,7 @@ export default function AdminStaffPage() {
               sileo.success({ description: t('admin.staff.permanentlyDeleted') });
             },
             onError: (err) => {
-              setError(extractApiError(err) ?? t('admin.staff.error.permanentDelete'));
+              setError(userFacingApiError(err, t('admin.staff.error.permanentDelete')));
               setDeleteOpen(false);
               setDeleteTarget(null);
             },

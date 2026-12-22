@@ -49,8 +49,10 @@ Antes de mergear un cambio de pantalla:
 |---|---|---|---|
 | **Skeleton loading** | Fetch inicial de listas/páginas | `Skeleton` / skeleton del DataTable | Spinner a pantalla completa; blanco vacío |
 | **Empty state** | Lista con 0 ítems | `EmptyState` (`components/ui/empty-state.tsx`) + i18n | Texto suelto "No data"; icono solo |
-| **Error inline en form** | Fallo de save/validación | `<Alert variant="destructive">` | Toast de error para fallos de form |
+| **Error inline en form** | Validación local (campo vacío, formato) | `<Alert variant="destructive">` | Toast para validación local |
+| **API error via Sileo** | Cualquier error/código del servidor (`AUTH.*`, `USER.*`, `SALE_001`, …) | Copy i18n `apiError.*` + `sileo.error`; nunca el key crudo | `<Alert variant="destructive">` con `AUTH.INVALID_CREDENTIALS` u otro código |
 | **Success via Sileo** | Tras create/update/delete OK | `sileo.success({ description: t('…') })` | Toast de error; éxito solo con Alert |
+| **Plan restriction warning** | API `PLAN.*` (`UPGRADE_REQUIRED`, `NO_PLAN`, `LIMIT_REACHED`, …) | Copy i18n `plan.*` + `sileo.warning`; no banner rojo ni toast de error | Mostrar el key crudo (`PLAN.UPGRADE_REQUIRED`) o tratarlo como fallo de app |
 | **Optimistic CRUD** | Catálogos estándar | `useOptimisticCrud` | Refetch manual sin feedback |
 | **Inventario: tabla + drawer** | `/stocks` | KPI strip + chips de estado + tabla de productos + drawer derecho de edición rápida. Kardex en pestaña Historial. Create/ajuste siguen en `SlideForm` | Tabla de filas de stock como vista principal; drawer que tape el contexto de la tabla |
 | **Productos: catálogo + drawer** | `/products` | KPI strip (total, activos, margen, stock bajo) + búsqueda/filtros + tabla (costo, PVP $ / Bs., margen, existencia vs mínimo) + barra de acciones masivas + drawer 420px de alta/edición | DataTable genérico; SlideForm para el alta/edición del catálogo |
@@ -120,7 +122,7 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 | **Drawers anidados / sheets sobre sheets** | Pierde orientación; max 1 sheet de edición |
 | **Cards > 2 niveles de nesting** | design-system §8.4 |
 | **Dashboard widget soup** | Una sección = un propósito |
-| **Error toasts para validación de form** | Errores van inline |
+| **Error toasts para validación local de form** | Validación de campos va inline; errores de API van a Sileo |
 | **Hard-coded copy** | Todo user-facing vía i18n |
 | **Módulos UI inventados** (`invoices` page, etc.) | Dominio real: `sales`, `products`, … |
 

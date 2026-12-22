@@ -2,7 +2,7 @@
 
 > **status:** `current` · last-verified: 2026-08-08  
 > **code:** `backend/src/common/decorators/plan-level.decorator.ts` · `plan-level.guard.ts`  
-> **Frontend flags:** `frontend/src/lib/feature-flags.ts` · nav `requiredFeature`
+> **Frontend flags:** `frontend/src/lib/feature-flags.ts` · `frontend/src/hooks/use-plan-level.ts` · nav `requiredFeature`
 
 Reemplaza referencias rotas a `specs/2026-06-20-plan-gating.md`. Nombres canónicos de plan en código:
 
@@ -49,6 +49,10 @@ Nav hoy usa `requiredFeature` de forma limitada:
 - POS **sin** `requiredFeature`
 
 `useFeature()` existe; adopción en UI aún parcial.
+
+`usePlanLevel(required)` / `hasPlanLevel(planName, required)` comparan `currentOrg.plan.name` contra `PLAN_ORDER`, con el mismo bypass de sistema `master` que el guard. En `/products` y catálogos hermanos, los controles de escritura (`starter`+) no se renderizan si el plan no alcanza. CSV export del catálogo sigue disponible en `free`.
+
+Si una llamada plan-gated igual responde `PLAN.*`, el frontend traduce el código a copy en español y lo muestra con `sileo.warning` (nunca el key crudo ni un banner/toast de error). El resto de códigos de API (`AUTH.*`, `USER.*`, `SALE_001`, …) se traducen con `apiError.*` y se muestran con `sileo.error`.
 
 ---
 

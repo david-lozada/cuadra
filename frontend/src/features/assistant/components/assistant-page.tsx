@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { assistantService } from '../services/assistant.service';
 import type { AssistantMessage } from '../services/assistant.service';
 import { useAssistantStatus, useSendAssistantMessage } from '../hooks/use-assistant';
@@ -96,7 +96,7 @@ function AssistantChat() {
     } catch (err) {
       setMessages((current) => current.filter((message) => message.id !== pendingId));
       setDraft(text);
-      setError(extractApiError(err) ?? t('assistant.error.send'));
+      setError(userFacingApiError(err, t('assistant.error.send')));
     }
   };
 

@@ -43,7 +43,7 @@ vi.mock('@/features/stocks/components/kardex-panel', () => ({
 }));
 
 vi.mock('sileo', () => ({
-  sileo: { success: vi.fn() },
+  sileo: { success: vi.fn(), warning: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock('@/features/products/hooks/use-products', () => ({
@@ -56,6 +56,7 @@ import { productService } from '@/features/products/services/product.service';
 import { categoryService } from '@/features/categories/services/category.service';
 import { brandService } from '@/features/brands/services/brand.service';
 import { taxService } from '@/features/taxes/services/tax.service';
+import { sileo } from 'sileo';
 
 class ResizeObserverStub {
   observe() {}
@@ -112,6 +113,32 @@ function mockMasterRole() {
     organizations: [],
     currentOrg: null,
     effectiveRoleSlug: 'master',
+    systemRoleSlug: 'master',
+    login: vi.fn(),
+    logout: vi.fn(),
+    selectOrg: vi.fn(),
+  });
+}
+
+function mockFreePlanManager() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mockUseAuth as any).mockReturnValue({
+    user: { role: { id: '2', name: 'Manager', slug: 'manager' } },
+    token: 'token',
+    isAuthenticated: true,
+    isLoading: false,
+    organizations: [],
+    currentOrg: {
+      id: 'org-1',
+      name: 'Bodega',
+      slug: 'bodega',
+      plan: { name: 'free', label: 'Free', features: '[]' },
+      subscriptionStatus: 'active',
+      subscriptionExpiresAt: null,
+      role: 'manager',
+    },
+    effectiveRoleSlug: 'manager',
+    systemRoleSlug: 'manager',
     login: vi.fn(),
     logout: vi.fn(),
     selectOrg: vi.fn(),
@@ -234,5 +261,65 @@ describe('ProductsPage', () => {
       expect(screen.getAllByText('Product 2').length).toBeGreaterThan(0);
     });
     expect(screen.queryByText('products.error.load')).not.toBeInTheDocument();
+  });
+
+  it('hides starter mutation controls on the free plan and keeps CSV export', async () => {
+    mockFreePlanManager();
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+    });
+
+    expect(screen.queryByTestId('create-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('edit-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('delete-btn')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'products.export' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'products.selectProduct' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText('products.export')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('products.bulk.category')).not.toBeInTheDocument();
+    expect(screen.queryByText('products.bulk.margin')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.delete' })).not.toBeInTheDocument();
+  });
+
+  it('shows a warning toast instead of a raw PLAN key when bulk margin update is plan-gated', async () => {
+    vi.mocked(productService.update).mockRejectedValue({
+      response: {
+        status: 403,
+        data: { error: { code: 'HTTP_403', message: 'PLAN.UPGRADE_REQUIRED' } },
+      },
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'products.selectProduct' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText('products.bulk.margin')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('products.bulk.margin'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'common.save' }));
+
+    await waitFor(() => {
+      expect(sileo.warning).toHaveBeenCalledWith({
+        description: 'Esta acción requiere un plan superior. Actualiza tu plan para continuar.',
+      });
+    });
+    expect(screen.queryByText('PLAN.UPGRADE_REQUIRED')).not.toBeInTheDocument();
+    expect(sileo.error).not.toHaveBeenCalled();
   });
 });

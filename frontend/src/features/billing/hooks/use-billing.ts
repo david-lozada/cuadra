@@ -6,7 +6,8 @@ import { sileo } from 'sileo';
 import { useI18n } from '@/i18n';
 import { Plan } from '../models/billing.model';
 import { billingService } from '../services/billing.service';
-import { extractApiError, extractApiErrorCode } from '@/lib/api/extract-api-error';
+import { extractApiErrorCode } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 export function useBilling() {
   const { t } = useI18n();
@@ -31,7 +32,7 @@ export function useBilling() {
       const data = await billingService.getPlans();
       setPlans(data);
     } catch (err) {
-      setError(extractApiError(err) ?? t('billing.error.load'));
+      setError(userFacingApiError(err, t('billing.error.load')));
     } finally {
       setLoading(false);
     }
@@ -52,7 +53,7 @@ export function useBilling() {
       if (code === 'BILLING.STRIPE_NOT_CONFIGURED') {
         setError(t('billing.error.notConfigured'));
       } else {
-        setError(extractApiError(err) ?? t('billing.error.checkout'));
+        setError(userFacingApiError(err, t('billing.error.checkout')));
       }
       return null;
     } finally {

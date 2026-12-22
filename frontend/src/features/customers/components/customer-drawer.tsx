@@ -21,7 +21,7 @@ import type { Customer } from '@/features/customers/models/customer.model';
 import { toCustomerDraft, type CustomerDraft } from '@/features/customers/lib/customer-draft';
 import { useI18n } from '@/i18n';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 interface CustomerDrawerProps {
   customer: Customer | null;
@@ -111,7 +111,7 @@ function CustomerDrawerBody({
       const res = await apiClient.post('/uploads/proof', form, { headers: { 'Content-Type': 'multipart/form-data' } });
       setDraft((current) => ({ ...current, withholdingProof: res.data.data.filename }));
     } catch (err) {
-      setUploadError(extractApiError(err) ?? t('customers.error.upload'));
+      setUploadError(userFacingApiError(err, t('customers.error.upload')));
     } finally {
       setUploading(false);
     }

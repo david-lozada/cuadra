@@ -13,12 +13,14 @@ import { useCashRegisters } from '@/features/cash-register/hooks/use-cash-regist
 import { CashRegister, CreateCashRegisterRequest } from '@/features/cash-register/models/cash-register.model';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { RoleGuard } from '@/components/ui/role-guard';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 
 export default function CashRegisterPage() {
   const { items: cashRegisters, isLoading, create, update, remove } = useCashRegisters();
   const { t, tp } = useI18n();
+  const canWriteByPlan = usePlanLevel('starter');
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashRegister | null>(null);
@@ -58,13 +60,13 @@ export default function CashRegisterPage() {
         { id: selected.id, data: formData },
         {
           onSuccess: () => sileo.success({ description: t('cashRegisters.updated') }),
-          onError: (err) => { setError(extractApiError(err) ?? t('cashRegisters.error.save')); setFormOpen(true); },
+          onError: (err) => { setError(userFacingApiError(err, t('cashRegisters.error.save'))); setFormOpen(true); },
         },
       );
     } else {
       create.mutate(formData, {
         onSuccess: () => sileo.success({ description: t('cashRegisters.created') }),
-        onError: (err) => { setError(extractApiError(err) ?? t('cashRegisters.error.save')); setFormOpen(true); },
+        onError: (err) => { setError(userFacingApiError(err, t('cashRegisters.error.save'))); setFormOpen(true); },
       });
     }
   };
@@ -76,7 +78,7 @@ export default function CashRegisterPage() {
     setDeleteTarget(null);
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('cashRegisters.deleted') }),
-      onError: (err) => { setError(extractApiError(err) ?? t('cashRegisters.error.delete')); setDeleteOpen(true); },
+      onError: (err) => { setError(userFacingApiError(err, t('cashRegisters.error.delete'))); setDeleteOpen(true); },
     });
   };
 
@@ -103,12 +105,14 @@ export default function CashRegisterPage() {
     >
       <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <RoleGuard minLevel={80}>
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('cashRegisters.new')}
-          </Button>
-        </RoleGuard>
+        {canWriteByPlan && (
+          <RoleGuard minLevel={80}>
+            <Button onClick={openCreate}>
+              <Plus className="mr-2 h-4 w-4" />
+              {t('cashRegisters.new')}
+            </Button>
+          </RoleGuard>
+        )}
       </div>
 
       {error && <Alert variant="destructive" className="mb-4"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -117,8 +121,8 @@ export default function CashRegisterPage() {
         columns={columns}
         rows={cashRegisters}
         loading={isLoading}
-        onEdit={openEdit}
-        onDelete={(cr) => { setDeleteTarget(cr); setDeleteOpen(true); }}
+        onEdit={canWriteByPlan ? openEdit : undefined}
+        onDelete={canWriteByPlan ? (cr) => { setDeleteTarget(cr); setDeleteOpen(true); } : undefined}
         emptyMessage={t('cashRegisters.empty')}
       />
 

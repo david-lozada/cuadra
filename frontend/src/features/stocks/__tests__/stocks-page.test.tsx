@@ -39,7 +39,7 @@ vi.mock('@/features/stocks/lib/apply-product-stock', () => ({
 }));
 
 vi.mock('sileo', () => ({
-  sileo: { success: vi.fn() },
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
 vi.mock('@/features/products/hooks/use-products', () => ({
@@ -125,6 +125,7 @@ describe('StocksPage inventory table', () => {
       organizations: [],
       currentOrg: null,
       effectiveRoleSlug: 'master',
+      systemRoleSlug: 'master',
       login: vi.fn(),
       logout: vi.fn(),
       selectOrg: vi.fn(),

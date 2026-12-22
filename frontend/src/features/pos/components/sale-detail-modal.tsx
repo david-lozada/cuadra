@@ -12,7 +12,7 @@ import { localDb, type LocalSale, type SaleServerStatus } from '@/lib/sync/db';
 import type { SaleItem, SalePayment, CreateSaleRequest } from '../models/pos.model';
 import { PaymentMethod } from '../models/pos.model';
 import { sileo } from 'sileo';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 
 function isServerSaleId(id: string | undefined): boolean {
   return !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -77,7 +77,7 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
         }
       } catch (err) {
         setData(null);
-        sileo.error({ description: extractApiError(err) ?? 'Error al cargar detalles' });
+        toastUserFacingApiError(err, 'Error al cargar detalles');
       } finally {
         setLoading(false);
       }
@@ -99,7 +99,7 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
       onStatusChange?.('ISSUED');
       sileo.success({ description: t('pos.sales.issued') });
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('pos.sales.error.issue') });
+      toastUserFacingApiError(err, t('pos.sales.error.issue'));
     } finally {
       setActing(false);
     }
@@ -116,7 +116,7 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
       onStatusChange?.('ANNULLED');
       sileo.success({ description: t('pos.sales.annulled') });
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('pos.sales.error.annul') });
+      toastUserFacingApiError(err, t('pos.sales.error.annul'));
     } finally {
       setActing(false);
     }
