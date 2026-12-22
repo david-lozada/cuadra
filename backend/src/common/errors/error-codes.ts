@@ -18,6 +18,7 @@ export const ErrorCodes = {
   SALE_005: 'sales.error.insufficientStock',
   SALE_006: 'sales.error.annulmentReasonRequired',
   SALE_007: 'sales.error.totalsMismatch',
+  SALE_008: 'sales.error.invalidRegisterSession',
   PO_001: 'purchaseOrders.error.receivedImmutable',
   PO_002: 'purchaseOrders.error.notFound',
   PO_003: 'purchaseOrders.error.alreadyReceived',

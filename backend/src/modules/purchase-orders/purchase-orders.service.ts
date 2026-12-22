@@ -16,6 +16,7 @@ import {
 } from '../../common/types/payment-method';
 import { AuditLogService } from '../../modules/audit-log/audit-log.service';
 import { StocksService } from '../stocks/stocks.service';
+import { lockProductStocks } from '../stocks/stock-movement';
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -320,6 +321,10 @@ export class PurchaseOrdersService {
             .filter(Boolean),
         ),
       ] as string[];
+
+      for (const productId of [...productIds].sort()) {
+        await lockProductStocks(tx, orgId, productId);
+      }
 
       const existingStocks = await tx.stock.findMany({
         where: {

@@ -198,6 +198,7 @@ model Organization {
   cashRegisters          CashRegister[]
   registerSessions       RegisterSession[]
   registerSettlements    RegisterSettlement[]
+  organizationCounter    OrganizationCounter?
   supportAccessGrants    SupportAccessGrant[]
   supportImpersonationSessions SupportImpersonationSession[]
   supportAccessRequests  SupportAccessRequest[]
@@ -987,6 +988,7 @@ model Sale {
   organizationId         String @db.Uuid @map("organization_id")
   companyId              String? @db.Uuid @map("company_id")
   registerSessionId     String? @db.Uuid @map("caja_apertura_id")
+  clientMutationId      String? @map("client_mutation_id")
 
   organization               Organization        @relation(fields: [organizationId], references: [id])
   company                    Company?            @relation(fields: [companyId], references: [id])
@@ -999,6 +1001,8 @@ model Sale {
   registerSession            RegisterSession?    @relation(fields: [registerSessionId], references: [id])
 
   @@map("sales")
+  @@unique([organizationId, clientMutationId])
+  @@unique([organizationId, code])
   @@index([organizationId])
   @@index([organizationId, createdAt])
   @@index([organizationId, date])
@@ -1342,9 +1346,23 @@ model RegisterSettlement {
   closedBy        User            @relation("SettlementClosedBy", fields: [closedById], references: [id])
   organization    Organization    @relation(fields: [organizationId], references: [id])
 
+  @@unique([sessionId])
   @@map("corte_cajas")
   @@index([sessionId])
   @@index([organizationId])
+}
+
+// ────────────────────────────────────────────
+// ORGANIZATION COUNTER (sale numbering)
+// ────────────────────────────────────────────
+model OrganizationCounter {
+  organizationId String   @id @db.Uuid @map("organization_id")
+  lastValue      Int      @default(0) @map("last_value")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@map("organization_counters")
 }
 
 // ────────────────────────────────────────────

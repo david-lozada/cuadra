@@ -130,59 +130,86 @@ export class CashRegisterService {
   }
 
   async close(sessionId: string, dto: CloseRegisterDto, userId: string) {
-    const session = await this.prisma.registerSession.findFirst({
-      where: { id: sessionId, organizationId: this.orgId },
-      include: {
-        sales: {
-          include: { payments: true },
+    const orgId = this.orgId;
+    return this.prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<
+        Array<{
+          id: string;
+          organization_id: string;
+          status: string;
+          initial_cash: unknown;
+          initial_cash_usd: unknown;
+        }>
+      >`
+        SELECT id, organization_id, status, initial_cash, initial_cash_usd
+        FROM caja_aperturas
+        WHERE id = ${sessionId}::uuid
+          AND organization_id = ${orgId}::uuid
+        FOR UPDATE
+      `;
+      const lockedSession = locked[0];
+      if (!lockedSession) {
+        throw new NotFoundException('CASH_REGISTER.SESSION_NOT_FOUND');
+      }
+      if (lockedSession.status !== 'abierta') {
+        throw new BadRequestException('CASH_REGISTER.ALREADY_CLOSED');
+      }
+
+      const session = await tx.registerSession.findFirst({
+        where: { id: sessionId, organizationId: orgId },
+        include: {
+          sales: {
+            include: { payments: true },
+          },
         },
-      },
-    });
-    if (!session)
-      throw new NotFoundException('CASH_REGISTER.SESSION_NOT_FOUND');
-    if (session.status === 'cerrada')
-      throw new BadRequestException('CASH_REGISTER.ALREADY_CLOSED');
+      });
+      if (!session) {
+        throw new NotFoundException('CASH_REGISTER.SESSION_NOT_FOUND');
+      }
+      if (session.status !== 'abierta') {
+        throw new BadRequestException('CASH_REGISTER.ALREADY_CLOSED');
+      }
 
-    const { expectedCash, expectedCashUsd } = expectedCashFromSession(session);
-    const countedCash = dto.countedCash;
-    const difference = countedCash - expectedCash;
-    const countedCashUsd = dto.countedCashUsd;
-    const differenceUsd =
-      countedCashUsd == null ? undefined : countedCashUsd - expectedCashUsd;
+      const { expectedCash, expectedCashUsd } =
+        expectedCashFromSession(session);
+      const countedCash = dto.countedCash;
+      const difference = countedCash - expectedCash;
+      const countedCashUsd = dto.countedCashUsd;
+      const differenceUsd =
+        countedCashUsd == null ? undefined : countedCashUsd - expectedCashUsd;
 
-    const [updated, settlement] = await this.prisma.$transaction([
-      this.prisma.registerSession.update({
+      const updated = await tx.registerSession.update({
         where: { id: sessionId },
         data: {
           status: 'cerrada',
           closedAt: new Date(),
           notes: dto.notes,
         },
-      }),
-      this.prisma.registerSettlement.create({
+      });
+      const settlement = await tx.registerSettlement.create({
         data: {
           sessionId,
-          organizationId: this.orgId,
+          organizationId: orgId,
           expectedCash,
           countedCash,
           difference,
           closedById: userId,
           notes: dto.notes,
         },
-      }),
-    ]);
+      });
 
-    return {
-      data: {
-        session: updated,
-        settlement: {
-          ...settlement,
-          expectedCashUsd,
-          countedCashUsd: countedCashUsd ?? null,
-          differenceUsd: differenceUsd ?? null,
+      return {
+        data: {
+          session: updated,
+          settlement: {
+            ...settlement,
+            expectedCashUsd,
+            countedCashUsd: countedCashUsd ?? null,
+            differenceUsd: differenceUsd ?? null,
+          },
         },
-      },
-    };
+      };
+    });
   }
 
   async findSessions(status?: string) {

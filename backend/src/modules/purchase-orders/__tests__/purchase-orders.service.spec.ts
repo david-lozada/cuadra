@@ -275,6 +275,7 @@ describe('PurchaseOrdersService', () => {
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: unknown) => Promise<unknown>) => {
           const tx = {
+            $queryRaw: jest.fn().mockResolvedValue([]),
             stock: {
               findMany: jest.fn().mockResolvedValue([]),
               create: jest.fn().mockResolvedValue({
@@ -312,6 +313,73 @@ describe('PurchaseOrdersService', () => {
           data: expect.objectContaining({ amount: 9860 }),
         }),
       );
+    });
+
+    it('debe bloquear las filas de stock del producto antes de recibir', async () => {
+      const lineId = '00000000-0000-0000-0000-000000000010';
+      const productId = '00000000-0000-0000-0000-000000000099';
+      mockPrisma.purchaseOrder.findUnique.mockResolvedValue({
+        id: poId,
+        status: 'ISSUED',
+        code: 'OC-2026-002',
+        idSupplier: '00000000-0000-0000-0000-000000000088',
+        amount: 100,
+        details: [
+          {
+            id: lineId,
+            idProduct: productId,
+            quantity: 1,
+            receivedQuantity: 0,
+          },
+        ],
+        supplier: null,
+        accountsPayables: [],
+        withholdingRecords: [],
+      });
+
+      const queryRaw = jest
+        .fn()
+        .mockResolvedValue([{ id: 'stock-1', existence: 4 }]);
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          const tx = {
+            $queryRaw: queryRaw,
+            stock: {
+              findMany: jest
+                .fn()
+                .mockResolvedValue([{ id: 'stock-1', idProduct: productId }]),
+              create: jest.fn(),
+            },
+            purchaseOrderDet: {
+              update: jest.fn().mockResolvedValue({}),
+              findMany: jest
+                .fn()
+                .mockResolvedValue([{ receivedQuantity: 1, quantity: 1 }]),
+            },
+            purchaseOrder: {
+              update: jest.fn().mockResolvedValue({}),
+              findFirst: jest.fn().mockResolvedValue({
+                amount: 100,
+                withholdingRecords: [],
+              }),
+            },
+            accountsPayable: {
+              findFirst: jest.fn().mockResolvedValue({ id: 'ap-1' }),
+              create: jest.fn(),
+            },
+          };
+          return fn(tx);
+        },
+      );
+
+      await service.receive(poId, {
+        details: [{ id: lineId, quantity: 1 }],
+      });
+
+      expect(queryRaw).toHaveBeenCalled();
+      const sql = (queryRaw.mock.calls[0][0] as TemplateStringsArray).join(' ');
+      expect(sql).toContain('FOR UPDATE');
+      expect(sql).toContain('ORDER BY created_at ASC, id ASC');
     });
   });
 });
