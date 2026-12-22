@@ -65,6 +65,10 @@ model User {
   closedSettlements     RegisterSettlement[] @relation("SettlementClosedBy")
   adminApprovalsPerformed AdminApproval[] @relation("AdminApprovalPerformedBy")
   adminApprovalsApproved  AdminApproval[] @relation("AdminApprovalApprovedBy")
+  supportAccessGrants     SupportAccessGrant[] @relation("SupportGrantTarget")
+  supportAccessGranted    SupportAccessGrant[] @relation("SupportGrantGrantedBy")
+  impersonationsAsAdmin   SupportImpersonationSession[] @relation("ImpersonationAdmin")
+  impersonationsAsTarget  SupportImpersonationSession[] @relation("ImpersonationTarget")
 
   @@map("users")
   @@index([idRole])
@@ -155,6 +159,8 @@ model Organization {
   cashRegisters          CashRegister[]
   registerSessions       RegisterSession[]
   registerSettlements    RegisterSettlement[]
+  supportAccessGrants    SupportAccessGrant[]
+  supportImpersonationSessions SupportImpersonationSession[]
 
   @@map("organizations")
   @@index([planId])
@@ -1237,4 +1243,51 @@ model AdminApproval {
   @@index([status])
   @@index([performedById])
   @@index([status, performedAt])
+}
+
+// ────────────────────────────────────────────
+// SUPPORT ACCESS (consent-gated impersonation)
+// ────────────────────────────────────────────
+model SupportAccessGrant {
+  id               String    @id @default(uuid()) @db.Uuid @map("id")
+  userId           String    @db.Uuid @map("user_id")
+  organizationId   String    @db.Uuid @map("organization_id")
+  grantedByUserId  String    @db.Uuid @map("granted_by_user_id")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz()
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  user         User         @relation("SupportGrantTarget", fields: [userId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+  grantedBy    User         @relation("SupportGrantGrantedBy", fields: [grantedByUserId], references: [id])
+  sessions     SupportImpersonationSession[]
+
+  @@map("support_access_grants")
+  @@index([userId, organizationId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+}
+
+model SupportImpersonationSession {
+  id               String    @id @default(uuid()) @db.Uuid @map("id")
+  grantId          String    @db.Uuid @map("grant_id")
+  adminUserId      String    @db.Uuid @map("admin_user_id")
+  targetUserId     String    @db.Uuid @map("target_user_id")
+  organizationId   String    @db.Uuid @map("organization_id")
+  reason           String?   @map("reason")
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz()
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz()
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz()
+
+  grant        SupportAccessGrant @relation(fields: [grantId], references: [id])
+  adminUser    User               @relation("ImpersonationAdmin", fields: [adminUserId], references: [id])
+  targetUser   User               @relation("ImpersonationTarget", fields: [targetUserId], references: [id])
+  organization Organization       @relation(fields: [organizationId], references: [id])
+
+  @@map("support_impersonation_sessions")
+  @@index([grantId])
+  @@index([adminUserId])
+  @@index([targetUserId, startedAt])
+  @@index([endedAt])
+  @@index([expiresAt])
 }

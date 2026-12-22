@@ -33,6 +33,7 @@
 | Accounts receivable (CXC) | [accounts-receivable.md](accounts-receivable.md) | `current` |
 | Accounts payable (CXP) | [accounts-payable.md](accounts-payable.md) | `current` |
 | Ask AI (assistant) | [assistant.md](assistant.md) | `current` |
+| Support access | [support-access.md](support-access.md) | `current` |
 
 ## Plantilla mínima
 

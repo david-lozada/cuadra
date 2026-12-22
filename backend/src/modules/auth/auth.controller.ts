@@ -1,4 +1,12 @@
-import { Controller, Post, Get, Body, Param, HttpCode } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  HttpCode,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LOGIN_THROTTLE_TTL_MS, loginThrottleLimit } from './login-throttle';
@@ -62,7 +70,15 @@ export class AuthController {
   }
 
   @Post('logout')
-  async logout(@CurrentUser('id') userId: string) {
+  async logout(
+    @CurrentUser('id') userId: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.authService.logout(userId);
   }
 
@@ -70,8 +86,15 @@ export class AuthController {
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   async changePassword(
     @CurrentUser('id') userId: string,
+    @CurrentUser('impersonationSessionId')
+    impersonationSessionId: string | undefined,
     @Body() dto: ChangePasswordDto,
   ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.authService.changePassword(userId, dto);
   }
 
@@ -79,8 +102,15 @@ export class AuthController {
   @HttpCode(200)
   async selectOrg(
     @CurrentUser('id') userId: string,
+    @CurrentUser('impersonationSessionId')
+    impersonationSessionId: string | undefined,
     @Body('organizationId') organizationId: string,
   ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.authService.selectOrg(userId, organizationId);
   }
 }

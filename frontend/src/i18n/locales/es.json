@@ -1420,8 +1420,12 @@
       "permanentlyDeleted": "Usuario eliminado permanentemente",
       "empty": "No hay usuarios registrados",
       "badge": {
-        "system": "Sistema"
+        "system": "Sistema",
+        "supportAuthorized": "Soporte autorizado"
       },
+      "impersonate": "Entrar como soporte",
+      "impersonateDisabled": "El cliente debe autorizar el acceso de soporte",
+      "impersonateError": "No se pudo iniciar la sesión de soporte",
       "field": {
         "id": "#",
         "name": "Nombre",
@@ -1578,7 +1582,30 @@
     "personalization": "Personalización",
     "theme": "Tema",
     "themeDescription": "Cambia entre modo claro y oscuro",
-    "themeSoftTech": "Obsidian Night Shift está activo: superficies oscuras de bajo brillo en toda la app."
+    "themeSoftTech": "Obsidian Night Shift está activo: superficies oscuras de bajo brillo en toda la app.",
+    "support": {
+      "title": "Soporte / Acceso de soporte",
+      "description": "El equipo de Cuadra solo puede entrar a tu cuenta cuando tú lo autorizas de forma explícita. El acceso es temporal y puedes revocarlo en cualquier momento.",
+      "duration": "Duración",
+      "duration1h": "1 hora",
+      "duration4h": "4 horas",
+      "duration24h": "24 horas",
+      "grant": "Permitir acceso de soporte",
+      "revoke": "Revocar acceso",
+      "activeUntil": "Soporte autorizado hasta {{time}} (quedan {{remaining}}).",
+      "history": "Accesos recientes",
+      "historyEmpty": "Nadie de soporte ha entrado a tu cuenta todavía.",
+      "historyItem": "{{name}} se conectó el {{time}}",
+      "error": {
+        "load": "Error al cargar el acceso de soporte",
+        "save": "Error al actualizar el acceso de soporte"
+      }
+    }
+  },
+  "support": {
+    "banner": "Modo soporte: viendo como {{name}} ({{organization}})",
+    "remaining": "{{remaining}} restantes",
+    "leave": "Salir de soporte"
   },
   "pagoMovil": {
     "config": {

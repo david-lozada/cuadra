@@ -31,6 +31,8 @@ GET  /api/auth/invites/:code  → preview público (email, org, rol) si invite v
 POST /api/auth/register       → { code, firstName, lastName, userName, password } → crea user + membership + sesión
 ```
 
+Impersonación de soporte (consentimiento del cliente): ver [features/support-access.md](../features/support-access.md). El JWT de impersonación lleva `impersonatedBy` y `impersonationSessionId`; `AuthGuard` rechaza la sesión si el grant fue revocado o caducó.
+
 `registerWithInvite` asigna `User.idRole` al rol de sistema `employee` (JWT `@MinLevel`). El rol de la invitación queda en `UserOrganization.roleId` (`orgRole`). No copiar un rol org a `idRole`: eso haría que un ejecutivo de org parezca tener nivel 80 de sistema y rompe el panel admin.
 
 Invites admin: `POST /api/admin/invites` crea el invite y, si `SMTP_*` está configurado, envía el link por correo (`FRONTEND_URL/invite/?code={uuid}`). Sin SMTP el invite se crea igual (copy-link). `GET /api/admin/invites` lista **todas** las invitaciones (no filtra por org activa); orden `createdAt desc`. Ruta de aceptación query (no `/invite/[code]`) por `output: 'export'`.
