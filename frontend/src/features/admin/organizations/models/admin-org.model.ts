@@ -3,6 +3,8 @@ export interface AdminOrg {
   name: string;
   slug: string;
   isActive: boolean;
+  archivedAt?: string | null;
+  archivedById?: string | null;
   createdAt: string;
   updatedAt: string;
   plan?: { id: string; name: string; label: string } | null;

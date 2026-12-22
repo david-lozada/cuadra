@@ -62,6 +62,24 @@ describe('Admin RBAC controller levels', () => {
         ROLE_LEVEL.master,
       );
     });
+
+    test('POST /admin/orgs/:id/archive is available to admin', () => {
+      expect(minLevel(AdminOrgsController.prototype.archive)).toBe(
+        ROLE_LEVEL.admin,
+      );
+    });
+
+    test('POST /admin/orgs/:id/restore is available to admin', () => {
+      expect(minLevel(AdminOrgsController.prototype.restore)).toBe(
+        ROLE_LEVEL.admin,
+      );
+    });
+
+    test('DELETE /admin/orgs/:id/permanent is master-only', () => {
+      expect(minLevel(AdminOrgsController.prototype.permanentRemove)).toBe(
+        ROLE_LEVEL.master,
+      );
+    });
   });
 
   describe('AdminUsersController', () => {
@@ -80,6 +98,18 @@ describe('Admin RBAC controller levels', () => {
     test('DELETE /admin/users/:id/permanent is master-only', () => {
       expect(minLevel(AdminUsersController.prototype.permanentRemove)).toBe(
         ROLE_LEVEL.master,
+      );
+    });
+
+    test('POST /admin/users/:id/archive is available to admin', () => {
+      expect(minLevel(AdminUsersController.prototype.archive)).toBe(
+        ROLE_LEVEL.admin,
+      );
+    });
+
+    test('POST /admin/users/:id/restore is available to admin', () => {
+      expect(minLevel(AdminUsersController.prototype.restore)).toBe(
+        ROLE_LEVEL.admin,
       );
     });
   });

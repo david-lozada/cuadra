@@ -137,6 +137,22 @@ describe('AuthService', () => {
       );
     });
 
+    test('debe lanzar UnauthorizedException si el usuario está archivado', async () => {
+      const archivedUser = {
+        ...createTestUserEntity({
+          id: userId,
+          isActive: false,
+        }),
+        archivedAt: new Date('2026-01-01T00:00:00.000Z'),
+      };
+      mockUserRepository.findByEmail.mockResolvedValue(archivedUser);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      mockAuditLog.log.mockResolvedValue(undefined);
+
+      await expect(service.login(dto)).rejects.toThrow(UnauthorizedException);
+      await expect(service.login(dto)).rejects.toThrow('AUTH.USER_ARCHIVED');
+    });
+
     test('debe lanzar UnauthorizedException si el usuario está inactivo', async () => {
       const inactiveUser = createTestUserEntity({
         id: userId,
