@@ -12,6 +12,11 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserEntity } from './entities/user.entity';
 import { assertCanAssignRole } from '../../common/auth/role-hierarchy';
+import {
+  TENANT_SYSTEM_ROLE_SLUG,
+  assertNotPlatformUser,
+  assertTenantOrgRole,
+} from '../../common/auth/user-kind';
 
 type SafeUser = Omit<UserEntity, 'password'>;
 
@@ -66,6 +71,7 @@ export class UsersService {
     if (!targetRole) {
       throw new NotFoundException('USER.ROLE_NOT_FOUND');
     }
+    assertTenantOrgRole(targetRole);
     assertCanAssignRole(actorSlug, targetRole.slug);
 
     const existing = await this.findIdentityMatch(dto.userName, dto.email);
@@ -75,8 +81,13 @@ export class UsersService {
 
     await this.assertCanAddMember(organizationId);
 
+    const memberSystemRole = await this.requireTenantSystemRole();
     const userData = await this.userFactory.createFromDto(dto);
-    const user = await this.userRepository.create(userData);
+    const user = await this.userRepository.create({
+      ...userData,
+      idRole: memberSystemRole.id,
+      kind: 'tenant',
+    });
 
     await this.prisma.userOrganization.create({
       data: {
@@ -98,6 +109,16 @@ export class UsersService {
       },
       message: 'USER.CREATED',
     };
+  }
+
+  private async requireTenantSystemRole() {
+    const memberSystemRole = await this.prisma.role.findFirst({
+      where: { slug: TENANT_SYSTEM_ROLE_SLUG },
+    });
+    if (!memberSystemRole) {
+      throw new NotFoundException('USER.ROLE_NOT_FOUND');
+    }
+    return memberSystemRole;
   }
 
   private async findIdentityMatch(userName: string, email: string) {
@@ -129,6 +150,8 @@ export class UsersService {
     dto: CreateUserDto,
     organizationId: string,
   ): Promise<{ data: SafeUser; message: string }> {
+    assertNotPlatformUser(existing);
+
     const membership = await this.prisma.userOrganization.findUnique({
       where: {
         userId_organizationId: { userId: existing.id, organizationId },
@@ -187,7 +210,7 @@ export class UsersService {
   async findAll(page = 1, limit = 20) {
     const organizationId = this.getCurrentOrgId();
     const skip = (page - 1) * limit;
-    const where = { organizationId };
+    const where = { organizationId, user: { kind: 'tenant' as const } };
 
     const [memberships, total] = await Promise.all([
       this.prisma.userOrganization.findMany({
@@ -275,6 +298,7 @@ export class UsersService {
       if (!targetRole) {
         throw new NotFoundException('USER.ROLE_NOT_FOUND');
       }
+      assertTenantOrgRole(targetRole);
       assertCanAssignRole(actorSlug, targetRole.slug);
 
       await this.prisma.userOrganization.update({

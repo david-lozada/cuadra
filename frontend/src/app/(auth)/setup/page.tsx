@@ -47,7 +47,7 @@ export default function SetupPage() {
       localStorage.setItem('accessToken', data.data.accessToken);
       localStorage.setItem('refreshToken', data.data.refreshToken);
       await login(form.adminEmail, form.adminPassword);
-      router.push('/dashboard');
+      router.push('/admin/organizations');
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

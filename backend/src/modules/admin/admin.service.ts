@@ -18,6 +18,13 @@ import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
 import { CreateInviteDto } from './dto/create-invite.dto';
 import { assertCanAssignRole } from '../../common/auth/role-hierarchy';
+import {
+  TENANT_SYSTEM_ROLE_SLUG,
+  assertNotPlatformUser,
+  assertPlatformStaffRole,
+  isPlatformKind,
+  isPlatformRoleSlug,
+} from '../../common/auth/user-kind';
 import { MailService } from '../../shared/mail/mail.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import * as bcrypt from 'bcrypt';
@@ -36,6 +43,7 @@ export interface UserWithRelations {
   createdAt: Date;
   updatedAt: Date;
   currentOrganizationId: string | null;
+  kind?: string;
   role: {
     id: string;
     name: string;
@@ -205,8 +213,10 @@ export class AdminService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: dto.userId },
+      include: { role: true },
     });
     if (!user) throw new NotFoundException('ADMIN.USER_NOT_FOUND');
+    assertNotPlatformUser(user);
 
     const role = await this.prisma.role.findUnique({
       where: { id: dto.roleId },
@@ -323,6 +333,7 @@ export class AdminService {
     const where: Record<string, unknown> = {};
     if (isActive === 'true' || isActive === undefined) where.isActive = true;
     else if (isActive === 'false') where.isActive = false;
+    where.kind = 'tenant';
     if (organizationId) {
       where.organizations = { some: { organizationId } };
     }
@@ -376,6 +387,9 @@ export class AdminService {
       where: { id: dto.idRole },
     });
     if (!role) throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');
+    if (role.type === 'system' && isPlatformRoleSlug(role.slug)) {
+      throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+    }
     assertCanAssignRole(actorSlug, role.slug);
     const systemRoleId = await this.resolveSystemRoleId(role);
 
@@ -420,7 +434,9 @@ export class AdminService {
         password: hashedPassword,
         email: dto.email,
         idRole: systemRoleId,
+        kind: 'tenant',
         isActive: dto.isActive ?? true,
+        currentOrganizationId: dto.organizationId ?? null,
       },
       include: { role: true },
     });
@@ -444,6 +460,7 @@ export class AdminService {
       isActive: boolean;
       currentOrganizationId: string | null;
       idRole?: string;
+      kind?: string | null;
       role?: { slug: string } | null;
     },
     dto: CreateAdminUserDto,
@@ -461,6 +478,16 @@ export class AdminService {
           },
         })
       : null;
+
+    if (dto.organizationId) {
+      assertNotPlatformUser(existing);
+    }
+    if (
+      isPlatformKind(existing.kind) ||
+      isPlatformRoleSlug(existing.role?.slug)
+    ) {
+      throw new ForbiddenException('ADMIN.USE_STAFF_ENDPOINT');
+    }
 
     if (membership && existing.isActive) {
       throw new ConflictException('ADMIN.USER_ALREADY_IN_ORG');
@@ -503,6 +530,7 @@ export class AdminService {
           lastName: dto.lastName,
           password: hashedPassword,
           idRole: systemRoleId,
+          kind: 'tenant',
           isActive: dto.isActive ?? true,
           deletedAt: null,
           ...(dto.organizationId
@@ -542,6 +570,9 @@ export class AdminService {
     actorId: string,
   ) {
     const before = await this.findOneUser(id);
+    if (isPlatformKind(before.kind) || isPlatformRoleSlug(before.role?.slug)) {
+      throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+    }
     const touchesPrivilege =
       dto.isActive !== undefined || dto.roleId !== undefined;
 
@@ -558,6 +589,9 @@ export class AdminService {
         where: { id: dto.roleId },
       });
       if (!role) throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');
+      if (role.type === 'system' && isPlatformRoleSlug(role.slug)) {
+        throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+      }
       assertCanAssignRole(actorSlug, role.slug);
       nextSystemRoleId = await this.resolveSystemRoleId(role);
       data.idRole = nextSystemRoleId;
@@ -592,6 +626,9 @@ export class AdminService {
 
   async deactivateUser(id: string, actorId: string, actorSlug: string) {
     const user = await this.findOneUser(id);
+    if (isPlatformKind(user.kind) || isPlatformRoleSlug(user.role?.slug)) {
+      throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+    }
     if (user.role?.slug) {
       assertCanAssignRole(actorSlug, user.role.slug);
     }
@@ -715,6 +752,209 @@ export class AdminService {
     }
   }
 
+  // ─── Platform staff ──────────────────────────
+
+  async findAllStaff(page = 1, limit = 20, isActive?: string) {
+    const skip = (page - 1) * limit;
+    const where: Record<string, unknown> = { kind: 'platform' };
+    if (isActive === 'true' || isActive === undefined) where.isActive = true;
+    else if (isActive === 'false') where.isActive = false;
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        skip,
+        take: limit,
+        where,
+        orderBy: { updatedAt: 'desc' },
+        include: { role: true },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    return {
+      data: users.map((u) => stripPassword(u)),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async findOneStaff(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      include: { role: true },
+    });
+    if (!user || user.kind !== 'platform') {
+      throw new NotFoundException('ADMIN.STAFF_NOT_FOUND');
+    }
+    return stripPassword(user);
+  }
+
+  async createStaff(dto: CreateAdminUserDto, actorSlug: string) {
+    if (dto.organizationId) {
+      throw new ForbiddenException('ADMIN.PLATFORM_USER_ORG_FORBIDDEN');
+    }
+
+    const matches = await this.prisma.user.findMany({
+      where: { OR: [{ userName: dto.userName }, { email: dto.email }] },
+      include: { role: true },
+    });
+    if (matches.length > 1) {
+      throw new ConflictException('USER.IDENTITY_CONFLICT');
+    }
+
+    const role = await this.prisma.role.findUnique({
+      where: { id: dto.idRole },
+    });
+    if (!role) throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');
+    assertPlatformStaffRole(role);
+    assertCanAssignRole(actorSlug, role.slug);
+
+    if (matches[0]) {
+      return this.restoreStaff(matches[0], dto, role.id, actorSlug);
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(dto.password, salt);
+    const user = await this.prisma.user.create({
+      data: {
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        userName: dto.userName,
+        password: hashedPassword,
+        email: dto.email,
+        idRole: role.id,
+        kind: 'platform',
+        isActive: dto.isActive ?? true,
+        currentOrganizationId: null,
+      },
+      include: { role: true },
+    });
+    return { data: stripPassword(user), message: 'ADMIN.STAFF_CREATED' };
+  }
+
+  private async restoreStaff(
+    existing: {
+      id: string;
+      isActive: boolean;
+      kind?: string | null;
+      role?: { slug: string } | null;
+    },
+    dto: CreateAdminUserDto,
+    systemRoleId: string,
+    actorSlug: string,
+  ) {
+    if (existing.isActive && existing.kind === 'platform') {
+      throw new ConflictException('ADMIN.STAFF_EXISTS');
+    }
+    if (existing.kind === 'tenant' && existing.isActive) {
+      throw new ConflictException('USER.IDENTITY_CONFLICT');
+    }
+
+    const targetSlug = existing.role?.slug;
+    if (targetSlug) {
+      assertCanAssignRole(actorSlug, targetSlug);
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(dto.password, salt);
+    await this.prisma.userOrganization.deleteMany({
+      where: { userId: existing.id },
+    });
+    await this.prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        password: hashedPassword,
+        idRole: systemRoleId,
+        kind: 'platform',
+        isActive: dto.isActive ?? true,
+        deletedAt: null,
+        currentOrganizationId: null,
+      },
+    });
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: existing.id },
+      include: { role: true },
+    });
+    if (!user) throw new NotFoundException('ADMIN.STAFF_NOT_FOUND');
+    return { data: stripPassword(user), message: 'ADMIN.STAFF_CREATED' };
+  }
+
+  async updateStaff(
+    id: string,
+    dto: UpdateUserDto,
+    actorSlug: string,
+    actorId: string,
+  ) {
+    const before = await this.findOneStaff(id);
+    const touchesPrivilege =
+      dto.isActive !== undefined || dto.roleId !== undefined;
+
+    if (touchesPrivilege && before.role?.slug) {
+      assertCanAssignRole(actorSlug, before.role.slug);
+    }
+
+    const data: Record<string, unknown> = {
+      kind: 'platform',
+      currentOrganizationId: null,
+    };
+    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+
+    let nextSystemRoleId: string | undefined;
+    if (dto.roleId !== undefined) {
+      const role = await this.prisma.role.findUnique({
+        where: { id: dto.roleId },
+      });
+      if (!role) throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');
+      assertPlatformStaffRole(role);
+      assertCanAssignRole(actorSlug, role.slug);
+      nextSystemRoleId = role.id;
+      data.idRole = nextSystemRoleId;
+    }
+
+    this.assertNotSelfLockout(
+      actorId,
+      id,
+      dto.isActive,
+      before.idRole,
+      nextSystemRoleId,
+    );
+    await this.assertLastMasterRemains(
+      id,
+      before.role?.slug,
+      dto.isActive ?? before.isActive,
+      nextSystemRoleId ?? before.idRole,
+    );
+
+    await this.prisma.userOrganization.deleteMany({ where: { userId: id } });
+    const user = await this.prisma.user.update({
+      where: { id },
+      data,
+      include: { role: true },
+    });
+    return { data: stripPassword(user), message: 'ADMIN.STAFF_UPDATED' };
+  }
+
+  async deactivateStaff(id: string, actorId: string, actorSlug: string) {
+    const user = await this.findOneStaff(id);
+    if (user.role?.slug) {
+      assertCanAssignRole(actorSlug, user.role.slug);
+    }
+    this.assertNotSelfLockout(actorId, id, false, user.idRole, user.idRole);
+    await this.assertLastMasterRemains(id, user.role?.slug, false, user.idRole);
+    await this.prisma.user.update({
+      where: { id },
+      data: { isActive: false },
+    });
+    return { data: user, message: 'ADMIN.STAFF_DELETED' };
+  }
+
+  async permanentlyDeleteStaff(id: string, actorId: string, actorSlug: string) {
+    await this.findOneStaff(id);
+    return this.permanentlyDeleteUser(id, actorId, actorSlug);
+  }
+
   // ─── Plans ───────────────────────────────────
 
   async findAllPlans(page = 1, limit = 20) {
@@ -798,7 +1038,7 @@ export class AdminService {
   }): Promise<string> {
     if (role.type === 'system') return role.id;
     const memberSystemRole = await this.prisma.role.findFirst({
-      where: { slug: 'employee' },
+      where: { slug: TENANT_SYSTEM_ROLE_SLUG },
     });
     if (!memberSystemRole) {
       throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');

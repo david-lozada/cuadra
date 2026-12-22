@@ -22,7 +22,7 @@ export class RegistrationTask extends AbstractTask {
 
     // Get admin token via login
     const loginRes = await this.page.request.post('http://localhost:4000/api/auth/login', {
-      data: { email: 'glozada', password: '000000' },
+      data: { email: 'demo@cuadra.app', password: '000000' },
     });
     const { data } = await loginRes.json();
     const token = data?.accessToken;

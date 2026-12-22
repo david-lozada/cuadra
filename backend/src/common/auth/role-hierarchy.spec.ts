@@ -11,6 +11,7 @@ describe('role-hierarchy', () => {
     setRoleLevels({
       master: 100,
       admin: 90,
+      support: 70,
       executive: 80,
       manager: 60,
       employee: 40,
@@ -44,9 +45,10 @@ describe('role-hierarchy', () => {
       expect(assignableRoleSlugs('employee')).toEqual([]);
     });
 
-    it('admin cannot assign admin or master, can assign org roles', () => {
+    it('admin cannot assign admin or master, can assign support and org roles', () => {
       expect(canAssignRole('admin', 'admin')).toBe(false);
       expect(canAssignRole('admin', 'master')).toBe(false);
+      expect(canAssignRole('admin', 'support')).toBe(true);
       expect(canAssignRole('admin', 'executive')).toBe(true);
       expect(canAssignRole('admin', 'employee')).toBe(true);
     });
@@ -70,9 +72,10 @@ describe('role-hierarchy', () => {
   });
 
   describe('isPlatformOperator', () => {
-    it('is true for master and admin only', () => {
+    it('is true for master, admin, and support only', () => {
       expect(isPlatformOperator('master')).toBe(true);
       expect(isPlatformOperator('admin')).toBe(true);
+      expect(isPlatformOperator('support')).toBe(true);
       expect(isPlatformOperator('executive')).toBe(false);
       expect(isPlatformOperator(undefined)).toBe(false);
     });

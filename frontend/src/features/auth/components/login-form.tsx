@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
+import { postLoginPath } from '@/lib/auth/post-login-path';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -24,12 +25,8 @@ export default function LoginForm() {
     setError('');
     setLoading(true);
     try {
-      const { organizations } = await login(email, password);
-      if (organizations && organizations.length > 1) {
-        router.push('/org-picker');
-      } else {
-        router.push('/dashboard');
-      }
+      const { organizations, user } = await login(email, password);
+      router.push(postLoginPath(user, organizations));
     } catch (err) {
       setError(userFacingApiError(err, t('auth.error')));
     } finally {

@@ -59,6 +59,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   exchangeRates: DollarSign,
   roles: ShieldCheck,
   adminOrganizations: Building2,
+  adminStaff: ShieldCheck,
   adminUsers: Users,
   adminPlans: CreditCard,
   adminInvites: Mail,

@@ -179,6 +179,7 @@
     "exchangeRates": "Tasas de Cambio",
     "roles": "Roles",
     "adminOrganizations": "Organizaciones",
+    "adminStaff": "Personal",
     "adminUsers": "Usuarios Admin",
     "adminPlans": "Planes",
     "adminInvites": "Invitaciones",
@@ -236,6 +237,7 @@
     "role": {
       "master": "Propietario",
       "admin": "Administrador",
+      "support": "Soporte",
       "executive": "Ejecutivo",
       "manager": "Gerente",
       "employee": "Empleado"
@@ -1391,6 +1393,7 @@
     "scope": {
       "master": "Acceso total, incluye eliminar registros",
       "admin": "Configura catálogo, usuarios y finanzas",
+      "support": "Soporte de plataforma sin membresía de organización",
       "executive": "Ventas, clientes y cuentas por cobrar",
       "manager": "Gestiona inventario, compras y reportes",
       "employee": "Punto de venta y consultas"
@@ -1460,6 +1463,32 @@
           "changeRole": "Error al cambiar rol",
           "load": "Error al cargar miembros"
         }
+      }
+    },
+    "staff": {
+      "title": "Personal",
+      "new": "Nuevo personal",
+      "edit": "Editar personal",
+      "created": "Personal creado exitosamente",
+      "updated": "Personal actualizado exitosamente",
+      "permanentDelete": "Eliminar permanentemente",
+      "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
+      "permanentlyDeleted": "Personal eliminado permanentemente",
+      "empty": "No hay personal de plataforma",
+      "field": {
+        "name": "Nombre",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "userName": "Usuario",
+        "email": "Correo",
+        "password": "Contraseña",
+        "role": "Rol",
+        "isActive": "Activo"
+      },
+      "error": {
+        "save": "Error al guardar personal",
+        "load": "Error al cargar personal",
+        "permanentDelete": "Error al eliminar el personal permanentemente"
       }
     },
     "users": {
@@ -2331,7 +2360,12 @@
       "PLAN_NOT_FOUND": "Plan no encontrado",
       "PLAN_CREATED": "Plan creado",
       "PLAN_UPDATED": "Plan actualizado",
-      "PLAN_DELETED": "Plan eliminado"
+      "PLAN_DELETED": "Plan eliminado",
+      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Personal",
+      "STAFF_NOT_FOUND": "Personal de plataforma no encontrado",
+      "PLATFORM_USER_ORG_FORBIDDEN": "Un usuario de plataforma no puede pertenecer a una organización",
+      "STAFF_EXISTS": "Ya existe personal de plataforma con esos datos",
+      "STAFF_ROLE_REQUIRED": "El personal de plataforma requiere un rol de plataforma"
     },
     "USER": {
       "CREATED": "Usuario creado exitosamente",
@@ -2342,7 +2376,8 @@
       "IDENTITY_CONFLICT": "El correo y el nombre de usuario pertenecen a cuentas distintas",
       "NOT_FOUND": "Usuario no encontrado",
       "ROLE_NOT_FOUND": "Rol no encontrado",
-      "ROLE_HIERARCHY": "No puedes asignar o gestionar este rol"
+      "ROLE_HIERARCHY": "No puedes asignar o gestionar este rol",
+      "PLATFORM_ROLE_FORBIDDEN": "Este rol de plataforma no se puede asignar a un usuario de organización"
     },
     "CUSTOMER": {
       "CREATED": "Cliente creado exitosamente",

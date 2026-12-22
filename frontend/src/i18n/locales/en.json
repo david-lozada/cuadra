@@ -179,6 +179,7 @@
     "exchangeRates": "Exchange Rates",
     "roles": "Roles",
     "adminOrganizations": "Organizations",
+    "adminStaff": "Staff",
     "adminUsers": "Users (Admin)",
     "adminPlans": "Plans",
     "adminInvites": "Invitations",
@@ -236,6 +237,7 @@
     "role": {
       "master": "Owner",
       "admin": "Administrator",
+      "support": "Support",
       "executive": "Executive",
       "manager": "Manager",
       "employee": "Employee"
@@ -1391,6 +1393,7 @@
     "scope": {
       "master": "Full access, including deleting records",
       "admin": "Configures catalog, users, and finances",
+      "support": "Platform support without organization membership",
       "executive": "Sales, customers, and accounts receivable",
       "manager": "Manages inventory, purchasing, and reports",
       "employee": "Point of sale and lookups"
@@ -1460,6 +1463,32 @@
           "changeRole": "Error changing role",
           "load": "Error loading members"
         }
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "new": "New staff",
+      "edit": "Edit staff",
+      "created": "Staff created successfully",
+      "updated": "Staff updated successfully",
+      "permanentDelete": "Delete permanently",
+      "permanentDeleteConfirm": "Permanently delete {{name}}? This cannot be undone.",
+      "permanentlyDeleted": "Staff deleted permanently",
+      "empty": "No platform staff registered",
+      "field": {
+        "name": "Name",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "userName": "Username",
+        "email": "Email",
+        "password": "Password",
+        "role": "Role",
+        "isActive": "Active"
+      },
+      "error": {
+        "save": "Error saving staff",
+        "load": "Error loading staff",
+        "permanentDelete": "Error deleting staff permanently"
       }
     },
     "users": {
@@ -2331,7 +2360,12 @@
       "PLAN_NOT_FOUND": "Plan not found",
       "PLAN_CREATED": "Plan created",
       "PLAN_UPDATED": "Plan updated",
-      "PLAN_DELETED": "Plan deleted"
+      "PLAN_DELETED": "Plan deleted",
+      "USE_STAFF_ENDPOINT": "Platform staff is managed from Staff",
+      "STAFF_NOT_FOUND": "Platform staff member not found",
+      "PLATFORM_USER_ORG_FORBIDDEN": "A platform user cannot belong to an organization",
+      "STAFF_EXISTS": "Platform staff with those details already exists",
+      "STAFF_ROLE_REQUIRED": "Platform staff requires a platform role"
     },
     "USER": {
       "CREATED": "User has been created",
@@ -2342,7 +2376,8 @@
       "IDENTITY_CONFLICT": "Email and username belong to different accounts",
       "NOT_FOUND": "User not found",
       "ROLE_NOT_FOUND": "Role not found",
-      "ROLE_HIERARCHY": "You cannot assign or manage this role"
+      "ROLE_HIERARCHY": "You cannot assign or manage this role",
+      "PLATFORM_ROLE_FORBIDDEN": "This platform role cannot be assigned to an organization user"
     },
     "CUSTOMER": {
       "CREATED": "Customer has been created",
