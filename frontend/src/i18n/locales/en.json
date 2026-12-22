@@ -2126,15 +2126,21 @@
     "nav": {
       "aria": "Main navigation",
       "product": "Product",
+      "how": "How it works",
       "pricing": "Pricing",
       "faq": "FAQ",
-      "login": "Log in"
+      "login": "Log in",
+      "start": "Start for free",
+      "menu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "hero": {
       "title": "Full control. Zero stress. Everything Cuadra.",
+      "headline": "Your register, inventory, and accounts, in order.",
       "subtitle": "Sell offline. Charge in VES and USD. The POS that keeps running when the internet drops.",
+      "lead": "Sell in dollars and bolívares with the day's BCV rate, control your stock, and close the register without surprises.",
       "ctaPrimary": "Start for free",
-      "ctaSecondary": "See demo",
+      "ctaSecondary": "See how it works",
       "syncOnline": "Sync · Online"
     },
     "pos": {
@@ -2147,7 +2153,25 @@
       "charge": "Charge 70.00 VES",
       "product1": "PAN Flour",
       "product2": "Oil 1L",
-      "product3": "Rice 1kg"
+      "product3": "Rice 1kg",
+      "previewLabel": "Interactive point-of-sale preview",
+      "demoRate": "Example rate",
+      "demoHint": "Demo data. This is not the live BCV rate.",
+      "rateValue": "Bs. {{rate}} / $",
+      "showUsd": "Show amounts in dollars",
+      "showVes": "Show amounts in bolívares",
+      "usd": "USD",
+      "ves": "Bs",
+      "addProduct": "Add {{name}}",
+      "productHarina": "Harina PAN",
+      "productCafe": "Café 500 g",
+      "productAceite": "Aceite 1L",
+      "emptyCart": "Tap a sample product to add it to the cart.",
+      "subtotal": "Subtotal",
+      "iva": "VAT 16%",
+      "cajaCuadrada": "Balanced register",
+      "stockOk": "Stock up to date",
+      "qty": "×{{count}}"
     },
     "benefits": {
       "title": "Built for Venezuelan counters",
@@ -2170,19 +2194,96 @@
       }
     },
     "how": {
-      "title": "How it works",
-      "subtitle": "From zero to charging in three steps.",
+      "title": "How Cuadra works",
+      "subtitle": "From the day's rate to closing, in four clear steps.",
       "step1": {
-        "title": "Create your account",
-        "desc": "Sign in, pick your organization, and set the basics."
+        "title": "BCV rate",
+        "desc": "The day's exchange rate updates automatically."
       },
       "step2": {
-        "title": "Load your catalog",
-        "desc": "Products, prices, and stock ready for the register."
+        "title": "Catalog and inventory",
+        "desc": "Prices in $ and Bs, with stock and batches up to date."
       },
       "step3": {
-        "title": "Sell",
-        "desc": "Fast offline-first POS with VES or USD checkout."
+        "title": "Point of sale",
+        "desc": "Charge quickly in $, Bs, or Pago Móvil (even offline)."
+      },
+      "step4": {
+        "title": "Close and reports",
+        "desc": "The register balances and you see your real profit."
+      }
+    },
+    "bento": {
+      "title": "Everything your business needs to see at a glance",
+      "subtitle": "Real Cuadra capabilities, explained with simple graphics.",
+      "currency": {
+        "title": "Dual currency and BCV rate",
+        "desc": "Catalog and checkout show $ and Bs with the day's rate."
+      },
+      "pos": {
+        "title": "Fast offline-first point of sale",
+        "desc": "Charge in dollars, bolívares, or Pago Móvil, even if the internet drops."
+      },
+      "inventory": {
+        "title": "Inventory control and low stock",
+        "desc": "See what is running out before you lose a sale.",
+        "alert": "2 running low"
+      },
+      "cash": {
+        "title": "Guided cash close",
+        "desc": "Review each payment method and confirm there are no differences.",
+        "replay": "Replay cash close",
+        "balanced": "Balanced register · no differences",
+        "cashBs": "Cash Bs",
+        "cashUsd": "Cash USD",
+        "pagoMovil": "Pago Móvil",
+        "pos": "Point of sale"
+      },
+      "reports": {
+        "title": "Clear reports and real profit",
+        "desc": "Close the day knowing what you sold and what you kept.",
+        "profit": "Today's profit",
+        "sales": "Sales"
+      }
+    },
+    "day": {
+      "title": "A day with Cuadra",
+      "subtitle": "From opening to close, without a calculator or surprises.",
+      "morning": {
+        "time": "7:30 am",
+        "title": "Open with the rate ready",
+        "desc": "You open and see the day's BCV rate ready across your catalog."
+      },
+      "midday": {
+        "time": "12:15 pm",
+        "title": "Sell without slowing the line",
+        "desc": "You sell in $ and Bs with no calculator or waiting, even if the internet fails."
+      },
+      "afternoon": {
+        "time": "4:00 pm",
+        "title": "Stock warns you in time",
+        "desc": "Cuadra alerts you before you run out of the products that move fastest."
+      },
+      "evening": {
+        "time": "8:00 pm",
+        "title": "Close and the register balances",
+        "desc": "You close the shift in minutes and confirm the register balances to the cent."
+      }
+    },
+    "trust": {
+      "title": "Trust and backup",
+      "subtitle": "Continuous operation, clear history, and backup for your day-to-day business.",
+      "offline": {
+        "title": "Offline-first with automatic sync",
+        "desc": "You keep charging without internet. When the connection returns, Cuadra syncs on its own."
+      },
+      "trace": {
+        "title": "History and traceability",
+        "desc": "Every movement is tied to a user and a register, so you can review what happened."
+      },
+      "cloud": {
+        "title": "Secure cloud backup",
+        "desc": "Your catalog, sales, and closes stay backed up so you are not tied to a single device."
       }
     },
     "pricing": {
@@ -2266,8 +2367,8 @@
       }
     },
     "finalCta": {
-      "title": "Ready to charge without friction",
-      "subtitle": "Sign in and start selling. Offline when you need it, synced when the network returns.",
+      "title": "Make your business balance every day.",
+      "subtitle": "Start for free and keep register, inventory, and accounts in one place.",
       "cta": "Start for free"
     },
     "footer": {

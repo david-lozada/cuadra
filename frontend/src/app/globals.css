@@ -689,3 +689,68 @@ textarea {
     transition: none;
   }
 }
+
+/* ── Landing editorial light (isolated from app + login .marketing) ── */
+.landing {
+  --landing-canvas: #fbf8f2;
+  --landing-card: #ffffff;
+  --landing-ink: #14201e;
+  --landing-muted: #5b6764;
+  --landing-line: #e7e0d4;
+  --landing-primary: #0f766e;
+  --landing-brand: #5eead4;
+  --landing-amber: #f2b33d;
+  --landing-success: #15803d;
+  --background: #fbf8f2;
+  --foreground: #14201e;
+  --card: #ffffff;
+  --card-foreground: #14201e;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --muted: #f3eee6;
+  --muted-foreground: #5b6764;
+  --border: #e7e0d4;
+  --success: #15803d;
+  --warning: #b45309;
+  --ring: #0f766e;
+  --elevated: #ffffff;
+  color-scheme: light;
+  background-color: #fbf8f2;
+  color: #14201e;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.landing h1,
+.landing h2,
+.landing h3,
+.landing .font-heading {
+  font-family: var(--font-heading);
+}
+
+.landing :focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.landing a.landing-btn-primary {
+  color: #ffffff;
+}
+
+.landing a.landing-btn-brand {
+  color: #06201b;
+}
+
+.landing section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+html:has(.landing) {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing) {
+    scroll-behavior: auto;
+  }
+}

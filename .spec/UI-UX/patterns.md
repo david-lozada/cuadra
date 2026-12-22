@@ -84,10 +84,10 @@ Antes de mergear un cambio de pantalla:
 
 | Patrón | Cuándo | Canónico | Anti-patrón |
 |---|---|---|---|
-| **Landing Soft Tech** | `/` marketing (no autenticado) | Route group `(marketing)` + `features/landing/*`; fondo `--neo-bg`; sombras duales `neo-raised` / `neo-inset` / `neo-cta` en `globals.css` | Mezclar glassmorphism; cards decorativas anidadas; redirect silencioso sin landing |
+| **Landing editorial light** | `/` marketing (no autenticado) | Route group `(marketing)` + `features/landing/*`; canvas `#FBF8F2` scoped en `.landing`; login sigue en `.marketing` Obsidian | Filtrar tokens de landing al dashboard; testimonios inventados; redirect silencioso sin landing |
 | **App Soft Tech light (A)** | Dashboard + auth en light | Tokens `:root` Soft Tech; primitives neo en `html:not(.dark)`; sidebar/header soft; login Soft Tech | Forzar neo denso en POS; dark neumórfico sin diseño; theme system por defecto |
-| **Hero split + POS mock** | Above the fold | Copy/CTAs izq. + `PosPreview` estático der.; stack en mobile | Hero sin ancla de producto; badges flotantes sobre el mock |
-| **Motion cinemática (solo marketing)** | Landing | Timeline hero + `whileInView` + micro-motion POS; `useReducedMotion` | Timelines largas dentro del dashboard/app (ahí rige ≤200ms del design-system) |
+| **Hero split + POS interactivo** | Above the fold | Copy/CTAs izq. + preview POS/BCV interactivo der. (datos de ejemplo); stack en mobile | Hero sin ancla de producto; presentar la tasa demo como tasa BCV en vivo |
+| **Motion cinemática (solo marketing)** | Landing | `whileInView` + preview POS interactivo; `useReducedMotion`; sin pulse infinito | Timelines largas dentro del dashboard/app (ahí rige ≤200ms del design-system) |
 | **Auth gate en `/`** | Visitante autenticado | Redirect a dashboard / org-picker (misma lógica que login) | Mostrar marketing a sesión activa |
 
 ---
@@ -176,11 +176,11 @@ Montos con `tabular-nums`. Buckets y aging salen de saldos abiertos reales. Reco
 ```
 Stack en móvil. Employee omite CXC/CXP. Sin KPI strip de 4 cards ni indicador “en vivo” permanente.
 
-### E — Marketing landing (Soft Tech)
+### E — Marketing landing (editorial light)
 ```
-[ Nav neo-raised · anclas · Entrar → /login ]
-[ Hero split: copy+CTAs | PosPreview ]
-[ Beneficios · Cómo funciona · Precios · Testimonios · FAQ · CTA · Footer ]
+[ Nav sticky translúcida · Producto / Cómo funciona / Precios / FAQ · Entrar + Empezar gratis → /login ]
+[ Hero split: copy+CTAs | LivePosPreview interactivo (tasa demo, carrito, IVA) ]
+[ Cómo funciona 4 pasos · Bento · Un día con Cuadra · Confianza y respaldo · Precios · FAQ · CTA oscuro · Footer ]
 [ Motion cinemática + prefers-reduced-motion ]
 ```
 

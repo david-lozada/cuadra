@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig = {
   output: 'export',
   trailingSlash: true,
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   turbopack: {
     root: path.resolve(__dirname, '..'),
   },
