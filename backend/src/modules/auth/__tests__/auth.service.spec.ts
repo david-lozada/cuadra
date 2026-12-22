@@ -64,6 +64,9 @@ describe('AuthService', () => {
     invite: {
       findUnique: jest.fn(),
     },
+    organization: {
+      findUnique: jest.fn(),
+    },
     $transaction: jest.fn(),
   };
 
@@ -527,6 +530,7 @@ describe('AuthService', () => {
 
     test('asigna rol de sistema employee y el rol de la invitación en la membresía', async () => {
       mockPrisma.invite.findUnique.mockResolvedValue(invite);
+      mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
       mockUserRepository.findByEmail.mockResolvedValue(null);
       mockUserRepository.findByUserName.mockResolvedValue(null);
       mockPrisma.role.findFirst.mockResolvedValue({
@@ -573,6 +577,94 @@ describe('AuthService', () => {
           }),
         }),
       );
+    });
+  });
+
+  describe('getInvitePreview()', () => {
+    test('incluye accountExists sin filtrar datos sensibles', async () => {
+      mockPrisma.invite.findUnique.mockResolvedValue({
+        email: 'ana@example.com',
+        used: false,
+        expiresAt: new Date(Date.now() + 86_400_000),
+        organization: { id: 'org-1', name: 'Acme', slug: 'acme' },
+        role: { id: 'r1', name: 'Empleado', slug: 'employee', type: 'org' },
+      });
+      mockUserRepository.findByEmail.mockResolvedValue({ id: 'u1' });
+
+      const result = await service.getInvitePreview('code-1');
+      expect(result.data.accountExists).toBe(true);
+      expect(result.data.email).toBe('ana@example.com');
+      expect(result.data).not.toHaveProperty('password');
+    });
+  });
+
+  describe('acceptInvite()', () => {
+    const invite = {
+      id: 'invite-1',
+      code: 'invite-code',
+      email: 'ana@example.com',
+      used: false,
+      expiresAt: new Date(Date.now() + 86_400_000),
+      roleId: 'role-emp',
+      organizationId: 'org-2',
+      role: { id: 'role-emp', type: 'org', slug: 'employee' },
+      organization: { id: 'org-2', plan: null },
+    };
+
+    test('rechaza si el email de la sesión no coincide', async () => {
+      mockPrisma.invite.findUnique.mockResolvedValue(invite);
+      mockUserRepository.findById.mockResolvedValue({
+        id: 'u1',
+        email: 'other@example.com',
+        isActive: true,
+        kind: 'tenant',
+        role: { slug: 'employee' },
+      });
+
+      await expect(
+        service.acceptInvite(invite.code, 'u1'),
+      ).rejects.toMatchObject({ message: 'AUTH.INVITE_EMAIL_MISMATCH' });
+    });
+
+    test('une al usuario existente y cambia el contexto de organización', async () => {
+      mockPrisma.invite.findUnique.mockResolvedValue(invite);
+      mockUserRepository.findById.mockResolvedValue({
+        id: 'u1',
+        email: 'ana@example.com',
+        isActive: true,
+        kind: 'tenant',
+        role: { slug: 'employee' },
+      });
+      mockPrisma.userOrganization.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          organization: {
+            id: 'org-2',
+            name: 'Beta',
+            slug: 'beta',
+            plan: null,
+            subscriptionStatus: 'active',
+            subscriptionExpiresAt: null,
+          },
+          role: { slug: 'employee' },
+        });
+      mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
+      const tx = {
+        invite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+        userOrganization: { create: jest.fn().mockResolvedValue({}) },
+        user: { update: jest.fn().mockResolvedValue({}) },
+      };
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (t: typeof tx) => Promise<void>) => fn(tx),
+      );
+      jest.spyOn(service, 'selectOrg').mockResolvedValue({
+        data: { accessToken: 't' },
+        message: 'AUTH.ORG_SELECTED',
+      } as never);
+
+      const result = await service.acceptInvite(invite.code, 'u1');
+      expect(tx.userOrganization.create).toHaveBeenCalled();
+      expect(result.message).toBe('AUTH.ORG_SELECTED');
     });
   });
 });

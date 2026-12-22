@@ -55,6 +55,7 @@ export class UserRepository implements IUserRepository {
         lastName: data.lastName,
         email: data.email,
         isActive: data.isActive,
+        password: data.password,
       },
       include: { role: true },
     });

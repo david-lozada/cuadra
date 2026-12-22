@@ -153,4 +153,22 @@ describe('UsersPage', () => {
     expect(screen.getByText('users.removeHint')).toBeInTheDocument();
     expect(screen.getAllByText('users.permanentDelete').length).toBeGreaterThan(0);
   });
+
+  it('shows the invite-by-email action for managers and executives', () => {
+    renderUsersPage();
+    expect(screen.getByText('users.invite')).toBeInTheDocument();
+    expect(screen.getByText('users.invitesTab')).toBeInTheDocument();
+  });
+
+  it('hides edit and delete for peers a manager cannot manage', () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 'mgr-1' },
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'employee',
+      currentOrg: { id: 'o1', name: 'Default Organization', slug: 'default', plan: null, subscriptionStatus: 'inactive', subscriptionExpiresAt: null },
+    } as ReturnType<typeof useAuth>);
+    renderUsersPage();
+    expect(screen.getAllByLabelText('common.edit')).toHaveLength(1);
+    expect(screen.queryByLabelText('users.delete')).not.toBeInTheDocument();
+  });
 });

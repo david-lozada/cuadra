@@ -33,6 +33,15 @@ export function canAssignRole(actorSlug: string, targetSlug: string): boolean {
   const targetLevel = roleLevelCache.get(targetSlug);
   if (actorLevel === undefined || targetLevel === undefined) return false;
   if (actorSlug === 'master') return true;
+  // Peer executives (co-founders / boards) may assign executive in their org.
+  if (
+    actorSlug === 'executive' &&
+    (targetSlug === 'executive' ||
+      targetSlug === 'manager' ||
+      targetSlug === 'employee')
+  ) {
+    return true;
+  }
   return targetLevel < actorLevel;
 }
 

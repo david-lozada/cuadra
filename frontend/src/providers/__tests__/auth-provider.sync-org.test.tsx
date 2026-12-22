@@ -41,6 +41,7 @@ vi.mock('@/features/auth/services/auth.service', () => ({
   authService: {
     login: vi.fn(),
     registerWithInvite: vi.fn(),
+    acceptInvite: vi.fn(),
     logout: vi.fn(),
     selectOrg: vi.fn(),
     getMe: vi.fn(),

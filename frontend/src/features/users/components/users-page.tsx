@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { Mail, Plus, Search, ShieldCheck } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -23,6 +23,10 @@ import { AccessTabs } from '@/features/users/components/access-tabs';
 import { UserFormDialog, type UserFormState } from '@/features/users/components/user-form-dialog';
 import { UserRoleCards } from '@/features/users/components/user-role-cards';
 import { UsersTable } from '@/features/users/components/users-table';
+import { InviteUserDialog } from '@/features/users/components/invite-user-dialog';
+import { OrgInvitesPanel } from '@/features/users/components/org-invites-panel';
+import { orgInviteService } from '@/features/users/services/org-invite.service';
+import type { OrgInvite } from '@/features/users/models/org-invite.model';
 import { countUsersByRole, mergeRolesWithUsers, userFullName } from '@/features/users/lib/user-display';
 import { roleDisplayName } from '@/features/users/lib/role-scope';
 import { useRoles } from '@/features/roles/hooks/use-roles';
@@ -74,6 +78,11 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [section, setSection] = useState<'members' | 'invites'>('members');
+  const [invites, setInvites] = useState<OrgInvite[]>([]);
+  const [invitesLoading, setInvitesLoading] = useState(false);
+  const [revokeTarget, setRevokeTarget] = useState<OrgInvite | null>(null);
 
   const roles = useMemo(() => mergeRolesWithUsers(rolesData, usersData), [rolesData, usersData]);
   const assignableRoles = roles.filter((role) => canAssignRole(effectiveRoleSlug, role.slug));
@@ -100,6 +109,23 @@ export default function UsersPage() {
   useEffect(() => {
     setPage(1);
   }, [search, statusFilter, roleFilter]);
+
+  const loadInvites = async () => {
+    if (!canEdit) return;
+    setInvitesLoading(true);
+    try {
+      setInvites(await orgInviteService.list());
+    } catch (err) {
+      setError(userFacingApiError(err, t('users.error.load')));
+    } finally {
+      setInvitesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (section === 'invites') void loadInvites();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, canEdit]);
 
   const openCreate = () => {
     setSelectedUser(null);
@@ -175,6 +201,7 @@ export default function UsersPage() {
       password: formData.password,
       email: formData.email,
       idRole: formData.idRole,
+      isActive: formData.isActive ?? true,
     };
     create.mutate(payload, {
       onSuccess: () => {
@@ -241,6 +268,14 @@ export default function UsersPage() {
         <div className="flex flex-wrap items-center gap-2">
           <AccessTabs />
           <RoleGuard minLevel={60}>
+            <Button
+              variant="outline"
+              onClick={() => setInviteOpen(true)}
+              className="h-8 rounded-lg px-3 text-[12.5px]"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              {t('users.invite')}
+            </Button>
             <Button onClick={openCreate} className="h-8 rounded-lg px-3 text-[12.5px]">
               <Plus className="h-3.5 w-3.5" />
               {t('users.new')}
@@ -249,13 +284,39 @@ export default function UsersPage() {
         </div>
       </div>
 
+      {canEdit && (
+        <div className="mb-3 inline-flex rounded-lg border border-border bg-background p-0.5">
+          <button
+            type="button"
+            onClick={() => setSection('members')}
+            className={`rounded-md px-3 py-1 text-xs font-medium ${
+              section === 'members' ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground'
+            }`}
+          >
+            {t('users.membersTab')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection('invites')}
+            className={`rounded-md px-3 py-1 text-xs font-medium ${
+              section === 'invites' ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground'
+            }`}
+          >
+            {t('users.invitesTab')}
+          </button>
+        </div>
+      )}
+
+      {section === 'members' && (
       <UserRoleCards
         roles={roles}
         counts={counts}
         selectedRoleId={roleFilter}
         onSelect={setRoleFilter}
       />
+      )}
 
+      {section === 'members' && (
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-[290px]">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -286,6 +347,7 @@ export default function UsersPage() {
           </Select>
         </div>
       </div>
+      )}
 
       {error && !formOpen && (
         <Alert variant="destructive" className="mb-3">
@@ -293,6 +355,31 @@ export default function UsersPage() {
         </Alert>
       )}
 
+      {section === 'invites' ? (
+        <OrgInvitesPanel
+          invites={invites}
+          loading={invitesLoading}
+          actorRole={effectiveRoleSlug}
+          onCopy={async (invite) => {
+            try {
+              await navigator.clipboard.writeText(invite.inviteUrl);
+              sileo.success({ description: t('users.linkCopied') });
+            } catch {
+              sileo.error({ description: t('users.error.save') });
+            }
+          }}
+          onResend={async (invite) => {
+            try {
+              await orgInviteService.resend(invite.id);
+              sileo.success({ description: t('users.inviteResent') });
+              await loadInvites();
+            } catch (err) {
+              setError(userFacingApiError(err, t('users.error.save')));
+            }
+          }}
+          onRevoke={(invite) => setRevokeTarget(invite)}
+        />
+      ) : (
       <UsersTable
         users={pageRows}
         loading={loading}
@@ -301,6 +388,7 @@ export default function UsersPage() {
         canDelete={canDelete}
         canPermanentDelete={canPermanentDelete}
         currentUserId={currentUser?.id}
+        actorRoleSlug={effectiveRoleSlug}
         page={currentPage}
         pageSize={PAGE_SIZE}
         total={filtered.length}
@@ -313,6 +401,16 @@ export default function UsersPage() {
           setDeleteOpen(true);
         }}
         onPermanentDelete={openPermanentDelete}
+      />
+      )}
+
+      <InviteUserDialog
+        open={inviteOpen}
+        roles={assignableRoles}
+        onClose={() => setInviteOpen(false)}
+        onCreated={() => {
+          void loadInvites();
+        }}
       />
 
       <UserFormDialog
@@ -365,6 +463,26 @@ export default function UsersPage() {
           setPermanentDeleteTarget(null);
         }}
         loading={permanentDelete.isPending}
+      />
+
+      <ConfirmDialog
+        open={!!revokeTarget}
+        title={t('users.revokeInvite')}
+        message={tp('users.revokeInviteConfirm', { email: revokeTarget?.email ?? '' })}
+        confirmLabel={t('users.revokeInvite')}
+        onConfirm={async () => {
+          if (!revokeTarget) return;
+          try {
+            await orgInviteService.revoke(revokeTarget.id);
+            sileo.success({ description: t('users.inviteRevoked') });
+            setRevokeTarget(null);
+            await loadInvites();
+          } catch (err) {
+            setError(userFacingApiError(err, t('users.error.save')));
+            setRevokeTarget(null);
+          }
+        }}
+        onCancel={() => setRevokeTarget(null)}
       />
     </div>
   );

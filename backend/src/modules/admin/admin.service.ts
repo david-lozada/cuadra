@@ -1054,7 +1054,7 @@ export class AdminService {
     if (!org) throw new NotFoundException('ADMIN.ORG_NOT_FOUND');
 
     const count = await this.prisma.userOrganization.count({
-      where: { organizationId },
+      where: { organizationId, user: { isActive: true } },
     });
 
     if (org.plan && count >= org.plan.maxUsers) {

@@ -25,11 +25,13 @@ describe('role-hierarchy', () => {
       expect(canAssignRole('master', 'employee')).toBe(true);
     });
 
-    it('executive can assign manager and employee only', () => {
+    it('executive can assign executive, manager, and employee', () => {
+      expect(canAssignRole('executive', 'executive')).toBe(true);
       expect(canAssignRole('executive', 'manager')).toBe(true);
       expect(canAssignRole('executive', 'employee')).toBe(true);
-      expect(canAssignRole('executive', 'executive')).toBe(false);
       expect(canAssignRole('executive', 'master')).toBe(false);
+      expect(canAssignRole('executive', 'admin')).toBe(false);
+      expect(canAssignRole('executive', 'support')).toBe(false);
     });
 
     it('manager can assign employee only', () => {
@@ -84,7 +86,7 @@ describe('role-hierarchy', () => {
   describe('assignableRoleSlugs', () => {
     it('returns expected slugs for executive', () => {
       expect(assignableRoleSlugs('executive').sort()).toEqual(
-        ['employee', 'manager'].sort(),
+        ['employee', 'executive', 'manager'].sort(),
       );
     });
   });

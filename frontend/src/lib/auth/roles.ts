@@ -37,7 +37,25 @@ export function canAssignRole(actorSlug: string, targetSlug: string): boolean {
   if (actorSlug === 'master') {
     return true;
   }
+  // Peer executives (co-founders / boards) may assign executive in their org.
+  if (
+    actorSlug === 'executive' &&
+    (targetSlug === 'executive' ||
+      targetSlug === 'manager' ||
+      targetSlug === 'employee')
+  ) {
+    return true;
+  }
   return targetLevel < actorLevel;
+}
+
+/** Org member row actions: actor may edit/reset/remove this membership role. */
+export function canManageOrgMember(
+  actorSlug: string | null | undefined,
+  targetSlug: string | null | undefined,
+): boolean {
+  if (!actorSlug || !targetSlug) return false;
+  return canAssignRole(actorSlug, targetSlug);
 }
 
 export function assignableRoleSlugs(actorSlug: string): string[] {

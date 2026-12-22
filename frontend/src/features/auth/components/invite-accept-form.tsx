@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/providers/auth-provider';
 import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ import { authService, InvitePreview } from '@/features/auth/services/auth.servic
 function InviteAcceptFormInner() {
   const searchParams = useSearchParams();
   const code = searchParams.get('code')?.trim() ?? '';
-  const { registerWithInvite } = useAuth();
+  const { registerWithInvite, acceptInvite, isAuthenticated, user, logout } = useAuth();
   const { t, tp } = useI18n();
   const router = useRouter();
 
@@ -79,6 +80,26 @@ function InviteAcceptFormInner() {
     }
   };
 
+  const handleAccept = async () => {
+    if (!code) return;
+    setError('');
+    setLoading(true);
+    try {
+      await acceptInvite(code);
+      router.push('/dashboard');
+    } catch (err) {
+      setError(userFacingApiError(err, t('auth.invite.acceptError')));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSwitchAccount = async () => {
+    await logout();
+    const redirect = `/invite/?code=${encodeURIComponent(code)}`;
+    router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
+  };
+
   if (loadingPreview) {
     return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>;
   }
@@ -88,6 +109,61 @@ function InviteAcceptFormInner() {
       <Alert variant="destructive">
         <AlertDescription>{previewError || t('auth.invite.invalid')}</AlertDescription>
       </Alert>
+    );
+  }
+
+  const inviteEmail = preview.email.toLowerCase();
+  const sessionEmail = user?.email?.toLowerCase();
+  const loginHref = `/login?redirect=${encodeURIComponent(`/invite/?code=${encodeURIComponent(code)}`)}`;
+
+  if (isAuthenticated && sessionEmail && sessionEmail !== inviteEmail) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-heading font-semibold">{t('auth.invite.title')}</h2>
+        <Alert>
+          <AlertDescription>
+            {tp('auth.invite.wrongAccount', { email: preview.email })}
+          </AlertDescription>
+        </Alert>
+        <Button type="button" className="w-full h-11" onClick={() => void handleSwitchAccount()}>
+          {t('auth.invite.switchAccount')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (isAuthenticated && sessionEmail === inviteEmail) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-heading font-semibold">
+          {tp('auth.invite.confirmTitle', {
+            org: preview.organization.name,
+            role: preview.role.name,
+          })}
+        </h2>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        <Button type="button" className="w-full h-11" disabled={loading} onClick={() => void handleAccept()}>
+          {loading ? t('auth.invite.accepting') : t('auth.invite.accept')}
+        </Button>
+      </div>
+    );
+  }
+
+  if (preview.accountExists) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-lg font-heading font-semibold">{t('auth.invite.title')}</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {tp('auth.invite.signInRequired', { email: preview.email })}
+        </p>
+        <Button asChild className="w-full h-11">
+          <Link href={loginHref}>{t('auth.invite.signIn')}</Link>
+        </Button>
+      </div>
     );
   }
 

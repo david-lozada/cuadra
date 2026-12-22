@@ -35,10 +35,12 @@ describe('UsersService hierarchy', () => {
       count: jest.fn(),
       create: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
     },
+    invite: { count: jest.fn() },
     $transaction: jest.fn(),
   };
 
@@ -191,16 +193,35 @@ describe('UsersService hierarchy', () => {
     expect(mockUserRepository.create).not.toHaveBeenCalled();
   });
 
-  it('executive cannot create executive', async () => {
+  it('executive can create another executive', async () => {
     mockPrisma.role.findUnique.mockResolvedValue({
       id: executiveRoleId,
       slug: 'executive',
       name: 'Ejecutivo',
+      type: 'org',
     });
+    mockUserRepository.findByUserName.mockResolvedValue(null);
+    mockUserRepository.findByEmail.mockResolvedValue(null);
+    mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
+    mockUserFactory.createFromDto.mockResolvedValue({
+      ...dto,
+      idRole: executiveRoleId,
+    });
+    mockUserRepository.create.mockResolvedValue({
+      id: 'u-exec',
+      ...dto,
+      password: 'hash',
+      isActive: true,
+      mustChangePassword: false,
+      lastLogin: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    mockPrisma.userOrganization.create.mockResolvedValue({});
 
     await expect(
       service.create({ ...dto, idRole: executiveRoleId }),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    ).resolves.toMatchObject({ message: 'USER.CREATED' });
   });
 
   it('manager can create employee', async () => {
@@ -356,43 +377,24 @@ describe('UsersService hierarchy', () => {
     expect(mockPrisma.userOrganization.create).not.toHaveBeenCalled();
   });
 
-  it('restores an unlinked user instead of creating a duplicate', async () => {
+  it('rejects silently linking an existing user from another organization', async () => {
     stubTargetRole();
     mockUserRepository.findByUserName.mockResolvedValue(existingUser);
     mockUserRepository.findByEmail.mockResolvedValue(existingUser);
-    mockPrisma.userOrganization.findUnique
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({
-        user: { ...existingUser, isActive: true },
-        roleId: employeeRoleId,
-        role: { id: employeeRoleId, name: 'Empleado', slug: 'employee' },
-      });
-    mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
-    mockPrisma.userOrganization.create.mockResolvedValue({});
-    mockPrisma.user.update.mockResolvedValue(existingUser);
+    mockPrisma.userOrganization.findUnique.mockResolvedValue(null);
 
-    const result = await service.create(dto);
-
-    expect(result.message).toBe('USER.CREATED');
+    await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
     expect(mockUserRepository.create).not.toHaveBeenCalled();
-    expect(mockPrisma.userOrganization.create).toHaveBeenCalledWith({
-      data: {
-        userId: existingUser.id,
-        organizationId: mockOrgId,
-        roleId: employeeRoleId,
-      },
-    });
+    expect(mockPrisma.userOrganization.create).not.toHaveBeenCalled();
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
   });
 
-  it('reactivates an inactive member instead of conflicting', async () => {
+  it('reactivates an inactive member of this org without overwriting credentials', async () => {
     stubTargetRole();
     const inactive = { ...existingUser, isActive: false };
     mockUserRepository.findByUserName.mockResolvedValue(inactive);
     mockUserRepository.findByEmail.mockResolvedValue(inactive);
-    mockUserFactory.createFromDto.mockResolvedValue({
-      ...dto,
-      password: 'new-hash',
-    });
+    mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
     mockPrisma.userOrganization.findUnique
       .mockResolvedValueOnce({
         userId: inactive.id,
@@ -400,7 +402,7 @@ describe('UsersService hierarchy', () => {
         roleId: employeeRoleId,
       })
       .mockResolvedValueOnce({
-        user: { ...inactive, password: 'new-hash', isActive: true },
+        user: { ...inactive, isActive: true },
         roleId: employeeRoleId,
         role: { id: employeeRoleId, name: 'Empleado', slug: 'employee' },
       });
@@ -415,11 +417,16 @@ describe('UsersService hierarchy', () => {
         where: { id: inactive.id },
         data: expect.objectContaining({
           isActive: true,
-          password: 'new-hash',
           deletedAt: null,
         }),
       }),
     );
+    expect(
+      mockPrisma.user.update.mock.calls[0][0].data.password,
+    ).toBeUndefined();
+    expect(
+      mockPrisma.user.update.mock.calls[0][0].data.firstName,
+    ).toBeUndefined();
     expect(mockUserRepository.create).not.toHaveBeenCalled();
     expect(mockPrisma.userOrganization.create).not.toHaveBeenCalled();
   });
@@ -459,6 +466,7 @@ describe('UsersService hierarchy', () => {
         .mockResolvedValueOnce({
           role: { slug: orgRoleSlug },
           roleId: orgRoleId,
+          user: { isActive: true },
         })
         .mockResolvedValueOnce({
           user: {
@@ -481,10 +489,14 @@ describe('UsersService hierarchy', () => {
       mockPrisma.userOrganization.update.mockResolvedValue({});
       mockUserRepository.update.mockResolvedValue(existingUser);
 
-      const result = await service.update(existingUser.id, {
-        firstName: 'Anita',
-        idRole: managerRoleId,
-      });
+      const result = await service.update(
+        existingUser.id,
+        {
+          firstName: 'Anita',
+          idRole: managerRoleId,
+        },
+        'actor-1',
+      );
 
       expect(result.message).toBe('USER.UPDATED');
       expect(mockPrisma.userOrganization.update).toHaveBeenCalledWith({
@@ -513,12 +525,121 @@ describe('UsersService hierarchy', () => {
       mockPrisma.userOrganization.update.mockResolvedValue({});
       mockUserRepository.update.mockResolvedValue(existingUser);
 
-      await service.update(existingUser.id, {
-        firstName: 'Master',
-        idRole: employeeRoleId,
-      });
+      await service.update(
+        existingUser.id,
+        {
+          firstName: 'Master',
+          idRole: employeeRoleId,
+        },
+        'actor-1',
+      );
 
       expect(mockUserRepository.update.mock.calls[0][1].idRole).toBeUndefined();
+    });
+
+    it('hashes and persists a new password on update', async () => {
+      stubMembership('employee', employeeRoleId);
+      mockUserRepository.update.mockResolvedValue(existingUser);
+
+      await service.update(
+        existingUser.id,
+        { password: 'nuevaClave' },
+        'actor-1',
+      );
+
+      const persisted = mockUserRepository.update.mock.calls[0][1]
+        .password as string;
+      expect(persisted).toBeDefined();
+      expect(persisted).not.toBe('nuevaClave');
+      expect(persisted.startsWith('$2')).toBe(true);
+    });
+
+    it('rejects self-demotion', async () => {
+      stubMembership('executive', executiveRoleId);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: managerRoleId,
+        slug: 'manager',
+        name: 'Gerente',
+        type: 'org',
+      });
+
+      await expect(
+        service.update(
+          existingUser.id,
+          { idRole: managerRoleId },
+          existingUser.id,
+        ),
+      ).rejects.toMatchObject({ message: 'USER.SELF_LOCKOUT' });
+    });
+
+    it('rejects demoting the last active executive', async () => {
+      stubMembership('executive', executiveRoleId);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: managerRoleId,
+        slug: 'manager',
+        name: 'Gerente',
+        type: 'org',
+      });
+      mockPrisma.userOrganization.count.mockResolvedValue(1);
+
+      await expect(
+        service.update(existingUser.id, { idRole: managerRoleId }, 'actor-1'),
+      ).rejects.toMatchObject({ message: 'USER.LAST_EXECUTIVE' });
+    });
+  });
+
+  describe('delete()', () => {
+    it('rejects a manager removing another manager', async () => {
+      orgRole = 'manager';
+      mockPrisma.userOrganization.findUnique.mockResolvedValue({
+        role: { slug: 'manager' },
+        user: { isActive: true, currentOrganizationId: mockOrgId },
+      });
+
+      await expect(
+        service.delete(existingUser.id, 'actor-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects removing yourself', async () => {
+      await expect(
+        service.delete(existingUser.id, existingUser.id),
+      ).rejects.toMatchObject({ message: 'USER.SELF_LOCKOUT' });
+    });
+
+    it('rejects removing the last active executive', async () => {
+      mockPrisma.userOrganization.findUnique.mockResolvedValue({
+        role: { slug: 'executive' },
+        user: { isActive: true, currentOrganizationId: mockOrgId },
+      });
+      mockPrisma.userOrganization.count.mockResolvedValue(1);
+
+      await expect(
+        service.delete(existingUser.id, 'actor-1'),
+      ).rejects.toMatchObject({ message: 'USER.LAST_EXECUTIVE' });
+    });
+  });
+
+  it('counts only active members toward the seat limit', async () => {
+    mockPrisma.role.findUnique.mockResolvedValue({
+      id: employeeRoleId,
+      slug: 'employee',
+      name: 'Empleado',
+      type: 'org',
+    });
+    mockUserRepository.findByUserName.mockResolvedValue(null);
+    mockUserRepository.findByEmail.mockResolvedValue(null);
+    mockPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxUsers: 1 },
+    });
+    mockPrisma.userOrganization.count.mockResolvedValue(1);
+    mockPrisma.invite.count.mockResolvedValue(0);
+
+    await expect(service.create(dto)).rejects.toMatchObject({
+      message: 'ADMIN.MAX_USERS_REACHED',
+    });
+    expect(mockPrisma.userOrganization.count).toHaveBeenCalledWith({
+      where: { organizationId: mockOrgId, user: { isActive: true } },
     });
   });
 });

@@ -31,7 +31,15 @@ export class UsersController {
 
   @Post()
   @MinOrgLevel(ROLE_LEVEL.manager)
-  async create(@Body() dto: CreateUserDto) {
+  async create(
+    @Body() dto: CreateUserDto,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
     return this.usersService.create(dto);
   }
 
@@ -60,7 +68,7 @@ export class UsersController {
         'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
       );
     }
-    return this.usersService.update(id, dto);
+    return this.usersService.update(id, dto, actorId);
   }
 
   @Delete(':id/permanent')
@@ -83,6 +91,7 @@ export class UsersController {
   @MinOrgLevel(ROLE_LEVEL.executive)
   async delete(
     @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') actorId: string,
     @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
   ) {
     if (impersonationSessionId) {
@@ -90,6 +99,6 @@ export class UsersController {
         'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
       );
     }
-    return this.usersService.delete(id);
+    return this.usersService.delete(id, actorId);
   }
 }

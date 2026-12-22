@@ -17,7 +17,8 @@
     "INVITE_ROLE_INVALID": "Invitation has an invalid role",
     "INVITE_ALREADY_USED": "This invitation has already been used",
     "EMAIL_ALREADY_EXISTS": "Email already registered",
-    "USERNAME_ALREADY_EXISTS": "Username already taken"
+    "USERNAME_ALREADY_EXISTS": "Username already taken",
+    "INVITE_EMAIL_MISMATCH": "This invitation is for a different email. Sign out and sign in with the invited account."
   },
   "ADMIN": {
     "MAX_USERS_REACHED": "User limit reached. Upgrade your plan to add more users.",
@@ -43,7 +44,17 @@
     "IDENTITY_CONFLICT": "Email and username belong to different accounts",
     "NOT_FOUND": "User not found",
     "ROLE_NOT_FOUND": "Role not found",
-    "ROLE_HIERARCHY": "You cannot assign or manage this role"
+    "ROLE_HIERARCHY": "You cannot assign or manage this role",
+    "PLATFORM_ROLE_FORBIDDEN": "This platform role cannot be assigned to an organization user",
+    "SELF_LOCKOUT": "You cannot demote, deactivate, or remove yourself from the organization",
+    "LAST_EXECUTIVE": "The last active executive in the organization cannot be demoted, deactivated, or removed",
+    "ACCOUNT_EXISTS_USE_INVITE": "An account with that email already exists. Use Invite by email so they can consent to join.",
+    "PASSWORD_INVALID": "Password must be between 5 and 25 characters",
+    "INVITE_CREATED": "Invitation created. Copy the link to share it",
+    "INVITE_CREATED_EMAILED": "Invitation created and emailed",
+    "INVITE_RESENT": "Invitation resent",
+    "INVITE_REVOKED": "Invitation revoked",
+    "INVITE_ALREADY_PENDING": "There is already a pending invitation for that email"
   },
   "CUSTOMER": {
     "CREATED": "Customer has been created",

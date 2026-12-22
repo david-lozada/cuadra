@@ -3,11 +3,13 @@ import {
   CanActivate,
   ExecutionContext,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { readExplicitOrganizationId } from '../../modules/tenant/resolve-request-org';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -29,6 +31,7 @@ export class AuthGuard implements CanActivate {
 
     const request: {
       headers: Record<string, string | string[] | undefined>;
+      cookies?: Record<string, string | undefined>;
       user?: Record<string, unknown>;
     } = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
@@ -54,7 +57,7 @@ export class AuthGuard implements CanActivate {
         throw new UnauthorizedException();
       }
 
-      const orgId =
+      const jwtOrgId =
         typeof payload.orgId === 'string' ? payload.orgId : undefined;
       const payloadKind =
         payload.kind === 'platform' || payload.kind === 'tenant'
@@ -83,7 +86,12 @@ export class AuthGuard implements CanActivate {
       const platformSession =
         kind === 'platform' &&
         typeof payload.impersonationSessionId !== 'string';
-      const tenantOrgId = platformSession ? undefined : orgId;
+      const explicitOrg = platformSession
+        ? { explicit: false as const }
+        : readExplicitOrganizationId(request);
+      const tenantOrgId = platformSession
+        ? undefined
+        : (explicitOrg.organizationId ?? jwtOrgId);
 
       let membershipOrgRole: string | undefined;
       if (tenantOrgId) {
@@ -96,7 +104,13 @@ export class AuthGuard implements CanActivate {
           },
           select: { role: { select: { slug: true } } },
         });
-        membershipOrgRole = membership?.role.slug;
+        if (!membership) {
+          if (explicitOrg.explicit) {
+            throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
+          }
+        } else {
+          membershipOrgRole = membership.role.slug;
+        }
       }
 
       const impersonationSessionId =
@@ -122,14 +136,18 @@ export class AuthGuard implements CanActivate {
         role: user.role?.slug ?? payload.role,
         kind,
         orgId: tenantOrgId,
-        orgRole: platformSession
-          ? undefined
-          : (membershipOrgRole ?? payload.orgRole),
+        orgRole: platformSession ? undefined : membershipOrgRole,
         impersonationSessionId,
         impersonatedBy,
       };
       return true;
-    } catch {
+    } catch (err) {
+      if (
+        err instanceof ForbiddenException ||
+        err instanceof UnauthorizedException
+      ) {
+        throw err;
+      }
       throw new UnauthorizedException();
     }
   }

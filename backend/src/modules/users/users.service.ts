@@ -3,7 +3,9 @@ import {
   ConflictException,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
 import { UserRepository } from './repository/user.repository';
@@ -17,6 +19,7 @@ import {
   assertNotPlatformUser,
   assertTenantOrgRole,
 } from '../../common/auth/user-kind';
+import { assertCanAddMember } from './org-seats';
 
 type SafeUser = Omit<UserEntity, 'password'>;
 
@@ -73,7 +76,12 @@ export class UsersService {
       return this.restoreOrgUser(existing, dto, organizationId);
     }
 
-    await this.assertCanAddMember(organizationId);
+    const willBeActive = dto.isActive ?? true;
+    if (willBeActive) {
+      await assertCanAddMember(this.prisma, organizationId, {
+        includePendingInvites: true,
+      });
+    }
 
     const memberSystemRole = await this.requireTenantSystemRole();
     const userData = await this.userFactory.createFromDto(dto);
@@ -81,6 +89,7 @@ export class UsersService {
       ...userData,
       idRole: memberSystemRole.id,
       kind: 'tenant',
+      isActive: willBeActive,
     });
 
     await this.prisma.userOrganization.create({
@@ -124,21 +133,6 @@ export class UsersService {
     return byName ?? byEmail;
   }
 
-  private async assertCanAddMember(organizationId: string): Promise<void> {
-    const org = await this.prisma.organization.findUnique({
-      where: { id: organizationId },
-      include: { plan: true },
-    });
-    if (org?.plan) {
-      const count = await this.prisma.userOrganization.count({
-        where: { organizationId },
-      });
-      if (count >= org.plan.maxUsers) {
-        throw new ForbiddenException('ADMIN.MAX_USERS_REACHED');
-      }
-    }
-  }
-
   private async restoreOrgUser(
     existing: UserEntity,
     dto: CreateUserDto,
@@ -157,45 +151,34 @@ export class UsersService {
     }
 
     if (!membership) {
-      await this.assertCanAddMember(organizationId);
+      throw new ConflictException('USER.ACCOUNT_EXISTS_USE_INVITE');
     }
 
-    if (!existing.isActive) {
-      const userData = await this.userFactory.createFromDto(dto);
+    const willBeActive = dto.isActive ?? true;
+    if (willBeActive && !existing.isActive) {
+      await assertCanAddMember(this.prisma, organizationId, {
+        includePendingInvites: true,
+      });
+    }
+
+    if (!existing.isActive && willBeActive) {
       await this.prisma.user.update({
         where: { id: existing.id },
         data: {
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          password: userData.password,
           isActive: true,
           deletedAt: null,
-          currentOrganizationId: organizationId,
+          currentOrganizationId:
+            existing.currentOrganizationId ?? organizationId,
         },
-      });
-    } else if (!existing.currentOrganizationId) {
-      await this.prisma.user.update({
-        where: { id: existing.id },
-        data: { currentOrganizationId: organizationId },
       });
     }
 
-    if (!membership) {
-      await this.prisma.userOrganization.create({
-        data: {
-          userId: existing.id,
-          organizationId,
-          roleId: dto.idRole,
-        },
-      });
-    } else {
-      await this.prisma.userOrganization.update({
-        where: {
-          userId_organizationId: { userId: existing.id, organizationId },
-        },
-        data: { roleId: dto.idRole },
-      });
-    }
+    await this.prisma.userOrganization.update({
+      where: {
+        userId_organizationId: { userId: existing.id, organizationId },
+      },
+      data: { roleId: dto.idRole },
+    });
 
     const restored = await this.findById(existing.id);
     return { data: restored, message: 'USER.CREATED' };
@@ -269,6 +252,7 @@ export class UsersService {
   async update(
     id: string,
     dto: UpdateUserDto,
+    actorId: string,
   ): Promise<{ data: SafeUser; message: string }> {
     const organizationId = this.getCurrentOrgId();
     const actorSlug = this.getActorRoleSlug();
@@ -277,7 +261,7 @@ export class UsersService {
       where: {
         userId_organizationId: { userId: id, organizationId },
       },
-      include: { role: true },
+      include: { role: true, user: { select: { isActive: true } } },
     });
     if (!membership) {
       throw new NotFoundException('USER.NOT_FOUND');
@@ -285,6 +269,7 @@ export class UsersService {
 
     assertCanAssignRole(actorSlug, membership.role.slug);
 
+    let nextRoleSlug = membership.role.slug;
     if (dto.idRole !== undefined) {
       const targetRole = await this.prisma.role.findUnique({
         where: { id: dto.idRole },
@@ -294,7 +279,35 @@ export class UsersService {
       }
       assertTenantOrgRole(targetRole);
       assertCanAssignRole(actorSlug, targetRole.slug);
+      nextRoleSlug = targetRole.slug;
+    }
 
+    const demoting =
+      dto.idRole !== undefined &&
+      membership.role.slug === 'executive' &&
+      nextRoleSlug !== 'executive';
+    const deactivating = dto.isActive === false && membership.user.isActive;
+    const reactivating = dto.isActive === true && !membership.user.isActive;
+
+    if (actorId === id && (demoting || deactivating)) {
+      throw new ForbiddenException('USER.SELF_LOCKOUT');
+    }
+
+    if (
+      membership.role.slug === 'executive' &&
+      membership.user.isActive &&
+      (demoting || deactivating)
+    ) {
+      await this.assertNotLastActiveExecutive(organizationId);
+    }
+
+    if (reactivating) {
+      await assertCanAddMember(this.prisma, organizationId, {
+        includePendingInvites: true,
+      });
+    }
+
+    if (dto.idRole !== undefined) {
       await this.prisma.userOrganization.update({
         where: {
           userId_organizationId: { userId: id, organizationId },
@@ -303,19 +316,54 @@ export class UsersService {
       });
     }
 
+    let hashedPassword: string | undefined;
+    if (dto.password) {
+      if (dto.password.length < 5 || dto.password.length > 25) {
+        throw new BadRequestException('USER.PASSWORD_INVALID');
+      }
+      const salt = await bcrypt.genSalt(12);
+      hashedPassword = await bcrypt.hash(dto.password, salt);
+    }
+
     // Org-level edits must never overwrite User.idRole (platform/system role).
     await this.userRepository.update(id, {
       firstName: dto.firstName,
       lastName: dto.lastName,
       email: dto.email,
       isActive: dto.isActive,
+      password: hashedPassword,
     });
     const updated = await this.findById(id);
     return { data: updated, message: 'USER.UPDATED' };
   }
 
-  async delete(id: string): Promise<{ data: SafeUser; message: string }> {
+  async delete(
+    id: string,
+    actorId: string,
+  ): Promise<{ data: SafeUser; message: string }> {
     const organizationId = this.getCurrentOrgId();
+    const actorSlug = this.getActorRoleSlug();
+
+    if (actorId === id) {
+      throw new ForbiddenException('USER.SELF_LOCKOUT');
+    }
+
+    const membership = await this.prisma.userOrganization.findUnique({
+      where: {
+        userId_organizationId: { userId: id, organizationId },
+      },
+      include: { role: true, user: true },
+    });
+    if (!membership) {
+      throw new NotFoundException('USER.NOT_FOUND');
+    }
+
+    assertCanAssignRole(actorSlug, membership.role.slug);
+
+    if (membership.role.slug === 'executive' && membership.user.isActive) {
+      await this.assertNotLastActiveExecutive(organizationId);
+    }
+
     const user = await this.findById(id);
 
     await this.prisma.userOrganization.delete({
@@ -332,5 +380,20 @@ export class UsersService {
     }
 
     return { data: stripPassword(user), message: 'USER.DELETED' };
+  }
+
+  private async assertNotLastActiveExecutive(
+    organizationId: string,
+  ): Promise<void> {
+    const activeExecutives = await this.prisma.userOrganization.count({
+      where: {
+        organizationId,
+        role: { slug: 'executive' },
+        user: { isActive: true, kind: 'tenant' },
+      },
+    });
+    if (activeExecutives <= 1) {
+      throw new ForbiddenException('USER.LAST_EXECUTIVE');
+    }
   }
 }

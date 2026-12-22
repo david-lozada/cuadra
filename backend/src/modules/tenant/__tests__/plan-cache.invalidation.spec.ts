@@ -141,6 +141,10 @@ describe('plan cache invalidation', () => {
       { id: ORG_ID },
       { id: OTHER_ORG_ID },
     ]);
+    prisma.userOrganization.findUnique.mockResolvedValue({
+      role: { slug: 'employee' },
+      user: { isActive: true },
+    });
     prisma.plan.findUnique.mockResolvedValue({ ...proPlan });
     prisma.plan.update.mockImplementation(
       (args: { data: Record<string, unknown> }) => {

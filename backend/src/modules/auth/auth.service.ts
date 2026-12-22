@@ -17,6 +17,8 @@ import { RegisterWithInviteDto } from './dto/register-with-invite.dto';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { SubscriptionLifecycleService } from '../subscriptions/subscription-lifecycle.service';
 import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
+import { assertCanAddMember } from '../users/org-seats';
+import { assertNotPlatformUser } from '../../common/auth/user-kind';
 
 interface UserOrganizationWithRelations {
   userId: string;
@@ -67,6 +69,8 @@ export class AuthService {
       throw new NotFoundException('AUTH.INVITE_INVALID');
     }
 
+    const existing = await this.userRepository.findByEmail(invite.email);
+
     return {
       data: {
         email: invite.email,
@@ -77,9 +81,91 @@ export class AuthService {
           slug: invite.role.slug,
         },
         expiresAt: invite.expiresAt,
+        accountExists: Boolean(existing),
       },
       message: 'AUTH.INVITE_VALID',
     };
+  }
+
+  async acceptInvite(code: string, userId: string) {
+    const invite = await this.prisma.invite.findUnique({
+      where: { code },
+      include: {
+        role: true,
+        organization: { include: { plan: true } },
+      },
+    });
+
+    if (!invite || invite.used || invite.expiresAt <= new Date()) {
+      throw new NotFoundException('AUTH.INVITE_INVALID');
+    }
+
+    if (invite.role.type !== 'org') {
+      throw new BadRequestException('AUTH.INVITE_ROLE_INVALID');
+    }
+
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new NotFoundException('AUTH.USER_NOT_FOUND');
+    }
+    if (!user.isActive) {
+      throw new UnauthorizedException('AUTH.USER_INACTIVE');
+    }
+    assertNotPlatformUser(user);
+
+    if (user.email.toLowerCase() !== invite.email.toLowerCase()) {
+      throw new ForbiddenException('AUTH.INVITE_EMAIL_MISMATCH');
+    }
+
+    const existingMembership = await this.prisma.userOrganization.findUnique({
+      where: {
+        userId_organizationId: {
+          userId: user.id,
+          organizationId: invite.organizationId,
+        },
+      },
+    });
+    if (existingMembership) {
+      throw new ConflictException('USER.ALREADY_IN_ORG');
+    }
+
+    await assertCanAddMember(this.prisma, invite.organizationId);
+
+    await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.invite.updateMany({
+        where: { id: invite.id, used: false },
+        data: { used: true },
+      });
+      if (claimed.count !== 1) {
+        throw new ConflictException('AUTH.INVITE_ALREADY_USED');
+      }
+
+      await tx.userOrganization.create({
+        data: {
+          userId: user.id,
+          organizationId: invite.organizationId,
+          roleId: invite.roleId,
+        },
+      });
+
+      await tx.user.update({
+        where: { id: user.id },
+        data: { currentOrganizationId: invite.organizationId },
+      });
+    });
+
+    this.auditLog
+      .log({
+        organizationId: invite.organizationId,
+        userId: user.id,
+        action: 'ACCEPT_INVITE',
+        entity: 'Invite',
+        entityId: invite.id,
+        metadata: { email: invite.email },
+      })
+      .catch(() => {});
+
+    return this.selectOrg(user.id, invite.organizationId);
   }
 
   async registerWithInvite(dto: RegisterWithInviteDto) {
@@ -111,14 +197,7 @@ export class AuthService {
       throw new ConflictException('AUTH.USERNAME_ALREADY_EXISTS');
     }
 
-    if (invite.organization.plan) {
-      const count = await this.prisma.userOrganization.count({
-        where: { organizationId: invite.organizationId },
-      });
-      if (count >= invite.organization.plan.maxUsers) {
-        throw new ForbiddenException('ADMIN.MAX_USERS_REACHED');
-      }
-    }
+    await assertCanAddMember(this.prisma, invite.organizationId);
 
     const memberSystemRole = await this.prisma.role.findFirst({
       where: { slug: 'employee' },

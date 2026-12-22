@@ -27,8 +27,9 @@
 POST /api/auth/login          → { email, password }              → { accessToken, refreshToken, ... }
 POST /api/auth/refresh        → { refreshToken }                 → { accessToken, refreshToken, ... }
 POST /api/auth/logout         → invalida refresh token
-GET  /api/auth/invites/:code  → preview público (email, org, rol) si invite válido
+GET  /api/auth/invites/:code  → preview público (email, org, rol, accountExists) si invite válido
 POST /api/auth/register       → { code, firstName, lastName, userName, password } → crea user + membership + sesión
+POST /api/auth/invites/:code/accept → usuario tenant autenticado cuyo email coincide acepta unirse (consentimiento)
 ```
 
 Claims JWT: plataforma `{ sub, kind: 'platform', role }` sin `orgId`; tenant `{ sub, kind: 'tenant', orgId, orgRole }`. `POST /auth/select-org` es solo tenant.
@@ -38,6 +39,8 @@ Impersonación de soporte (consentimiento del cliente): ver [features/support-ac
 `registerWithInvite` asigna `User.idRole` al rol de sistema `employee` (JWT `@MinLevel`). El rol de la invitación queda en `UserOrganization.roleId` (`orgRole`). No copiar un rol org a `idRole`: eso haría que un ejecutivo de org parezca tener nivel 80 de sistema y rompe el panel admin.
 
 Invites admin: `POST /api/admin/invites` crea el invite y, si `SMTP_*` está configurado, envía el link por correo (`FRONTEND_URL/invite/?code={uuid}`). Sin SMTP el invite se crea igual (copy-link). `GET /api/admin/invites` lista **todas** las invitaciones (no filtra por org activa); orden `createdAt desc`. Ruta de aceptación query (no `/invite/[code]`) por `output: 'export'`.
+
+Invites de organización: `POST/GET /api/users/invites`, `POST /api/users/invites/:id/resend`, `DELETE /api/users/invites/:id` (`@MinOrgLevel(manager)`). El invite queda scoped a la org activa. Ejecutivo puede invitar `executive` / `manager` / `employee`; manager solo `employee`. Siempre se devuelve `inviteUrl` aunque SMTP no esté configurado. Mutaciones bloqueadas durante impersonación de soporte.
 
 ### Rate Limiting específico para Auth
 
@@ -78,7 +81,7 @@ Los roles se dividen en dos tipos que operan en capas separadas:
 | `manager` | org | 60 | Rol orgánico medio. Crea y edita miembros del equipo. |
 | `employee` | org | 40 | Rol orgánico base. Acceso de lectura/escritura limitado a operaciones del día a día. |
 
-**Relación entre niveles:** Un rol puede asignar cualquier rol cuyo nivel sea **estrictamente menor** al suyo, con excepción de `master` que puede asignar cualquier rol.
+**Relación entre niveles:** Un rol puede asignar cualquier rol cuyo nivel sea **estrictamente menor** al suyo, con excepción de `master` que puede asignar cualquier rol y de `executive` que puede asignar roles org de igual nivel (`executive`) dentro de su organización.
 
 ### Implementación en NestJS
 
@@ -165,7 +168,7 @@ La jerarquía se almacena en la base de datos (columna `level` del `Role`) y se 
 |---|---|---|---|---|---|
 | **master** | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **admin** | ❌ | ❌ | ✅ | ✅ | ✅ |
-| **executive** | ❌ | ❌ | ❌ | ✅ | ✅ |
+| **executive** | ❌ | ❌ | ✅ | ✅ | ✅ |
 | **manager** | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **employee** | ❌ | ❌ | ❌ | ❌ | ❌ |
 
@@ -201,6 +204,10 @@ Los módulos del panel de administración operan bajo un modelo **"execute then 
 **Jerarquía en `PATCH /api/admin/users/:id`:** si se modifica `isActive` o `roleId`, el actor debe poder gestionar el rol de sistema **actual** del target (`assertCanAssignRole`). Un `admin` no puede desactivar, reactivar ni modificar un `master` u otro usuario de nivel igual o superior. `PATCH /api/users/:id` (org) actualiza solo `user_organizations.role_id` y el perfil; nunca escribe `users.id_role`.
 
 **Last-master y self-lockout:** ningún actor (incluido `master`) puede degradarse ni desactivarse a sí mismo (`PATCH`/`DELETE /api/admin/users/:id`). Tampoco se puede degradar ni desactivar el último `master` activo.
+
+**Org last-executive y self-lockout:** en `PATCH`/`DELETE /api/users/:id` nadie puede degradarse, desactivarse ni quitarse a sí mismo. Tampoco se puede degradar, desactivar ni quitar al último `executive` activo de la organización (`USER.LAST_EXECUTIVE`). `DELETE` aplica jerarquía (`assertCanAssignRole`): un manager no quita a un manager o executive; un executive puede quitar manager, employee u otro executive si no es él mismo ni el último ejecutivo activo.
+
+**Alta tenant (`POST /api/users`):** no enlaza en silencio una cuenta existente de otra organización ni pisa `firstName`/`lastName`/`password` globales. Si el email ya pertenece a otra cuenta → `409 USER.ACCOUNT_EXISTS_USE_INVITE`. Reactivar un miembro inactivo de **esta** org solo rehabilita acceso, sin clobber de credenciales. `isActive` se respeta al crear (default `true`). El cupo `Plan.maxUsers` cuenta solo membresías con `user.isActive = true` (más invitaciones pendientes no expiradas). Impersonación de soporte bloqueada igual que en update/delete.
 - Asignaciones: `ASSIGN_USER_ORG`, `REMOVE_USER_ORG`, `CHANGE_USER_ROLE`
 - Invitaciones: `CREATE_INVITE`
 
