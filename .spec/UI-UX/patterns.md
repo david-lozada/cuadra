@@ -27,7 +27,8 @@ Antes de mergear un cambio de pantalla:
 | Patrón | Cuándo | Canónico | Anti-patrón |
 |---|---|---|---|
 | **Toolbar + DataTable** | Listados admin (productos, clientes, etc.) | `DataTable` (search integrado) + botón crear con `RoleGuard` | Tabla HTML cruda; search one-off por página |
-| **SlideForm (Sheet)** | Create / edit | `SlideForm` | Modal centrado para formularios largos de CRUD |
+| **SlideForm (Sheet)** | Create / edit de catálogos largos (productos, clientes) | `SlideForm` | Modal centrado para formularios largos de CRUD |
+| **Modal centrado de referencia** | Create / edit de Categorías, Marcas, Impuestos, Lotes y Tasas | `ReferenceModal` + Danger Zone | SlideForm para estos catálogos cortos |
 | **ConfirmDialog** | Delete / acciones destructivas | `ConfirmDialog` | `window.confirm`; delete sin confirmación |
 | **Sin H1 de feature** | Toda página dashboard | Título desde `navigationConfig` / layout | Segundo `<h1>` en la feature page |
 | **Contenedor con `max-w-*`** | Formularios y contenido estrecho | `max-w-6xl mx-auto` (listas) / `max-w-4xl` forms densos | `mx-auto` sin `max-w-*` |
@@ -52,6 +53,7 @@ Antes de mergear un cambio de pantalla:
 | **Success via Sileo** | Tras create/update/delete OK | `sileo.success({ description: t('…') })` | Toast de error; éxito solo con Alert |
 | **Optimistic CRUD** | Catálogos estándar | `useOptimisticCrud` | Refetch manual sin feedback |
 | **Inventario: tabla + drawer** | `/stocks` | KPI strip + chips de estado + tabla de productos + drawer derecho de edición rápida. Kardex en pestaña Historial. Create/ajuste siguen en `SlideForm` | Tabla de filas de stock como vista principal; drawer que tape el contexto de la tabla |
+| **CRUD de referencia compacto** | `/categories`, `/taxes`, `/batches`, `/exchange-rates` | Header compacto, chips/métricas, tabla densa Obsidian, modal centrado de crear/editar con Danger Zone. `/categories` agrupa Categorías, Marcas e Impuestos; `/taxes` sigue siendo ruta directa | SlideForm lateral para estos catálogos; Danger Zone que tape el footer del modal |
 
 ### Forms
 

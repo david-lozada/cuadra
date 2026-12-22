@@ -17,7 +17,7 @@ import {
   ROLE_LEVEL,
 } from '../../common/decorators/min-level.decorator';
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { ListBrandsQueryDto } from './dto/list-brands-query.dto';
 
 @Controller('brands')
 @PlanLevel('starter')
@@ -32,8 +32,15 @@ export class BrandsController {
 
   @Get()
   @MinOrgLevel(ROLE_LEVEL.employee)
-  findAll(@Query() pagination?: PaginationQueryDto) {
-    return this.brandsService.findAll(pagination?.page, pagination?.limit);
+  findAll(@Query() pagination?: ListBrandsQueryDto) {
+    const includeUnavailable =
+      pagination?.includeUnavailable === 'true' ||
+      pagination?.includeUnavailable === '1';
+    return this.brandsService.findAll(
+      pagination?.page,
+      pagination?.limit,
+      includeUnavailable,
+    );
   }
 
   @Get(':id')

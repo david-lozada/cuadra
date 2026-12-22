@@ -1,10 +1,10 @@
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import apiClient from '@/lib/api/api-client';
 import { Batch, CreateBatchRequest, UpdateBatchRequest } from '../models/batch.model';
 
 export const batchService = {
   async getAll(): Promise<Batch[]> {
-    const response = await apiClient.get('/batches');
-    return response.data.data;
+    return fetchAllPages<Batch>('/batches');
   },
 
   async getById(id: string): Promise<Batch> {
