@@ -133,12 +133,12 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 [ ConfirmDialog ]
 ```
 
-### B — POS / caja (design A — caja rápida)
+### B — POS / caja (fast-checkout split)
 ```
-[ Search autofocus · ↑↓ Enter · Esc clear ]
-[ Category chips: Todos | … ]
-[ Dense product rows · Cart sticky / right rail ]
-[ Payment / park — keyboard complete ]
+[ Search + barcode cue autofocus · ↑↓ Enter · Esc clear ]
+[ Category chips with counts: Todo | … ]
+[ Product card grid · pinned cart / right rail 392px ]
+[ Payment pills · cash change · Cobrar — keyboard complete ]
 ```
 
 ### C2 — Finanzas CxC / CxP

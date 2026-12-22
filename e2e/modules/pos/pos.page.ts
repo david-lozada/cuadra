@@ -4,7 +4,7 @@ import type { Locator } from '@playwright/test';
 export class PosPage extends BasePage {
   url = '/pos';
 
-  readonly productSearch: Locator = this.byPlaceholder('Buscar producto');
+  readonly productSearch: Locator = this.byPlaceholder('Buscar o escanear');
   readonly cart: Locator = this.locator('[data-testid="cart"]');
   readonly payButton: Locator = this.page.getByRole('button', { name: /cobrar|pay/i });
 

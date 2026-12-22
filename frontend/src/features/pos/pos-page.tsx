@@ -11,16 +11,18 @@ import { PosToolbar } from './components/pos-toolbar';
 import { CustomerBar } from './components/customer-bar';
 import { QuickAddCustomer } from './components/quick-add-customer';
 import { ProductGrid, type ProductGridHandle } from './components/product-grid';
-import { CartPanel } from './components/cart-panel';
+import { CartPanel, type CartPanelHandle } from './components/cart-panel';
 import { ParkedOrders } from './components/parked-orders';
 import { PaymentModal } from './components/payment-modal';
 import { ReceiptDialog } from './components/receipt-dialog';
 import { SaleHistory } from './components/sale-history';
 import { SaleDetailModal } from './components/sale-detail-modal';
 import { PaymentMethod, type SalePayment } from './models/pos.model';
+import { formatBs } from './lib/pos-pricing';
 import type { CartItem } from './models/pos.model';
 import type { ParkedOrder, LocalSale } from '@/lib/sync/db';
 import { localDb } from '@/lib/sync/db';
+import { syncEngine } from '@/lib/sync/sync-engine';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useMyActiveSession } from '@/features/cash-register/hooks/use-cash-register';
@@ -68,6 +70,7 @@ export default function PosPage() {
   const [parkedSheetOpen, setParkedSheetOpen] = useState(false);
   const [historySheetOpen, setHistorySheetOpen] = useState(false);
   const [parkedCount, setParkedCount] = useState(0);
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const { data: activeSession, isLoading: loadingSession, isError: sessionError } = useMyActiveSession();
   const [selectRegisterOpen, setSelectRegisterOpen] = useState(false);
   const [closeRegisterOpen, setCloseRegisterOpen] = useState(false);
@@ -84,6 +87,7 @@ export default function PosPage() {
 
   const productGridRef = useRef<ProductGridHandle>(null);
   const customerSearchRef = useRef<HTMLInputElement>(null);
+  const cartPanelRef = useRef<CartPanelHandle>(null);
 
   const openQuickAdd = () => {
     setQuickAddOpen(true);
@@ -93,11 +97,22 @@ export default function PosPage() {
   const barcodeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    localDb.exchangeRateDays.orderBy('updatedAt').last().then((day) => {
-      if (day) setExchangeRate(day.rateBcvUsd ?? day.rateParalelo ?? 0);
-    }).catch(() => {
-      localDb.exchangeRates.orderBy('updatedAt').last().then((rate) => { if (rate) setExchangeRate(rate.rate); }).catch(console.warn);
+    const loadRate = async () => {
+      const day = await localDb.exchangeRateDays.orderBy('updatedAt').last();
+      if (day) {
+        setExchangeRate(day.rateBcvUsd ?? day.rateParalelo ?? 0);
+        return;
+      }
+      const rate = await localDb.exchangeRates.orderBy('updatedAt').last();
+      if (rate) setExchangeRate(rate.rate);
+    };
+    loadRate().catch(console.warn);
+    const unsubscribe = syncEngine.on('sync-complete', () => {
+      loadRate().catch(console.warn);
     });
+    return () => {
+      unsubscribe();
+    };
   }, [setExchangeRate]);
 
   const handlePark = async () => {
@@ -126,7 +141,7 @@ export default function PosPage() {
   useHotkey('pos.clearCart', handleClearCart);
   useHotkey('pos.refreshProducts', () => setGridRefresh(n => n + 1));
   useHotkey('pos.parkOrder', handlePark);
-  useHotkey('pos.payment', () => setPaymentOpen(true));
+  useHotkey('pos.payment', () => cartPanelRef.current?.checkout());
   useHotkey('pos.undo', undoLastItem);
   useHotkey('pos.closeModal', handleCloseModal);
   useHotkey('pos.quickAddCustomer', openQuickAdd);
@@ -134,6 +149,7 @@ export default function PosPage() {
   const handlePayment = async (payments: SalePayment[]) => {
     const primaryMethod = payments.length === 1 ? payments[0].method : PaymentMethod.Mixed;
     const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, customerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession?.id, payments);
+    sileo.success({ description: t('pos.completed') });
     setReceipt({ open: true, code: saleCode, items: [...cart], total, totalUsd, customerName, customerTaxId, payments, exchangeRate });
     clearCart();
     clearCustomer();
@@ -180,46 +196,79 @@ export default function PosPage() {
 
   return (
     <>
-      <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <PosToolbar exchangeRate={exchangeRate} onPark={handlePark} onUndo={undoLastItem} canUndo={canUndo} hasItems={cart.length > 0} onOpenParked={() => setParkedSheetOpen(true)} onOpenHistory={() => setHistorySheetOpen(true)} parkedCount={parkedCount} onCloseRegister={() => setCloseRegisterOpen(true)} activeSession={!!activeSession} canCloseRegister={!!activeSession && isOnline} />
+      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#14181d] text-[#e6edf3]">
+      <PosToolbar exchangeRate={exchangeRate} onUndo={undoLastItem} canUndo={canUndo} onOpenHistory={() => setHistorySheetOpen(true)} onCloseRegister={() => setCloseRegisterOpen(true)} activeSession={!!activeSession} canCloseRegister={!!activeSession && isOnline} />
 
-      <CustomerBar
-        ref={customerSearchRef}
-        customerId={customerId}
-        customerName={customerName}
-        customerTaxId={customerTaxId}
-        withholdingPercentage={withholdingPercentage}
-        onSelectCustomer={(id, name, taxId, withholding) => setCustomer(id, name, taxId, withholding)}
-        onClearCustomer={clearCustomer}
-        onQuickAdd={openQuickAdd}
-      />
-
-      <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-4 lg:grid-cols-3 lg:grid-rows-none">
-        <div className="flex min-h-0 flex-col order-1 lg:col-span-2">
-          <div className="min-h-0 flex-1">
-            <ProductGrid ref={productGridRef} onAddToCart={addToCart} refreshTrigger={gridRefresh} />
-          </div>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_392px]">
+        <div className={`flex min-h-0 flex-col ${mobileCartOpen ? 'hidden lg:flex' : ''}`}>
+          <ProductGrid
+            ref={productGridRef}
+            onAddToCart={addToCart}
+            refreshTrigger={gridRefresh}
+            exchangeRate={exchangeRate}
+            parkedCount={parkedCount}
+            onOpenParked={() => setParkedSheetOpen(true)}
+          />
         </div>
 
-        <div className="flex min-h-0 max-h-[40%] flex-col order-2 lg:col-span-1 lg:h-full lg:max-h-none">
-          <div className="flex-1 min-h-0">
-            <CartPanel
-              items={cart}
-              onUpdateQuantity={updateQuantity}
-              onRemove={removeFromCart}
-              total={total}
-              totalUsd={totalUsd}
-              totalTax={totalTax}
-              totalTaxUsd={totalTaxUsd}
-              exchangeRate={exchangeRate}
-              withholdingPercentage={withholdingPercentage}
-              withholdingAmount={withholdingAmount}
-              netToCollect={netToCollect}
-              onCheckout={() => setPaymentOpen(true)}
-            />
-          </div>
+        <div className={`min-h-0 flex-col ${mobileCartOpen ? 'flex' : 'hidden lg:flex'}`}>
+          <CartPanel
+            ref={cartPanelRef}
+            items={cart}
+            onUpdateQuantity={updateQuantity}
+            onRemove={removeFromCart}
+            onClear={handleClearCart}
+            onPark={handlePark}
+            total={total}
+            totalUsd={totalUsd}
+            totalTax={totalTax}
+            totalTaxUsd={totalTaxUsd}
+            exchangeRate={exchangeRate}
+            withholdingPercentage={withholdingPercentage}
+            withholdingAmount={withholdingAmount}
+            netToCollect={netToCollect}
+            netToCollectUsd={netToCollectUsd}
+            customerSlot={(
+              <CustomerBar
+                ref={customerSearchRef}
+                customerId={customerId}
+                customerName={customerName}
+                customerTaxId={customerTaxId}
+                withholdingPercentage={withholdingPercentage}
+                onSelectCustomer={(id, name, taxId, withholding) => setCustomer(id, name, taxId, withholding)}
+                onClearCustomer={clearCustomer}
+                onQuickAdd={openQuickAdd}
+              />
+            )}
+            onFastCheckout={handlePayment}
+            onOpenMixedPayment={() => setPaymentOpen(true)}
+            onBackToCatalog={() => setMobileCartOpen(false)}
+          />
         </div>
     </div>
+
+      {!mobileCartOpen && (
+        <div className="mt-2 flex shrink-0 items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileCartOpen(true)}
+            className="flex h-12 min-w-0 flex-1 items-center justify-between rounded-[11px] border border-[#2e3843] bg-[#1c2229] px-3 text-left"
+          >
+            <span className="truncate text-sm font-semibold text-[#e6edf3]">{t('pos.cart.viewCart')}</span>
+            <span className="tabular-nums text-sm font-bold text-[#e6edf3]">
+              {cart.length} · {formatBs(withholdingAmount > 0 ? netToCollect : total + totalTax)}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => cartPanelRef.current?.checkout()}
+            disabled={cart.length === 0}
+            className="h-12 shrink-0 rounded-[11px] bg-[#5eead4] px-4 font-heading text-sm font-extrabold text-[#0b1f1c] disabled:opacity-40"
+          >
+            {t('pos.payment.checkout')}
+          </button>
+        </div>
+      )}
 
       <Sheet open={parkedSheetOpen} onOpenChange={setParkedSheetOpen}>
         <SheetContent side="right" className="sm:max-w-md">

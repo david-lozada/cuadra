@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** ventas / caja  
-> **last-verified:** 2026-08-30  
+> **last-verified:** 2026-12-22  
 > **code:** `frontend/src/features/pos/` · cart `frontend/src/stores/pos-store.ts`  
 > **Backend de persistencia:** vía [sync.md](sync.md) → [sales.md](sales.md) (no `POST /sales` directo).
 
@@ -31,11 +31,12 @@ features/pos/
   hooks/use-offline-sale.ts # createSale → Dexie + syncQueue
   models/pos.model.ts
   components/
-    product-search.tsx | product-grid.tsx | product-card.tsx
+    product-grid.tsx | product-card.tsx
     cart-panel.tsx | customer-search.tsx | customer-bar.tsx
     payment-modal.tsx | parked-orders.tsx
     sale-history.tsx | receipt-dialog.tsx | pos-toolbar.tsx
     ...
+  lib/pos-pricing.ts | lib/pos-checkout.ts
 ```
 
 Nav: `/pos`, `minLevel: 40`. Hoy **sin** `requiredFeature` en nav (gap vs plan `sales`).
@@ -46,12 +47,12 @@ Nav: `/pos`, `minLevel: 40`. Hoy **sin** `requiredFeature` en nav (gap vs plan `
 
 | Flujo | Comportamiento |
 |---|---|
-| Buscar producto | Dexie `products` por name/code (includes); chips de categoría; lista densa; ↑↓/Enter; barcode buffer Enter (≥3 chars); `autoFocus` |
-| Catálogo UI | Design **A** (caja rápida): search-first + chips + rows — no grid de cards como default |
-| Carrito | Zustand (`pos-store`); qty ≤ stock; taxes desde Dexie |
-| Cliente | CustomerSearch; quick-add; clear customer hotkey |
+| Buscar producto | Dexie `products` por name/code (includes); chips de categoría con conteo; grid de cards; ↑↓/Enter; barcode buffer Enter (≥3 chars); `autoFocus` |
+| Catálogo UI | Fast-checkout split: search + barcode cue + chips + product cards (Bs. + $ ref + stock) a la izquierda; carrito fijo a la derecha |
+| Carrito | Zustand (`pos-store`); qty ≤ stock; taxes desde Dexie; subtotal / IVA / total |
+| Cliente | CustomerSearch en el carrito; quick-add; clear customer hotkey |
 | Estacionar | Dexie `parkedOrders` only; resume merge por productId |
-| Cobrar | `PaymentModal` → `useOfflineSale.createSale` |
+| Cobrar | Pills `Pago Móvil` / `Efectivo Bs.` / `Divisas $` / `Punto` → payloads `PaymentMethod` existentes; vuelto en efectivo; `PaymentModal` para mixto/crédito/transferencia → `useOfflineSale.createSale` |
 | Historial | `GET /api/sales` (código, cliente, fechas) y fusiona ventas locales aún no sincronizadas en `localDb.sales` |
 | Sync | Auth provider arranca SyncEngine; push cuando hay red |
 | API down (deploy) | Cobro sigue (Dexie). Sidebar, tabs, org switcher, logout y abrir/cerrar caja se bloquean en `/pos` hasta `HEAD /api/health` 200. Si el selector de caja está abierto, se cierra para no bloquear el cobro. |

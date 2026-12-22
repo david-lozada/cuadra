@@ -8,6 +8,7 @@ import { useI18n } from '@/i18n';
 import { localDb } from '@/lib/sync/db';
 import type { CartItem, SalePayment } from '../models/pos.model';
 import { PaymentMethod } from '../models/pos.model';
+import { formatBs, formatUsd } from '../lib/pos-pricing';
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -23,12 +24,12 @@ interface ReceiptDialogProps {
 }
 
 const METHOD_LABELS: Record<number, string> = {
-  [PaymentMethod.Cash]: 'efectivo',
-  [PaymentMethod.PagoMovil]: 'pago_movil',
-  [PaymentMethod.Transfer]: 'transferencia',
-  [PaymentMethod.Card]: 'tarjeta',
-  [PaymentMethod.Mixed]: 'mixto',
-  [PaymentMethod.Credit]: 'credito',
+  [PaymentMethod.Cash]: 'cash',
+  [PaymentMethod.PagoMovil]: 'pagoMovil',
+  [PaymentMethod.Transfer]: 'transfer',
+  [PaymentMethod.Card]: 'card',
+  [PaymentMethod.Mixed]: 'mixed',
+  [PaymentMethod.Credit]: 'credit',
 };
 
 export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, customerName, customerTaxId, payments, exchangeRate }: ReceiptDialogProps) {
@@ -48,7 +49,8 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
   const handlePrint = () => window.print();
 
   const totalTax = items.reduce((s, i) => s + (i.taxAmount || 0), 0);
-  const subtotal = total - totalTax;
+  const subtotal = total;
+  const grandTotal = total + totalTax;
 
   const receiptContent = (
     <div id="pos-receipt" className="space-y-3 text-sm">
@@ -71,7 +73,7 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
         {items.map((item, idx) => (
           <div key={idx} className="flex justify-between text-xs">
             <span>{item.quantity}× {item.name}</span>
-            <span className="tabular-nums font-medium">Bs. {item.subtotal.toFixed(2)}</span>
+            <span className="tabular-nums font-medium">{formatBs(item.subtotal)}</span>
           </div>
         ))}
       </div>
@@ -79,22 +81,22 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
       <div className="space-y-0.5 text-xs">
         <div className="flex justify-between text-muted-foreground">
           <span>Subtotal</span>
-          <span className="tabular-nums">Bs. {subtotal.toFixed(2)}</span>
+          <span className="tabular-nums">{formatBs(subtotal)}</span>
         </div>
         {totalTax > 0 && (
           <div className="flex justify-between text-muted-foreground">
             <span>IVA</span>
-            <span className="tabular-nums">Bs. {totalTax.toFixed(2)}</span>
+            <span className="tabular-nums">{formatBs(totalTax)}</span>
           </div>
         )}
         <div className="flex justify-between text-base font-bold pt-1 border-t border-border/50">
           <span>TOTAL</span>
-          <span className="tabular-nums">Bs. {total.toFixed(2)}</span>
+          <span className="tabular-nums">{formatBs(grandTotal)}</span>
         </div>
         {totalUsd > 0 && (
           <div className="flex justify-between text-muted-foreground">
             <span>Total USD</span>
-            <span className="tabular-nums">$ {totalUsd.toFixed(2)}</span>
+            <span className="tabular-nums">{formatUsd(totalUsd)}</span>
           </div>
         )}
       </div>
@@ -104,7 +106,7 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, cus
           {payments.map((p, i) => (
             <p key={i} className="flex justify-between">
               <span>{t(`pos.payment.${METHOD_LABELS[p.method] as 'cash'}`)} ({p.currency})</span>
-              <span className="tabular-nums">{p.currency === 'USD' ? '$' : 'Bs.'} {p.amount.toFixed(2)}</span>
+              <span className="tabular-nums">{p.currency === 'USD' ? formatUsd(p.amount) : formatBs(p.amount)}</span>
             </p>
           ))}
           {exchangeRate > 0 && (
