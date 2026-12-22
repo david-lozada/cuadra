@@ -59,7 +59,7 @@ export const tenantNavigationGroups: NavGroup[] = [
     label: 'nav.group.operaciones',
     items: [
       { key: 'pos', label: 'nav.pos', icon: ShoppingCart, path: '/pos', minLevel: 40 },
-      { key: 'cashRegisters', label: 'nav.cashRegisters', icon: Banknote, path: '/cash-registers', minLevel: 60 },
+      { key: 'cashRegisters', label: 'nav.cashRegisters', icon: Banknote, path: '/cash-registers', minLevel: 40 },
       { key: 'customers', label: 'nav.customers', icon: UserCog, path: '/customers', minLevel: 40 },
     ],
   },
@@ -83,7 +83,7 @@ export const tenantNavigationGroups: NavGroup[] = [
       { key: 'suppliers', label: 'nav.suppliers', icon: Truck, path: '/suppliers', minLevel: 60, requiredPlan: 'basico' },
       { key: 'purchaseOrders', label: 'nav.purchaseOrders', icon: ShoppingCart, path: '/purchase-orders', minLevel: 60, requiredPlan: 'basico' },
       { key: 'exchangeRates', label: 'nav.exchangeRates', icon: DollarSign, path: '/exchange-rates', minLevel: 40, requiredPlan: 'negocio' },
-      { key: 'reports', label: 'nav.reports', icon: BarChart3, path: '/reports', minLevel: 40, requiredPlan: 'negocio' },
+      { key: 'reports', label: 'nav.reports', icon: BarChart3, path: '/reports', minLevel: 60, requiredPlan: 'negocio' },
     ],
   },
   {
@@ -91,7 +91,7 @@ export const tenantNavigationGroups: NavGroup[] = [
     label: 'nav.group.sistema',
     items: [
       { key: 'users', label: 'nav.users', icon: Users, path: '/users', minLevel: 60 },
-      { key: 'companies', label: 'nav.companies', icon: Building2, path: '/companies', minLevel: 80, requiredPlan: 'profesional' },
+      { key: 'companies', label: 'nav.companies', icon: Building2, path: '/companies', minLevel: 60, requiredPlan: 'profesional' },
       { key: 'roles', label: 'nav.roles', icon: ShieldCheck, path: '/roles', minLevel: 80 },
       { key: 'settings', label: 'nav.settings', icon: Settings, path: '/settings', minLevel: 60 },
       { key: 'shortcuts', label: 'nav.shortcuts', icon: Keyboard, path: '/settings/shortcuts', minLevel: 40 },
@@ -129,3 +129,15 @@ export const navigationConfig: NavItem[] = [
   ...tenantNavigationConfig,
   ...platformNavigationConfig,
 ];
+
+/** Longest matching nav path so `/settings/payments` is not treated as `/settings`. */
+export function findNavItemForPath(
+  pathname: string,
+  items: NavItem[] = navigationConfig,
+): NavItem | undefined {
+  return items
+    .filter(
+      (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
+    )
+    .sort((a, b) => b.path.length - a.path.length)[0];
+}

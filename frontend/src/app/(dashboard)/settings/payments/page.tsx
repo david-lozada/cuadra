@@ -1,5 +1,5 @@
-import PagoMovilConfigPage from '@/features/settings/payments/components/pago-movil-config-page';
+import CollectionMethodsPage from '@/features/settings/payments/components/collection-methods-page';
 
 export default function PaymentsRoute() {
-  return <PagoMovilConfigPage />;
+  return <CollectionMethodsPage />;
 }

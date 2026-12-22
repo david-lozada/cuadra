@@ -11,6 +11,10 @@ vi.mock('@/i18n', () => ({
   }),
 }));
 
+vi.mock('@/features/settings/payments/hooks/use-payment-accounts', () => ({
+  useActivePaymentAccounts: () => ({ data: [], isError: false }),
+}));
+
 const items: CartItem[] = [
   {
     productId: 'p1',

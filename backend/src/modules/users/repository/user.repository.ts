@@ -41,6 +41,7 @@ export class UserRepository implements IUserRepository {
         idRole: data.idRole!,
         kind: data.kind ?? 'tenant',
         isActive: data.isActive ?? true,
+        mustChangePassword: data.mustChangePassword ?? false,
       },
       include: { role: true },
     });

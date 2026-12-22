@@ -32,6 +32,7 @@ import * as bcrypt from 'bcrypt';
 import { PLAN_NAMES } from '../../common/plans/plan-catalog';
 import { SUBSCRIPTION_STATUS, trialExpiry } from '../subscriptions/constants';
 import { applyLifecycleStatusFilter } from './lifecycle-status';
+import { assertCanAddMember } from '../users/org-seats';
 
 export interface UserWithRelations {
   id: string;
@@ -396,6 +397,9 @@ export class AdminService {
         where: { idCompany: { in: companies.map((row) => row.id) } },
       });
     }
+    await tx.userCompany.deleteMany({
+      where: { company: { organizationId: orgId } },
+    });
     await tx.company.deleteMany({ where: { organizationId: orgId } });
     await tx.customer.deleteMany({ where: { organizationId: orgId } });
     await tx.supplier.deleteMany({ where: { organizationId: orgId } });
@@ -422,8 +426,6 @@ export class AdminService {
       throw new BadRequestException('ADMIN.ORG_ARCHIVED');
     }
 
-    await this.checkMaxUsers(orgId);
-
     const user = await this.prisma.user.findUnique({
       where: { id: dto.userId },
       include: { role: true },
@@ -440,20 +442,27 @@ export class AdminService {
     }
     assertCanAssignRole(actorSlug, role.slug);
 
-    const existing = await this.prisma.userOrganization.findUnique({
-      where: {
-        userId_organizationId: { userId: dto.userId, organizationId: orgId },
-      },
-    });
-    if (existing) throw new ConflictException('ADMIN.USER_ALREADY_IN_ORG');
+    const membership = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT id FROM organizations WHERE id = ${orgId}::uuid FOR UPDATE
+      `;
+      await assertCanAddMember(tx, orgId, { includePendingInvites: true });
 
-    const membership = await this.prisma.userOrganization.create({
-      data: {
-        userId: dto.userId,
-        organizationId: orgId,
-        roleId: dto.roleId,
-      },
-      include: { user: true, role: true, organization: true },
+      const existing = await tx.userOrganization.findUnique({
+        where: {
+          userId_organizationId: { userId: dto.userId, organizationId: orgId },
+        },
+      });
+      if (existing) throw new ConflictException('ADMIN.USER_ALREADY_IN_ORG');
+
+      return tx.userOrganization.create({
+        data: {
+          userId: dto.userId,
+          organizationId: orgId,
+          roleId: dto.roleId,
+        },
+        include: { user: true, role: true, organization: true },
+      });
     });
     return { data: membership, message: 'ADMIN.USER_ASSIGNED' };
   }
@@ -655,6 +664,7 @@ export class AdminService {
     });
 
     if (dto.organizationId) {
+      await this.checkMaxUsers(dto.organizationId);
       await this.prisma.userOrganization.create({
         data: {
           userId: user.id,
@@ -707,7 +717,14 @@ export class AdminService {
     }
 
     if (dto.organizationId && !membership) {
-      await this.checkMaxUsers(dto.organizationId);
+      await this.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`
+          SELECT id FROM organizations WHERE id = ${dto.organizationId}::uuid FOR UPDATE
+        `;
+        await assertCanAddMember(tx, dto.organizationId!, {
+          includePendingInvites: true,
+        });
+      });
     }
 
     // Recreate (no org) or reactivate: apply form identity. Assign-only keeps password.
@@ -1386,19 +1403,14 @@ export class AdminService {
   }
 
   private async checkMaxUsers(organizationId: string) {
-    const org = await this.prisma.organization.findUnique({
-      where: { id: organizationId },
-      include: { plan: true },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR UPDATE
+      `;
+      await assertCanAddMember(tx, organizationId, {
+        includePendingInvites: true,
+      });
     });
-    if (!org) throw new NotFoundException('ADMIN.ORG_NOT_FOUND');
-
-    const count = await this.prisma.userOrganization.count({
-      where: { organizationId, user: { isActive: true } },
-    });
-
-    if (org.plan && count >= org.plan.maxUsers) {
-      throw new ForbiddenException('ADMIN.MAX_USERS_REACHED');
-    }
   }
 
   // ─── Invites ─────────────────────────────────

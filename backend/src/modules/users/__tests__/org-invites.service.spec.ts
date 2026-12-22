@@ -4,6 +4,7 @@ import { OrgInvitesService } from '../org-invites.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
 import { MailService } from '../../../shared/mail/mail.service';
+import { AuditLogService } from '../../audit-log/audit-log.service';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
 
 describe('OrgInvitesService', () => {
@@ -24,6 +25,8 @@ describe('OrgInvitesService', () => {
       delete: jest.fn(),
       count: jest.fn(),
     },
+    $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
   };
   const mockMail = { sendInviteEmail: jest.fn().mockResolvedValue(false) };
   const mockContext = {
@@ -46,11 +49,19 @@ describe('OrgInvitesService', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: ContextService, useValue: mockContext },
         { provide: MailService, useValue: mockMail },
+        {
+          provide: AuditLogService,
+          useValue: { log: jest.fn().mockResolvedValue(undefined) },
+        },
       ],
     }).compile();
     service = module.get(OrgInvitesService);
     jest.clearAllMocks();
     mockMail.sendInviteEmail.mockResolvedValue(false);
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
+    );
+    mockPrisma.$executeRaw.mockResolvedValue(1);
   });
 
   it('lets an executive invite another executive and returns a copyable URL', async () => {

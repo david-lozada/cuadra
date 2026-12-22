@@ -81,8 +81,12 @@ describe('approved plan feature matrix', () => {
     expect(effectivePlanLevel(ReportsController, 'createSaved')).toBe(
       'profesional',
     );
+    expect(effectivePlanLevel(CompaniesController, 'findMine')).toBe('basico');
     expect(effectivePlanLevel(CompaniesController, 'findAll')).toBe('basico');
     expect(effectivePlanLevel(CompaniesController, 'findOne')).toBe('basico');
+    expect(effectivePlanLevel(CompaniesController, 'listCompanyUsers')).toBe(
+      'profesional',
+    );
     expect(effectivePlanLevel(CompaniesController, 'create')).toBe(
       'profesional',
     );

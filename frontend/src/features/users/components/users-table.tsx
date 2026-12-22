@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyRound, MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react';
+import { Building2, KeyRound, MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { User } from '@/features/users/models/user.model';
@@ -27,6 +27,7 @@ interface UsersTableProps {
   onResetPassword: (user: User) => void;
   onRemove: (user: User) => void;
   onPermanentDelete?: (user: User) => void;
+  onAssignCompanies?: (user: User) => void;
 }
 
 export function UsersTable({
@@ -47,6 +48,7 @@ export function UsersTable({
   onResetPassword,
   onRemove,
   onPermanentDelete,
+  onAssignCompanies,
 }: UsersTableProps) {
   const { t, tp, locale } = useI18n();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -158,6 +160,19 @@ export function UsersTable({
                           }}
                         >
                           <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {onAssignCompanies && user.role?.slug !== 'executive' && (
+                        <button
+                          type="button"
+                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                          aria-label={t('users.assignCompanies')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAssignCompanies(user);
+                          }}
+                        >
+                          <Building2 className="h-3.5 w-3.5" />
                         </button>
                       )}
                       {canEdit && canManageRow && (

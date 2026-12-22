@@ -36,6 +36,7 @@ import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.mod
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { PagoMovilModule } from './modules/pago-movil/pago-movil.module';
+import { PaymentAccountsModule } from './modules/payment-accounts/payment-accounts.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { BootstrapModule } from './modules/bootstrap/bootstrap.module';
 import { SyncModule } from './modules/sync/sync.module';
@@ -105,6 +106,7 @@ import databaseConfig from './core/config/database.config';
     DashboardModule,
     AdminModule,
     PagoMovilModule,
+    PaymentAccountsModule,
     PaymentsModule,
     BootstrapModule,
     SyncModule,

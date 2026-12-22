@@ -25,11 +25,11 @@ Nombres canónicos de plan en código:
 
 | Min plan | Módulos |
 |---|---|
-| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable. **Lecturas GET** de products, brands, categories, taxes, suppliers, purchase-orders, stocks, batches, exchange-rates y companies (recibos / retención / BCV) |
+| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable. **Lecturas GET** de products, brands, categories, taxes, suppliers, purchase-orders, stocks, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
 | `negocio` | **escrituras** de products, brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable |
 | `profesional` | **escrituras** de stocks; reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
 | `empresarial` | mismo alcance que Profesional + `maxUsers` 999 y `priority_support` |
-| *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config |
+| *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
 

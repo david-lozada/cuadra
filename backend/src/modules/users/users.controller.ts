@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Query,
   ForbiddenException,
+  Put,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -21,6 +22,7 @@ import {
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { AdminService } from '../admin/admin.service';
+import { AssignUserCompaniesDto } from '../companies/dto/assign-company-users.dto';
 
 @Controller('users')
 export class UsersController {
@@ -47,6 +49,27 @@ export class UsersController {
   @MinOrgLevel(ROLE_LEVEL.manager)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.usersService.findAll(pagination.page, pagination.limit);
+  }
+
+  @Get(':id/companies')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  listUserCompanies(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.listUserCompanies(id);
+  }
+
+  @Put(':id/companies')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  setUserCompanies(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AssignUserCompaniesDto,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
+    return this.usersService.setUserCompanies(id, dto);
   }
 
   @Get(':id')

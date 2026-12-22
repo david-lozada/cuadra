@@ -35,6 +35,9 @@ export const dashboardService = {
         Accept: 'text/event-stream',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(orgId ? { 'x-organization-id': orgId } : {}),
+        ...(typeof window !== 'undefined' && localStorage.getItem('currentCompanyId')
+          ? { 'x-company-id': localStorage.getItem('currentCompanyId') as string }
+          : {}),
       },
       signal,
     });

@@ -25,6 +25,10 @@ vi.mock('sileo', () => ({
   sileo: { success: vi.fn() },
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({ effectiveRoleSlug: 'manager' }),
+}));
+
 const sale: LocalSale = {
   localId: '00045',
   createdAt: '2026-12-22T15:00:00.000Z',

@@ -42,8 +42,21 @@ export async function lockProductStocks(
   tx: Tx,
   organizationId: string,
   productId: string,
+  companyId?: string,
 ): Promise<LockedStock[]> {
-  const rows = await tx.$queryRaw<Array<{ id: string; existence: number }>>`
+  const rows = companyId
+    ? await tx.$queryRaw<Array<{ id: string; existence: number }>>`
+    SELECT id, existence
+    FROM stocks
+    WHERE id_product = ${productId}::uuid
+      AND organization_id = ${organizationId}::uuid
+      AND company_id = ${companyId}::uuid
+      AND deleted_at IS NULL
+      AND available = true
+    ORDER BY created_at ASC, id ASC
+    FOR UPDATE
+  `
+    : await tx.$queryRaw<Array<{ id: string; existence: number }>>`
     SELECT id, existence
     FROM stocks
     WHERE id_product = ${productId}::uuid
@@ -122,6 +135,7 @@ export async function issueProductStock(
     referenceType: StockReferenceTypeValue;
     referenceId: string;
     observation?: string;
+    companyId?: string;
   },
 ): Promise<void> {
   if (input.quantity <= 0) return;
@@ -130,6 +144,7 @@ export async function issueProductStock(
     tx,
     input.organizationId,
     input.productId,
+    input.companyId,
   );
   const available = rows.reduce(
     (sum, row) => sum + Math.max(row.existence, 0),
@@ -165,6 +180,7 @@ export async function restoreSaleStock(
     saleId: string;
     lines: Array<{ productId: string; quantity: number }>;
     observation?: string;
+    companyId?: string;
   },
 ): Promise<void> {
   const observation = input.observation ?? 'Devolución por venta eliminada';
@@ -187,7 +203,12 @@ export async function restoreSaleStock(
       groups.set(productId, list);
     }
     for (const productId of [...groups.keys()].sort()) {
-      await lockProductStocks(tx, input.organizationId, productId);
+      await lockProductStocks(
+        tx,
+        input.organizationId,
+        productId,
+        input.companyId,
+      );
       for (const exit of groups.get(productId) ?? []) {
         await recordMovement(tx, {
           organizationId: input.organizationId,
@@ -220,6 +241,7 @@ export async function restoreSaleStock(
       referenceType: StockReferenceType.Sale,
       referenceId: input.saleId,
       observation,
+      companyId: input.companyId,
     });
   }
 }
@@ -233,6 +255,7 @@ async function returnToOldestStock(
     referenceType: StockReferenceTypeValue;
     referenceId: string;
     observation?: string;
+    companyId?: string;
   },
 ): Promise<void> {
   if (input.quantity <= 0) return;
@@ -240,6 +263,7 @@ async function returnToOldestStock(
     tx,
     input.organizationId,
     input.productId,
+    input.companyId,
   );
   let stockId = rows[0]?.id;
   if (!stockId) {
@@ -247,6 +271,7 @@ async function returnToOldestStock(
       data: {
         idProduct: input.productId,
         organizationId: input.organizationId,
+        companyId: input.companyId,
         existence: 0,
       },
     });

@@ -11,8 +11,9 @@ import { MailService } from '../../shared/mail/mail.service';
 import { CreateOrgInviteDto } from './dto/create-org-invite.dto';
 import { assertCanAssignRole } from '../../common/auth/role-hierarchy';
 import { assertTenantOrgRole } from '../../common/auth/user-kind';
-import { assertCanAddMember } from './org-seats';
+import { assertCanAddMember, withOrgSeatLock } from './org-seats';
 import { buildInviteUrl, inviteExpiryDate } from './invite-url';
+import { AuditLogService } from '../audit-log/audit-log.service';
 
 @Injectable()
 export class OrgInvitesService {
@@ -20,6 +21,7 @@ export class OrgInvitesService {
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
     private readonly mail: MailService,
+    private readonly auditLog: AuditLogService,
   ) {}
 
   private getCurrentOrgId(): string {
@@ -50,7 +52,8 @@ export class OrgInvitesService {
     const existingMember = await this.prisma.userOrganization.findFirst({
       where: {
         organizationId,
-        user: { email, isActive: true, kind: 'tenant' },
+        isActive: true,
+        user: { email, kind: 'tenant' },
       },
     });
     if (existingMember) {
@@ -69,21 +72,37 @@ export class OrgInvitesService {
       throw new ConflictException('USER.INVITE_ALREADY_PENDING');
     }
 
-    await assertCanAddMember(this.prisma, organizationId, {
-      includePendingInvites: true,
-    });
-
-    const invite = await this.prisma.invite.create({
-      data: {
-        code: crypto.randomUUID(),
-        email,
-        organizationId,
-        roleId: role.id,
-        invitedById,
-        expiresAt: inviteExpiryDate(),
+    const invite = await withOrgSeatLock(
+      this.prisma,
+      organizationId,
+      async (tx) => {
+        await assertCanAddMember(tx, organizationId, {
+          includePendingInvites: true,
+        });
+        return tx.invite.create({
+          data: {
+            code: crypto.randomUUID(),
+            email,
+            organizationId,
+            roleId: role.id,
+            invitedById,
+            expiresAt: inviteExpiryDate(),
+          },
+          include: { organization: true, role: true },
+        });
       },
-      include: { organization: true, role: true },
-    });
+    );
+
+    await this.auditLog
+      .log({
+        organizationId,
+        userId: invitedById,
+        action: 'CREATE',
+        entity: 'Invite',
+        entityId: invite.id,
+        metadata: { email },
+      })
+      .catch(() => {});
 
     return this.toInviteResponse(invite, 'USER.INVITE_CREATED');
   }
@@ -136,6 +155,16 @@ export class OrgInvitesService {
       include: { organization: true, role: true },
     });
 
+    await this.auditLog
+      .log({
+        organizationId: invite.organizationId,
+        action: 'RESEND',
+        entity: 'Invite',
+        entityId: invite.id,
+        metadata: { email: invite.email },
+      })
+      .catch(() => {});
+
     return this.toInviteResponse(updated, 'USER.INVITE_RESENT');
   }
 
@@ -148,6 +177,15 @@ export class OrgInvitesService {
     }
 
     await this.prisma.invite.delete({ where: { id: invite.id } });
+    await this.auditLog
+      .log({
+        organizationId: invite.organizationId,
+        action: 'REVOKE',
+        entity: 'Invite',
+        entityId: invite.id,
+        metadata: { email: invite.email },
+      })
+      .catch(() => {});
     return { data: { id: invite.id }, message: 'USER.INVITE_REVOKED' };
   }
 

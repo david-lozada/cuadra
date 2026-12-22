@@ -11,6 +11,8 @@ describe('TenantMiddleware cross-org isolation', () => {
   const prisma = {
     userOrganization: { findUnique: jest.fn() },
     organization: { findUnique: jest.fn() },
+    company: { findMany: jest.fn() },
+    userCompany: { findMany: jest.fn() },
   };
   const jwt = { verify: jest.fn() };
   const cache = {
@@ -42,6 +44,8 @@ describe('TenantMiddleware cross-org isolation', () => {
       orgRole: 'executive',
       role: 'employee',
     });
+    prisma.company.findMany.mockResolvedValue([]);
+    prisma.userCompany.findMany.mockResolvedValue([]);
     cache.get.mockImplementation(async (orgId: string) => ({
       organizationId: orgId,
       organizationSlug: orgId,
@@ -63,6 +67,7 @@ describe('TenantMiddleware cross-org isolation', () => {
 
   it('uses employee role in org B when the JWT is executive in org A (header)', async () => {
     prisma.userOrganization.findUnique.mockResolvedValue({
+      isActive: true,
       role: { slug: 'employee' },
       user: { isActive: true, archivedAt: null },
       organization: { isActive: true, archivedAt: null },
@@ -88,6 +93,7 @@ describe('TenantMiddleware cross-org isolation', () => {
 
   it('uses employee role in org B when switching via cookie', async () => {
     prisma.userOrganization.findUnique.mockResolvedValue({
+      isActive: true,
       role: { slug: 'employee' },
       user: { isActive: true, archivedAt: null },
       organization: { isActive: true, archivedAt: null },

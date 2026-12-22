@@ -38,6 +38,7 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('reports')
 @PlanLevel('negocio')
+@MinOrgLevel(ROLE_LEVEL.manager)
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
@@ -49,34 +50,34 @@ export class ReportsController {
   }
 
   @Get()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findAll(@Query() query: ReportQueryDto) {
     return this.reportsService.findAll(query);
   }
 
   @Get('types')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   getTypes() {
     return this.reportsService.getTypes();
   }
 
   @Get('dynamic/catalog')
   @PlanLevel('profesional')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   getDynamicCatalog() {
     return this.reportsService.getDynamicCatalog();
   }
 
   @Post('dynamic/query')
   @PlanLevel('profesional')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   queryDynamic(@Body() dto: DynamicReportQueryDto) {
     return this.reportsService.queryDynamic(dto);
   }
 
   @Get('saved')
   @PlanLevel('profesional')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   listSaved(@Query() query: PaginationQueryDto) {
     return this.reportsService.listSaved(query);
   }
@@ -94,7 +95,7 @@ export class ReportsController {
 
   @Get('saved/:id')
   @PlanLevel('profesional')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   getSaved(@Param('id', ParseUUIDPipe) id: string) {
     return this.reportsService.getSaved(id);
   }
@@ -117,7 +118,7 @@ export class ReportsController {
   }
 
   @Get(':id')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.reportsService.findOne(id);
   }

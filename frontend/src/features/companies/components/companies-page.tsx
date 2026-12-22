@@ -12,7 +12,6 @@ import { SlideForm } from '@/components/ui/slide-form';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RoleGuard } from '@/components/ui/role-guard';
 import { useCompanies } from '@/features/companies/hooks/use-companies';
 import { Company, CreateCompanyRequest } from '@/features/companies/models/company.model';
 import { CompanyDrawer } from '@/features/companies/components/company-drawer';
@@ -50,7 +49,8 @@ export default function CompaniesPage() {
   const { items: companies, isLoading, create, update, remove } = useCompanies();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 80);
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
+  const canCreate = hasMinLevel(effectiveRoleSlug, 80);
   const canDelete = hasMinLevel(effectiveRoleSlug, 80);
 
   const [search, setSearch] = useState('');
@@ -143,12 +143,12 @@ export default function CompaniesPage() {
               <Download className="h-3.5 w-3.5" />
               {t('directory.export')}
             </Button>
-            <RoleGuard minLevel={80}>
+            {canCreate && (
               <Button onClick={() => { setSelected(null); setError(''); setFormData(EMPTY_FORM); setFormOpen(true); }}>
                 <Plus className="h-3.5 w-3.5" />
                 {t('companies.new')}
               </Button>
-            </RoleGuard>
+            )}
           </div>
         </div>
 

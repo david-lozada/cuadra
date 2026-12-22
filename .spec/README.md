@@ -42,6 +42,7 @@ Código y feature/UI spec deben ir alineados en el **mismo PR**.
 | [features/accounts-receivable.md](features/accounts-receivable.md) | CXC: crédito POS, listado, abonos | `current` |
 | [features/accounts-payable.md](features/accounts-payable.md) | CXP: PO RECEIVED, listado, abonos | `current` |
 | [features/assistant.md](features/assistant.md) | Ask AI: preguntas del negocio y reportes existentes | `current` |
+| [features/collection-methods.md](features/collection-methods.md) | Cuentas de cobro del tenant (Pago Móvil, Zelle, transferencias) | `current` |
 
 ### 🏗️ Sistema (Reglas de Arquitectura)
 | Archivo | Propósito | Status |

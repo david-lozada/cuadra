@@ -5,6 +5,10 @@ import { ContextService, TenantContext } from './context.service';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import { readExplicitOrganizationId } from './resolve-request-org';
+import {
+  readRequestedCompanyId,
+  resolveActiveCompanyId,
+} from '../companies/company-access';
 
 interface CachedOrgPlan {
   organizationId: string;
@@ -82,10 +86,23 @@ export class TenantMiddleware implements NestMiddleware {
     }
 
     const systemRole = tokenPayload.role;
+    const requestedCompany = readRequestedCompanyId(req);
+    const companyId =
+      tokenPayload.sub && resolved.orgRole
+        ? await resolveActiveCompanyId(this.prisma, {
+            userId: tokenPayload.sub,
+            organizationId: cached.organizationId,
+            orgRole: resolved.orgRole,
+            requestedCompanyId: requestedCompany.companyId,
+            explicit: requestedCompany.explicit,
+          })
+        : undefined;
     const ctx: TenantContext = {
       organizationId: cached.organizationId,
       organizationSlug: cached.organizationSlug,
+      companyId,
       orgRole: resolved.orgRole,
+      userId: tokenPayload.sub,
       systemRole,
       isSuperAdmin: systemRole === 'master',
       plan: cached.planName
@@ -153,6 +170,7 @@ export class TenantMiddleware implements NestMiddleware {
 
     if (
       !membership ||
+      !membership.isActive ||
       !membership.user.isActive ||
       membership.user.archivedAt ||
       !membership.organization.isActive ||

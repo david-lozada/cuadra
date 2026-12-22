@@ -90,6 +90,7 @@ describe('filterVisibleGroups', () => {
     expect(paths).toContain('/purchase-orders');
     expect(paths).toContain('/suppliers');
     expect(paths).toContain('/accounts-receivable');
+    expect(paths).toContain('/settings/payments');
     expect(paths).not.toContain('/batches');
     expect(paths).not.toContain('/exchange-rates');
     expect(paths).not.toContain('/reports');

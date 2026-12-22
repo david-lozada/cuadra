@@ -11,6 +11,7 @@ export interface CreateUserData {
   idRole: string;
   kind?: 'tenant' | 'platform';
   isActive: boolean;
+  mustChangePassword: boolean;
 }
 
 @Injectable()
@@ -28,6 +29,7 @@ export class UserFactory {
       idRole: dto.idRole,
       kind: 'tenant',
       isActive: dto.isActive ?? true,
+      mustChangePassword: true,
     };
   }
 }

@@ -190,6 +190,15 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'PATCH', path: '/pago-movil/config', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
   { method: 'DELETE', path: '/pago-movil/config', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
 
+  // ─── Collection methods / payment accounts ───
+  { method: 'GET', path: '/payment-accounts', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
+  { method: 'GET', path: '/payment-accounts/:id', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['account'] },
+  { method: 'POST', path: '/payment-accounts', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'PATCH', path: '/payment-accounts/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['account'] },
+  { method: 'PATCH', path: '/payment-accounts/:id/active', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['account'] },
+  { method: 'POST', path: '/payment-accounts/:id/default', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['account'] },
+  { method: 'DELETE', path: '/payment-accounts/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['account'] },
+
   // ─── Payments (org-scoped, @MinOrgLevel(executive) = 80) ───
   { method: 'POST', path: '/payments/create-checkout-session', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
 ];

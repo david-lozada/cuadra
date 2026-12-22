@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  findNavItemForPath,
   navigationConfig,
   navigationGroups,
   platformNavigationGroups,
@@ -124,10 +125,21 @@ describe('navigationGroups', () => {
     expect(products?.requiredPlan).toBe('basico');
     expect(navigationConfig.find((item) => item.key === 'batches')?.requiredPlan).toBe('negocio');
     expect(navigationConfig.find((item) => item.key === 'reports')?.requiredPlan).toBe('negocio');
+    expect(navigationConfig.find((item) => item.key === 'reports')?.minLevel).toBe(60);
     expect(navigationConfig.find((item) => item.key === 'companies')?.requiredPlan).toBe('profesional');
+    expect(navigationConfig.find((item) => item.key === 'companies')?.minLevel).toBe(60);
+    expect(navigationConfig.find((item) => item.key === 'payments')?.path).toBe('/settings/payments');
     expect(navigationConfig.find((item) => item.key === 'assistant')?.requiredPlan).toBe('profesional');
     expect(users?.minLevel).toBe(60);
     expect(billing?.minLevel).toBe(80);
     expect(adminOrgs?.minLevel).toBe(90);
+  });
+
+  it('resolves nested settings routes to the most specific nav item', () => {
+    expect(findNavItemForPath('/settings/payments')?.key).toBe('payments');
+    expect(findNavItemForPath('/settings/payments/transactions')?.key).toBe(
+      'transactions',
+    );
+    expect(findNavItemForPath('/settings')?.key).toBe('settings');
   });
 });

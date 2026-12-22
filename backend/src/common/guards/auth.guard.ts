@@ -103,10 +103,10 @@ export class AuthGuard implements CanActivate {
               organizationId: tenantOrgId,
             },
           },
-          select: { role: { select: { slug: true } } },
+          select: { isActive: true, role: { select: { slug: true } } },
         });
-        if (!membership) {
-          if (explicitOrg.explicit) {
+        if (!membership || membership.isActive === false) {
+          if (explicitOrg.explicit || membership) {
             throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
           }
         } else {

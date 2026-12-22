@@ -26,6 +26,7 @@ interface UserOrganizationWithRelations {
   userId: string;
   organizationId: string;
   roleId: string;
+  isActive?: boolean;
   organization: {
     id: string;
     name: string;
@@ -133,13 +134,16 @@ export class AuthService {
         },
       },
     });
-    if (existingMembership) {
+    if (existingMembership && existingMembership.isActive !== false) {
       throw new ConflictException('USER.ALREADY_IN_ORG');
     }
 
-    await assertCanAddMember(this.prisma, invite.organizationId);
-
     await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT id FROM organizations WHERE id = ${invite.organizationId}::uuid FOR UPDATE
+      `;
+      await assertCanAddMember(tx, invite.organizationId);
+
       const claimed = await tx.invite.updateMany({
         where: { id: invite.id, used: false },
         data: { used: true },
@@ -148,19 +152,34 @@ export class AuthService {
         throw new ConflictException('AUTH.INVITE_ALREADY_USED');
       }
 
-      await tx.userOrganization.create({
-        data: {
-          userId: user.id,
-          organizationId: invite.organizationId,
-          roleId: invite.roleId,
-        },
-      });
+      if (existingMembership) {
+        await tx.userOrganization.update({
+          where: {
+            userId_organizationId: {
+              userId: user.id,
+              organizationId: invite.organizationId,
+            },
+          },
+          data: { roleId: invite.roleId, isActive: true },
+        });
+      } else {
+        await tx.userOrganization.create({
+          data: {
+            userId: user.id,
+            organizationId: invite.organizationId,
+            roleId: invite.roleId,
+            isActive: true,
+          },
+        });
+      }
 
       await tx.user.update({
         where: { id: user.id },
         data: { currentOrganizationId: invite.organizationId },
       });
     });
+
+    await this.assignInviteCompanies(user.id, invite.organizationId);
 
     this.auditLog
       .log({
@@ -205,8 +224,6 @@ export class AuthService {
       throw new ConflictException('AUTH.USERNAME_ALREADY_EXISTS');
     }
 
-    await assertCanAddMember(this.prisma, invite.organizationId);
-
     const memberSystemRole = await this.prisma.role.findFirst({
       where: { slug: 'employee' },
     });
@@ -218,6 +235,11 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(dto.password, salt);
 
     const userId = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`
+        SELECT id FROM organizations WHERE id = ${invite.organizationId}::uuid FOR UPDATE
+      `;
+      await assertCanAddMember(tx, invite.organizationId);
+
       const claimed = await tx.invite.updateMany({
         where: { id: invite.id, used: false },
         data: { used: true },
@@ -250,6 +272,8 @@ export class AuthService {
 
       return user.id;
     });
+
+    await this.assignInviteCompanies(userId, invite.organizationId);
 
     this.auditLog
       .log({
@@ -408,7 +432,7 @@ export class AuthService {
       },
     });
 
-    if (!membership) {
+    if (!membership || membership.isActive === false) {
       throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
     }
 
@@ -636,10 +660,31 @@ export class AuthService {
     return this.passwordReset.consume(dto.token, dto.newPassword);
   }
 
+  private async assignInviteCompanies(userId: string, organizationId: string) {
+    const companies = await this.prisma.company.findMany({
+      where: { organizationId, deletedAt: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+    for (const [index, company] of companies.entries()) {
+      await this.prisma.userCompany.upsert({
+        where: {
+          userId_companyId: { userId, companyId: company.id },
+        },
+        create: {
+          userId,
+          companyId: company.id,
+          isDefault: index === 0,
+        },
+        update: {},
+      });
+    }
+  }
+
   private async getUserOrgs(userId: string) {
     const userOrgs: UserOrganizationWithRelations[] =
       await this.prisma.userOrganization.findMany({
-        where: { userId },
+        where: { userId, isActive: true },
         include: {
           organization: { include: { plan: true } },
           role: true,
