@@ -38,3 +38,18 @@ export function assignableRoleSlugs(actorSlug: string): string[] {
     canAssignRole(actorSlug, slug),
   );
 }
+
+export function isMasterRole(slug: string | null | undefined): boolean {
+  return slug === 'master';
+}
+
+/** Platform admin UI: actor may edit/deactivate this system user. */
+export function canManageAdminUser(
+  actorSlug: string | null | undefined,
+  targetSlug: string | null | undefined,
+): boolean {
+  if (!actorSlug) return false;
+  if (isMasterRole(actorSlug)) return true;
+  if (!targetSlug) return actorSlug === 'admin';
+  return canAssignRole(actorSlug, targetSlug);
+}

@@ -23,10 +23,14 @@ import { AdminPlan, CreateAdminPlanRequest } from '@/features/admin/plans/models
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { extractApiError } from '@/lib/api/extract-api-error';
+import { useAuth } from '@/providers/auth-provider';
+import { isMasterRole } from '@/lib/auth/roles';
 
 export default function AdminPlansPage() {
   const { items: plansData, isLoading: loading, create, update, remove } = useAdminPlans();
   const { t, tp } = useI18n();
+  const { systemRoleSlug } = useAuth();
+  const isMaster = isMasterRole(systemRoleSlug);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<AdminPlan | null>(null);
@@ -169,10 +173,14 @@ export default function AdminPlansPage() {
       }
     >
       <div className="flex items-center justify-between mb-6">
+        {isMaster ? (
         <Button onClick={openCreate}>
           <Plus className="mr-2 h-4 w-4" />
           {t('admin.plans.new')}
         </Button>
+        ) : (
+          <span />
+        )}
       </div>
 
       {error && <Alert variant="destructive" className="mb-4"><AlertDescription>{error}</AlertDescription></Alert>}
@@ -181,11 +189,15 @@ export default function AdminPlansPage() {
         columns={columns}
         rows={plansData}
         loading={loading}
-        onEdit={openEdit}
-        onDelete={(plan) => {
-          setDeleteTarget(plan);
-          setDeleteOpen(true);
-        }}
+        onEdit={isMaster ? openEdit : undefined}
+        onDelete={
+          isMaster
+            ? (plan) => {
+                setDeleteTarget(plan);
+                setDeleteOpen(true);
+              }
+            : undefined
+        }
         emptyMessage={t('admin.plans.empty')}
       />
 

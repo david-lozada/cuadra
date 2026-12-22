@@ -25,7 +25,10 @@
     "USER_ALREADY_IN_ORG": "The user already belongs to this organization",
     "INVITE_ORG_ROLE_REQUIRED": "Only organization roles can be used for invitations",
     "INVITE_CREATED": "Invitation created. Copy the link to share it",
-    "INVITE_CREATED_EMAILED": "Invitation created and emailed"
+    "INVITE_CREATED_EMAILED": "Invitation created and emailed",
+    "LAST_MASTER": "The last active master account cannot be demoted or deactivated",
+    "SELF_LOCKOUT": "You cannot demote or deactivate your own account",
+    "ORG_SUSPEND_MASTER_ONLY": "Only a master can suspend or reactivate an organization"
   },
   "USER": {
     "CREATED": "User has been created",

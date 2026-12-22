@@ -356,4 +356,75 @@ describe('UsersService hierarchy', () => {
     await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
     expect(mockUserRepository.create).not.toHaveBeenCalled();
   });
+
+  describe('update()', () => {
+    const masterSystemRoleId = '00000000-0000-0000-0000-000000000100';
+
+    function stubMembership(orgRoleSlug: string, orgRoleId: string) {
+      mockPrisma.userOrganization.findUnique
+        .mockResolvedValueOnce({
+          role: { slug: orgRoleSlug },
+          roleId: orgRoleId,
+        })
+        .mockResolvedValueOnce({
+          user: {
+            ...existingUser,
+            idRole: masterSystemRoleId,
+            role: { id: masterSystemRoleId, name: 'Master', slug: 'master' },
+          },
+          roleId: orgRoleId,
+          role: { id: orgRoleId, name: orgRoleSlug, slug: orgRoleSlug },
+        });
+    }
+
+    it('preserves users.id_role and only updates membership role', async () => {
+      stubMembership('employee', employeeRoleId);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: managerRoleId,
+        slug: 'manager',
+        name: 'Gerente',
+      });
+      mockPrisma.userOrganization.update.mockResolvedValue({});
+      mockUserRepository.update.mockResolvedValue(existingUser);
+
+      const result = await service.update(existingUser.id, {
+        firstName: 'Anita',
+        idRole: managerRoleId,
+      });
+
+      expect(result.message).toBe('USER.UPDATED');
+      expect(mockPrisma.userOrganization.update).toHaveBeenCalledWith({
+        where: {
+          userId_organizationId: {
+            userId: existingUser.id,
+            organizationId: mockOrgId,
+          },
+        },
+        data: { roleId: managerRoleId },
+      });
+      expect(mockUserRepository.update).toHaveBeenCalledWith(
+        existingUser.id,
+        expect.not.objectContaining({ idRole: managerRoleId }),
+      );
+      expect(mockUserRepository.update.mock.calls[0][1].idRole).toBeUndefined();
+    });
+
+    it('does not let an executive downgrade a platform master system role', async () => {
+      stubMembership('employee', employeeRoleId);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: employeeRoleId,
+        slug: 'employee',
+        name: 'Empleado',
+      });
+      mockPrisma.userOrganization.update.mockResolvedValue({});
+      mockUserRepository.update.mockResolvedValue(existingUser);
+
+      await service.update(existingUser.id, {
+        firstName: 'Master',
+        idRole: employeeRoleId,
+      });
+
+      expect(mockUserRepository.update.mock.calls[0][1].idRole).toBeUndefined();
+    });
+  });
 });

@@ -22,6 +22,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import apiClient from '@/lib/api/api-client';
 import { extractApiError } from '@/lib/api/extract-api-error';
+import { useAuth } from '@/providers/auth-provider';
+import { isMasterRole } from '@/lib/auth/roles';
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr);
@@ -36,6 +38,8 @@ function inviteUrl(code: string) {
 export default function AdminInvitesPage() {
   const { items: invitesData, isLoading: loading, create, remove } = useAdminInvites();
   const { t, tp } = useI18n();
+  const { systemRoleSlug } = useAuth();
+  const isMaster = isMasterRole(systemRoleSlug);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminInvite | null>(null);
@@ -222,10 +226,14 @@ export default function AdminInvitesPage() {
         columns={columns}
         rows={invitesData}
         loading={loading}
-        onDelete={(invite) => {
-          setDeleteTarget(invite);
-          setDeleteOpen(true);
-        }}
+        onDelete={
+          isMaster
+            ? (invite) => {
+                setDeleteTarget(invite);
+                setDeleteOpen(true);
+              }
+            : undefined
+        }
         emptyMessage={t('admin.invites.empty')}
       />
 

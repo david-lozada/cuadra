@@ -145,8 +145,12 @@ export class AdminService {
     return { data: org, message: 'ADMIN.ORG_CREATED' };
   }
 
-  async updateOrg(id: string, dto: UpdateOrgDto) {
+  async updateOrg(id: string, dto: UpdateOrgDto, actorSlug: string) {
     await this.findOneOrg(id);
+
+    if (dto.isActive !== undefined && actorSlug !== 'master') {
+      throw new ForbiddenException('ADMIN.ORG_SUSPEND_MASTER_ONLY');
+    }
 
     const data: Record<string, unknown> = {};
     if (dto.name !== undefined) data.name = dto.name;
@@ -361,6 +365,7 @@ export class AdminService {
   async createUser(dto: CreateAdminUserDto, actorSlug: string) {
     const matches = await this.prisma.user.findMany({
       where: { OR: [{ userName: dto.userName }, { email: dto.email }] },
+      include: { role: true },
     });
     if (matches.length > 1) {
       throw new ConflictException('USER.IDENTITY_CONFLICT');
@@ -394,7 +399,13 @@ export class AdminService {
     }
 
     if (matches[0]) {
-      return this.restoreAdminUser(matches[0], dto, systemRoleId, orgRoleId);
+      return this.restoreAdminUser(
+        matches[0],
+        dto,
+        systemRoleId,
+        orgRoleId,
+        actorSlug,
+      );
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -431,10 +442,13 @@ export class AdminService {
       id: string;
       isActive: boolean;
       currentOrganizationId: string | null;
+      idRole?: string;
+      role?: { slug: string } | null;
     },
     dto: CreateAdminUserDto,
     systemRoleId: string,
     orgRoleId: string,
+    actorSlug: string,
   ) {
     const membership = dto.organizationId
       ? await this.prisma.userOrganization.findUnique({
@@ -457,6 +471,27 @@ export class AdminService {
 
     // Recreate (no org) or reactivate: apply form identity. Assign-only keeps password.
     const rewriteAccount = !existing.isActive || !dto.organizationId;
+    if (rewriteAccount) {
+      const targetSlug =
+        existing.role?.slug ??
+        (
+          await this.prisma.user.findUnique({
+            where: { id: existing.id },
+            include: { role: true },
+          })
+        )?.role?.slug;
+      if (targetSlug) {
+        assertCanAssignRole(actorSlug, targetSlug);
+      }
+      if (existing.isActive) {
+        await this.assertLastMasterRemains(
+          existing.id,
+          targetSlug,
+          true,
+          systemRoleId,
+        );
+      }
+    }
     if (rewriteAccount) {
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(dto.password, salt);
@@ -499,22 +534,47 @@ export class AdminService {
     return { data: stripPassword(user), message: 'ADMIN.USER_CREATED' };
   }
 
-  async updateUser(id: string, dto: UpdateUserDto, actorSlug: string) {
+  async updateUser(
+    id: string,
+    dto: UpdateUserDto,
+    actorSlug: string,
+    actorId: string,
+  ) {
     const before = await this.findOneUser(id);
+    const touchesPrivilege =
+      dto.isActive !== undefined || dto.roleId !== undefined;
+
+    if (touchesPrivilege && before.role?.slug) {
+      assertCanAssignRole(actorSlug, before.role.slug);
+    }
 
     const data: Record<string, unknown> = {};
     if (dto.isActive !== undefined) data.isActive = dto.isActive;
+
+    let nextSystemRoleId: string | undefined;
     if (dto.roleId !== undefined) {
       const role = await this.prisma.role.findUnique({
         where: { id: dto.roleId },
       });
       if (!role) throw new NotFoundException('ADMIN.ROLE_NOT_FOUND');
       assertCanAssignRole(actorSlug, role.slug);
-      if (before.role?.slug) {
-        assertCanAssignRole(actorSlug, before.role.slug);
-      }
-      data.idRole = await this.resolveSystemRoleId(role);
+      nextSystemRoleId = await this.resolveSystemRoleId(role);
+      data.idRole = nextSystemRoleId;
     }
+
+    this.assertNotSelfLockout(
+      actorId,
+      id,
+      dto.isActive,
+      before.idRole,
+      nextSystemRoleId,
+    );
+    await this.assertLastMasterRemains(
+      id,
+      before.role?.slug,
+      dto.isActive ?? before.isActive,
+      nextSystemRoleId ?? before.idRole,
+    );
 
     const user = await this.prisma.user.update({
       where: { id },
@@ -529,13 +589,64 @@ export class AdminService {
     return { data: stripPassword(user), message: 'ADMIN.USER_UPDATED' };
   }
 
-  async deactivateUser(id: string) {
+  async deactivateUser(id: string, actorId: string, actorSlug: string) {
     const user = await this.findOneUser(id);
+    if (user.role?.slug) {
+      assertCanAssignRole(actorSlug, user.role.slug);
+    }
+    this.assertNotSelfLockout(actorId, id, false, user.idRole, user.idRole);
+    await this.assertLastMasterRemains(id, user.role?.slug, false, user.idRole);
     await this.prisma.user.update({
       where: { id },
       data: { isActive: false },
     });
     return { data: stripPassword(user), message: 'ADMIN.USER_DELETED' };
+  }
+
+  private assertNotSelfLockout(
+    actorId: string,
+    targetId: string,
+    nextIsActive: boolean | undefined,
+    currentRoleId: string,
+    nextRoleId: string | undefined,
+  ) {
+    if (actorId !== targetId) return;
+    const deactivating = nextIsActive === false;
+    const demoting = nextRoleId !== undefined && nextRoleId !== currentRoleId;
+    if (deactivating || demoting) {
+      throw new ForbiddenException('ADMIN.SELF_LOCKOUT');
+    }
+  }
+
+  private async assertLastMasterRemains(
+    targetId: string,
+    currentSlug: string | undefined,
+    nextIsActive: boolean,
+    nextRoleId: string,
+  ) {
+    if (currentSlug !== 'master') return;
+
+    const nextRole = await this.prisma.role.findUnique({
+      where: { id: nextRoleId },
+    });
+    const staysActiveMaster = nextIsActive && nextRole?.slug === 'master';
+    if (staysActiveMaster) return;
+
+    const activeMasters = await this.prisma.user.count({
+      where: {
+        isActive: true,
+        deletedAt: null,
+        role: { slug: 'master' },
+      },
+    });
+    const target = await this.prisma.user.findUnique({
+      where: { id: targetId },
+      select: { isActive: true },
+    });
+    const targetIsActiveMaster = Boolean(target?.isActive);
+    if (targetIsActiveMaster && activeMasters <= 1) {
+      throw new ForbiddenException('ADMIN.LAST_MASTER');
+    }
   }
 
   // ─── Plans ───────────────────────────────────

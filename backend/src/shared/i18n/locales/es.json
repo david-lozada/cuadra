@@ -25,7 +25,10 @@
     "USER_ALREADY_IN_ORG": "El usuario ya pertenece a esta organización",
     "INVITE_ORG_ROLE_REQUIRED": "Solo se pueden invitar con roles de organización",
     "INVITE_CREATED": "Invitación creada. Copia el link para compartirla",
-    "INVITE_CREATED_EMAILED": "Invitación creada y enviada por correo"
+    "INVITE_CREATED_EMAILED": "Invitación creada y enviada por correo",
+    "LAST_MASTER": "No se puede degradar ni desactivar la última cuenta master activa",
+    "SELF_LOCKOUT": "No puedes degradar ni desactivar tu propia cuenta",
+    "ORG_SUSPEND_MASTER_ONLY": "Solo un master puede suspender o reactivar una organización"
   },
   "USER": {
     "CREATED": "Usuario creado exitosamente",

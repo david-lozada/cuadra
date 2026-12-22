@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Shield, Users } from 'lucide-react';
+import { Pencil, Plus, Shield, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,7 +25,7 @@ import { Role } from '@/features/roles/models/role.model';
 import apiClient from '@/lib/api/api-client';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { useAuth } from '@/providers/auth-provider';
-import { canAssignRole } from '@/lib/auth/roles';
+import { canAssignRole, canManageAdminUser } from '@/lib/auth/roles';
 
 export default function AdminUsersPage() {
   const [filterActive, setFilterActive] = useState('true');
@@ -97,6 +97,22 @@ export default function AdminUsersPage() {
       const orgs = row.organizations?.map((o) => o.organization.name).join(', ') ?? '';
       return orgs || '0';
     }, headerName: t('admin.users.field.orgCount') },
+    {
+      field: 'rowActions',
+      headerName: '',
+      mobile: 'action',
+      render: (row) =>
+        canManageAdminUser(systemRoleSlug, row.role?.slug) ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => openEdit(row)}
+            aria-label={t('common.edit')}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        ) : null,
+    },
   ];
 
   const openCreate = () => {
@@ -300,7 +316,6 @@ export default function AdminUsersPage() {
         columns={columns}
         rows={usersData}
         loading={loading}
-        onEdit={openEdit}
         emptyMessage={t('admin.users.empty')}
       />
       </div>

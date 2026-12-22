@@ -65,7 +65,7 @@ Un usuario puede tener ambos simultáneamente: un role de sistema (master/admin)
 | Slug | Tipo | Nivel | Descripción |
 |---|---|---|---|
 | `master` | system | 100 | Super-admin. Acceso total al panel de administración. Crea admins, organizaciones y planes. |
-| `admin` | system | 90 | Operador del panel de administración. CRUD de organizaciones, usuarios e invitaciones (escrituras sujetas a aprobación de master). |
+| `admin` | system | 90 | Operador del panel de administración. CRUD de organizaciones (sin suspender/reactivar), usuarios de nivel inferior e invitaciones (escrituras sujetas a aprobación de master). No puede crear ni editar planes. |
 | `executive` | org | 80 | Rol orgánico superior. Gestiona usuarios y configuraciones dentro de la organización. |
 | `manager` | org | 60 | Rol orgánico medio. Crea y edita miembros del equipo. |
 | `employee` | org | 40 | Rol orgánico base. Acceso de lectura/escritura limitado a operaciones del día a día. |
@@ -180,17 +180,24 @@ const seedRoles = [
 Los módulos del panel de administración operan bajo un modelo **"execute then approve"**: cuando un usuario con rol `admin` realiza una operación de escritura, la acción se ejecuta inmediatamente y se registra en la tabla `admin_approvals` con estado `pending`. El usuario `master` revisa la acción y puede `approve` (confirmar) o `reject` (revertir mediante compensación).
 
 **Acciones que generan approval:**
-- Organizaciones: `CREATE_ORG`, `UPDATE_ORG`
-- Planes: `CREATE_PLAN`, `UPDATE_PLAN`
+- Organizaciones: `CREATE_ORG`, `UPDATE_ORG` (sin toggle de `isActive`; suspender/reactivar es master-only)
 - Usuarios admin: `CREATE_ADMIN_USER`, `UPDATE_ADMIN_USER`. `GET /api/admin/users` acepta `organizationId` (UUID) para listar solo miembros de esa org; sin el param lista todos (orden `updatedAt desc`). La UI de admin arranca en “todas las organizaciones”; tras un alta sin org cambia a ese filtro para que el usuario reutilizado no desaparezca.
 
-**Alta reutiliza identidad global.** `POST /api/users` y `POST /api/admin/users` no crean un segundo `User` si `email` o `userName` ya existen: reactivan (`isActive: true`, `deletedAt: null`) cuando la cuenta está inactiva; reasignan membresía si falta en la org; y `POST /api/admin/users` sin `organizationId` actualiza nombre/contraseña/rol de sistema de la cuenta existente. `409` solo si ya es miembro activo de esa org, o si email y username apuntan a dos cuentas distintas. No hard-delete: ventas, cajas y audit apuntan al mismo id.
+**Alta reutiliza identidad global.** `POST /api/users` y `POST /api/admin/users` no crean un segundo `User` si `email` o `userName` ya existen: reactivan (`isActive: true`, `deletedAt: null`) cuando la cuenta está inactiva; reasignan membresía si falta en la org; y `POST /api/admin/users` sin `organizationId` actualiza nombre/contraseña/rol de sistema de la cuenta existente. `409` solo si ya es miembro activo de esa org, o si email y username apuntan a dos cuentas distintas. No hard-delete: ventas, cajas y audit apuntan al mismo id. Antes de reescribir nombre, contraseña o rol de una cuenta existente, `POST /api/admin/users` compara el rol de sistema del actor con el rol de sistema actual del target: un `admin` no puede restaurar ni sobrescribir un `master` u otro usuario de nivel igual o superior.
+- Asignaciones: `ASSIGN_USER_ORG`, `REMOVE_USER_ORG`, `CHANGE_USER_ROLE`
+- Invitaciones: `CREATE_INVITE`
+
+**Jerarquía en `PATCH /api/admin/users/:id`:** si se modifica `isActive` o `roleId`, el actor debe poder gestionar el rol de sistema **actual** del target (`assertCanAssignRole`). Un `admin` no puede desactivar, reactivar ni modificar un `master` u otro usuario de nivel igual o superior. `PATCH /api/users/:id` (org) actualiza solo `user_organizations.role_id` y el perfil; nunca escribe `users.id_role`.
+
+**Last-master y self-lockout:** ningún actor (incluido `master`) puede degradarse ni desactivarse a sí mismo (`PATCH`/`DELETE /api/admin/users/:id`). Tampoco se puede degradar ni desactivar el último `master` activo.
 - Asignaciones: `ASSIGN_USER_ORG`, `REMOVE_USER_ORG`, `CHANGE_USER_ROLE`
 - Invitaciones: `CREATE_INVITE`
 
 **Acciones que siguen siendo master-only (sin approval):**
 - Todas las operaciones `DELETE`
 - Lecturas (GET)
+- `PATCH /api/admin/orgs/:id` cuando incluye `isActive` (suspender/reactivar organización)
+- `POST /api/admin/plans` y `PATCH /api/admin/plans/:id` (crear/editar planes). `GET /api/admin/plans` y `GET /api/admin/plans/:id` siguen disponibles para `admin`.
 
 **Mecanismo de compensación al rechazar:**
 | Acción | Compensación | Metadata requerida |
@@ -208,7 +215,7 @@ Los módulos del panel de administración operan bajo un modelo **"execute then 
 
 Si la compensación falla → `ADMIN_APPROVAL_COMPENSATE_FAILED` (fail-closed; no marcar rejected sin revertir).
 
-**Frontend:** Approvals solo `master` (`minLevel: 100`). Resto del panel admin `minLevel: 90`. Nav `/admin/*` usa `systemRoleSlug`. Gates de UI en módulos org (`RoleGuard`, `canEdit`/`canDelete`) usan `effectiveRoleSlug = max(system, org)` para que un `master` no pierda privilegios al entrar a una organización.
+**Frontend:** Approvals solo `master` (`minLevel: 100`). Resto del panel admin `minLevel: 90`. Nav `/admin/*` usa `systemRoleSlug`. En `/admin/organizations`, `/admin/users`, `/admin/plans` y `/admin/invites` se ocultan controles master-only (borrar, suspender org, crear/editar plan, editar/desactivar usuarios de nivel igual o superior) cuando el rol de sistema es `admin`. Gates de UI en módulos org (`RoleGuard`, `canEdit`/`canDelete`) usan `effectiveRoleSlug = max(system, org)` para que un `master` no pierda privilegios al entrar a una organización.
 
 ---
 
