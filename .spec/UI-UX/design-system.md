@@ -9,17 +9,21 @@
 
 ## 1. Tokens de Color — Paleta Corporativa
 
-### Marketing Soft Tech (landing)
+### Marketing editorial (landing)
 
-Scoped under `.marketing` in `frontend/src/app/globals.css` (light-only v1):
+Scoped under `.landing` in `frontend/src/app/globals.css`. Login and other `.marketing` routes keep the Obsidian palette.
 
-| Token / class | Uso |
+| Token | Uso |
 |---|---|
-| `--neo-bg` `#e4e9f2` | Fondo = raised (clay mono) |
-| `--neo-dark` / `--neo-light` | Sombras duales `8px/16px` |
-| `.neo-raised` / `.neo-inset` / `.neo-press` | Superficies neumórficas |
-| `.neo-nav-active` | Ítem activo (tint primary + rail; no nested raised) |
-| `.neo-cta` | CTA primario (relleno primary + sombra suave) |
+| `#FBF8F2` | Canvas cálido |
+| `#FFFFFF` | Cards elevadas |
+| `#14201E` | Tinta principal / banner de cierre |
+| `#5B6764` | Tinta muted |
+| `#E7E0D4` | Hairline |
+| `#0F766E` | CTA y acentos light-mode |
+| `#5EEAD4` | Turquesa de marca / highlight en cards oscuras |
+| `#F2B33D` | Acento de stock bajo |
+| `#15803D` | Éxito “Caja cuadrada” |
 
 ### Soft Tech app skin (option A — light)
 
@@ -527,7 +531,7 @@ const columns: Column<Invoice>[] = [
 2. **Duración máxima: 200ms.** Animaciones más largas hacen sentir lenta la app.
 3. **Respetar `prefers-reduced-motion`.**
 
-**Excepción — landing marketing (`(marketing)` / Soft Tech):** timelines de hero (~0.5–1.2s), scroll `whileInView` y micro-loops del mock POS están permitidos. Siempre gated con `useReducedMotion`. No aplicar esta excepción dentro del dashboard.
+**Excepción — landing marketing (`(marketing)` / editorial light):** reveals `whileInView` (450–650ms, ease `[0.22, 1, 0.36, 1]`) y microinteracciones del preview POS están permitidos. Siempre gated con `useReducedMotion`. Evitar loops infinitos. No aplicar esta excepción dentro del dashboard.
 
 ```tsx
 // Transiciones estándar (app)

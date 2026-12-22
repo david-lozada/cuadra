@@ -2126,15 +2126,21 @@
     "nav": {
       "aria": "Navegación principal",
       "product": "Producto",
+      "how": "Cómo funciona",
       "pricing": "Precios",
       "faq": "FAQ",
-      "login": "Entrar"
+      "login": "Entrar",
+      "start": "Empezar gratis",
+      "menu": "Abrir menú",
+      "closeMenu": "Cerrar menú"
     },
     "hero": {
       "title": "Control total. Cero estrés. Todo Cuadra.",
+      "headline": "Tu caja, tu inventario y tus cuentas, en orden.",
       "subtitle": "Vende offline. Cobra en VES y USD. El POS que no se detiene cuando cae internet.",
+      "lead": "Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.",
       "ctaPrimary": "Empezar gratis",
-      "ctaSecondary": "Ver demo",
+      "ctaSecondary": "Ver cómo funciona",
       "syncOnline": "Sync · Online"
     },
     "pos": {
@@ -2147,7 +2153,25 @@
       "charge": "Cobrar 70,00 VES",
       "product1": "Harina PAN",
       "product2": "Aceite 1L",
-      "product3": "Arroz 1kg"
+      "product3": "Arroz 1kg",
+      "previewLabel": "Vista previa interactiva del punto de venta",
+      "demoRate": "Tasa de ejemplo",
+      "demoHint": "Datos de demostración. No es la tasa BCV en vivo.",
+      "rateValue": "Bs. {{rate}} / $",
+      "showUsd": "Mostrar montos en dólares",
+      "showVes": "Mostrar montos en bolívares",
+      "usd": "USD",
+      "ves": "Bs",
+      "addProduct": "Agregar {{name}}",
+      "productHarina": "Harina PAN",
+      "productCafe": "Café 500 g",
+      "productAceite": "Aceite 1L",
+      "emptyCart": "Toca un producto de ejemplo para agregarlo al carrito.",
+      "subtotal": "Subtotal",
+      "iva": "IVA 16%",
+      "cajaCuadrada": "Caja cuadrada",
+      "stockOk": "Stock al día",
+      "qty": "×{{count}}"
     },
     "benefits": {
       "title": "Hecho para la caja venezolana",
@@ -2170,19 +2194,96 @@
       }
     },
     "how": {
-      "title": "Cómo funciona",
-      "subtitle": "De cero a cobrar en tres pasos.",
+      "title": "Cómo funciona Cuadra",
+      "subtitle": "De la tasa del día al cierre, en cuatro pasos claros.",
       "step1": {
-        "title": "Crea tu cuenta",
-        "desc": "Entra, elige tu organización y configura lo básico."
+        "title": "Tasa BCV",
+        "desc": "Se actualiza la tasa del día automáticamente."
       },
       "step2": {
-        "title": "Carga tu catálogo",
-        "desc": "Productos, precios y stock listos para la caja."
+        "title": "Catálogo e inventario",
+        "desc": "Precios en $ y Bs, stock y lotes al día."
       },
       "step3": {
-        "title": "Vende",
-        "desc": "POS rápido, offline-first, con cobro en VES o USD."
+        "title": "Punto de venta",
+        "desc": "Cobras rápido en $, Bs o Pago Móvil (incluso sin internet)."
+      },
+      "step4": {
+        "title": "Cierre y reportes",
+        "desc": "La caja cuadra y ves tu ganancia real."
+      }
+    },
+    "bento": {
+      "title": "Todo lo que tu negocio necesita ver de un vistazo",
+      "subtitle": "Capacidades reales de Cuadra, explicadas con gráficos simples.",
+      "currency": {
+        "title": "Doble moneda y tasa BCV",
+        "desc": "El catálogo y la caja muestran $ y Bs con la tasa del día."
+      },
+      "pos": {
+        "title": "Punto de venta rápido y offline-first",
+        "desc": "Cobras en dólares, bolívares o Pago Móvil, aunque se caiga internet."
+      },
+      "inventory": {
+        "title": "Control de inventario y stock bajo",
+        "desc": "Ves qué se está acabando antes de perder una venta.",
+        "alert": "2 por agotarse"
+      },
+      "cash": {
+        "title": "Cierre de caja guiado",
+        "desc": "Revisas cada medio de pago y confirmas que no hay diferencias.",
+        "replay": "Repetir cierre de caja",
+        "balanced": "Caja cuadrada · sin diferencias",
+        "cashBs": "Efectivo Bs",
+        "cashUsd": "Efectivo USD",
+        "pagoMovil": "Pago Móvil",
+        "pos": "Punto de venta"
+      },
+      "reports": {
+        "title": "Reportes claros y ganancia real",
+        "desc": "Cierras el día sabiendo cuánto vendiste y cuánto te quedó.",
+        "profit": "Ganancia del día",
+        "sales": "Ventas"
+      }
+    },
+    "day": {
+      "title": "Un día con Cuadra",
+      "subtitle": "De la apertura al cierre, sin calculadora ni sorpresas.",
+      "morning": {
+        "time": "7:30 am",
+        "title": "Abres con la tasa lista",
+        "desc": "Abres y ves la tasa BCV del día lista en todo tu catálogo."
+      },
+      "midday": {
+        "time": "12:15 pm",
+        "title": "Vendes sin frenar la fila",
+        "desc": "Vendes en $ y Bs sin calculadora ni esperas, aunque falle el internet."
+      },
+      "afternoon": {
+        "time": "4:00 pm",
+        "title": "El stock te avisa a tiempo",
+        "desc": "Cuadra te avisa antes de quedarte sin los productos que más rotan."
+      },
+      "evening": {
+        "time": "8:00 pm",
+        "title": "Cierras y la caja cuadra",
+        "desc": "Cierras el turno en minutos y confirmas que la caja cuadra al centavo."
+      }
+    },
+    "trust": {
+      "title": "Confianza y respaldo",
+      "subtitle": "Operación continua, historial claro y respaldo para el día a día de tu negocio.",
+      "offline": {
+        "title": "Offline-first con sync automático",
+        "desc": "Sigues cobrando sin internet. Cuando vuelve la conexión, Cuadra sincroniza solo."
+      },
+      "trace": {
+        "title": "Historial y trazabilidad",
+        "desc": "Cada movimiento queda asociado a un usuario y a una caja, para revisar qué pasó."
+      },
+      "cloud": {
+        "title": "Respaldo seguro en la nube",
+        "desc": "Tu catálogo, ventas y cierres quedan respaldados para no depender de un solo equipo."
       }
     },
     "pricing": {
@@ -2266,8 +2367,8 @@
       }
     },
     "finalCta": {
-      "title": "Listo para cobrar sin fricción",
-      "subtitle": "Entra y empieza a vender. Offline cuando hace falta, sync cuando vuelve la red.",
+      "title": "Haz que tu negocio cuadre todos los días.",
+      "subtitle": "Empieza gratis y lleva caja, inventario y cuentas en el mismo lugar.",
       "cta": "Empezar gratis"
     },
     "footer": {

@@ -7,10 +7,11 @@ import { useUiStore } from '@/stores/ui-store';
 import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 import { LandingNav } from './landing-nav';
 import { HeroSplit } from './hero-split';
-import { BenefitsSection } from './benefits-section';
 import { HowItWorksSection } from './how-it-works-section';
+import { BentoFeaturesSection } from './bento-features-section';
+import { DayWithCuadraSection } from './day-with-cuadra-section';
+import { TrustSection } from './trust-section';
 import { PricingSection } from './pricing-section';
-import { TestimonialsSection } from './testimonials-section';
 import { FaqSection } from './faq-section';
 import { FinalCtaSection } from './final-cta-section';
 import { LandingFooter } from './landing-footer';
@@ -41,10 +42,11 @@ export default function LandingPage() {
       <LandingNav />
       <main>
         <HeroSplit />
-        <BenefitsSection />
         <HowItWorksSection />
+        <BentoFeaturesSection />
+        <DayWithCuadraSection />
+        <TrustSection />
         <PricingSection />
-        <TestimonialsSection />
         <FaqSection />
         <FinalCtaSection />
       </main>

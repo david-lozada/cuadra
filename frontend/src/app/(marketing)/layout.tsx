@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { MarketingShell } from '@/features/landing/components/marketing-shell';
 
 export const metadata: Metadata = {
-  title: 'Cuadra — POS offline para PyMEs',
+  title: 'Cuadra — Caja, inventario y cuentas en orden',
   description:
-    'Punto de venta offline-first con multi-moneda VES/USD y sync automático. Hecho para PyMEs venezolanas.',
+    'Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.',
 };
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
