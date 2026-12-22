@@ -1951,8 +1951,11 @@
     },
     "monthly": "Mensual",
     "annual": "Anual · 2 meses gratis",
+    "annualShort": "Anual",
     "trialNote": "Las organizaciones nuevas empiezan con 14 días de prueba gratis.",
     "intervalAria": "Intervalo de facturación",
+    "renew": "Renovar este plan",
+    "switchInterval": "Cambiar intervalo de facturación",
     "accessDenied": {
       "title": "Facturación restringida",
       "description": "Solo el dueño o un ejecutivo de la organización puede ver y gestionar la suscripción."
@@ -2008,10 +2011,22 @@
       "cashSubmit": "Solicitar cambio de plan",
       "submitted": "Solicitud enviada. Espera la confirmación del administrador.",
       "atRate": "a tasa",
+      "historyTitle": "Mis pagos de suscripción",
+      "historyEmpty": "Todavía no has enviado pagos de suscripción.",
+      "submittedAt": "Enviado",
+      "rejectionReason": "Motivo del rechazo",
+      "pendingBlocked": "Ya tienes un pago de suscripción pendiente. Espera la revisión del administrador antes de enviar otro.",
+      "status": {
+        "pending": "Pendiente",
+        "approved": "Aprobado",
+        "rejected": "Rechazado"
+      },
       "error": {
         "referenceRequired": "El número de referencia es obligatorio",
+        "pagoMovilIncomplete": "Completa banco, teléfono y número de referencia",
         "create": "Error al crear la solicitud",
-        "upload": "Error al subir el comprobante"
+        "upload": "Error al subir el comprobante",
+        "loadHistory": "Error al cargar tus pagos de suscripción"
       }
     },
     "admin": {
@@ -2021,7 +2036,11 @@
         "method": "Método",
         "amount": "Monto",
         "status": "Estado",
-        "createdAt": "Fecha"
+        "createdAt": "Fecha",
+        "interval": "Intervalo",
+        "payer": "Pagador",
+        "proof": "Comprobante",
+        "notes": "Notas"
       },
       "approve": "Aprobar",
       "reject": "Rechazar",
@@ -2030,6 +2049,13 @@
       "filterPending": "Pendientes",
       "filterAll": "Todas",
       "empty": "No hay solicitudes de suscripción",
+      "viewProof": "Ver comprobante",
+      "approveTitle": "Confirmar aprobación",
+      "approveMessage": "Vas a aprobar el pago de {{organization}} para {{plan}} ({{interval}}) por ${{amount}} USD.",
+      "rejectTitle": "Rechazar pago",
+      "rejectMessage": "Puedes indicar el motivo del rechazo. El ejecutivo lo verá en su historial.",
+      "rejectReason": "Motivo (opcional)",
+      "rejectReasonPlaceholder": "Ej. referencia ilegible o monto incorrecto",
       "error": {
         "load": "Error al cargar solicitudes",
         "review": "Error al revisar la solicitud"
@@ -2828,7 +2854,10 @@
       "PLAN_INACTIVE": "Este plan no está activo",
       "PAGO_MOVIL_INCOMPLETE": "Completa los datos de pago móvil",
       "NOT_FOUND": "Pago de suscripción no encontrado",
-      "ALREADY_REVIEWED": "Este pago ya fue revisado"
+      "ALREADY_REVIEWED": "Este pago ya fue revisado",
+      "PENDING_EXISTS": "Ya hay un pago de suscripción pendiente de revisión",
+      "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
+      "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",

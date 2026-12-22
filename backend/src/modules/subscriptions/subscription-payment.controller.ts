@@ -7,6 +7,7 @@ import {
   Body,
   ParseUUIDPipe,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 import { SubscriptionPaymentService } from './subscription-payment.service';
 import {
@@ -47,6 +48,17 @@ export class SubscriptionPaymentController {
   @MinLevel(ROLE_LEVEL.admin)
   findAllAdmin(@Query('status') status?: string) {
     return this.service.findAllAdmin(status);
+  }
+
+  /** Platform admin: view a submitted proof without tenant impersonation. */
+  @Get('admin/:id/proof')
+  @MinLevel(ROLE_LEVEL.admin)
+  async serveAdminProof(@Param('id', ParseUUIDPipe) id: string) {
+    const opened = await this.service.openAdminProof(id);
+    return new StreamableFile(opened.stream, {
+      type: opened.contentType,
+      disposition: `inline; filename="${opened.filename}"`,
+    });
   }
 
   @Post()

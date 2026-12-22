@@ -11,6 +11,7 @@ export interface SubscriptionPlan {
   name: string;
   label: string;
   amount: number;
+  annualAmount?: number | null;
 }
 
 export interface SubscriptionPayment {
@@ -19,6 +20,7 @@ export interface SubscriptionPayment {
   planId: string;
   method: 'pago_movil' | 'cash_usd';
   amountUsd: number;
+  billingInterval?: 'monthly' | 'annual' | string;
   status: 'pending' | 'approved' | 'rejected';
   bankId?: string | null;
   phoneNumber?: string | null;

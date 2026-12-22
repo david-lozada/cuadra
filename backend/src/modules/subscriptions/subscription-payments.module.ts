@@ -7,9 +7,10 @@ import { SubscriptionLifecycleCron } from './subscription-lifecycle.cron';
 import { RefreshTokenCron } from './refresh-token.cron';
 import { AuditLogCron } from '../audit-log/audit-log.cron';
 import { PrismaModule } from '../../shared/prisma/prisma.module';
+import { UploadsModule } from '../uploads/uploads.module';
 
 @Module({
-  imports: [PrismaModule, ScheduleModule.forRoot()],
+  imports: [PrismaModule, ScheduleModule.forRoot(), UploadsModule],
   controllers: [SubscriptionPaymentController],
   providers: [
     SubscriptionPaymentService,

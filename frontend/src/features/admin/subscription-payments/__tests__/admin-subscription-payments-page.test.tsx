@@ -1,0 +1,114 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import AdminSubscriptionPaymentsPage from '@/features/admin/subscription-payments/components/admin-subscription-payments-page';
+
+vi.mock('@/i18n', () => ({
+  useI18n: () => ({
+    t: (k: string) => k,
+    tp: (k: string, params?: Record<string, string>) =>
+      params ? `${k}:${Object.values(params).join(',')}` : k,
+  }),
+}));
+
+vi.mock('sileo', () => ({
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
+
+const findAllAdmin = vi.fn();
+const review = vi.fn();
+vi.mock('@/features/billing/services/subscription-payment.service', () => ({
+  subscriptionPaymentService: {
+    findAllAdmin: (...args: unknown[]) => findAllAdmin(...args),
+    review: (...args: unknown[]) => review(...args),
+  },
+}));
+
+const openAdminSubscriptionProof = vi.fn().mockResolvedValue(undefined);
+vi.mock('@/lib/api/proof', () => ({
+  openAdminSubscriptionProof: (...args: unknown[]) => openAdminSubscriptionProof(...args),
+}));
+
+const pendingPayment = {
+  id: 'pay-1',
+  organizationId: 'org-1',
+  planId: 'plan-1',
+  method: 'pago_movil' as const,
+  amountUsd: 29,
+  billingInterval: 'annual',
+  status: 'pending' as const,
+  bankId: '0134',
+  phoneNumber: '04141234567',
+  reference: 'REF-1',
+  proofImage: '/api/uploads/proof.jpg',
+  createdAt: '2026-12-01T00:00:00.000Z',
+  plan: { id: 'plan-1', name: 'negocio', label: 'Negocio', amount: 2900 },
+  organization: { id: 'org-1', name: 'Acme', slug: 'acme' },
+};
+
+function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <AdminSubscriptionPaymentsPage />
+    </QueryClientProvider>,
+  );
+}
+
+describe('AdminSubscriptionPaymentsPage', () => {
+  beforeEach(() => {
+    findAllAdmin.mockReset();
+    review.mockReset();
+    openAdminSubscriptionProof.mockClear();
+    findAllAdmin.mockResolvedValue([pendingPayment]);
+    review.mockResolvedValue({ ...pendingPayment, status: 'approved' });
+  });
+
+  it('shows interval, payer details, translated status, and proof action', async () => {
+    renderPage();
+
+    expect((await screen.findAllByText('Acme')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('billing.annualShort').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('subscription.payment.status.pending').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/04141234567/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /subscription.admin.viewProof/ }).length).toBeGreaterThan(0);
+  });
+
+  it('reloads data when refresh is clicked even if the filter is already all', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText('Acme');
+    expect(findAllAdmin).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'common.refresh' }));
+    await waitFor(() => {
+      expect(findAllAdmin).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('asks for confirmation before approving and sends rejection notes', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText('Acme');
+
+    await user.click(screen.getAllByRole('button', { name: 'subscription.admin.approve' })[0]);
+    expect(await screen.findByText('subscription.admin.approveTitle')).toBeInTheDocument();
+    expect(review).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'common.cancel' }));
+    await user.click(screen.getAllByRole('button', { name: 'subscription.admin.reject' })[0]);
+    expect(await screen.findByText('subscription.admin.rejectTitle')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('subscription.admin.rejectReason'), 'Monto incorrecto');
+    await user.click(screen.getAllByRole('button', { name: 'subscription.admin.reject' }).at(-1)!);
+
+    await waitFor(() => {
+      expect(review).toHaveBeenCalledWith('pay-1', {
+        status: 'rejected',
+        notes: 'Monto incorrecto',
+      });
+    });
+  });
+});
