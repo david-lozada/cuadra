@@ -31,8 +31,11 @@ export interface PurchaseOrder {
   createdAt: string;
   updatedAt: string;
   version: number;
-  supplier?: { id: string; companyName: string; taxWithholdingAgent?: boolean };
-  details?: (PurchaseOrderDetail & { id: string; product?: { id: string; code: string; name: string; taxPercentage?: number } })[];
+  supplier?: { id: string; companyName: string; taxId?: string | null; taxWithholdingAgent?: boolean };
+  details?: (PurchaseOrderDetail & {
+    id: string;
+    product?: { id: string; code: string; name: string; taxPercentage?: number; tax?: { percentage?: number } | null };
+  })[];
   withholdingRecords?: { id: string; percentage: number; withheldAmount: number; withheldAmountUsd?: number; withholdingProof?: string }[];
 }
 

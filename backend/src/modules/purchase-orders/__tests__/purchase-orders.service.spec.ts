@@ -136,6 +136,32 @@ describe('PurchaseOrdersService', () => {
       });
     });
 
+    it('debe emitir una orden DRAFT con un PATCH de solo status', async () => {
+      mockPrisma.purchaseOrder.findUnique.mockResolvedValue({
+        id: poId,
+        status: 'DRAFT',
+        details: [],
+        withholdingRecords: [],
+        supplier: null,
+      });
+      mockPrisma.purchaseOrder.update.mockResolvedValue({
+        id: poId,
+        status: 'ISSUED',
+      });
+
+      const result = await service.update(poId, {
+        status: 'ISSUED',
+        amount: undefined,
+        exchangeRate: undefined,
+      });
+      expect(result.data.status).toBe('ISSUED');
+      expect(mockPrisma.purchaseOrder.update).toHaveBeenCalledWith({
+        where: { id: poId },
+        data: { status: 'ISSUED' },
+        include: expect.any(Object),
+      });
+    });
+
     it('debe lanzar PO_002 si la orden no existe', async () => {
       mockPrisma.purchaseOrder.findUnique.mockResolvedValue(null);
 

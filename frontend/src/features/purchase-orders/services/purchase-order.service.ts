@@ -1,10 +1,10 @@
 import apiClient from '@/lib/api/api-client';
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import { PurchaseOrder, CreatePurchaseOrderRequest, UpdatePurchaseOrderRequest } from '../models/purchase-order.model';
 
 export const purchaseOrderService = {
   async getAll(): Promise<PurchaseOrder[]> {
-    const response = await apiClient.get('/purchase-orders');
-    return response.data.data;
+    return fetchAllPages<PurchaseOrder>('/purchase-orders');
   },
 
   async getById(id: string): Promise<PurchaseOrder> {
@@ -28,6 +28,6 @@ export const purchaseOrderService = {
 
   async receive(id: string, details: { id: string; quantity: number }[]): Promise<PurchaseOrder> {
     const response = await apiClient.post(`/purchase-orders/${id}/receive`, { details });
-    return response.data;
+    return response.data.data;
   },
 };
