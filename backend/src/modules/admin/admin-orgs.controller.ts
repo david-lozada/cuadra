@@ -136,12 +136,14 @@ export class AdminOrgsController {
     await this.approvalsService.log({
       action: 'REMOVE_USER_ORG',
       entity: 'UserOrganization',
-      entityId: `${targetUserId}_${id}`,
+      entityId: targetUserId,
       description: `Removed user ${targetUserId} from org ${id}`,
       performedById: userId,
       metadata: {
         userId: targetUserId,
         orgId: id,
+        targetUserId,
+        organizationId: id,
         oldMembership: result.oldMembership,
       },
     });
@@ -166,12 +168,14 @@ export class AdminOrgsController {
     await this.approvalsService.log({
       action: 'CHANGE_USER_ROLE',
       entity: 'UserOrganization',
-      entityId: `${targetUserId}_${id}`,
+      entityId: targetUserId,
       description: `Changed role for user ${targetUserId} in org ${id}`,
       performedById: userId,
       metadata: {
         userId: targetUserId,
         orgId: id,
+        targetUserId,
+        organizationId: id,
         newRoleId: roleId,
         oldRoleId: result.oldRoleId,
       },

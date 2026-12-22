@@ -43,7 +43,7 @@ export default function AdminOrgsPage() {
   const [membersOrg, setMembersOrg] = useState<AdminOrg | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminOrg | null>(null);
   const [plans, setPlans] = useState<{ id: string; name: string; label: string }[]>([]);
-  const [roles, setRoles] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [roles, setRoles] = useState<{ id: string; name: string; slug: string; type?: string }[]>([]);
   const [users, setUsers] = useState<{ id: string; firstName: string; lastName: string; email: string }[]>([]);
   const [formData, setFormData] = useState<CreateAdminOrgRequest & { isActive?: boolean }>({
     name: '',
@@ -57,10 +57,22 @@ export default function AdminOrgsPage() {
   const selectedRole = roles.find((r) => String(r.id) === assignData.roleId);
 
   useEffect(() => {
-    apiClient.get('/admin/plans').then((r) => setPlans(r.data.data || [])).catch(() => {});
-    apiClient.get('/roles').then((r) => setRoles(r.data.data || [])).catch(() => {});
-    apiClient.get('/admin/users').then((r) => setUsers(r.data.data || [])).catch(() => {});
-  }, []);
+    apiClient.get('/admin/plans').then((r) => setPlans(r.data.data || [])).catch((err) => {
+      setError(userFacingApiError(err, t('admin.organizations.error.load')));
+    });
+    apiClient
+      .get('/admin/roles')
+      .then((r) => {
+        const all = (r.data.data || []) as { id: string; name: string; slug: string; type?: string }[];
+        setRoles(all.filter((role) => role.type !== 'system'));
+      })
+      .catch((err) => {
+        setError(userFacingApiError(err, t('admin.organizations.members.error.load')));
+      });
+    apiClient.get('/admin/users').then((r) => setUsers(r.data.data || [])).catch((err) => {
+      setError(userFacingApiError(err, t('admin.organizations.members.error.load')));
+    });
+  }, [t]);
 
   const slugify = (text: string) =>
     text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
@@ -153,17 +165,26 @@ export default function AdminOrgsPage() {
     });
   };
 
+  const refreshMembers = async (orgId: string) => {
+    const detail = await adminOrgsService.getById(orgId);
+    setMembersOrg(detail);
+  };
+
   const handleAssign = async () => {
     if (!membersOrg || !assignData.userId || !assignData.roleId) return;
     setAssignOpen(false);
     try {
       await adminOrgsService.assignUser(membersOrg.id, assignData.userId, assignData.roleId);
       sileo.success({ description: t('admin.organizations.members.assigned') });
-      const detail = await adminOrgsService.getById(membersOrg.id);
-      setMembersOrg(detail);
+      await refreshMembers(membersOrg.id);
       setAssignData({ userId: '', roleId: '' });
     } catch (err) {
       setError(userFacingApiError(err, t('admin.organizations.members.error.assign')));
+      try {
+        await refreshMembers(membersOrg.id);
+      } catch (refreshErr) {
+        setError(userFacingApiError(refreshErr, t('admin.organizations.members.error.load')));
+      }
     }
   };
 
@@ -172,10 +193,14 @@ export default function AdminOrgsPage() {
     try {
       await adminOrgsService.removeUser(membersOrg.id, userId);
       sileo.success({ description: t('admin.organizations.members.removed') });
-      const detail = await adminOrgsService.getById(membersOrg.id);
-      setMembersOrg(detail);
+      await refreshMembers(membersOrg.id);
     } catch (err) {
       setError(userFacingApiError(err, t('admin.organizations.members.error.remove')));
+      try {
+        await refreshMembers(membersOrg.id);
+      } catch (refreshErr) {
+        setError(userFacingApiError(refreshErr, t('admin.organizations.members.error.load')));
+      }
     }
   };
 
@@ -184,10 +209,14 @@ export default function AdminOrgsPage() {
     try {
       await adminOrgsService.changeUserRole(membersOrg.id, userId, roleId);
       sileo.success({ description: t('admin.organizations.members.roleChanged') });
-      const detail = await adminOrgsService.getById(membersOrg.id);
-      setMembersOrg(detail);
+      await refreshMembers(membersOrg.id);
     } catch (err) {
       setError(userFacingApiError(err, t('admin.organizations.members.error.changeRole')));
+      try {
+        await refreshMembers(membersOrg.id);
+      } catch (refreshErr) {
+        setError(userFacingApiError(refreshErr, t('admin.organizations.members.error.load')));
+      }
     }
   };
 
