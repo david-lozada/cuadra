@@ -69,6 +69,7 @@ export class AuthFactory {
       userName: string;
       email: string;
       role: { id: string; name: string; slug: string } | undefined;
+      kind?: string;
       isActive: boolean;
       mustChangePassword: boolean;
     };
@@ -85,6 +86,7 @@ export class AuthFactory {
         userName: user.userName,
         email: user.email,
         role: user.role,
+        kind: user.kind,
         isActive: user.isActive,
         mustChangePassword: user.mustChangePassword,
       },

@@ -1,6 +1,7 @@
 const ROLE_SCOPE_KEYS: Record<string, string> = {
   master: 'roles.scope.master',
   admin: 'roles.scope.admin',
+  support: 'roles.scope.support',
   executive: 'roles.scope.executive',
   manager: 'roles.scope.manager',
   employee: 'roles.scope.employee',

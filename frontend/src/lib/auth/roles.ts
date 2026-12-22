@@ -1,10 +1,15 @@
 export const ROLE_LEVEL: Record<string, number> = {
   master: 100,
   admin: 90,
+  support: 70,
   executive: 80,
   manager: 60,
   employee: 40,
 };
+
+export function isPlatformRole(slug: string | null | undefined): boolean {
+  return slug === 'master' || slug === 'admin' || slug === 'support';
+}
 
 export function hasMinLevel(userRole: string, minLevel: number): boolean {
   return (ROLE_LEVEL[userRole] ?? 0) >= minLevel;
@@ -21,7 +26,9 @@ export function higherRoleSlug(
 }
 
 export function canAssignRole(actorSlug: string, targetSlug: string): boolean {
+  if (isPlatformRole(targetSlug) && !isPlatformRole(actorSlug)) return false;
   if (targetSlug === 'admin' && actorSlug !== 'master') return false;
+  if (targetSlug === 'master' && actorSlug !== 'master') return false;
   const actorLevel = ROLE_LEVEL[actorSlug];
   const targetLevel = ROLE_LEVEL[targetSlug];
   if (actorLevel === undefined || targetLevel === undefined) {

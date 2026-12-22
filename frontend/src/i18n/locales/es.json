@@ -171,6 +171,7 @@
     "exchangeRates": "Tasas de Cambio",
     "roles": "Roles",
     "adminOrganizations": "Organizaciones",
+    "adminStaff": "Personal",
     "adminUsers": "Usuarios Admin",
     "adminPlans": "Planes",
     "adminInvites": "Invitaciones",
@@ -228,6 +229,7 @@
     "role": {
       "master": "Propietario",
       "admin": "Administrador",
+      "support": "Soporte",
       "executive": "Ejecutivo",
       "manager": "Gerente",
       "employee": "Empleado"
@@ -1383,6 +1385,7 @@
     "scope": {
       "master": "Acceso total, incluye eliminar registros",
       "admin": "Configura catálogo, usuarios y finanzas",
+      "support": "Soporte de plataforma sin membresía de organización",
       "executive": "Ventas, clientes y cuentas por cobrar",
       "manager": "Gestiona inventario, compras y reportes",
       "employee": "Punto de venta y consultas"
@@ -1452,6 +1455,32 @@
           "changeRole": "Error al cambiar rol",
           "load": "Error al cargar miembros"
         }
+      }
+    },
+    "staff": {
+      "title": "Personal",
+      "new": "Nuevo personal",
+      "edit": "Editar personal",
+      "created": "Personal creado exitosamente",
+      "updated": "Personal actualizado exitosamente",
+      "permanentDelete": "Eliminar permanentemente",
+      "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
+      "permanentlyDeleted": "Personal eliminado permanentemente",
+      "empty": "No hay personal de plataforma",
+      "field": {
+        "name": "Nombre",
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "userName": "Usuario",
+        "email": "Correo",
+        "password": "Contraseña",
+        "role": "Rol",
+        "isActive": "Activo"
+      },
+      "error": {
+        "save": "Error al guardar personal",
+        "load": "Error al cargar personal",
+        "permanentDelete": "Error al eliminar el personal permanentemente"
       }
     },
     "users": {

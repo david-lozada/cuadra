@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { AdminOrgsController } from './admin-orgs.controller';
 import { AdminUsersController } from './admin-users.controller';
+import { AdminStaffController } from './admin-staff.controller';
 import { AdminPlansController } from './admin-plans.controller';
 import { AdminInvitesController } from './admin-invites.controller';
 import { AdminApprovalsController } from './admin-approvals.controller';
@@ -14,6 +15,7 @@ import { PrismaModule } from '../../shared/prisma/prisma.module';
   controllers: [
     AdminOrgsController,
     AdminUsersController,
+    AdminStaffController,
     AdminPlansController,
     AdminInvitesController,
     AdminApprovalsController,

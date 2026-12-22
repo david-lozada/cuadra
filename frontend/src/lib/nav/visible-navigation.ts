@@ -11,7 +11,10 @@ export function filterVisibleGroups({
   systemRoleSlug,
   userFeatures,
 }: VisibleNavInput): NavGroup[] {
-  const isSystemRole = systemRoleSlug === 'master' || systemRoleSlug === 'admin';
+  const isSystemRole =
+    systemRoleSlug === 'master' ||
+    systemRoleSlug === 'admin' ||
+    systemRoleSlug === 'support';
   const featureSet = new Set(userFeatures);
 
   const roleForNavItem = (path: string, minLevel: number) =>

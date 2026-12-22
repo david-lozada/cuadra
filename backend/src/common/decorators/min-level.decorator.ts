@@ -3,6 +3,7 @@ import { SetMetadata } from '@nestjs/common';
 export const ROLE_LEVEL = {
   master: 100,
   admin: 90,
+  support: 70,
   executive: 80,
   manager: 60,
   employee: 40,

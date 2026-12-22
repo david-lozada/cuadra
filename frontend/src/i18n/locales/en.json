@@ -171,6 +171,7 @@
     "exchangeRates": "Exchange Rates",
     "roles": "Roles",
     "adminOrganizations": "Organizations",
+    "adminStaff": "Staff",
     "adminUsers": "Users (Admin)",
     "adminPlans": "Plans",
     "adminInvites": "Invitations",
@@ -228,6 +229,7 @@
     "role": {
       "master": "Owner",
       "admin": "Administrator",
+      "support": "Support",
       "executive": "Executive",
       "manager": "Manager",
       "employee": "Employee"
@@ -1383,6 +1385,7 @@
     "scope": {
       "master": "Full access, including deleting records",
       "admin": "Configures catalog, users, and finances",
+      "support": "Platform support without organization membership",
       "executive": "Sales, customers, and accounts receivable",
       "manager": "Manages inventory, purchasing, and reports",
       "employee": "Point of sale and lookups"
@@ -1452,6 +1455,32 @@
           "changeRole": "Error changing role",
           "load": "Error loading members"
         }
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "new": "New staff",
+      "edit": "Edit staff",
+      "created": "Staff created successfully",
+      "updated": "Staff updated successfully",
+      "permanentDelete": "Delete permanently",
+      "permanentDeleteConfirm": "Permanently delete {{name}}? This cannot be undone.",
+      "permanentlyDeleted": "Staff deleted permanently",
+      "empty": "No platform staff registered",
+      "field": {
+        "name": "Name",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "userName": "Username",
+        "email": "Email",
+        "password": "Password",
+        "role": "Role",
+        "isActive": "Active"
+      },
+      "error": {
+        "save": "Error saving staff",
+        "load": "Error loading staff",
+        "permanentDelete": "Error deleting staff permanently"
       }
     },
     "users": {

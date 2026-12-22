@@ -6,25 +6,23 @@ import { demoAccountsPayableData } from '../src/common/seed/demo-accounts-payabl
 const logger = new Logger('Seed');
 const prisma = new PrismaClient();
 
-async function main() {
-  const existingOrgs = await prisma.organization.count();
-  if (existingOrgs > 0) {
-    logger.log('Seed already applied, skipping');
-    return;
-  }
-
-  // ── Roles (upsert by unique slug) ──
+async function upsertCanonicalRoles() {
   const masterRole = await prisma.role.upsert({
     where: { slug: 'master' },
     update: {},
     create: { name: 'Master', slug: 'master', type: 'system', level: 100 },
   });
-  const adminRole = await prisma.role.upsert({
+  await prisma.role.upsert({
     where: { slug: 'admin' },
     update: {},
     create: { name: 'Admin', slug: 'admin', type: 'system', level: 90 },
   });
   await prisma.role.upsert({
+    where: { slug: 'support' },
+    update: {},
+    create: { name: 'Support', slug: 'support', type: 'system', level: 70 },
+  });
+  const executiveRole = await prisma.role.upsert({
     where: { slug: 'executive' },
     update: {},
     create: { name: 'Ejecutivo', slug: 'executive', level: 80 },
@@ -34,29 +32,91 @@ async function main() {
     update: {},
     create: { name: 'Gerente', slug: 'manager', level: 60 },
   });
-  await prisma.role.upsert({
+  const employeeRole = await prisma.role.upsert({
     where: { slug: 'employee' },
     update: {},
     create: { name: 'Empleado', slug: 'employee', level: 40 },
   });
-  logger.log('Roles created');
+  return { masterRole, executiveRole, employeeRole };
+}
 
-  // ── Admin user (upsert by unique email) ──
-  const password = await bcrypt.hash('000000', 10);
+async function ensurePlatformAndDemoIdentity(password: string) {
+  const { masterRole, executiveRole, employeeRole } =
+    await upsertCanonicalRoles();
+
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@cuadra.app' },
-    update: {},
+    update: {
+      idRole: masterRole.id,
+      kind: 'platform',
+      currentOrganizationId: null,
+      isActive: true,
+    },
     create: {
       email: 'admin@cuadra.app',
       userName: 'glozada',
       firstName: 'Greuddy',
       lastName: 'Lozada',
       password,
-      idRole: adminRole.id,
+      idRole: masterRole.id,
+      kind: 'platform',
+      currentOrganizationId: null,
       isActive: true,
     },
   });
-  logger.log('Admin user created');
+  await prisma.userOrganization.deleteMany({ where: { userId: adminUser.id } });
+
+  const org = await prisma.organization.findUnique({ where: { slug: 'default' } });
+  if (!org) {
+    return { masterRole, executiveRole, employeeRole, org: null, demoUser: null };
+  }
+
+  const demoUser = await prisma.user.upsert({
+    where: { email: 'demo@cuadra.app' },
+    update: {
+      idRole: employeeRole.id,
+      kind: 'tenant',
+      currentOrganizationId: org.id,
+      isActive: true,
+    },
+    create: {
+      email: 'demo@cuadra.app',
+      userName: 'demo',
+      firstName: 'Demo',
+      lastName: 'Ejecutivo',
+      password,
+      idRole: employeeRole.id,
+      kind: 'tenant',
+      currentOrganizationId: org.id,
+      isActive: true,
+    },
+  });
+  await prisma.userOrganization.upsert({
+    where: {
+      userId_organizationId: { userId: demoUser.id, organizationId: org.id },
+    },
+    update: { roleId: executiveRole.id },
+    create: {
+      userId: demoUser.id,
+      organizationId: org.id,
+      roleId: executiveRole.id,
+    },
+  });
+
+  return { masterRole, executiveRole, employeeRole, org, demoUser };
+}
+
+async function main() {
+  const password = await bcrypt.hash('000000', 10);
+  const existingOrgs = await prisma.organization.count();
+  if (existingOrgs > 0) {
+    await ensurePlatformAndDemoIdentity(password);
+    logger.log('Seed already applied, identity repaired');
+    return;
+  }
+
+  await upsertCanonicalRoles();
+  logger.log('Roles created');
 
   // ── Plans (upsert by unique name) ──
   const freePlan = await prisma.plan.upsert({
@@ -109,17 +169,8 @@ async function main() {
   });
   logger.log('Default organization created');
 
-  // ── Assign admin user to org ──
-  await prisma.userOrganization.upsert({
-    where: { userId_organizationId: { userId: adminUser.id, organizationId: org.id } },
-    update: {},
-    create: { userId: adminUser.id, organizationId: org.id, roleId: adminUser.idRole },
-  });
-  await prisma.user.update({
-    where: { id: adminUser.id },
-    data: { currentOrganizationId: org.id },
-  });
-  logger.log('User organizations created');
+  await ensurePlatformAndDemoIdentity(password);
+  logger.log('Platform master and demo tenant executive created');
 
   // ── Currencies ──
   await prisma.currency.createMany({

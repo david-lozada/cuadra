@@ -5,6 +5,7 @@ export interface User {
   userName: string;
   email: string;
   idRole: string;
+  kind?: 'tenant' | 'platform';
   isActive: boolean;
   mustChangePassword: boolean;
   role?: {

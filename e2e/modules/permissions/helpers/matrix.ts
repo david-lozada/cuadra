@@ -197,7 +197,8 @@ export type RoleSlug = (typeof ALL_ROLES)[number];
 
 const ROLE_LEVEL: Record<string, number> = {
   master: 100,
-  admin: 70,
+  admin: 90,
+  support: 70,
   executive: 80,
   manager: 60,
   employee: 40,
@@ -212,7 +213,7 @@ export function canAccessByLevel(role: RoleSlug, ep: EndpointTest): boolean {
   if (roleLevel === undefined) return false;
   if (ep.guardType === 'system') return roleLevel >= ep.minLevel;
   // org guard: only roles that have an orgToken in bootstrapAllRoles
-  // master (selectOrg=true), executive/manager/employee (selectOrg=true)
-  if (role === 'admin') return false; // admin has no orgToken
+  // executive/manager/employee (selectOrg=true). Platform staff have no org.
+  if (role === 'admin' || role === 'master') return false;
   return roleLevel >= ep.minLevel;
 }

@@ -15,11 +15,20 @@ export function setRoleLevels(levels: Record<string, number>): void {
 }
 
 export function isPlatformOperator(slug: string | undefined): boolean {
-  return slug === 'master' || slug === 'admin';
+  return slug === 'master' || slug === 'admin' || slug === 'support';
 }
 
 export function canAssignRole(actorSlug: string, targetSlug: string): boolean {
+  if (
+    (targetSlug === 'master' ||
+      targetSlug === 'admin' ||
+      targetSlug === 'support') &&
+    !isPlatformOperator(actorSlug)
+  ) {
+    return false;
+  }
   if (targetSlug === 'admin' && actorSlug !== 'master') return false;
+  if (targetSlug === 'master' && actorSlug !== 'master') return false;
   const actorLevel = roleLevelCache.get(actorSlug);
   const targetLevel = roleLevelCache.get(targetSlug);
   if (actorLevel === undefined || targetLevel === undefined) return false;
@@ -50,6 +59,7 @@ export const CANONICAL_ROLES: {
 }[] = [
   { name: 'Master', slug: 'master', type: 'system', level: 100 },
   { name: 'Admin', slug: 'admin', type: 'system', level: 90 },
+  { name: 'Support', slug: 'support', type: 'system', level: 70 },
   { name: 'Executive', slug: 'executive', type: 'org', level: 80 },
   { name: 'Manager', slug: 'manager', type: 'org', level: 60 },
   { name: 'Employee', slug: 'employee', type: 'org', level: 40 },

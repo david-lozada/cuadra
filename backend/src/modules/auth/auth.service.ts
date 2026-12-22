@@ -147,6 +147,7 @@ export class AuthService {
           lastName: dto.lastName,
           password: hashedPassword,
           idRole: memberSystemRole.id,
+          kind: 'tenant',
           isActive: true,
           currentOrganizationId: invite.organizationId,
         },
@@ -229,7 +230,8 @@ export class AuthService {
       data: { lastLogin: new Date() },
     });
 
-    const organizations = await this.getUserOrgs(user.id);
+    const organizations =
+      user.kind === 'platform' ? [] : await this.getUserOrgs(user.id);
 
     this.auditLog
       .log({

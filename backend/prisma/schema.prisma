@@ -12,6 +12,11 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum UserKind {
+  tenant
+  platform
+}
+
 // ────────────────────────────────────────────
 // ROLE
 // ────────────────────────────────────────────
@@ -42,6 +47,7 @@ model User {
   firstName          String    @map("first_name")
   lastName           String    @map("last_name")
   idRole             String    @db.Uuid @map("id_role")
+  kind               UserKind  @default(tenant) @map("kind")
   mustChangePassword Boolean   @default(false) @map("must_change_password")
   lastLogin          DateTime? @map("last_login")
   isActive           Boolean   @default(true) @map("is_active")
@@ -73,6 +79,7 @@ model User {
 
   @@map("users")
   @@index([idRole])
+  @@index([kind])
   @@index([currentOrganizationId])
   @@index([deletedAt])
 }

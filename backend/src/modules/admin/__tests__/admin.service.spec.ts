@@ -109,6 +109,7 @@ describe('AdminService invites', () => {
         expect.objectContaining({
           where: {
             isActive: true,
+            kind: 'tenant',
             organizations: { some: { organizationId: orgId } },
           },
           orderBy: { updatedAt: 'desc' },
@@ -124,7 +125,7 @@ describe('AdminService invites', () => {
 
       expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {},
+          where: { kind: 'tenant' },
         }),
       );
     });
@@ -303,7 +304,7 @@ describe('AdminService invites', () => {
       );
     });
 
-    test('reutiliza un admin activo aunque no se envíe organización', async () => {
+    test('reutiliza un admin activo de plataforma vía staff', async () => {
       const active = { ...existing, isActive: true };
       mockPrisma.user.findMany.mockResolvedValue([active]);
       mockPrisma.role.findUnique.mockResolvedValue({
@@ -320,7 +321,9 @@ describe('AdminService invites', () => {
         role: { slug: 'admin' },
       });
 
-      const result = await service.createUser(
+      mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 0 });
+
+      const result = await service.createStaff(
         {
           firstName: 'Ana',
           lastName: 'Perez',
@@ -332,7 +335,7 @@ describe('AdminService invites', () => {
         'master',
       );
 
-      expect(result.message).toBe('ADMIN.USER_CREATED');
+      expect(result.message).toBe('ADMIN.STAFF_CREATED');
       expect(mockPrisma.user.create).not.toHaveBeenCalled();
       expect(mockPrisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -341,6 +344,8 @@ describe('AdminService invites', () => {
             password: 'hashed',
             idRole: 'role-admin',
             isActive: true,
+            kind: 'platform',
+            currentOrganizationId: null,
           }),
         }),
       );
@@ -363,7 +368,9 @@ describe('AdminService invites', () => {
         role: { slug: 'admin' },
       });
 
-      const result = await service.createUser(
+      mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 0 });
+
+      const result = await service.createStaff(
         {
           firstName: 'Ana',
           lastName: 'Perez',
@@ -375,7 +382,7 @@ describe('AdminService invites', () => {
         'master',
       );
 
-      expect(result.message).toBe('ADMIN.USER_CREATED');
+      expect(result.message).toBe('ADMIN.STAFF_CREATED');
       expect(mockPrisma.user.create).not.toHaveBeenCalled();
       expect(mockPrisma.userOrganization.create).not.toHaveBeenCalled();
       expect(mockPrisma.user.update).toHaveBeenCalledWith(
@@ -495,7 +502,9 @@ describe('AdminService invites', () => {
         role: { slug: 'master' },
       });
 
-      const result = await service.createUser(
+      mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 0 });
+
+      const result = await service.createStaff(
         {
           firstName: 'Ana',
           lastName: 'Perez',
@@ -507,8 +516,50 @@ describe('AdminService invites', () => {
         'master',
       );
 
-      expect(result.message).toBe('ADMIN.USER_CREATED');
+      expect(result.message).toBe('ADMIN.STAFF_CREATED');
       expect(mockPrisma.user.update).toHaveBeenCalled();
+    });
+
+    test('createUser rechaza roles de plataforma', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([]);
+      mockPrisma.role.findUnique.mockResolvedValue({
+        id: 'role-admin',
+        slug: 'admin',
+        type: 'system',
+      });
+
+      await expect(
+        service.createUser(
+          {
+            firstName: 'Ana',
+            lastName: 'Perez',
+            userName: 'anap',
+            email: 'ana@x.com',
+            password: 'secret12',
+            idRole: 'role-admin',
+          },
+          'master',
+        ),
+      ).rejects.toMatchObject({ message: 'ADMIN.USE_STAFF_ENDPOINT' });
+    });
+
+    test('assignUserToOrg rechaza personal de plataforma', async () => {
+      mockPrisma.organization.findUnique.mockResolvedValue({ id: 'org-1' });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'staff-1',
+        kind: 'platform',
+        role: { slug: 'admin' },
+      });
+
+      await expect(
+        service.assignUserToOrg(
+          'org-1',
+          { userId: 'staff-1', roleId: employeeId },
+          'master',
+        ),
+      ).rejects.toMatchObject({
+        message: 'ADMIN.PLATFORM_USER_ORG_FORBIDDEN',
+      });
     });
   });
 
@@ -522,6 +573,7 @@ describe('AdminService invites', () => {
       lastName: 'A',
       idRole: 'role-master',
       isActive: true,
+      kind: 'platform',
       role: { slug: 'master' },
       organizations: [],
     };
@@ -535,6 +587,7 @@ describe('AdminService invites', () => {
       ...masterUser,
       id: 'emp-1',
       idRole: 'role-employee',
+      kind: 'tenant',
       role: { slug: 'employee' },
     };
 
@@ -542,6 +595,7 @@ describe('AdminService invites', () => {
       setRoleLevels({
         master: 100,
         admin: 90,
+        support: 70,
         executive: 80,
         manager: 60,
         employee: 40,
@@ -563,7 +617,7 @@ describe('AdminService invites', () => {
       stubTarget(masterUser);
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { isActive: false },
           'admin',
@@ -577,7 +631,7 @@ describe('AdminService invites', () => {
       stubTarget({ ...masterUser, isActive: false });
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { isActive: true },
           'admin',
@@ -591,7 +645,7 @@ describe('AdminService invites', () => {
       stubTarget(adminUser);
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           adminUser.id,
           { isActive: false },
           'admin',
@@ -631,7 +685,7 @@ describe('AdminService invites', () => {
       });
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { isActive: false },
           'master',
@@ -650,7 +704,7 @@ describe('AdminService invites', () => {
       });
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { roleId: 'role-admin' },
           'master',
@@ -670,7 +724,7 @@ describe('AdminService invites', () => {
       mockPrisma.user.count.mockResolvedValue(1);
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { roleId: 'role-admin' },
           'master',
@@ -689,7 +743,7 @@ describe('AdminService invites', () => {
       mockPrisma.user.count.mockResolvedValue(1);
 
       await expect(
-        service.updateUser(
+        service.updateStaff(
           masterUser.id,
           { isActive: false },
           'master',
@@ -707,20 +761,21 @@ describe('AdminService invites', () => {
         type: 'system',
       });
       mockPrisma.user.count.mockResolvedValue(2);
+      mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.user.update.mockResolvedValue({
         ...masterUser,
         idRole: 'role-admin',
         role: { slug: 'admin' },
       });
 
-      const result = await service.updateUser(
+      const result = await service.updateStaff(
         masterUser.id,
         { roleId: 'role-admin' },
         'master',
         'other-master',
       );
 
-      expect(result.message).toBe('ADMIN.USER_UPDATED');
+      expect(result.message).toBe('ADMIN.STAFF_UPDATED');
       expect(mockPrisma.user.update).toHaveBeenCalled();
     });
   });
@@ -731,6 +786,7 @@ describe('AdminService invites', () => {
       password: 'hashed',
       idRole: 'role-master',
       isActive: true,
+      kind: 'platform',
       role: { slug: 'master' },
       organizations: [],
     };
@@ -755,7 +811,7 @@ describe('AdminService invites', () => {
 
     test('bloquea que un master se elimine a si mismo', async () => {
       await expect(
-        service.deactivateUser(masterUser.id, masterUser.id, 'master'),
+        service.deactivateStaff(masterUser.id, masterUser.id, 'master'),
       ).rejects.toMatchObject({ message: 'ADMIN.SELF_LOCKOUT' });
       expect(mockPrisma.user.update).not.toHaveBeenCalled();
     });
@@ -768,7 +824,7 @@ describe('AdminService invites', () => {
       mockPrisma.user.count.mockResolvedValue(1);
 
       await expect(
-        service.deactivateUser(masterUser.id, 'other-master', 'master'),
+        service.deactivateStaff(masterUser.id, 'other-master', 'master'),
       ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
       expect(mockPrisma.user.update).not.toHaveBeenCalled();
     });
