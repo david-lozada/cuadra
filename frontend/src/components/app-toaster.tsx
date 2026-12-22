@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useTheme } from 'next-themes';
 import { Toaster, type SileoOptions } from 'sileo';
 
@@ -26,10 +25,7 @@ const LIGHT_TOAST_OPTIONS: Partial<SileoOptions> = {
 export function AppToaster() {
   const { forcedTheme, resolvedTheme } = useTheme();
   const theme = forcedTheme ?? resolvedTheme ?? 'dark';
-  const options = useMemo(
-    () => (theme === 'light' ? LIGHT_TOAST_OPTIONS : DARK_TOAST_OPTIONS),
-    [theme],
-  );
+  const options = theme === 'light' ? LIGHT_TOAST_OPTIONS : DARK_TOAST_OPTIONS;
 
   return <Toaster position="top-right" options={options} />;
 }
