@@ -7,9 +7,10 @@ import { useI18n } from '@/i18n';
 import { motion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Building2 } from 'lucide-react';
+import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 
 export default function OrgPickerPage() {
-  const { organizations, selectOrg, isAuthenticated, isLoading } = useAuth();
+  const { organizations, selectOrg, isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
   const { t } = useI18n();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -17,8 +18,12 @@ export default function OrgPickerPage() {
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.replace('/login');
+      return;
     }
-  }, [isLoading, isAuthenticated, router]);
+    if (!isLoading && isAuthenticated && isPlatformUser(user)) {
+      router.replace(postLoginPath(user, organizations));
+    }
+  }, [isLoading, isAuthenticated, router, user, organizations]);
 
   const handleSelect = async (orgId: string) => {
     setSelectedId(orgId);

@@ -14,6 +14,7 @@ interface AppHeaderProps {
   canOpenPos: boolean;
   onOpenSearch: () => void;
   stockAlertCount?: number;
+  shell?: 'platform' | 'tenant';
 }
 
 export function AppHeader({
@@ -21,6 +22,7 @@ export function AppHeader({
   canOpenPos,
   onOpenSearch,
   stockAlertCount = 0,
+  shell = 'tenant',
 }: AppHeaderProps) {
   const { t } = useI18n();
   const { lockNav } = usePosNavLock();
@@ -57,21 +59,23 @@ export function AppHeader({
         <Search className="h-4 w-4" />
       </button>
 
-      <BcvRatePill />
+      {shell === 'tenant' && <BcvRatePill />}
 
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            className={`grid h-8 w-8 place-items-center rounded-lg border border-border bg-card ${
-              isOnline ? 'text-primary' : 'text-destructive'
-            }`}
-            aria-label={syncLabel}
-          >
-            {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{syncLabel}</TooltipContent>
-      </Tooltip>
+      {shell === 'tenant' && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className={`grid h-8 w-8 place-items-center rounded-lg border border-border bg-card ${
+                isOnline ? 'text-primary' : 'text-destructive'
+              }`}
+              aria-label={syncLabel}
+            >
+              {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{syncLabel}</TooltipContent>
+        </Tooltip>
+      )}
 
       {stockAlertCount > 0 && (
         <Link

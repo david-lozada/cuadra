@@ -42,7 +42,7 @@ export default function ProductsPage() {
   const { effectiveRoleSlug } = useAuth();
   const canWriteByPlan = usePlanLevel('starter');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
 
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('all');

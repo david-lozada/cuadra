@@ -65,7 +65,7 @@ export class PurchaseOrdersController {
   }
 
   @Delete(':id')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.purchaseOrdersService.remove(id);
   }

@@ -43,6 +43,7 @@ export class AuthGuard implements CanActivate {
         sub?: string;
         email?: string;
         role?: string;
+        kind?: string;
         orgId?: string;
         orgRole?: string;
         impersonationSessionId?: string;
@@ -55,6 +56,10 @@ export class AuthGuard implements CanActivate {
 
       const orgId =
         typeof payload.orgId === 'string' ? payload.orgId : undefined;
+      const payloadKind =
+        payload.kind === 'platform' || payload.kind === 'tenant'
+          ? payload.kind
+          : undefined;
 
       if (typeof payload.sub !== 'string') {
         throw new UnauthorizedException();
@@ -66,6 +71,7 @@ export class AuthGuard implements CanActivate {
           isActive: true,
           email: true,
           role: { select: { slug: true } },
+          kind: true,
         },
       });
 
@@ -73,13 +79,19 @@ export class AuthGuard implements CanActivate {
         throw new UnauthorizedException();
       }
 
+      const kind = user.kind ?? payloadKind ?? 'tenant';
+      const platformSession =
+        kind === 'platform' &&
+        typeof payload.impersonationSessionId !== 'string';
+      const tenantOrgId = platformSession ? undefined : orgId;
+
       let membershipOrgRole: string | undefined;
-      if (orgId) {
+      if (tenantOrgId) {
         const membership = await this.prisma.userOrganization.findUnique({
           where: {
             userId_organizationId: {
               userId: payload.sub,
-              organizationId: orgId,
+              organizationId: tenantOrgId,
             },
           },
           select: { role: { select: { slug: true } } },
@@ -108,8 +120,11 @@ export class AuthGuard implements CanActivate {
         email: user.email ?? payload.email,
         // Prefer live DB system role over JWT claim (stale after role change).
         role: user.role?.slug ?? payload.role,
-        orgId,
-        orgRole: membershipOrgRole ?? payload.orgRole,
+        kind,
+        orgId: tenantOrgId,
+        orgRole: platformSession
+          ? undefined
+          : (membershipOrgRole ?? payload.orgRole),
         impersonationSessionId,
         impersonatedBy,
       };

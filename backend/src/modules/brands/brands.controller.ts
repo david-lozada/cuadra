@@ -58,7 +58,7 @@ export class BrandsController {
   }
 
   @Delete(':id')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.brandsService.remove(id);
   }

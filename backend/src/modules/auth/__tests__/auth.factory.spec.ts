@@ -30,7 +30,11 @@ describe('AuthFactory access token expiry', () => {
     authFactory.createAccessToken(user);
 
     expect(jwtService.sign).toHaveBeenCalledWith(
-      expect.objectContaining({ sub: user.id, type: 'access' }),
+      expect.objectContaining({
+        sub: user.id,
+        type: 'access',
+        kind: 'tenant',
+      }),
       { expiresIn: 300 },
     );
     expect(
@@ -45,11 +49,31 @@ describe('AuthFactory access token expiry', () => {
     authFactory.createOrgAccessToken(user, 'org-1', 'admin');
 
     expect(jwtService.sign).toHaveBeenCalledWith(
-      expect.objectContaining({ orgId: 'org-1', type: 'access' }),
+      expect.objectContaining({
+        orgId: 'org-1',
+        orgRole: 'admin',
+        kind: 'tenant',
+        type: 'access',
+      }),
       { expiresIn: 900 },
     );
     expect(
       authFactory.createLoginResponse(user, 'refresh.token').expiresIn,
     ).toBe(900);
+  });
+
+  it('signs platform tokens without orgId', () => {
+    const { jwtService, factory: authFactory, user } = factory();
+    authFactory.createAccessToken({ ...user, kind: 'platform' });
+    expect(jwtService.sign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sub: user.id,
+        kind: 'platform',
+        role: user.role?.slug,
+      }),
+      expect.any(Object),
+    );
+    const payload = jwtService.sign.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.orgId).toBeUndefined();
   });
 });

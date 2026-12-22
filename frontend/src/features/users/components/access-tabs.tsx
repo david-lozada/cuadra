@@ -10,7 +10,7 @@ export function AccessTabs() {
   const pathname = usePathname();
   const { t } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canSeeRoles = hasMinLevel(effectiveRoleSlug, 100);
+  const canSeeRoles = hasMinLevel(effectiveRoleSlug, 80);
   const usersActive = pathname.startsWith('/users');
   const rolesActive = pathname.startsWith('/roles');
 

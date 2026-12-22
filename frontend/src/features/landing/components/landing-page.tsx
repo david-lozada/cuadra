@@ -21,14 +21,14 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;
-    if (isPlatformUser(user) && organizations.length === 0) {
+    if (isPlatformUser(user)) {
       router.replace(postLoginPath(user, organizations));
       return;
     }
     const savedOrgId = localStorage.getItem('currentOrgId');
     const lastPath = useUiStore.getState().lastVisitedPath;
     useUiStore.getState().clearLastVisitedPath();
-    const target = savedOrgId && lastPath ? lastPath : savedOrgId ? '/dashboard' : '/org-picker';
+    const target = savedOrgId && lastPath ? lastPath : savedOrgId ? '/dashboard' : postLoginPath(user, organizations);
     router.replace(target);
   }, [isLoading, isAuthenticated, router, user, organizations]);
 

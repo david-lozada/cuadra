@@ -185,6 +185,7 @@
     "adminInvites": "Invitaciones",
     "adminApprovals": "Aprobaciones Pendientes",
     "adminSubscriptionPayments": "Suscripciones",
+    "adminSupport": "Bandeja de soporte",
     "settings": "Configuración",
     "shortcuts": "Atajos",
     "payments": "Pagos",
@@ -1409,6 +1410,17 @@
   },
   "admin": {
     "title": "Administración",
+    "home": {
+      "supportHint": "Abre la bandeja de soporte desde el menú cuando un cliente haya autorizado el acceso."
+    },
+    "support": {
+      "empty": "No hay autorizaciones de soporte activas",
+      "emptyHint": "Los clientes aparecen aquí después de autorizar el acceso de soporte.",
+      "expires": "Vence {{time}}",
+      "error": {
+        "load": "Error al cargar las autorizaciones de soporte"
+      }
+    },
     "organizations": {
       "title": "Organizaciones",
       "new": "Nueva Organización",
@@ -2315,6 +2327,7 @@
       "ORG_SELECTED": "Organización seleccionada",
       "NO_ORGANIZATIONS": "El usuario no pertenece a ninguna organización",
       "NOT_ORG_MEMBER": "No eres miembro de esta organización",
+      "PLATFORM_SELECT_ORG_FORBIDDEN": "Las cuentas de plataforma no pueden seleccionar una organización",
       "EMAIL_EXISTS": "El correo ya está registrado",
       "INVITE_VALID": "Invitación válida",
       "INVITE_INVALID": "Esta invitación no es válida o ya expiró",

@@ -37,7 +37,7 @@ export default function StocksPage() {
   const { effectiveRoleSlug } = useAuth();
   const canWriteStockByPlan = usePlanLevel('professional');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteStockByPlan;
-  const canDelete = hasMinLevel(effectiveRoleSlug, 100) && canWriteStockByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteStockByPlan;
 
   const [formOpen, setFormOpen] = useState(false);
   const [productFormOpen, setProductFormOpen] = useState(false);

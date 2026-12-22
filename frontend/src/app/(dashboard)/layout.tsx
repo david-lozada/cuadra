@@ -7,7 +7,9 @@ import { useUiStore } from '@/stores/ui-store';
 import { useTabsStore } from '@/stores/tabs-store';
 import { navigationConfig } from '@/config/navigation.config';
 import { parsePlanFeatures } from '@/lib/parse-features';
-import { filterVisibleGroups } from '@/lib/nav/visible-navigation';
+import { filterVisibleGroups, type AppShellKind } from '@/lib/nav/visible-navigation';
+import { isAdminPath, isPlatformUser, platformHomePath } from '@/lib/auth/post-login-path';
+import { useIsImpersonating } from '@/lib/auth/use-is-impersonating';
 import { useI18n } from '@/i18n';
 import { Sidebar, SidebarBody } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -42,6 +44,7 @@ import {
   AlertCircle,
   Sparkles,
   Layers,
+  Headset,
 } from 'lucide-react';
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -64,6 +67,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   adminPlans: CreditCard,
   adminInvites: Mail,
   adminApprovals: AlertCircle,
+  adminSupport: Headset,
   settings: Settings,
   payments: Wallet,
   transactions: ArrowLeftRight,
@@ -84,6 +88,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     currentOrg,
     effectiveRoleSlug,
     systemRoleSlug,
+    user,
   } = useAuth();
   const { t } = useI18n();
   const router = useRouter();
@@ -98,12 +103,24 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     setSidebarOpen(false);
   }, [pathname]);
 
+  const impersonating = useIsImpersonating();
+  const platformSession = isPlatformUser(user) && !impersonating;
+  const shell: AppShellKind = platformSession || isAdminPath(pathname) ? 'platform' : 'tenant';
+
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) {
       router.replace('/login');
+      return;
     }
-  }, [isLoading, isAuthenticated, router]);
+    if (platformSession && !isAdminPath(pathname)) {
+      router.replace(platformHomePath(user));
+      return;
+    }
+    if (!platformSession && isAdminPath(pathname)) {
+      router.replace('/dashboard');
+    }
+  }, [isLoading, isAuthenticated, platformSession, pathname, router, user]);
 
   const storeTabs = useTabsStore((s) => s.tabs);
   const setLastVisitedPath = useUiStore((s) => s.setLastVisitedPath);
@@ -141,8 +158,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         effectiveRoleSlug,
         systemRoleSlug,
         userFeatures,
+        shell,
       }),
-    [effectiveRoleSlug, systemRoleSlug, userFeatures],
+    [effectiveRoleSlug, systemRoleSlug, userFeatures, shell],
   );
 
   const canOpenPos = visibleGroups.some((group) =>
@@ -171,12 +189,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   if (!isAuthenticated) return null;
+  if (platformSession && !isAdminPath(pathname)) return null;
+  if (!platformSession && isAdminPath(pathname)) return null;
 
   const currentPage = navigationConfig.find((item) => pathname.startsWith(item.path));
   const pageTitle = currentPage ? t(currentPage.label) : '';
 
   const accessiblePaths = new Set<string>();
-  accessiblePaths.add('/dashboard');
+  if (shell === 'tenant') accessiblePaths.add('/dashboard');
+  if (shell === 'platform') accessiblePaths.add('/admin');
   visibleGroups.forEach((g) => g.items.forEach((item) => accessiblePaths.add(item.path)));
   const tabs = storeTabs.filter((tab) => accessiblePaths.has(tab.path));
 
@@ -190,6 +211,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <SidebarBody>
               <AppSidebar
                 groups={visibleGroups}
+                shell={shell}
                 badges={{
                   stocks: badges.stocks,
                   accountsReceivable: badges.accountsReceivable,
@@ -205,15 +227,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         >
           <AppHeader
             pageTitle={pageTitle}
-            canOpenPos={canOpenPos}
+            canOpenPos={shell === 'tenant' && canOpenPos}
             onOpenSearch={() => setCommandOpen(true)}
-            stockAlertCount={canSeeInventory ? badges.stocks : 0}
+            stockAlertCount={shell === 'tenant' && canSeeInventory ? badges.stocks : 0}
+            shell={shell}
           />
           <CommandPalette
             open={commandOpen}
             onOpenChange={setCommandOpen}
             groups={visibleGroups}
-            canOpenPos={canOpenPos}
+            canOpenPos={shell === 'tenant' && canOpenPos}
+            enableTenantSearch={shell === 'tenant'}
           />
           <div className="shrink-0 px-4 pt-2 pb-1 print:hidden md:px-[22px]">
             <VisitedTabs iconMap={iconMap} tabs={tabs} />

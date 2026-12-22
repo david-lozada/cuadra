@@ -257,7 +257,7 @@ describe('UsersService hierarchy', () => {
     );
   });
 
-  it('system master bypasses org membership role for hierarchy', async () => {
+  it('does not let a platform master bypass org membership role', async () => {
     orgRole = 'employee';
     systemRole = 'master';
     isSuperAdmin = true;
@@ -283,10 +283,10 @@ describe('UsersService hierarchy', () => {
 
     await expect(
       service.create({ ...dto, idRole: executiveRoleId }),
-    ).resolves.toMatchObject({ message: 'USER.CREATED' });
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
-  it('system admin bypasses org membership role for hierarchy', async () => {
+  it('does not let a platform admin bypass org membership role', async () => {
     orgRole = 'employee';
     systemRole = 'admin';
     isSuperAdmin = false;
@@ -312,7 +312,7 @@ describe('UsersService hierarchy', () => {
 
     await expect(
       service.create({ ...dto, idRole: executiveRoleId }),
-    ).resolves.toMatchObject({ message: 'USER.CREATED' });
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   const existingUser = {

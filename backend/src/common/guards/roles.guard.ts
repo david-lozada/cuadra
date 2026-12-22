@@ -11,7 +11,6 @@ import {
   MIN_ORG_LEVEL_KEY,
   ROLE_LEVEL,
 } from '../decorators/min-level.decorator';
-import { isPlatformOperator } from '../auth/role-hierarchy';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -27,9 +26,14 @@ export class RolesGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    const request: { user?: { orgRole?: string; role?: string } } = context
-      .switchToHttp()
-      .getRequest();
+    const request: {
+      user?: {
+        orgRole?: string;
+        role?: string;
+        kind?: string;
+        impersonationSessionId?: string;
+      };
+    } = context.switchToHttp().getRequest();
     const user = request.user;
 
     if (minLevel !== undefined) {
@@ -41,8 +45,11 @@ export class RolesGuard implements CanActivate {
     }
 
     if (minOrgLevel !== undefined) {
-      // Platform master/admin operate in any org they have selected.
-      if (isPlatformOperator(user?.role)) return true;
+      // Ordinary platform logins are not tenant operators. Impersonation JWTs
+      // carry the target tenant identity, so orgRole still applies there.
+      if (user?.kind === 'platform' && !user.impersonationSessionId) {
+        throw new ForbiddenException();
+      }
       if (!user?.orgRole) throw new ForbiddenException();
       const orgLevel = ROLE_LEVEL[user.orgRole as keyof typeof ROLE_LEVEL];
       if (orgLevel === undefined || orgLevel < minOrgLevel)

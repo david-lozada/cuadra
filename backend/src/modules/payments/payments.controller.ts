@@ -27,7 +27,7 @@ export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post('create-checkout-session')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   createCheckoutSession(@Body() dto: CreateCheckoutSessionDto) {
     return this.paymentsService.createCheckoutSession(
       dto.planId,

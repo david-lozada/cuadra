@@ -15,6 +15,14 @@ const platformMaster: User = {
   role: { id: 'role-master', name: 'Master', slug: 'master' },
 };
 
+const platformSupport: User = {
+  ...platformMaster,
+  id: '3',
+  userName: 'support',
+  email: 'support@cuadra.app',
+  role: { id: 'role-support', name: 'Support', slug: 'support' },
+};
+
 const tenantExec: User = {
   ...platformMaster,
   id: '2',
@@ -25,8 +33,12 @@ const tenantExec: User = {
 };
 
 describe('postLoginPath', () => {
-  it('sends detached platform staff to the admin panel', () => {
+  it('sends platform staff to the admin panel', () => {
     expect(postLoginPath(platformMaster, [])).toBe('/admin/organizations');
+  });
+
+  it('sends platform support to the platform home', () => {
+    expect(postLoginPath(platformSupport, [])).toBe('/admin');
   });
 
   it('sends a tenant user with one org to the dashboard', () => {
@@ -35,5 +47,14 @@ describe('postLoginPath', () => {
         { id: 'org-1', name: 'Default', slug: 'default', plan: null, role: 'executive' },
       ]),
     ).toBe('/dashboard');
+  });
+
+  it('sends a tenant user with multiple orgs to the picker', () => {
+    expect(
+      postLoginPath(tenantExec, [
+        { id: 'org-1', name: 'Default', slug: 'default', plan: null, role: 'executive' },
+        { id: 'org-2', name: 'Other', slug: 'other', plan: null, role: 'employee' },
+      ]),
+    ).toBe('/org-picker');
   });
 });

@@ -55,7 +55,7 @@ export class BatchesController {
   }
 
   @Delete(':id')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.batchesService.remove(id);
   }

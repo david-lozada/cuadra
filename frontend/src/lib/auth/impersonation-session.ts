@@ -27,6 +27,7 @@ export function readImpersonationMeta(): ImpersonationMeta | null {
 }
 
 export function isImpersonating(): boolean {
+  if (typeof window === 'undefined') return false;
   return Boolean(readImpersonationMeta() && localStorage.getItem(BACKUP_KEY));
 }
 
@@ -73,6 +74,10 @@ export function restoreImpersonationBackup(): boolean {
 export function clearImpersonationState(): void {
   localStorage.removeItem(BACKUP_KEY);
   localStorage.removeItem(META_KEY);
+}
+
+export function openImpersonatedDashboard(): void {
+  window.location.assign('/dashboard/');
 }
 
 export function applyImpersonationSession(input: {

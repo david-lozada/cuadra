@@ -80,7 +80,7 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @MinOrgLevel(ROLE_LEVEL.master)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   async delete(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser('impersonationSessionId') impersonationSessionId?: string,

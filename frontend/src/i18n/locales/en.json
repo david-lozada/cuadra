@@ -185,6 +185,7 @@
     "adminInvites": "Invitations",
     "adminApprovals": "Pending Approvals",
     "adminSubscriptionPayments": "Subscriptions",
+    "adminSupport": "Support inbox",
     "settings": "Settings",
     "shortcuts": "Shortcuts",
     "payments": "Payments",
@@ -1409,6 +1410,17 @@
   },
   "admin": {
     "title": "Admin",
+    "home": {
+      "supportHint": "Open the support inbox from the sidebar when a customer has authorized access."
+    },
+    "support": {
+      "empty": "No active support grants",
+      "emptyHint": "Customers appear here after they authorize support access.",
+      "expires": "Expires {{time}}",
+      "error": {
+        "load": "Error loading support grants"
+      }
+    },
     "organizations": {
       "title": "Organizations",
       "new": "New Organization",
@@ -2315,6 +2327,7 @@
       "ORG_SELECTED": "Organization selected",
       "NO_ORGANIZATIONS": "User does not belong to any organization",
       "NOT_ORG_MEMBER": "You are not a member of this organization",
+      "PLATFORM_SELECT_ORG_FORBIDDEN": "Platform accounts cannot select an organization",
       "EMAIL_EXISTS": "Email already registered",
       "INVITE_VALID": "Valid invitation",
       "INVITE_INVALID": "This invitation is invalid or has expired",

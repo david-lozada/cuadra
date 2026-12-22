@@ -297,6 +297,14 @@ export class AuthService {
   }
 
   async selectOrg(userId: string, organizationId: string) {
+    const actor = await this.userRepository.findById(userId);
+    if (!actor) {
+      throw new NotFoundException('AUTH.USER_NOT_FOUND');
+    }
+    if (actor.kind === 'platform') {
+      throw new ForbiddenException('AUTH.PLATFORM_SELECT_ORG_FORBIDDEN');
+    }
+
     const membership = await this.prisma.userOrganization.findUnique({
       where: {
         userId_organizationId: { userId, organizationId },
@@ -333,10 +341,7 @@ export class AuthService {
       data: { currentOrganizationId: organizationId },
     });
 
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
-      throw new NotFoundException('AUTH.USER_NOT_FOUND');
-    }
+    const user = actor;
 
     await this.prisma.refreshToken.deleteMany({ where: { userId } });
 
@@ -437,7 +442,7 @@ export class AuthService {
     }
 
     let accessToken: string;
-    if (fullUser.currentOrganizationId) {
+    if (fullUser.kind !== 'platform' && fullUser.currentOrganizationId) {
       const membership = await this.prisma.userOrganization.findUnique({
         where: {
           userId_organizationId: {
