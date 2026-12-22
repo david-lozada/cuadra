@@ -8,27 +8,27 @@ export function LandingFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[#E7E0D4] px-4 py-10 sm:px-6 lg:px-10">
+    <footer className="border-t border-white/[0.08] px-4 py-10 sm:px-6 lg:px-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
-        <p className="font-heading text-sm font-bold text-[#0F766E]">Cuadra</p>
-        <nav className="flex flex-wrap items-center justify-center gap-4 text-sm text-[#5B6764]">
-          <a href="#producto" className="transition-colors hover:text-[#14201E]">
+        <p className="font-heading text-sm font-semibold text-[#5EEAD4]">Cuadra</p>
+        <nav className="flex flex-wrap items-center justify-center gap-4 text-sm text-[#9CA3AF]">
+          <a href="#producto" className="transition-colors hover:text-[#F5F7FA]">
             {t('landing.nav.product')}
           </a>
-          <a href="#como-funciona" className="transition-colors hover:text-[#14201E]">
+          <a href="#como-funciona" className="transition-colors hover:text-[#F5F7FA]">
             {t('landing.nav.how')}
           </a>
-          <a href="#precios" className="transition-colors hover:text-[#14201E]">
+          <a href="#precios" className="transition-colors hover:text-[#F5F7FA]">
             {t('landing.nav.pricing')}
           </a>
-          <a href="#faq" className="transition-colors hover:text-[#14201E]">
+          <a href="#faq" className="transition-colors hover:text-[#F5F7FA]">
             {t('landing.nav.faq')}
           </a>
-          <Link href="/login" className="transition-colors hover:text-[#14201E]">
+          <Link href="/login" className="transition-colors hover:text-[#F5F7FA]">
             {t('landing.nav.login')}
           </Link>
         </nav>
-        <p className="text-xs text-[#5B6764]">
+        <p className="text-xs text-[#9CA3AF]">
           © {year} Cuadra. {t('landing.footer.rights')}
         </p>
       </div>

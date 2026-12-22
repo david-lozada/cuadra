@@ -9,21 +9,22 @@
 
 ## 1. Tokens de Color — Paleta Corporativa
 
-### Marketing editorial (landing)
+### Marketing Pure Matte (landing)
 
-Scoped under `.landing` in `frontend/src/app/globals.css`. Login and other `.marketing` routes keep the Obsidian palette.
+Scoped under `.landing` in `frontend/src/app/globals.css`. Login and the authenticated Obsidian app stay untouched. Depth comes from matte surface layering, `1px` hairlines, and the product UI — no neon spotlights, aurora blobs, or cyber grids.
 
 | Token | Uso |
 |---|---|
-| `#FBF8F2` | Canvas cálido |
-| `#FFFFFF` | Cards elevadas |
-| `#14201E` | Tinta principal / banner de cierre |
-| `#5B6764` | Tinta muted |
-| `#E7E0D4` | Hairline |
-| `#0F766E` | CTA y acentos light-mode |
-| `#5EEAD4` | Turquesa de marca / highlight en cards oscuras |
-| `#F2B33D` | Acento de stock bajo |
-| `#15803D` | Éxito “Caja cuadrada” |
+| `#111315` | Canvas grafito mate |
+| `#181B20` / `#1D2128` | Superficies elevadas |
+| `#F5F7FA` | Tinta principal |
+| `#9CA3AF` / `#A1A8B3` | Tinta secundaria |
+| `rgba(255,255,255,0.08)` | Hairline |
+| `#14B8A6` | CTA, indicadores activos, línea de progreso |
+| `#5EEAD4` | Highlight de marca (`Todo cuadra.`, totales) |
+| `#0F766E` | Teal profundo de apoyo |
+| `#132B2B` | Pills / fills tintados |
+| `#F2B33D` | Tasa BCV / stock bajo |
 
 ### Soft Tech app skin (option A — light)
 
@@ -531,7 +532,7 @@ const columns: Column<Invoice>[] = [
 2. **Duración máxima: 200ms.** Animaciones más largas hacen sentir lenta la app.
 3. **Respetar `prefers-reduced-motion`.**
 
-**Excepción — landing marketing (`(marketing)` / editorial light):** reveals `whileInView` (450–650ms, ease `[0.22, 1, 0.36, 1]`) y microinteracciones del preview POS están permitidos. Siempre gated con `useReducedMotion`. Evitar loops infinitos. No aplicar esta excepción dentro del dashboard.
+**Excepción — landing marketing (`(marketing)` / Pure Matte):** reveals `whileInView` con lift + blur-to-sharp (450–650ms, ease `[0.22, 1, 0.36, 1]`), stagger 60–80ms, parallax mate `useScroll`/`useTransform`, y línea de progreso en “Un día con Cuadra” están permitidos. Siempre gated con `useReducedMotion`. Evitar loops infinitos. No aplicar esta excepción dentro del dashboard. Tipografía de landing: Space Grotesk (display), IBM Plex Sans (UI), JetBrains Mono (cifras).
 
 ```tsx
 // Transiciones estándar (app)

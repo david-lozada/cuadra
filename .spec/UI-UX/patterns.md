@@ -84,9 +84,9 @@ Antes de mergear un cambio de pantalla:
 
 | Patrón | Cuándo | Canónico | Anti-patrón |
 |---|---|---|---|
-| **Landing editorial light** | `/` marketing (no autenticado) | Route group `(marketing)` + `features/landing/*`; canvas `#FBF8F2` scoped en `.landing`; login sigue en `.marketing` Obsidian | Filtrar tokens de landing al dashboard; testimonios inventados; redirect silencioso sin landing |
+| **Landing Pure Matte** | `/` marketing (no autenticado) | Route group `(marketing)` + `features/landing/*`; canvas `#111315` scoped en `.landing`; teal de marca en CTAs, slogan y preview POS; login y app autenticada intactos | Filtrar tokens de landing al dashboard; neon/aurora/grids; testimonios inventados; redirect silencioso sin landing |
 | **App Soft Tech light (A)** | Dashboard + auth en light | Tokens `:root` Soft Tech; primitives neo en `html:not(.dark)`; sidebar/header soft; login Soft Tech | Forzar neo denso en POS; dark neumórfico sin diseño; theme system por defecto |
-| **Hero split + POS interactivo** | Above the fold | Copy/CTAs izq. + preview POS/BCV interactivo der. (datos de ejemplo); stack en mobile | Hero sin ancla de producto; presentar la tasa demo como tasa BCV en vivo |
+| **Hero split + POS interactivo** | Above the fold | Slogan oficial + CTAs izq. + ventana POS/cierre BCV interactiva der. (ticket, dual Bs./USD, badge “Cuadrado”); stack en mobile | Hero sin ancla de producto; presentar la tasa demo como tasa BCV en vivo |
 | **Motion cinemática (solo marketing)** | Landing | `whileInView` + preview POS interactivo; `useReducedMotion`; sin pulse infinito | Timelines largas dentro del dashboard/app (ahí rige ≤200ms del design-system) |
 | **Auth gate en `/`** | Visitante autenticado | Redirect a dashboard / org-picker (misma lógica que login) | Mostrar marketing a sesión activa |
 
@@ -176,12 +176,12 @@ Montos con `tabular-nums`. Buckets y aging salen de saldos abiertos reales. Reco
 ```
 Stack en móvil. Employee omite CXC/CXP. Sin KPI strip de 4 cards ni indicador “en vivo” permanente.
 
-### E — Marketing landing (editorial light)
+### E — Marketing landing (Pure Matte)
 ```
-[ Nav sticky translúcida · Producto / Cómo funciona / Precios / FAQ · Entrar + Empezar gratis → /login ]
-[ Hero split: copy+CTAs | LivePosPreview interactivo (tasa demo, carrito, IVA) ]
-[ Cómo funciona 4 pasos · Bento · Un día con Cuadra · Confianza y respaldo · Precios · FAQ · CTA oscuro · Footer ]
-[ Motion cinemática + prefers-reduced-motion ]
+[ Nav sticky mate · Producto / Cómo funciona / Precios / FAQ · Entrar + Empezar gratis → /login ]
+[ Hero split: slogan “Control total. Cero estrés. Todo cuadra.” + CTAs | LivePosPreview POS + cierre BCV ]
+[ Cómo funciona 4 pasos · Bento · Un día con Cuadra (línea de progreso) · Confianza · Precios · FAQ · CTA · Footer ]
+[ Parallax mate + reveals blur-to-sharp + prefers-reduced-motion ]
 ```
 
 ---

@@ -2160,7 +2160,10 @@
       "closeMenu": "Close menu"
     },
     "hero": {
-      "title": "Full control. Zero stress. Everything Cuadra.",
+      "title": "Full control. Zero stress. Everything balances.",
+      "eyebrow": "POS, inventory, and BCV close",
+      "sloganLead": "Full control. Zero stress.",
+      "sloganHighlight": "Everything balances.",
       "headline": "Your register, inventory, and accounts, in order.",
       "subtitle": "Sell offline. Charge in VES and USD. The POS that keeps running when the internet drops.",
       "lead": "Sell in dollars and bolívares with the day's BCV rate, control your stock, and close the register without surprises.",
@@ -2180,6 +2183,12 @@
       "product2": "Oil 1L",
       "product3": "Rice 1kg",
       "previewLabel": "Interactive point-of-sale preview",
+      "windowTitle": "Cuadra · Register 01",
+      "tabClose": "Close",
+      "cuadrado": "Balanced",
+      "closeTitle": "Daily BCV close",
+      "categoryFood": "Food",
+      "categoryDrinks": "Drinks",
       "demoRate": "Example rate",
       "demoHint": "Demo data. This is not the live BCV rate.",
       "rateValue": "Bs. {{rate}} / $",
@@ -2219,6 +2228,7 @@
       }
     },
     "how": {
+      "eyebrow": "Flow",
       "title": "How Cuadra works",
       "subtitle": "From the day's rate to closing, in four clear steps.",
       "step1": {
@@ -2239,6 +2249,7 @@
       }
     },
     "bento": {
+      "eyebrow": "Product",
       "title": "Everything your business needs to see at a glance",
       "subtitle": "Real Cuadra capabilities, explained with simple graphics.",
       "currency": {
@@ -2272,6 +2283,7 @@
       }
     },
     "day": {
+      "eyebrow": "Operations",
       "title": "A day with Cuadra",
       "subtitle": "From opening to close, without a calculator or surprises.",
       "morning": {
@@ -2296,6 +2308,7 @@
       }
     },
     "trust": {
+      "eyebrow": "Backup",
       "title": "Trust and backup",
       "subtitle": "Continuous operation, clear history, and backup for your day-to-day business.",
       "offline": {
@@ -2312,6 +2325,7 @@
       }
     },
     "pricing": {
+      "eyebrow": "Pricing",
       "title": "Simple plans",
       "subtitle": "Start free. Scale when your business needs it.",
       "perMonth": "/ month",
@@ -2364,6 +2378,7 @@
       }
     },
     "faq": {
+      "eyebrow": "FAQ",
       "title": "Frequently asked questions",
       "subtitle": "The essentials before you start.",
       "offline": {
@@ -2392,6 +2407,7 @@
       }
     },
     "finalCta": {
+      "eyebrow": "Start today",
       "title": "Make your business balance every day.",
       "subtitle": "Start for free and keep register, inventory, and accounts in one place.",
       "cta": "Start for free"

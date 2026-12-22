@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useI18n } from '@/i18n';
 import { LandingCard } from './landing-card';
-import { landingReveal } from '../lib/landing-motion';
+import { LandingSectionHeader } from './landing-section-header';
+import { LANDING_STAGGER, landingReveal } from '../lib/landing-motion';
 
 const STEPS = [
   { num: '01', titleKey: 'landing.how.step1.title', descKey: 'landing.how.step1.desc', icon: 'rate' },
@@ -16,17 +17,17 @@ function StepIcon({ name }: { name: (typeof STEPS)[number]['icon'] }) {
   if (name === 'rate') {
     return (
       <svg viewBox="0 0 48 48" className="size-12" aria-hidden>
-        <rect x="6" y="10" width="36" height="28" rx="8" fill="#FBF8F2" stroke="#0F766E" strokeWidth="2" />
-        <path d="M14 24h8l3-6 4 12 3-6h8" fill="none" stroke="#0F766E" strokeWidth="2" strokeLinecap="round" />
+        <rect x="6" y="10" width="36" height="28" rx="8" fill="#132B2B" stroke="#14B8A6" strokeWidth="1.5" />
+        <path d="M14 24h8l3-6 4 12 3-6h8" fill="none" stroke="#5EEAD4" strokeWidth="2" strokeLinecap="round" />
       </svg>
     );
   }
   if (name === 'catalog') {
     return (
       <svg viewBox="0 0 48 48" className="size-12" aria-hidden>
-        <rect x="8" y="8" width="14" height="14" rx="3" fill="#5EEAD4" />
-        <rect x="26" y="8" width="14" height="14" rx="3" fill="#FBF8F2" stroke="#0F766E" strokeWidth="2" />
-        <rect x="8" y="26" width="14" height="14" rx="3" fill="#FBF8F2" stroke="#0F766E" strokeWidth="2" />
+        <rect x="8" y="8" width="14" height="14" rx="3" fill="#14B8A6" />
+        <rect x="26" y="8" width="14" height="14" rx="3" fill="#1D2128" stroke="#14B8A6" strokeWidth="1.5" />
+        <rect x="8" y="26" width="14" height="14" rx="3" fill="#1D2128" stroke="#14B8A6" strokeWidth="1.5" />
         <rect x="26" y="26" width="14" height="14" rx="3" fill="#F2B33D" />
       </svg>
     );
@@ -34,18 +35,18 @@ function StepIcon({ name }: { name: (typeof STEPS)[number]['icon'] }) {
   if (name === 'pos') {
     return (
       <svg viewBox="0 0 48 48" className="size-12" aria-hidden>
-        <rect x="8" y="12" width="32" height="24" rx="6" fill="#14201E" />
+        <rect x="8" y="12" width="32" height="24" rx="6" fill="#1D2128" stroke="#14B8A6" strokeWidth="1.5" />
         <rect x="12" y="16" width="24" height="10" rx="2" fill="#5EEAD4" />
-        <circle cx="18" cy="31" r="2" fill="#FBF8F2" />
-        <circle cx="24" cy="31" r="2" fill="#FBF8F2" />
-        <circle cx="30" cy="31" r="2" fill="#FBF8F2" />
+        <circle cx="18" cy="31" r="2" fill="#F5F7FA" />
+        <circle cx="24" cy="31" r="2" fill="#F5F7FA" />
+        <circle cx="30" cy="31" r="2" fill="#F5F7FA" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 48 48" className="size-12" aria-hidden>
-      <circle cx="24" cy="24" r="14" fill="#15803D" />
-      <path d="M17 24.5 22 29.5 32 18.5" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="14" fill="#14B8A6" />
+      <path d="M17 24.5 22 29.5 32 18.5" fill="none" stroke="#06201B" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -56,12 +57,11 @@ export function HowItWorksSection() {
 
   return (
     <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-10">
-      <motion.div className="mb-10 max-w-xl" {...landingReveal(reduceMotion)}>
-        <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[#14201E]">
-          {t('landing.how.title')}
-        </h2>
-        <p className="mt-3 text-[#5B6764]">{t('landing.how.subtitle')}</p>
-      </motion.div>
+      <LandingSectionHeader
+        eyebrow={t('landing.how.eyebrow')}
+        title={t('landing.how.title')}
+        subtitle={t('landing.how.subtitle')}
+      />
 
       <ol className="relative grid gap-5 md:grid-cols-4">
         <svg
@@ -73,7 +73,7 @@ export function HowItWorksSection() {
           <motion.path
             d="M0 4 H100"
             fill="none"
-            stroke="#0F766E"
+            stroke="#14B8A6"
             strokeWidth="1.5"
             strokeDasharray="3 3"
             initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
@@ -83,14 +83,14 @@ export function HowItWorksSection() {
           />
         </svg>
         {STEPS.map((step, index) => (
-          <motion.li key={step.titleKey} {...landingReveal(reduceMotion, index * 0.1)}>
+          <motion.li key={step.titleKey} {...landingReveal(reduceMotion, index * LANDING_STAGGER)}>
             <LandingCard className="relative h-full p-5">
               <StepIcon name={step.icon} />
-              <span className="mt-4 block font-heading text-xs font-bold tracking-wide text-[#0F766E]">
+              <span className="mt-4 block font-heading text-xs font-semibold tracking-wide text-[#14B8A6]">
                 {step.num}
               </span>
-              <h3 className="mt-2 font-heading text-lg font-bold text-[#14201E]">{t(step.titleKey)}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6764]">{t(step.descKey)}</p>
+              <h3 className="mt-2 font-heading text-lg font-semibold text-[#F5F7FA]">{t(step.titleKey)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{t(step.descKey)}</p>
             </LandingCard>
           </motion.li>
         ))}

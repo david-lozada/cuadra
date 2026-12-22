@@ -7,10 +7,10 @@ import { useI18n } from '@/i18n';
 import { LANDING_EASE } from '../lib/landing-motion';
 
 const METHODS = [
-  'landing.bento.cash.cashBs',
-  'landing.bento.cash.cashUsd',
-  'landing.bento.cash.pagoMovil',
-  'landing.bento.cash.pos',
+  { key: 'landing.bento.cash.cashBs', amount: 'Bs. 18.420,00' },
+  { key: 'landing.bento.cash.cashUsd', amount: '$164,00' },
+  { key: 'landing.bento.cash.pagoMovil', amount: 'Bs. 9.860,50' },
+  { key: 'landing.bento.cash.pos', amount: '$92,40' },
 ] as const;
 
 export function CashClosePreview() {
@@ -35,24 +35,31 @@ export function CashClosePreview() {
   const balanced = checkedCount >= METHODS.length;
 
   return (
-    <div className="rounded-xl border border-[#E7E0D4] bg-[#FBF8F2] p-3">
+    <div className="rounded-xl border border-white/[0.08] bg-[#1D2128] p-3">
       <ul className="space-y-2">
-        {METHODS.map((key, index) => {
+        {METHODS.map((method, index) => {
           const checked = index < checkedCount;
           return (
-            <li key={key} className="flex items-center justify-between gap-3 text-sm">
-              <span className="text-[#14201E]">{t(key)}</span>
-              <motion.span
-                className={`grid size-6 place-items-center rounded-full ${
-                  checked ? 'bg-[#15803D] text-white' : 'border border-[#E7E0D4] bg-white text-transparent'
-                }`}
-                initial={false}
-                animate={reduceMotion ? { scale: 1 } : { scale: checked ? 1 : 0.92 }}
-                transition={{ duration: reduceMotion ? 0 : 0.35, ease: LANDING_EASE }}
-                aria-hidden
-              >
-                <Check className="size-3.5" />
-              </motion.span>
+            <li key={method.key} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-[#F5F7FA]">{t(method.key)}</span>
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-xs tabular-nums text-[#A1A8B3]" data-numeric>
+                  {method.amount}
+                </span>
+                <motion.span
+                  className={`grid size-6 place-items-center rounded-full ${
+                    checked
+                      ? 'bg-[#14B8A6] text-[#06201B]'
+                      : 'border border-white/[0.08] bg-[#111315] text-transparent'
+                  }`}
+                  initial={false}
+                  animate={reduceMotion ? { scale: 1 } : { scale: checked ? 1 : 0.92 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.35, ease: LANDING_EASE }}
+                  aria-hidden
+                >
+                  <Check className="size-3.5" />
+                </motion.span>
+              </span>
             </li>
           );
         })}
@@ -61,7 +68,7 @@ export function CashClosePreview() {
       <div className="mt-3 min-h-[2.25rem]">
         {balanced && (
           <motion.p
-            className="rounded-lg bg-[#15803D] px-3 py-2 text-center text-xs font-semibold text-white"
+            className="rounded-lg border border-[#14B8A6]/40 bg-[#132B2B] px-3 py-2 text-center text-xs font-semibold text-[#5EEAD4]"
             initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.45, ease: LANDING_EASE }}
@@ -73,7 +80,7 @@ export function CashClosePreview() {
 
       <button
         type="button"
-        className="mt-3 text-xs font-semibold text-[#0F766E] underline-offset-2 hover:underline"
+        className="mt-3 text-xs font-semibold text-[#14B8A6] underline-offset-2 hover:underline"
         onClick={() => setRunId((value) => value + 1)}
       >
         {t('landing.bento.cash.replay')}

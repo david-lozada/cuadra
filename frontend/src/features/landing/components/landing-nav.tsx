@@ -28,20 +28,20 @@ export function LandingNav() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 border-b bg-[#FBF8F2]/85 backdrop-blur-md transition-colors',
-        scrolled ? 'border-[#E7E0D4]' : 'border-transparent',
+        'sticky top-0 z-40 border-b bg-[#111315] transition-colors',
+        scrolled ? 'border-white/[0.08]' : 'border-transparent',
       )}
     >
       <nav
         className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
         aria-label={t('landing.nav.aria')}
       >
-        <a href="#top" className="font-heading text-lg font-extrabold text-[#0F766E]">
+        <a href="#top" className="font-heading text-lg font-semibold tracking-tight text-[#5EEAD4]">
           Cuadra
         </a>
-        <div className="hidden items-center gap-6 text-sm font-medium text-[#5B6764] md:flex">
+        <div className="hidden items-center gap-6 text-sm font-medium text-[#9CA3AF] md:flex">
           {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="transition-colors hover:text-[#14201E]">
+            <a key={link.href} href={link.href} className="transition-colors hover:text-[#F5F7FA]">
               {t(link.labelKey)}
             </a>
           ))}
@@ -49,20 +49,20 @@ export function LandingNav() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/login"
-            className="rounded-xl px-3 py-2 text-sm font-semibold text-[#14201E] transition-colors hover:bg-white"
+            className="rounded-xl px-3 py-2 text-sm font-semibold text-[#F5F7FA] transition-colors hover:bg-[#181B20]"
           >
             {t('landing.nav.login')}
           </Link>
           <Link
             href="/login"
-            className="landing-btn-primary rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0d675f]"
+            className="landing-btn-primary rounded-xl bg-[#14B8A6] px-4 py-2 text-sm font-semibold text-[#06201B] transition-colors hover:bg-[#2dd4bf]"
           >
-            <span className="text-white">{t('landing.nav.start')}</span>
+            <span className="text-[#06201B]">{t('landing.nav.start')}</span>
           </Link>
         </div>
         <button
           type="button"
-          className="rounded-xl border border-[#E7E0D4] bg-white p-2 text-[#14201E] md:hidden"
+          className="rounded-xl border border-white/[0.08] bg-[#181B20] p-2 text-[#F5F7FA] md:hidden"
           aria-expanded={open}
           aria-controls="landing-mobile-menu"
           aria-label={open ? t('landing.nav.closeMenu') : t('landing.nav.menu')}
@@ -72,8 +72,8 @@ export function LandingNav() {
         </button>
       </nav>
       {open && (
-        <div id="landing-mobile-menu" className="border-t border-[#E7E0D4] bg-[#FBF8F2] px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-1 text-sm font-medium text-[#14201E]">
+        <div id="landing-mobile-menu" className="border-t border-white/[0.08] bg-[#111315] px-4 py-4 md:hidden">
+          <div className="flex flex-col gap-1 text-sm font-medium text-[#F5F7FA]">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="rounded-lg px-1 py-3" onClick={() => setOpen(false)}>
                 {t(link.labelKey)}
@@ -84,10 +84,10 @@ export function LandingNav() {
             </Link>
             <Link
               href="/login"
-              className="landing-btn-primary mt-1 rounded-xl bg-[#0F766E] px-4 py-3 text-center font-semibold text-white"
+              className="landing-btn-primary mt-1 rounded-xl bg-[#14B8A6] px-4 py-3 text-center font-semibold text-[#06201B]"
               onClick={() => setOpen(false)}
             >
-              <span className="text-white">{t('landing.nav.start')}</span>
+              <span className="text-[#06201B]">{t('landing.nav.start')}</span>
             </Link>
           </div>
         </div>

@@ -5,7 +5,7 @@ export function LandingCard({ className, children, ...props }: HTMLAttributes<HT
   return (
     <div
       className={cn(
-        'rounded-2xl border border-[#E7E0D4] bg-white shadow-[0_10px_30px_rgba(20,32,30,0.04)]',
+        'rounded-2xl border border-white/[0.08] bg-[#181B20] shadow-[0_18px_40px_rgba(0,0,0,0.28)]',
         className,
       )}
       {...props}

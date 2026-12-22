@@ -26,15 +26,16 @@ function renderLanding() {
 }
 
 describe('LandingPage redesign', () => {
-  it('renders the editorial hero, nav anchors, and existing auth routes', () => {
+  it('renders the official slogan, nav anchors, and existing auth routes', () => {
     renderLanding();
 
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Tu caja, tu inventario y tus cuentas, en orden.',
+        name: 'Control total. Cero estrés. Todo cuadra.',
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Todo cuadra.')).toBeInTheDocument();
     expect(
       screen.getByText(
         'Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.',
@@ -104,7 +105,7 @@ describe('LandingPage redesign', () => {
     ).toBeInTheDocument();
   });
 
-  it('closes with the dark-teal CTA and keeps footer links', () => {
+  it('closes with the matte CTA and keeps footer links', () => {
     renderLanding();
 
     expect(

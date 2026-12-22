@@ -690,33 +690,40 @@ textarea {
   }
 }
 
-/* ── Landing editorial light (isolated from app + login .marketing) ── */
+/* ── Landing Pure Matte (isolated from app + login .marketing) ── */
 .landing {
-  --landing-canvas: #fbf8f2;
-  --landing-card: #ffffff;
-  --landing-ink: #14201e;
-  --landing-muted: #5b6764;
-  --landing-line: #e7e0d4;
-  --landing-primary: #0f766e;
+  --landing-canvas: #111315;
+  --landing-card: #181b20;
+  --landing-elevated: #1d2128;
+  --landing-ink: #f5f7fa;
+  --landing-muted: #9ca3af;
+  --landing-muted-soft: #a1a8b3;
+  --landing-line: rgba(255, 255, 255, 0.08);
+  --landing-primary: #14b8a6;
   --landing-brand: #5eead4;
+  --landing-deep: #0f766e;
+  --landing-tint: #132b2b;
   --landing-amber: #f2b33d;
-  --landing-success: #15803d;
-  --background: #fbf8f2;
-  --foreground: #14201e;
-  --card: #ffffff;
-  --card-foreground: #14201e;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --muted: #f3eee6;
-  --muted-foreground: #5b6764;
-  --border: #e7e0d4;
-  --success: #15803d;
-  --warning: #b45309;
-  --ring: #0f766e;
-  --elevated: #ffffff;
-  color-scheme: light;
-  background-color: #fbf8f2;
-  color: #14201e;
+  --landing-success: #14b8a6;
+  --background: #111315;
+  --foreground: #f5f7fa;
+  --card: #181b20;
+  --card-foreground: #f5f7fa;
+  --primary: #14b8a6;
+  --primary-foreground: #06201b;
+  --muted: #1d2128;
+  --muted-foreground: #9ca3af;
+  --border: rgba(255, 255, 255, 0.08);
+  --success: #14b8a6;
+  --warning: #f2b33d;
+  --ring: #14b8a6;
+  --elevated: #1d2128;
+  --font-sans: var(--font-landing-sans), 'IBM Plex Sans', 'system-ui', 'sans-serif';
+  --font-heading: var(--font-landing-display), 'Space Grotesk', 'system-ui', 'sans-serif';
+  --font-mono: var(--font-landing-mono), 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: dark;
+  background-color: #111315;
+  color: #f5f7fa;
   font-family: var(--font-sans);
   min-height: 100vh;
 }
@@ -728,13 +735,19 @@ textarea {
   font-family: var(--font-heading);
 }
 
+.landing .font-mono,
+.landing [data-numeric] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .landing :focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid #14b8a6;
   outline-offset: 2px;
 }
 
 .landing a.landing-btn-primary {
-  color: #ffffff;
+  color: #06201b;
 }
 
 .landing a.landing-btn-brand {
@@ -747,6 +760,7 @@ textarea {
 
 html:has(.landing) {
   scroll-behavior: smooth;
+  background-color: #111315;
 }
 
 @media (prefers-reduced-motion: reduce) {
