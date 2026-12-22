@@ -95,9 +95,13 @@ export function LivePosPreview() {
         </div>
       </div>
 
-      {pane === 'sale' ? (
-        <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <div className="border-b border-white/[0.08] p-4 lg:border-r lg:border-b-0">
+      <div
+        className={cn(
+          'grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]',
+          pane !== 'sale' && 'hidden',
+        )}
+      >
+        <div className="border-b border-white/[0.08] p-4 lg:border-r lg:border-b-0">
             <div className="mb-3 flex flex-wrap gap-2">
               <span className="rounded-full border border-[#14B8A6]/40 bg-[#132B2B] px-2.5 py-1 text-[11px] font-semibold text-[#5EEAD4]">
                 {t('landing.pos.categoryFood')}
@@ -223,8 +227,8 @@ export function LivePosPreview() {
               </span>
             </div>
           </div>
-        </div>
-      ) : (
+      </div>
+      {pane === 'close' && (
         <div className="p-4">
           <p className="mb-3 text-sm font-semibold text-[#F5F7FA]">{t('landing.pos.closeTitle')}</p>
           <CashClosePreview />
