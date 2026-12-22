@@ -120,9 +120,11 @@
       "salesFeed": "Ventas en vivo",
       "emptySales": "Sin ventas recientes",
       "goPos": "Ir al POS",
+      "openPos": "Abrir POS",
       "justNow": "ahora",
       "minutesAgo": "hace {{n}}m",
-      "hoursAgo": "hace {{n}}h"
+      "hoursAgo": "hace {{n}}h",
+      "daysAgo": "hace {{n}}d"
     },
     "arap": {
       "title": "CXC / CXP",

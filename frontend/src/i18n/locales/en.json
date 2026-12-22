@@ -120,9 +120,11 @@
       "salesFeed": "Live sales",
       "emptySales": "No recent sales",
       "goPos": "Go to POS",
+      "openPos": "Open POS",
       "justNow": "now",
       "minutesAgo": "{{n}}m ago",
-      "hoursAgo": "{{n}}h ago"
+      "hoursAgo": "{{n}}h ago",
+      "daysAgo": "{{n}}d ago"
     },
     "arap": {
       "title": "AR / AP",

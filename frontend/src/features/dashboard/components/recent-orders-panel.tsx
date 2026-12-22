@@ -1,4 +1,5 @@
 import { useI18n } from '@/i18n';
+import { formatMoney } from '../lib/format-money';
 import type { RecentOrder } from '../models/dashboard-analytics.model';
 
 interface Props {
@@ -13,7 +14,7 @@ function formatDate(dateStr: string | null) {
 
 function formatAmount(amount: number | null) {
   if (amount == null) return '—';
-  return `$${amount.toFixed(2)}`;
+  return formatMoney(amount);
 }
 
 export function RecentOrdersPanel({ orders }: Props) {
@@ -28,7 +29,6 @@ export function RecentOrdersPanel({ orders }: Props) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border">
-            <th className="text-left py-2 pr-4 text-muted-foreground font-medium">#</th>
             <th className="text-left py-2 pr-4 text-muted-foreground font-medium">{t('dashboard.analytics.code')}</th>
             <th className="text-left py-2 pr-4 text-muted-foreground font-medium">{t('dashboard.analytics.supplier')}</th>
             <th className="text-right py-2 pr-4 text-muted-foreground font-medium">{t('dashboard.analytics.amount')}</th>
@@ -38,7 +38,6 @@ export function RecentOrdersPanel({ orders }: Props) {
         <tbody>
           {orders.map((order) => (
             <tr key={order.id} className="border-b border-border/50 last:border-0">
-              <td className="py-2.5 pr-4">{order.id}</td>
               <td className="py-2.5 pr-4 font-mono">{order.code ?? '—'}</td>
               <td className="py-2.5 pr-4">{order.supplierName}</td>
               <td className="py-2.5 pr-4 text-right font-medium tabular-nums">{formatAmount(order.amount)}</td>
