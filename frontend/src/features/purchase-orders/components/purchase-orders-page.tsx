@@ -32,7 +32,7 @@ export default function PurchaseOrdersPage() {
   const { items: orders, isLoading, create, update, remove } = usePurchaseOrders();
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteByPlan = usePlanLevel('professional');
+  const canWriteByPlan = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
 

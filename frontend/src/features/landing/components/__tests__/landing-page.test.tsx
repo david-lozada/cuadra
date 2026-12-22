@@ -52,7 +52,7 @@ describe('LandingPage redesign', () => {
 
     const loginLinks = screen.getAllByRole('link', { name: 'Entrar' });
     expect(loginLinks[0]).toHaveAttribute('href', '/login');
-    const startLinks = screen.getAllByRole('link', { name: 'Empezar gratis' });
+    const startLinks = screen.getAllByRole('link', { name: 'Probar 14 días gratis' });
     expect(startLinks.length).toBeGreaterThan(0);
     startLinks.forEach((link) => expect(link).toHaveAttribute('href', '/login'));
     expect(screen.getByRole('link', { name: 'Ver cómo funciona' })).toHaveAttribute(
@@ -87,20 +87,33 @@ describe('LandingPage redesign', () => {
     expect(screen.queryByText('María G.')).not.toBeInTheDocument();
   });
 
-  it('preserves current plan pricing and FAQ copy', async () => {
+  it('shows the paid four-tier ladder, trial CTA, and annual toggle', async () => {
     const user = userEvent.setup();
     renderLanding();
 
-    expect(screen.getByText('Free')).toBeInTheDocument();
-    expect(screen.getByText('$0')).toBeInTheDocument();
-    expect(screen.getAllByText('Por definir').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Professional')).toBeInTheDocument();
+    expect(screen.getByText('Básico')).toBeInTheDocument();
+    expect(screen.getByText('Negocio')).toBeInTheDocument();
+    expect(screen.getByText('Profesional')).toBeInTheDocument();
+    expect(screen.getByText('Empresarial')).toBeInTheDocument();
+    expect(screen.getByText('$12')).toBeInTheDocument();
+    expect(screen.getByText('$29')).toBeInTheDocument();
+    expect(screen.getByText('$59')).toBeInTheDocument();
+    expect(screen.getByText(/\$149/)).toBeInTheDocument();
+    expect(screen.queryByText('$0')).not.toBeInTheDocument();
+    expect(screen.queryByText('Free')).not.toBeInTheDocument();
+    expect(screen.getByText('14 días de prueba gratis en todos los planes.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Anual · 2 meses gratis' }));
+    expect(screen.getByText('$120')).toBeInTheDocument();
+    expect(screen.getByText('$290')).toBeInTheDocument();
+    expect(screen.getByText('$590')).toBeInTheDocument();
+    expect(screen.getByText('$1,490')).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '¿Cuánto cuesta?' }));
     expect(
       screen.getByText(
-        'Hay un plan Free para empezar. Starter y Professional tendrán precios en USD publicados al cerrar el soft launch.',
+        'Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290, Profesional $59/$590 y Empresarial desde $149/$1.490. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis.',
       ),
     ).toBeInTheDocument();
   });

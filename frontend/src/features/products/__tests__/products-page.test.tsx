@@ -132,7 +132,7 @@ function mockFreePlanManager() {
       id: 'org-1',
       name: 'Bodega',
       slug: 'bodega',
-      plan: { name: 'free', label: 'Free', features: '[]' },
+      plan: { name: 'basico', label: 'Básico', features: '[]' },
       subscriptionStatus: 'active',
       subscriptionExpiresAt: null,
       role: 'manager',
@@ -263,7 +263,7 @@ describe('ProductsPage', () => {
     expect(screen.queryByText('products.error.load')).not.toBeInTheDocument();
   });
 
-  it('hides starter mutation controls on the free plan and keeps CSV export', async () => {
+  it('hides negocio mutation controls on the basico plan and keeps CSV export', async () => {
     mockFreePlanManager();
     renderPage();
 

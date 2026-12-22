@@ -7,6 +7,11 @@ import {
 import Stripe from 'stripe';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
+import {
+  BILLING_INTERVAL,
+  planAmountCents,
+  type BillingInterval,
+} from '../../common/plans/plan-catalog';
 
 interface StripeWebhookEvent {
   id: string;
@@ -32,7 +37,11 @@ export class PaymentsService {
     private readonly orgPlanCache: OrgPlanCache,
   ) {}
 
-  async createCheckoutSession(planId: string, organizationId: string) {
+  async createCheckoutSession(
+    planId: string,
+    organizationId: string,
+    billingInterval: BillingInterval = BILLING_INTERVAL.MONTHLY,
+  ) {
     const plan = await this.prisma.plan.findUnique({ where: { id: planId } });
     if (!plan) throw new NotFoundException('Plan not found');
     if (!plan.isActive) throw new BadRequestException('Plan is not active');
@@ -55,8 +64,13 @@ export class PaymentsService {
             price_data: {
               currency: plan.currency,
               product_data: { name: plan.label },
-              unit_amount: Number(plan.amount) * 100,
-              recurring: { interval: plan.interval as 'month' | 'year' },
+              unit_amount: planAmountCents(plan, billingInterval),
+              recurring: {
+                interval:
+                  billingInterval === BILLING_INTERVAL.ANNUAL
+                    ? 'year'
+                    : 'month',
+              },
             },
             quantity: 1,
           },

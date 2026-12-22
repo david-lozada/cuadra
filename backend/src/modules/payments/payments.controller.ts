@@ -32,6 +32,7 @@ export class PaymentsController {
     return this.paymentsService.createCheckoutSession(
       dto.planId,
       dto.organizationId,
+      dto.billingInterval,
     );
   }
 

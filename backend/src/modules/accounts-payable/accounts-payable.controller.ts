@@ -17,7 +17,7 @@ import {
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 
 @Controller('accounts-payable')
-@PlanLevel('professional')
+@PlanLevel('negocio')
 export class AccountsPayableController {
   constructor(private readonly service: AccountsPayableService) {}
 

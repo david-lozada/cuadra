@@ -31,7 +31,7 @@ export class AssistantController {
   }
 
   @Get('thread')
-  @PlanLevel('professional')
+  @PlanLevel('profesional')
   latest(@Req() req: AuthenticatedRequest) {
     const userId = req.user?.id;
     if (!userId) throw new UnauthorizedException();
@@ -39,7 +39,7 @@ export class AssistantController {
   }
 
   @Post('messages')
-  @PlanLevel('professional')
+  @PlanLevel('profesional')
   @Throttle({ default: { limit: 20, ttl: 600000 } })
   send(@Body() dto: SendMessageDto, @Req() req: AuthenticatedRequest) {
     const userId = req.user?.id;

@@ -50,7 +50,7 @@ export default function SuppliersPage() {
   const { items: suppliers, isLoading, create, update, remove } = useSuppliers();
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteByPlan = usePlanLevel('starter');
+  const canWriteByPlan = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const balancesQuery = usePayableBalances(true);

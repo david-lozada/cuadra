@@ -10,7 +10,7 @@ import {
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 
 @Controller('dashboard')
-@PlanLevel('free')
+@PlanLevel('basico')
 export class DashboardController {
   constructor(
     private readonly dashboardService: DashboardService,

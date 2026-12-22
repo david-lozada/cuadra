@@ -10,6 +10,7 @@ function buildOptimistic(data: CreateAdminPlanRequest, tempId: string): AdminPla
     name: data.name,
     label: data.label,
     amount: data.amount,
+    annualAmount: data.annualAmount ?? null,
     currency: data.currency ?? 'usd',
     interval: data.interval,
     features: data.features ?? '',

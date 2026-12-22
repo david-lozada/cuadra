@@ -156,7 +156,7 @@ export class AssistantService {
     const ctx = this.context.getCurrent();
     if (ctx?.systemRole === 'master' || ctx?.isSuperAdmin) return true;
     const current = PLAN_ORDER[ctx?.plan?.name ?? ''];
-    return current !== undefined && current >= PLAN_ORDER.professional;
+    return current !== undefined && current >= PLAN_ORDER.profesional;
   }
 
   private orgId(): string {

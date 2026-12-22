@@ -1,4 +1,4 @@
-import { IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsUUID } from 'class-validator';
 
 export class CreateCheckoutSessionDto {
   @IsUUID()
@@ -6,4 +6,8 @@ export class CreateCheckoutSessionDto {
 
   @IsUUID()
   organizationId: string;
+
+  @IsOptional()
+  @IsIn(['monthly', 'annual'])
+  billingInterval?: 'monthly' | 'annual';
 }

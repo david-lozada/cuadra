@@ -474,7 +474,7 @@ describe('plan cache invalidation on billing writes', () => {
     expect(tx.organization.update).not.toHaveBeenCalled();
   });
 
-  test('lifecycle downgrade to free clears the org plan cache', async () => {
+  test('lifecycle expiry to Básico clears the org plan cache', async () => {
     await seedPlan(ORG_ID, 'professional');
     const prisma = {
       organization: {
@@ -489,9 +489,9 @@ describe('plan cache invalidation on billing writes', () => {
         findMany: jest.fn(),
       },
       plan: {
-        findUnique: jest
+        findFirst: jest
           .fn()
-          .mockResolvedValue({ id: FREE_PLAN_ID, name: 'free' }),
+          .mockResolvedValue({ id: FREE_PLAN_ID, name: 'basico' }),
       },
     };
     const service = new SubscriptionLifecycleService(

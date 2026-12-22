@@ -14,6 +14,25 @@ export function SubscriptionBanner() {
 
   if (!currentOrg) return null;
 
+  if (currentOrg.subscriptionStatus === 'trialing' && currentOrg.subscriptionExpiresAt) {
+    return (
+      <Alert>
+        <AlertTriangle className="h-4 w-4" />
+        <AlertDescription className="leading-relaxed max-w-prose">
+          {tp('subscription.banner.trialing', {
+            date: new Date(currentOrg.subscriptionExpiresAt).toLocaleDateString('es-VE'),
+            plan: planName,
+          })}
+        </AlertDescription>
+        <Link href="/billing">
+          <Button variant="outline" size="sm">
+            {t('subscription.banner.choosePlan')}
+          </Button>
+        </Link>
+      </Alert>
+    );
+  }
+
   if (currentOrg.subscriptionStatus !== 'past_due' || !currentOrg.subscriptionExpiresAt) {
     return null;
   }

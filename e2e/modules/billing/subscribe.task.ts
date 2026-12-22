@@ -18,12 +18,12 @@ export class SubscribeTask extends AbstractTask {
   }
 
   async openPagoMovilForm(): Promise<void> {
-    await this.billingPage.clickPayWithPagoMovil('Starter');
+    await this.billingPage.clickPayWithPagoMovil('Negocio');
     await this.form.waitForOpen();
   }
 
   async openCashForm(): Promise<void> {
-    await this.billingPage.clickPayWithCash('Starter');
+    await this.billingPage.clickPayWithCash('Negocio');
     await this.form.waitForOpen();
   }
 

@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('suppliers')
-@PlanLevel('starter')
+@PlanLevel('negocio')
 export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}
 
@@ -31,7 +31,7 @@ export class SuppliersController {
   }
 
   @Get()
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.suppliersService.findAll(
@@ -43,7 +43,7 @@ export class SuppliersController {
   }
 
   @Get(':id')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.suppliersService.findOne(id);

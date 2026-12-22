@@ -27,7 +27,7 @@ interface AuthenticatedRequest extends Request {
 }
 
 @Controller('cash-registers')
-@PlanLevel('starter')
+@PlanLevel('basico')
 export class CashRegisterController {
   constructor(private readonly cashRegisterService: CashRegisterService) {}
 

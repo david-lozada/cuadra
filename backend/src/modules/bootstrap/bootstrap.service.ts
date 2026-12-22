@@ -11,6 +11,9 @@ import { PrismaService } from '../../shared/prisma/prisma.service';
 import { SetupDto } from './dto/setup.dto';
 import { CANONICAL_ROLES } from '../../common/auth/role-hierarchy';
 import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
+import { PLAN_NAMES } from '../../common/plans/plan-catalog';
+import { upsertCanonicalPlans } from '../../common/plans/upsert-canonical-plans';
+import { SUBSCRIPTION_STATUS, trialExpiry } from '../subscriptions/constants';
 
 @Injectable()
 export class BootstrapService {
@@ -62,19 +65,9 @@ export class BootstrapService {
         if (r.slug === 'master') masterRole = role;
       }
 
-      let plan = await tx.plan.findFirst({ where: { name: 'Free' } });
-      if (!plan) {
-        plan = await tx.plan.create({
-          data: {
-            name: 'Free',
-            label: 'Free',
-            amount: 0,
-            currency: 'usd',
-            interval: 'month',
-            features: '[]',
-            maxUsers: 5,
-          },
-        });
+      const { basico: plan } = await upsertCanonicalPlans(tx);
+      if (plan.name !== PLAN_NAMES.BASICO) {
+        throw new BadRequestException('BOOTSTRAP.PLAN_MISSING');
       }
 
       const organization = await tx.organization.create({
@@ -82,6 +75,9 @@ export class BootstrapService {
           name: dto.organizationName,
           slug,
           planId: plan.id,
+          subscriptionStatus: SUBSCRIPTION_STATUS.TRIALING,
+          subscriptionExpiresAt: trialExpiry(),
+          billingInterval: 'monthly',
         },
       });
 

@@ -22,7 +22,7 @@ function effectivePlanLevel(
   );
 }
 
-describe('Free-plan catalog and inventory reads', () => {
+describe('Básico-plan catalog and inventory reads', () => {
   const readable: Array<[ControllerClass, string[]]> = [
     [CategoriesController, ['findAll', 'findOne']],
     [BrandsController, ['findAll', 'findOne']],
@@ -34,23 +34,21 @@ describe('Free-plan catalog and inventory reads', () => {
   ];
 
   it.each(readable)(
-    '%p GET handlers are available on the Free plan',
+    '%p GET handlers are available on the Básico plan',
     (controller, methods) => {
       for (const method of methods) {
-        expect(effectivePlanLevel(controller, method)).toBe('free');
+        expect(effectivePlanLevel(controller, method)).toBe('basico');
       }
     },
   );
 
-  it('keeps catalog writes on Starter and inventory writes on Professional', () => {
-    expect(effectivePlanLevel(CategoriesController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(BrandsController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(TaxesController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(ProductsController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(SuppliersController, 'create')).toBe('starter');
-    expect(effectivePlanLevel(StocksController, 'create')).toBe('professional');
-    expect(effectivePlanLevel(BatchesController, 'create')).toBe(
-      'professional',
-    );
+  it('keeps catalog writes on Negocio and inventory writes on Profesional', () => {
+    expect(effectivePlanLevel(CategoriesController, 'create')).toBe('negocio');
+    expect(effectivePlanLevel(BrandsController, 'create')).toBe('negocio');
+    expect(effectivePlanLevel(TaxesController, 'create')).toBe('negocio');
+    expect(effectivePlanLevel(ProductsController, 'create')).toBe('negocio');
+    expect(effectivePlanLevel(SuppliersController, 'create')).toBe('negocio');
+    expect(effectivePlanLevel(StocksController, 'create')).toBe('profesional');
+    expect(effectivePlanLevel(BatchesController, 'create')).toBe('profesional');
   });
 });

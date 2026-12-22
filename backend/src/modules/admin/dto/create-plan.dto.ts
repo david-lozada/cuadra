@@ -11,6 +11,10 @@ export class CreatePlanDto {
   amount: number;
 
   @IsOptional()
+  @IsInt()
+  annualAmount?: number;
+
+  @IsOptional()
   @IsString()
   currency?: string;
 

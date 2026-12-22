@@ -35,7 +35,7 @@ export default function StocksPage() {
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteStockByPlan = usePlanLevel('professional');
+  const canWriteStockByPlan = usePlanLevel('profesional');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteStockByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteStockByPlan;
 

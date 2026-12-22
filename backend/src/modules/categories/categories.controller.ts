@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { ListCategoriesQueryDto } from './dto/list-categories-query.dto';
 
 @Controller('categories')
-@PlanLevel('starter')
+@PlanLevel('negocio')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
@@ -31,7 +31,7 @@ export class CategoriesController {
   }
 
   @Get()
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findAll(@Query() pagination?: ListCategoriesQueryDto) {
     const includeUnavailable =
@@ -45,7 +45,7 @@ export class CategoriesController {
   }
 
   @Get(':id')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoriesService.findOne(id);

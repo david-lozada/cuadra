@@ -35,7 +35,7 @@ export interface OrganizationDetail {
   name: string;
   slug: string;
   plan: { name: string; label: string; features: string } | null;
-  subscriptionStatus: 'inactive' | 'active' | 'past_due';
+  subscriptionStatus: 'inactive' | 'trialing' | 'active' | 'past_due';
   subscriptionExpiresAt: string | null;
   /** Org membership role slug (executive/manager/employee). */
   role?: string;

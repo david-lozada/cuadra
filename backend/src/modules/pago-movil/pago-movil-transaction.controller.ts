@@ -21,7 +21,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @Controller('pago-movil/transactions')
-@PlanLevel('professional')
+@PlanLevel('profesional')
 export class PagoMovilTransactionController {
   constructor(private readonly pagoMovilService: PagoMovilService) {}
 

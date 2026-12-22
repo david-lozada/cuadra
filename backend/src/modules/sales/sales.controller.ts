@@ -23,7 +23,7 @@ import { AnnulSaleDto } from './dto/annul-sale.dto';
 
 @Controller('sales')
 @MinOrgLevel(ROLE_LEVEL.employee)
-@PlanLevel('professional')
+@PlanLevel('basico')
 export class SalesController {
   constructor(private readonly salesService: SalesService) {}
 
