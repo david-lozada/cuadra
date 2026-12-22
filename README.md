@@ -49,7 +49,8 @@ bash scripts/deploy.sh
 
 | User | Password | Role |
 |------|----------|------|
-| admin@cuadra.app / glozada | 000000 | Admin / Master |
+| admin@cuadra.app / glozada | 000000 | Platform master (no org) |
+| demo@cuadra.app / demo | 000000 | Demo tenant executive |
 
 **Change after first login on any shared environment.**
 

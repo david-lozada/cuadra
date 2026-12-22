@@ -91,6 +91,7 @@ export const navigationGroups: NavGroup[] = [
       { key: 'companies', label: 'nav.companies', icon: Building2, path: '/companies', minLevel: 100 },
       { key: 'roles', label: 'nav.roles', icon: ShieldCheck, path: '/roles', minLevel: 100 },
       { key: 'adminOrganizations', label: 'nav.adminOrganizations', icon: Building2, path: '/admin/organizations', minLevel: 90 },
+      { key: 'adminStaff', label: 'nav.adminStaff', icon: ShieldCheck, path: '/admin/staff', minLevel: 90 },
       { key: 'adminUsers', label: 'nav.adminUsers', icon: Users, path: '/admin/users', minLevel: 90 },
       { key: 'adminPlans', label: 'nav.adminPlans', icon: CreditCard, path: '/admin/plans', minLevel: 90 },
       { key: 'adminInvites', label: 'nav.adminInvites', icon: Mail, path: '/admin/invites', minLevel: 90 },

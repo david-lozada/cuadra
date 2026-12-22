@@ -6,6 +6,7 @@ export class UserEntity {
   password: string;
   email: string;
   idRole: string;
+  kind?: 'tenant' | 'platform';
   isActive: boolean;
   mustChangePassword: boolean;
   lastLogin: Date | null;

@@ -74,7 +74,7 @@ export async function getRolesMap(
   page: Page,
   token: string,
 ): Promise<Record<string, string>> {
-  const res = await page.request.get(`${BASE}/roles`, {
+  const res = await page.request.get(`${BASE}/admin/roles`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   const body = await res.json();
@@ -86,7 +86,7 @@ export async function getRolesMap(
 }
 
 /**
- * Create a system-level user (master, admin) via POST /admin/users.
+ * Create a platform staff user (master, admin, support) via POST /admin/staff.
  * Password is randomly generated — discard after test.
  */
 export async function createSystemUser(
@@ -97,7 +97,7 @@ export async function createSystemUser(
   const ts = Date.now();
   const email = `sys-${ts}@test.com`;
   const password = randomPassword();
-  const res = await page.request.post(`${BASE}/admin/users`, {
+  const res = await page.request.post(`${BASE}/admin/staff`, {
     headers: { Authorization: `Bearer ${masterToken}` },
     data: {
       email,
@@ -146,15 +146,16 @@ export interface RoleTokens {
 }
 
 export async function bootstrapAllRoles(page: Page): Promise<RoleTokens> {
-  const master = await login(page, 'admin@cuadra.app', '000000', true);
-  const roles = await getRolesMap(page, master.orgToken!);
+  const master = await login(page, 'admin@cuadra.app', '000000', false);
+  const demo = await login(page, 'demo@cuadra.app', '000000', true);
+  const roles = await getRolesMap(page, master.accessToken);
 
   const adminCreds = await createSystemUser(page, master.accessToken, roles.admin);
   const admin = await login(page, adminCreds.email, adminCreds.password, false);
   admin.email = adminCreds.email;
   admin.password = adminCreds.password;
 
-  const execCreds = await createOrgUser(page, master.orgToken!, roles.executive);
+  const execCreds = await createOrgUser(page, demo.orgToken!, roles.executive);
   const executive = await login(page, execCreds.email, execCreds.password, true);
   executive.email = execCreds.email;
   executive.password = execCreds.password;

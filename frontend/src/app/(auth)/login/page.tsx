@@ -9,6 +9,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useUiStore } from '@/stores/ui-store';
 import { useI18n } from '@/i18n';
 import LoginForm from '@/features/auth/components/login-form';
+import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading, user, organizations } = useAuth();
@@ -37,10 +38,8 @@ export default function LoginPage() {
   useEffect(() => {
     if (checkingBootstrap) return;
     if (!isLoading && isAuthenticated) {
-      const slug = user?.role?.slug ?? '';
-      const isSystemRole = slug === 'master' || slug === 'admin';
-      if (isSystemRole && organizations.length === 0) {
-        router.replace('/dashboard');
+      if (isPlatformUser(user) && organizations.length === 0) {
+        router.replace(postLoginPath(user, organizations));
         return;
       }
       const savedOrgId = localStorage.getItem('currentOrgId');

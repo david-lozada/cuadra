@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { useUiStore } from '@/stores/ui-store';
+import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 import { LandingNav } from './landing-nav';
 import { HeroSplit } from './hero-split';
 import { BenefitsSection } from './benefits-section';
@@ -20,10 +21,8 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;
-    const slug = user?.role?.slug ?? '';
-    const isSystemRole = slug === 'master' || slug === 'admin';
-    if (isSystemRole && organizations.length === 0) {
-      router.replace('/dashboard');
+    if (isPlatformUser(user) && organizations.length === 0) {
+      router.replace(postLoginPath(user, organizations));
       return;
     }
     const savedOrgId = localStorage.getItem('currentOrgId');

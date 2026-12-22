@@ -65,7 +65,6 @@ export default function AdminUsersPage() {
   });
   const [error, setError] = useState('');
   const assignableRoles = roles.filter((r) => canAssignRole(systemRoleSlug, r.slug));
-  const assignableSystemRoles = assignableRoles.filter((r) => r.type === 'system');
   const assignableOrgRoles = assignableRoles.filter((r) => r.type !== 'system');
   const memberSystemRoleId = roles.find((r) => r.slug === 'employee')?.id ?? '';
 
@@ -220,7 +219,7 @@ export default function AdminUsersPage() {
       create.mutate(
         {
           ...createData,
-          idRole: createData.idRole || memberSystemRoleId,
+          idRole: createData.orgRoleId || createData.idRole || memberSystemRoleId,
         },
         {
           onSuccess: () => {
@@ -242,22 +241,6 @@ export default function AdminUsersPage() {
       panel={
         selectedUser ? (
           <div className="space-y-4">
-            {assignableSystemRoles.length > 0 && (
-            <div className="space-y-2">
-              <Label>{t('admin.users.field.role')}</Label>
-              <Select
-                value={editData.roleId || undefined}
-                onValueChange={(v) => setEditData({ ...editData, roleId: v || undefined })}
-              >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {assignableSystemRoles.map((r) => (
-                    <SelectItem key={r.id} value={String(r.id)}>{r.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            )}
             <div className="flex items-center gap-2">
               <Switch checked={editData.isActive ?? true} onCheckedChange={(c) => setEditData({ ...editData, isActive: c })} />
               <Label>{t('admin.users.field.isActive')}</Label>
@@ -300,7 +283,7 @@ export default function AdminUsersPage() {
               <Label>{t('admin.users.field.password')}</Label>
               <Input type="password" value={createData.password} onChange={(e) => setCreateData({ ...createData, password: e.target.value })} required />
             </div>
-            {assignableSystemRoles.length > 0 && (
+            {!createData.organizationId && assignableOrgRoles.length > 0 && (
             <div className="space-y-2">
               <Label>{t('admin.users.field.role')}</Label>
               <Select
@@ -309,7 +292,7 @@ export default function AdminUsersPage() {
               >
                 <SelectTrigger className="w-full"><SelectValue placeholder={t('admin.users.field.role')} /></SelectTrigger>
                 <SelectContent>
-                  {assignableSystemRoles.map((r) => (
+                  {assignableOrgRoles.map((r) => (
                     <SelectItem key={r.id} value={String(r.id)}>{r.name}</SelectItem>
                   ))}
                 </SelectContent>

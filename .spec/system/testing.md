@@ -142,7 +142,7 @@ export const test = base.extend<AuthFixtures>({
   authenticatedPage: async ({ page }, use) => {
     const loginPage = new LoginPage(page);
     await loginPage.navigate();
-    await loginPage.login('glozada', '000000');
+    await loginPage.login('demo@cuadra.app', '000000');
     await loginPage.waitForDashboard();
     await page.context().storageState({ path: 'e2e/.auth/user.json' });
     await use(page);

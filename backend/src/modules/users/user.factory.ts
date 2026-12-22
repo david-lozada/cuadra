@@ -9,6 +9,7 @@ export interface CreateUserData {
   password: string;
   email: string;
   idRole: string;
+  kind?: 'tenant' | 'platform';
   isActive: boolean;
 }
 
@@ -25,6 +26,7 @@ export class UserFactory {
       password: hashedPassword,
       email: dto.email,
       idRole: dto.idRole,
+      kind: 'tenant',
       isActive: dto.isActive ?? true,
     };
   }

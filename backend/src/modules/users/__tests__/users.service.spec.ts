@@ -28,7 +28,7 @@ describe('UsersService hierarchy', () => {
   };
 
   const mockPrisma = {
-    role: { findUnique: jest.fn() },
+    role: { findUnique: jest.fn(), findFirst: jest.fn() },
     organization: { findUnique: jest.fn() },
     user: { update: jest.fn() },
     userOrganization: {
@@ -60,6 +60,7 @@ describe('UsersService hierarchy', () => {
     setRoleLevels({
       master: 100,
       admin: 90,
+      support: 70,
       executive: 80,
       manager: 60,
       employee: 40,
@@ -76,6 +77,12 @@ describe('UsersService hierarchy', () => {
 
     service = module.get(UsersService);
     jest.clearAllMocks();
+    mockPrisma.role.findFirst.mockResolvedValue({
+      id: employeeRoleId,
+      slug: 'employee',
+      name: 'Empleado',
+      type: 'org',
+    });
   });
 
   const dto = {
@@ -92,6 +99,13 @@ describe('UsersService hierarchy', () => {
       id: employeeRoleId,
       slug: 'employee',
       name: 'Empleado',
+      type: 'org',
+    });
+    mockPrisma.role.findFirst.mockResolvedValue({
+      id: employeeRoleId,
+      slug: 'employee',
+      name: 'Empleado',
+      type: 'org',
     });
     mockUserRepository.findByUserName.mockResolvedValue(null);
     mockUserRepository.findByEmail.mockResolvedValue(null);
@@ -111,7 +125,70 @@ describe('UsersService hierarchy', () => {
 
     const result = await service.create(dto);
     expect(result.message).toBe('USER.CREATED');
-    expect(mockPrisma.userOrganization.create).toHaveBeenCalled();
+    expect(mockUserRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ idRole: employeeRoleId, kind: 'tenant' }),
+    );
+    expect(mockPrisma.userOrganization.create).toHaveBeenCalledWith({
+      data: {
+        userId: 'u1',
+        organizationId: mockOrgId,
+        roleId: employeeRoleId,
+      },
+    });
+  });
+
+  it('never copies an org role onto User.idRole', async () => {
+    mockPrisma.role.findUnique.mockResolvedValue({
+      id: managerRoleId,
+      slug: 'manager',
+      name: 'Gerente',
+      type: 'org',
+    });
+    mockUserRepository.findByUserName.mockResolvedValue(null);
+    mockUserRepository.findByEmail.mockResolvedValue(null);
+    mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
+    mockUserFactory.createFromDto.mockResolvedValue({
+      ...dto,
+      idRole: managerRoleId,
+    });
+    mockUserRepository.create.mockResolvedValue({
+      id: 'u-mgr',
+      ...dto,
+      password: 'hash',
+      isActive: true,
+      mustChangePassword: false,
+      lastLogin: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    mockPrisma.userOrganization.create.mockResolvedValue({});
+
+    await service.create({ ...dto, idRole: managerRoleId });
+
+    expect(mockUserRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ idRole: employeeRoleId, kind: 'tenant' }),
+    );
+    expect(mockPrisma.userOrganization.create).toHaveBeenCalledWith({
+      data: {
+        userId: 'u-mgr',
+        organizationId: mockOrgId,
+        roleId: managerRoleId,
+      },
+    });
+  });
+
+  it('rejects assigning a platform role to a tenant member', async () => {
+    mockPrisma.role.findUnique.mockResolvedValue({
+      id: 'role-admin',
+      slug: 'admin',
+      name: 'Admin',
+      type: 'system',
+    });
+
+    await expect(
+      service.create({ ...dto, idRole: 'role-admin' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(mockUserRepository.create).not.toHaveBeenCalled();
   });
 
   it('executive cannot create executive', async () => {
@@ -259,8 +336,25 @@ describe('UsersService hierarchy', () => {
       id: employeeRoleId,
       slug: 'employee',
       name: 'Empleado',
+      type: 'org',
     });
   }
+
+  it('rejects restoring a platform user into an organization', async () => {
+    stubTargetRole();
+    const platformUser = {
+      ...existingUser,
+      kind: 'platform' as const,
+      role: { id: 'role-master', name: 'Master', slug: 'master' },
+    };
+    mockUserRepository.findByUserName.mockResolvedValue(platformUser);
+    mockUserRepository.findByEmail.mockResolvedValue(platformUser);
+
+    await expect(service.create(dto)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(mockPrisma.userOrganization.create).not.toHaveBeenCalled();
+  });
 
   it('restores an unlinked user instead of creating a duplicate', async () => {
     stubTargetRole();

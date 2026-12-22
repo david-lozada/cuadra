@@ -60,7 +60,10 @@ Los roles se dividen en dos tipos que operan en capas separadas:
 | `system` | Acceso al panel de administración global | `User.idRole` (sistema) | `@MinLevel()` |
 | `org` | Permisos dentro de una organización | `UserOrganization.roleId` | `@MinOrgLevel()` |
 
-Un usuario puede tener ambos simultáneamente: un role de sistema (master/admin) para el panel admin y un org-role (executive/manager/employee) dentro de cada organización.
+`User.kind` separa identidades sin partir la tabla `users`:
+
+- `kind = platform` (`master` / `admin` / `support`): `User.idRole` es el rol de sistema. Cero filas `UserOrganization` y `currentOrganizationId = null` fuera de una sesión de soporte (PR 3). El CRUD de staff vive en `/admin/staff`.
+- `kind = tenant`: nunca tiene roles de plataforma. `User.idRole` es el rol de sistema no-plataforma `employee` (JWT `@MinLevel`). Los permisos de org viven solo en `UserOrganization.roleId` (`executive` / `manager` / `employee`). El CRUD de miembros vive en `/users`.
 
 ### Roles definidos
 
@@ -68,6 +71,7 @@ Un usuario puede tener ambos simultáneamente: un role de sistema (master/admin)
 |---|---|---|---|
 | `master` | system | 100 | Super-admin. Acceso total al panel de administración. Crea admins, organizaciones y planes. |
 | `admin` | system | 90 | Operador del panel de administración. CRUD de organizaciones (sin suspender/reactivar), usuarios de nivel inferior e invitaciones (escrituras sujetas a aprobación de master). No puede crear ni editar planes. |
+| `support` | system | 70 | Personal de plataforma para soporte. Sin membresía de organización. `admin` puede gestionarlo; no suspende orgs ni edita planes. |
 | `executive` | org | 80 | Rol orgánico superior. Gestiona usuarios y configuraciones dentro de la organización. |
 | `manager` | org | 60 | Rol orgánico medio. Crea y edita miembros del equipo. |
 | `employee` | org | 40 | Rol orgánico base. Acceso de lectura/escritura limitado a operaciones del día a día. |
@@ -165,12 +169,13 @@ Las funciones `canAssignRole()` y `assertCanAssignRole()` se usan en servicios p
 
 ### Seed automático (BootstrapService)
 
-`BootstrapService.setup()` crea los 5 roles al iniciar por primera vez usando upsert por slug:
+`BootstrapService.setup()` crea los roles canónicos al iniciar por primera vez usando upsert por slug. El operador inicial queda `kind = platform` con rol `master` y **sin** membresía de organización. El seed de demo deja `admin@cuadra.app` igual (platform/`master`) y asigna `Default Organization` a un ejecutivo tenant (`demo@cuadra.app`).
 
 ```typescript
 const seedRoles = [
   { name: 'Master', slug: 'master', type: 'system', level: 100 },
   { name: 'Admin', slug: 'admin', type: 'system', level: 90 },
+  { name: 'Support', slug: 'support', type: 'system', level: 70 },
   { name: 'Executive', slug: 'executive', type: 'org', level: 80 },
   { name: 'Manager', slug: 'manager', type: 'org', level: 60 },
   { name: 'Employee', slug: 'employee', type: 'org', level: 40 },

@@ -6,6 +6,7 @@ import {
 import { AdminPlansController } from '../admin-plans.controller';
 import { AdminOrgsController } from '../admin-orgs.controller';
 import { AdminUsersController } from '../admin-users.controller';
+import { AdminStaffController } from '../admin-staff.controller';
 import { AdminInvitesController } from '../admin-invites.controller';
 
 describe('Admin RBAC controller levels', () => {
@@ -78,6 +79,20 @@ describe('Admin RBAC controller levels', () => {
 
     test('DELETE /admin/users/:id/permanent is master-only', () => {
       expect(minLevel(AdminUsersController.prototype.permanentRemove)).toBe(
+        ROLE_LEVEL.master,
+      );
+    });
+  });
+
+  describe('AdminStaffController', () => {
+    test('PATCH /admin/staff/:id stays available to admin', () => {
+      expect(minLevel(AdminStaffController.prototype.update)).toBe(
+        ROLE_LEVEL.admin,
+      );
+    });
+
+    test('DELETE /admin/staff/:id stays master-only', () => {
+      expect(minLevel(AdminStaffController.prototype.remove)).toBe(
         ROLE_LEVEL.master,
       );
     });

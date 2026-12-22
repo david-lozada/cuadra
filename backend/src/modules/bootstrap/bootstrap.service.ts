@@ -96,21 +96,10 @@ export class BootstrapService {
           email: dto.adminEmail,
           password: hashedPassword,
           idRole: masterRole!.id,
+          kind: 'platform',
+          currentOrganizationId: null,
         },
         include: { role: true },
-      });
-
-      await tx.userOrganization.create({
-        data: {
-          userId: user.id,
-          organizationId: organization.id,
-          roleId: masterRole!.id,
-        },
-      });
-
-      await tx.user.update({
-        where: { id: user.id },
-        data: { currentOrganizationId: organization.id },
       });
 
       const tokenId = crypto.randomUUID();
@@ -131,8 +120,6 @@ export class BootstrapService {
           sub: user.id,
           email: user.email,
           role: user.role.slug,
-          orgId: organization.id,
-          orgRole: masterRole!.slug,
           type: 'access',
         },
         { expiresIn: accessExpiresIn },

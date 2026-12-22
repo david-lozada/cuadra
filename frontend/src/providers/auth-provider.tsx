@@ -24,8 +24,8 @@ interface AuthContextType {
   effectiveRoleSlug: string;
   /** System role slug (master/admin/…) — used for platform admin nav. */
   systemRoleSlug: string;
-  login: (email: string, password: string) => Promise<{ organizations?: OrganizationInfo[] }>;
-  registerWithInvite: (data: RegisterWithInviteRequest) => Promise<{ organizations?: OrganizationInfo[] }>;
+  login: (email: string, password: string) => Promise<{ organizations?: OrganizationInfo[]; user?: User }>;
+  registerWithInvite: (data: RegisterWithInviteRequest) => Promise<{ organizations?: OrganizationInfo[]; user?: User }>;
   logout: () => Promise<void>;
   selectOrg: (organizationId: string) => Promise<void>;
 }
@@ -214,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!pinStored) {
       setShowPinSetup(true);
     }
-    return { organizations: response.organizations };
+    return { organizations: response.organizations, user: response.user };
   }, [scheduleRefresh]);
 
   const login = useCallback(async (email: string, password: string) => {

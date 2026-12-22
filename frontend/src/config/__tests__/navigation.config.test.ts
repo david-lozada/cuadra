@@ -22,6 +22,7 @@ const EXISTING_PATHS = [
   '/companies',
   '/roles',
   '/admin/organizations',
+  '/admin/staff',
   '/admin/users',
   '/admin/plans',
   '/admin/invites',
