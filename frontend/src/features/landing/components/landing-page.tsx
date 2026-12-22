@@ -39,7 +39,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-clip">
       <LandingParallax />
       <div className="relative z-10">
         <LandingNav />

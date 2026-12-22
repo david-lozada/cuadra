@@ -2,7 +2,7 @@ export const LANDING_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const LANDING_SPRING = { type: 'spring' as const, stiffness: 260, damping: 22 };
 
-export const LANDING_VIEWPORT = { once: true, amount: 0.28 } as const;
+export const LANDING_VIEWPORT = { once: true, amount: 0.2 } as const;
 
 export const LANDING_STAGGER = 0.07;
 
