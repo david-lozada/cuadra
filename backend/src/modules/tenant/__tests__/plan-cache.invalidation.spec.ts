@@ -237,7 +237,7 @@ describe('plan cache invalidation', () => {
     const before = await nextRequest();
     expect(before.error).toBe('PLAN.UPGRADE_REQUIRED');
 
-    await admin.updateOrg(ORG_ID, { planId: PRO_PLAN_ID });
+    await admin.updateOrg(ORG_ID, { planId: PRO_PLAN_ID }, 'master');
 
     const after = await nextRequest();
     expect(after.plan).toBe('professional');
@@ -250,7 +250,7 @@ describe('plan cache invalidation', () => {
     const before = await nextRequest();
     expect(before.allowed).toBe(true);
 
-    await admin.updateOrg(ORG_ID, { planId: FREE_PLAN_ID });
+    await admin.updateOrg(ORG_ID, { planId: FREE_PLAN_ID }, 'master');
 
     const after = await nextRequest();
     expect(after.plan).toBe('free');
@@ -261,7 +261,7 @@ describe('plan cache invalidation', () => {
     resetOrg(proPlan);
     expect((await nextRequest()).allowed).toBe(true);
 
-    await admin.updateOrg(ORG_ID, { isActive: false });
+    await admin.updateOrg(ORG_ID, { isActive: false }, 'master');
 
     const after = await nextRequest();
     expect(after.plan).toBeUndefined();
@@ -282,7 +282,7 @@ describe('plan cache invalidation', () => {
   test('renaming an org refreshes the cached slug on the next request', async () => {
     await nextRequest();
 
-    await admin.updateOrg(ORG_ID, { name: 'New Name' });
+    await admin.updateOrg(ORG_ID, { name: 'New Name' }, 'admin');
 
     const after = await nextRequest();
     expect(after.slug).toBe('new-name');

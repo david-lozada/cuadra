@@ -76,7 +76,12 @@ export class AdminUsersController {
     @CurrentUser('role') actorRole: string,
   ) {
     const before = await this.adminService.findOneUser(id);
-    const result = await this.adminService.updateUser(id, dto, actorRole);
+    const result = await this.adminService.updateUser(
+      id,
+      dto,
+      actorRole,
+      userId,
+    );
     await this.approvalsService.log({
       action: 'UPDATE_ADMIN_USER',
       entity: 'User',
@@ -96,7 +101,11 @@ export class AdminUsersController {
 
   @Delete(':id')
   @MinLevel(ROLE_LEVEL.master)
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.adminService.deactivateUser(id);
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') actorId: string,
+    @CurrentUser('role') actorRole: string,
+  ) {
+    return this.adminService.deactivateUser(id, actorId, actorRole);
   }
 }
