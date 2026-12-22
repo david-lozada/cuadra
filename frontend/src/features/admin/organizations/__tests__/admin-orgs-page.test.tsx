@@ -1,0 +1,209 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import AdminOrgsPage from '@/features/admin/organizations/components/admin-orgs-page';
+
+vi.mock('@/i18n', () => ({
+  useI18n: () => ({
+    t: (k: string) => k,
+    tp: (k: string) => k,
+    locale: 'es',
+  }),
+}));
+
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({
+    systemRoleSlug: 'admin',
+  }),
+}));
+
+vi.mock('sileo', () => ({
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
+
+vi.mock('@/lib/api/user-facing-api-error', () => ({
+  userFacingApiError: (_err: unknown, fallback: string) => fallback,
+}));
+
+vi.mock('@/features/admin/organizations/hooks/use-admin-orgs', () => ({
+  useAdminOrgs: vi.fn(),
+}));
+
+vi.mock('@/features/admin/organizations/services/admin-orgs.service', () => ({
+  adminOrgsService: {
+    getById: vi.fn(),
+    assignUser: vi.fn(),
+    removeUser: vi.fn(),
+    changeUserRole: vi.fn(),
+  },
+}));
+
+vi.mock('@/lib/api/api-client', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
+
+import { useAdminOrgs } from '@/features/admin/organizations/hooks/use-admin-orgs';
+import { adminOrgsService } from '@/features/admin/organizations/services/admin-orgs.service';
+import apiClient from '@/lib/api/api-client';
+
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+HTMLElement.prototype.hasPointerCapture = () => false;
+HTMLElement.prototype.setPointerCapture = () => {};
+HTMLElement.prototype.releasePointerCapture = () => {};
+Element.prototype.scrollIntoView = () => {};
+
+const mockUseAdminOrgs = vi.mocked(useAdminOrgs);
+const mockGetById = vi.mocked(adminOrgsService.getById);
+const mockRemoveUser = vi.mocked(adminOrgsService.removeUser);
+const mockApiGet = vi.mocked(apiClient.get);
+
+const ORG_ID = '11111111-1111-4111-8111-111111111111';
+const USER_ID = '22222222-2222-4222-8222-222222222222';
+const ROLE_MANAGER_ID = '44444444-4444-4444-8444-444444444444';
+const ROLE_EMPLOYEE_ID = '55555555-5555-4555-8555-555555555555';
+const ROLE_ADMIN_ID = '66666666-6666-4666-8666-666666666666';
+
+const orgRow = {
+  id: ORG_ID,
+  name: 'Bodega Centro',
+  slug: 'bodega-centro',
+  isActive: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  _count: { userMemberships: 1 },
+};
+
+const orgDetail = {
+  ...orgRow,
+  userMemberships: [
+    {
+      userId: USER_ID,
+      organizationId: ORG_ID,
+      user: {
+        id: USER_ID,
+        firstName: 'Ana',
+        lastName: 'Pérez',
+        userName: 'aperez',
+        email: 'ana@example.com',
+      },
+      role: { id: ROLE_MANAGER_ID, name: 'Gerente', slug: 'manager' },
+    },
+  ],
+};
+
+async function openMembersModal(user: ReturnType<typeof userEvent.setup>) {
+  const buttons = screen.getAllByRole('button', {
+    name: /admin.organizations.members.title/,
+  });
+  const desktopButton =
+    buttons.find((button) => button.closest('details') == null) ?? buttons[0];
+  await user.click(desktopButton);
+  if (!screen.queryByRole('dialog')) {
+    const details = document.querySelector('details');
+    if (details && !details.open) {
+      await user.click(details.querySelector('summary')!);
+    }
+    const mobileButton = screen
+      .getAllByRole('button', { name: /admin.organizations.members.title/ })
+      .find((button) => button.closest('details') != null);
+    if (mobileButton) await user.click(mobileButton);
+  }
+  await screen.findByRole('dialog');
+}
+
+function mockCatalogGets() {
+  mockApiGet.mockImplementation(async (url: string) => {
+    if (url === '/admin/plans') {
+      return { data: { data: [] } };
+    }
+    if (url === '/admin/users') {
+      return { data: { data: [] } };
+    }
+    if (url === '/admin/roles') {
+      return {
+        data: {
+          data: [
+            { id: ROLE_ADMIN_ID, name: 'Admin', slug: 'admin', type: 'system' },
+            { id: ROLE_MANAGER_ID, name: 'Gerente', slug: 'manager', type: 'org' },
+            { id: ROLE_EMPLOYEE_ID, name: 'Empleado', slug: 'employee', type: 'org' },
+          ],
+        },
+      };
+    }
+    if (url === '/roles') {
+      return Promise.reject({ response: { status: 403 } });
+    }
+    return { data: { data: [] } };
+  });
+}
+
+describe('AdminOrgsPage member management', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCatalogGets();
+    mockUseAdminOrgs.mockReturnValue({
+      items: [orgRow],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    } as unknown as ReturnType<typeof useAdminOrgs>);
+    mockGetById.mockResolvedValue(orgDetail);
+  });
+
+  it('loads platform-admin roles so the members role dropdown is populated', async () => {
+    const user = userEvent.setup();
+    render(<AdminOrgsPage />);
+
+    await waitFor(() => {
+      expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
+    });
+    expect(mockApiGet).not.toHaveBeenCalledWith('/roles');
+
+    await openMembersModal(user);
+    expect(await screen.findByText(/Ana\s+Pérez/)).toBeInTheDocument();
+
+    const roleSelect = await waitFor(() => {
+      const trigger = screen.getAllByRole('combobox').find((el) => el.textContent?.includes('Gerente'));
+      expect(trigger).toBeTruthy();
+      return trigger!;
+    });
+    await user.click(roleSelect);
+    expect(await screen.findByRole('option', { name: 'Gerente' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Empleado' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('refreshes the member list after a failed remove so stale rows do not linger', async () => {
+    const user = userEvent.setup();
+    mockRemoveUser.mockRejectedValue({
+      response: { status: 404, data: { message: 'ADMIN.MEMBERSHIP_NOT_FOUND' } },
+    });
+    mockGetById
+      .mockResolvedValueOnce(orgDetail)
+      .mockResolvedValueOnce({ ...orgDetail, userMemberships: [] });
+
+    render(<AdminOrgsPage />);
+    await openMembersModal(user);
+    expect(await screen.findByText(/Ana\s+Pérez/)).toBeInTheDocument();
+
+    const memberRow = screen.getByText(/Ana\s+Pérez/).closest('div.flex');
+    const removeButton = memberRow?.querySelector('button:not([role="combobox"])');
+    expect(removeButton).toBeTruthy();
+    await user.click(removeButton!);
+
+    await waitFor(() => {
+      expect(mockGetById).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByText('admin.organizations.members.empty')).toBeInTheDocument();
+    expect(screen.queryByText(/Ana\s+Pérez/)).not.toBeInTheDocument();
+  });
+});
