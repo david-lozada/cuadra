@@ -1,13 +1,14 @@
 const CARACAS_TZ = 'America/Caracas';
+const CARACAS_YMD = new Intl.DateTimeFormat('en-CA', {
+  timeZone: CARACAS_TZ,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 /** Calendar YYYY-MM-DD in America/Caracas, without a UTC day shift. */
 export function caracasYmd(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: CARACAS_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
+  return CARACAS_YMD.format(date);
 }
 
 export function caracasFirstOfMonth(date: Date = new Date()): string {
