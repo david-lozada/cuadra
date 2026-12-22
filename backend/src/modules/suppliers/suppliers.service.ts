@@ -33,14 +33,24 @@ export class SuppliersService {
     return { data: supplier, message: 'SUPPLIER.CREATED' };
   }
 
-  async findAll(page = 1, limit = 20, search?: string) {
+  async findAll(page = 1, limit = 20, search?: string, isActive?: string) {
     const skip = (page - 1) * limit;
-    const where: Prisma.SupplierWhereInput = { available: true };
+    const where: Prisma.SupplierWhereInput =
+      isActive === 'all'
+        ? {}
+        : isActive === 'false'
+          ? { available: false }
+          : { available: true };
     if (search) {
       where.companyName = { contains: search };
     }
     const [data, total] = await Promise.all([
-      this.prisma.supplier.findMany({ where, skip, take: limit }),
+      this.prisma.supplier.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { companyName: 'asc' },
+      }),
       this.prisma.supplier.count({ where }),
     ]);
     return { data, total, page, limit };

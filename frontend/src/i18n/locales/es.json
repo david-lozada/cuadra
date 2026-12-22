@@ -286,7 +286,45 @@
     "error": {
       "save": "Error al guardar cliente",
       "load": "Error al cargar clientes",
-      "delete": "Error al eliminar cliente"
+      "delete": "Error al eliminar cliente",
+      "upload": "Error al subir el comprobante"
+    },
+    "subtitle": "Directorio de clientes · personas y empresas con datos fiscales",
+    "searchPlaceholder": "Buscar cliente, cédula o RIF…",
+    "agentPercent": "Agente {{percent}}%",
+    "kpi": {
+      "split": "{{people}} personas · {{companies}} empresas",
+      "receivable": "Saldo por cobrar",
+      "withholding": "Agentes de retención",
+      "withholdingHint": "retienen IVA"
+    },
+    "filter": {
+      "people": "Personas",
+      "companies": "Empresas",
+      "balance": "Con saldo",
+      "withholding": "Retención"
+    },
+    "table": {
+      "customer": "Cliente",
+      "idCardNumber": "Cédula / RIF",
+      "withholding": "Retención",
+      "status": "Estado"
+    },
+    "drawer": {
+      "file": "Ficha del cliente",
+      "newSale": "Nueva venta",
+      "statement": "Estado de cuenta",
+      "receivable": "Cuenta por cobrar",
+      "purchases90": "Compras (90 días)",
+      "sales": "ventas",
+      "openAccounts": "Cuentas pendientes",
+      "noBalance": "Sin cuentas pendientes",
+      "section": "Datos del cliente",
+      "fiscal": "Datos fiscales",
+      "withholdingHint": "Retiene IVA al pagar · requiere comprobante",
+      "available": "Cliente activo",
+      "availableHint": "Los clientes inactivos no aparecen al buscar en el POS",
+      "noActivity": "Sin ventas en los últimos 90 días"
     }
   },
   "accountsReceivable": {
@@ -482,6 +520,24 @@
       "save": "Error al guardar proveedor",
       "load": "Error al cargar proveedores",
       "delete": "Error al eliminar proveedor"
+    },
+    "subtitle": "Directorio de proveedores · datos fiscales y contacto",
+    "searchPlaceholder": "Buscar proveedor, RIF o contacto…",
+    "kpi": {
+      "payable": "Saldo por pagar",
+      "withholding": "Agentes de retención"
+    },
+    "filter": {
+      "balance": "Con saldo"
+    },
+    "drawer": {
+      "file": "Ficha del proveedor",
+      "statement": "Estado de cuenta",
+      "payable": "Cuenta por pagar",
+      "section": "Datos del proveedor",
+      "withholdingHint": "El proveedor es agente de retención",
+      "available": "Proveedor activo",
+      "availableHint": "Los proveedores inactivos no aparecen en compras"
     }
   },
   "companies": {
@@ -510,6 +566,21 @@
       "save": "Error al guardar empresa",
       "load": "Error al cargar empresas",
       "delete": "Error al eliminar empresa"
+    },
+    "subtitle": "Directorio de empresas · RIF, contacto y sitio web",
+    "searchPlaceholder": "Buscar empresa, RIF o correo…",
+    "kpi": {
+      "hint": "registradas en la organización",
+      "withholding": "Agentes de retención",
+      "website": "Con sitio web"
+    },
+    "filter": {
+      "website": "Con sitio web"
+    },
+    "drawer": {
+      "file": "Ficha de la empresa",
+      "section": "Datos de la empresa",
+      "withholdingHint": "Retiene IVA al pagar"
     }
   },
   "cashRegisters": {
@@ -1600,7 +1671,6 @@
       "issueDate": "Emisión",
       "dueDate": "Vencimiento",
       "credit": "Abonado",
-      "balance": "Saldo",
       "aging": "Antigüedad",
       "agingOpen": "Abierto",
       "agingCurrent": "Al día",
@@ -1780,6 +1850,32 @@
       "stock": "¿Qué productos están bajos de stock?",
       "purchases": "¿Qué órdenes de compra están pendientes?",
       "iva": "Genera el reporte de IVA de este mes"
+    }
+  },
+  "directory": {
+    "export": "Exportar",
+    "whatsapp": "WhatsApp",
+    "unsaved": "Sin guardar",
+    "editing": "Editando",
+    "saveChanges": "Guardar cambios",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activePlural": "Activos",
+    "inactiveCount": "{{count}} inactivos",
+    "unavailable": "No disponible",
+    "yes": "Sí",
+    "showing": "Mostrando {{start}}–{{end}} de {{total}} {{noun}}",
+    "filter": {
+      "all": "Todos"
+    },
+    "sort": {
+      "name": "Ordenar: Nombre",
+      "id": "Ordenar: Cédula / RIF",
+      "balance": "Ordenar: Saldo"
+    },
+    "tab": {
+      "data": "Datos",
+      "activity": "Actividad"
     }
   }
 }

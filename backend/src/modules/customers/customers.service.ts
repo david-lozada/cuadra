@@ -24,15 +24,22 @@ export class CustomersService {
     return { data: customer, message: 'CUSTOMER.CREATED' };
   }
 
-  async findAll(page = 1, limit = 20) {
+  async findAll(page = 1, limit = 20, isActive?: string) {
     const skip = (page - 1) * limit;
+    const where =
+      isActive === 'all'
+        ? {}
+        : isActive === 'false'
+          ? { available: false }
+          : { available: true };
     const [data, total] = await Promise.all([
       this.prisma.customer.findMany({
-        where: { available: true },
+        where,
         skip,
         take: limit,
+        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
       }),
-      this.prisma.customer.count({ where: { available: true } }),
+      this.prisma.customer.count({ where }),
     ]);
     return { data, total, page, limit };
   }
