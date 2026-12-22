@@ -35,7 +35,7 @@ export class PurchaseOrdersService {
 
   private include = {
     supplier: true,
-    details: { include: { product: true } },
+    details: { include: { product: { include: { tax: true } } } },
     exchangeRateRef: true,
     exchangeRateDayRef: true,
     officialExchangeRateRef: true,
@@ -169,10 +169,15 @@ export class PurchaseOrdersService {
       ...header
     } = dto;
 
-    // Allow status-only updates even for non-mutable orders
+    const headerEntries = Object.entries(header).filter(
+      ([, value]) => value !== undefined,
+    );
+
+    // Allow status-only updates even for non-mutable orders.
+    // class-transformer keeps unset optional DTO fields as undefined keys.
     if (
       newStatus &&
-      Object.keys(header).length === 0 &&
+      headerEntries.length === 0 &&
       newDetails == null &&
       applyWithholding == null
     ) {
@@ -272,7 +277,11 @@ export class PurchaseOrdersService {
 
       const updated = await tx.purchaseOrder.update({
         where: { id },
-        data: header,
+        data: {
+          ...Object.fromEntries(headerEntries),
+          date: header.date ? new Date(header.date) : undefined,
+          ...(newStatus ? { status: newStatus } : {}),
+        },
         include: this.include,
       });
 

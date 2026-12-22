@@ -38,6 +38,38 @@ export class UpdatePurchaseOrderDto {
   date?: string;
 
   @IsOptional()
+  @IsNumber()
+  amount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  amountUsd?: number;
+
+  @IsOptional()
+  @IsNumber()
+  baseAmount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  baseAmountUsd?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ivaAmount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ivaAmountUsd?: number;
+
+  @IsOptional()
+  @IsNumber()
+  exchangeRate?: number;
+
+  @IsOptional()
+  @IsUUID()
+  exchangeRateDayId?: string;
+
+  @IsOptional()
   @IsInt()
   paymentMethod?: number;
 
