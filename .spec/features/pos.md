@@ -68,7 +68,8 @@ createSale
   → localDb.sales + stockCache--
   → syncQueue { table: 'sales', operation: 'create' }
   → SyncEngine.push → POST /api/sync/push
-  → SalesService.create (DRAFT + stock server)
+  → SalesService.create (ISSUED + stock server + code canónico)
+  → el recibo local muestra `L-00001` hasta el sync; luego el historial usa el `code` del servidor
 ```
 
 ### PaymentMethod (int)

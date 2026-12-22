@@ -44,6 +44,7 @@ export type PaymentLine = SalePayment;
 
 export interface CreateSaleRequest {
   code: string;
+  clientMutationId?: string;
   date: string;
   amount: number;
   amountUsd: number;

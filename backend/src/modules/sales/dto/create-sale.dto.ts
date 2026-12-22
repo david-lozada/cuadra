@@ -68,8 +68,13 @@ export class CreateSalePaymentDto {
 }
 
 export class CreateSaleDto {
+  @IsOptional()
   @IsString()
-  code: string;
+  code?: string;
+
+  @IsOptional()
+  @IsUUID()
+  clientMutationId?: string;
 
   @IsDateString()
   date: string;

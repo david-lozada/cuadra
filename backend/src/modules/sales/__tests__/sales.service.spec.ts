@@ -25,6 +25,7 @@ describe('SalesService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     },
+    $queryRaw: jest.fn(),
     stock: {
       updateMany: jest.fn(),
       aggregate: jest.fn(),
@@ -96,19 +97,52 @@ describe('SalesService', () => {
       tax: { name: 'IVA', percentage: 16 },
     };
 
-    it('debe crear una venta en estado DRAFT con los items proporcionados', async () => {
-      const createdSale = {
-        id: saleId,
-        status: 'DRAFT',
-        details: [],
-        customer: null,
-        payments: [],
-      };
+    const createdSale = {
+      id: saleId,
+      status: 'DRAFT',
+      code: '00001',
+      details: [],
+      customer: null,
+      payments: [],
+    };
+
+    function mockCreateTx(overrides?: {
+      existing?: unknown;
+      lastValue?: number;
+      session?: { id: string; organization_id: string; status: string } | null;
+      created?: Record<string, unknown>;
+    }) {
+      const saleCreate = jest.fn().mockResolvedValue({
+        ...createdSale,
+        ...dto,
+        ...(overrides?.created ?? {}),
+      });
+      const queryRaw = jest
+        .fn()
+        .mockImplementation(async (strings: TemplateStringsArray) => {
+          const sql = strings.join(' ');
+          if (sql.includes('caja_aperturas')) {
+            return overrides?.session === null
+              ? []
+              : [
+                  overrides?.session ?? {
+                    id: 'session-1',
+                    organization_id: mockOrgId,
+                    status: 'abierta',
+                  },
+                ];
+          }
+          return [{ last_value: overrides?.lastValue ?? 1 }];
+        });
+      mockPrisma.sale.findFirst.mockResolvedValue(overrides?.existing ?? null);
       mockPrisma.$transaction.mockImplementation(
         async (fn: (tx: unknown) => Promise<unknown>) => {
           const tx = {
             sale: {
-              create: jest.fn().mockResolvedValue({ ...createdSale, ...dto }),
+              findFirst: jest
+                .fn()
+                .mockResolvedValue(overrides?.existing ?? null),
+              create: saleCreate,
             },
             stock: {
               updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -120,10 +154,16 @@ describe('SalesService', () => {
               findMany: jest.fn().mockResolvedValue([productSnapshot]),
               update: jest.fn().mockResolvedValue({}),
             },
+            $queryRaw: queryRaw,
           };
           return fn(tx);
         },
       );
+      return { saleCreate, queryRaw };
+    }
+
+    it('debe crear una venta en estado DRAFT con los items proporcionados', async () => {
+      mockCreateTx();
 
       const result = await service.create(dto);
       expect(result).toBeDefined();
@@ -133,6 +173,63 @@ describe('SalesService', () => {
         entity: 'Sale',
         entityId: expect.any(String),
       });
+    });
+
+    it('debe devolver la venta original al reintentar el mismo clientMutationId sin descontar stock otra vez', async () => {
+      const existing = {
+        ...createdSale,
+        clientMutationId: '11111111-1111-1111-1111-111111111111',
+      };
+      mockPrisma.sale.findFirst.mockResolvedValue(existing);
+
+      const result = await service.create({
+        ...dto,
+        clientMutationId: '11111111-1111-1111-1111-111111111111',
+      });
+
+      expect(result).toEqual(existing);
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+      expect(mockStocks.issue).not.toHaveBeenCalled();
+      expect(mockAuditLog.log).not.toHaveBeenCalled();
+    });
+
+    it('debe asignar códigos secuenciales únicos por organización', async () => {
+      const { saleCreate } = mockCreateTx({ lastValue: 7 });
+      await service.create(dto);
+      expect(saleCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ code: '00007' }),
+        }),
+      );
+    });
+
+    it('debe emitir de inmediato las ventas POS con registerSessionId', async () => {
+      const sessionId = '22222222-2222-2222-2222-222222222222';
+      const { saleCreate } = mockCreateTx({
+        created: { status: 'ISSUED', registerSessionId: sessionId },
+      });
+      await service.create({ ...dto, registerSessionId: sessionId });
+      expect(saleCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ status: 'ISSUED' }),
+        }),
+      );
+    });
+
+    it('debe lanzar SALE_008 si la sesión de caja está cerrada', async () => {
+      mockCreateTx({
+        session: {
+          id: '22222222-2222-2222-2222-222222222222',
+          organization_id: mockOrgId,
+          status: 'cerrada',
+        },
+      });
+      await expect(
+        service.create({
+          ...dto,
+          registerSessionId: '22222222-2222-2222-2222-222222222222',
+        }),
+      ).rejects.toMatchObject({ errorCode: 'SALE_008' });
     });
   });
 

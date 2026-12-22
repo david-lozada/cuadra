@@ -47,136 +47,245 @@ export class SalesService {
     return Math.max(0, Math.round((netDue - paidNow) * 10000) / 10000);
   }
 
-  async create(dto: CreateSaleDto) {
+  private saleInclude = {
+    details: true,
+    customer: true,
+    payments: true,
+  } as const;
+
+  private isUniqueViolation(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    );
+  }
+
+  private async findSaleByClientMutationId(
+    organizationId: string,
+    clientMutationId: string,
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
+    return tx.sale.findFirst({
+      where: { organizationId, clientMutationId },
+      include: this.saleInclude,
+    });
+  }
+
+  private async lockOpenRegisterSession(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    registerSessionId: string,
+  ) {
+    const rows = await tx.$queryRaw<
+      Array<{ id: string; organization_id: string; status: string }>
+    >`
+      SELECT id, organization_id, status
+      FROM caja_aperturas
+      WHERE id = ${registerSessionId}::uuid
+      FOR SHARE
+    `;
+    const session = rows[0];
+    if (
+      !session ||
+      session.organization_id !== organizationId ||
+      session.status !== 'abierta'
+    ) {
+      throw new AppException('SALE_008', HttpStatus.CONFLICT);
+    }
+  }
+
+  private async allocateSaleCode(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<string> {
+    const rows = await tx.$queryRaw<Array<{ last_value: number }>>`
+      INSERT INTO organization_counters (organization_id, last_value, updated_at)
+      VALUES (${organizationId}::uuid, 1, CURRENT_TIMESTAMP)
+      ON CONFLICT (organization_id)
+      DO UPDATE SET
+        last_value = organization_counters.last_value + 1,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING last_value
+    `;
+    const next = Number(rows[0]?.last_value ?? 1);
+    return String(next).padStart(5, '0');
+  }
+
+  async create(
+    dto: CreateSaleDto,
+    options: { issueImmediately?: boolean } = {},
+  ) {
     const orgId = this.context.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
 
-    const sale = await this.prisma.$transaction(async (tx) => {
-      const productIds = [...new Set(dto.items.map((item) => item.productId))];
-      const products = await tx.product.findMany({
-        where: { id: { in: productIds }, organizationId: orgId },
-        include: { tax: true },
-      });
-      const snapshots = new Map<string, ProductTaxSnapshot>(
-        products.map((product) => [
-          product.id,
-          {
-            id: product.id,
-            baseCost:
-              product.baseCost == null ? null : Number(product.baseCost),
-            taxName: product.tax?.name ?? null,
-            taxPercentage:
-              product.tax?.percentage == null
-                ? null
-                : Number(product.tax.percentage),
-          },
-        ]),
+    if (dto.clientMutationId) {
+      const existing = await this.findSaleByClientMutationId(
+        orgId,
+        dto.clientMutationId,
       );
-      const computed = recalculateSaleMath(dto, snapshots);
-      assertClientSaleMath(dto, computed);
+      if (existing) return existing;
+    }
 
-      const created = await tx.sale.create({
-        data: {
-          organizationId: orgId,
-          companyId: this.context.getCurrent()?.companyId,
-          code: dto.code,
-          date: new Date(dto.date),
-          amount: computed.amount,
-          amountUsd: computed.amountUsd,
-          exchangeRate: dto.exchangeRate,
-          paymentMethod: dto.paymentMethod,
-          status: SaleStatus.DRAFT,
-          idCustomer: dto.idCustomer,
-          totalTax: computed.totalTax,
-          totalTaxUsd: computed.totalTaxUsd,
-          registerSessionId: dto.registerSessionId,
-          withholdingPercentage: dto.withholdingPercentage,
-          withholdingAmount: computed.withholdingAmount,
-          withholdingAmountUsd: computed.withholdingAmountUsd,
-          details: {
-            create: computed.items.map((item) => ({
-              organizationId: orgId,
-              idProduct: item.productId,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              unitPriceUsd: item.unitPriceUsd,
-              subtotal: item.subtotal,
-              subtotalUsd: item.subtotalUsd,
-              taxName: item.taxName,
-              taxPercentage: item.taxPercentage,
-              taxAmount: item.taxAmount,
-              taxAmountUsd: item.taxAmountUsd,
-              unitCostUsd: item.unitCostUsd,
-              observation: item.observation,
-            })),
-          },
-          payments: dto.payments?.length
-            ? {
-                create: dto.payments.map((p) => ({
-                  organizationId: orgId,
-                  method: p.method,
-                  amount: p.amount,
-                  currency: p.currency,
-                })),
-              }
-            : undefined,
-        },
-        include: {
-          details: true,
-          customer: true,
-          payments: true,
-        },
-      });
+    const issueImmediately =
+      options.issueImmediately === true || Boolean(dto.registerSessionId);
 
-      const byProduct = new Map<string, number>();
-      for (const item of dto.items) {
-        const current = byProduct.get(item.productId) || 0;
-        byProduct.set(item.productId, current + item.quantity);
-      }
-      for (const productId of [...byProduct.keys()].sort()) {
-        await this.stocks.issue(tx, {
-          organizationId: orgId,
-          productId,
-          quantity: byProduct.get(productId) ?? 0,
-          referenceId: created.id,
-          observation: dto.code ? `Venta ${dto.code}` : 'Venta',
-        });
-      }
-
-      const unpaid = this.unpaidAmount(dto, computed.netDue);
-      if (unpaid > 0.01) {
-        if (!dto.idCustomer) {
-          throw new AppException('SALE_004', HttpStatus.BAD_REQUEST);
+    try {
+      let replayed = false;
+      const sale = await this.prisma.$transaction(async (tx) => {
+        if (dto.clientMutationId) {
+          const existing = await this.findSaleByClientMutationId(
+            orgId,
+            dto.clientMutationId,
+            tx,
+          );
+          if (existing) {
+            replayed = true;
+            return existing;
+          }
         }
-        const issueDate = new Date(dto.date);
-        const dueDate = new Date(issueDate);
-        dueDate.setDate(dueDate.getDate() + DEFAULT_DUE_DAYS);
-        await tx.accountsReceivable.create({
+
+        if (dto.registerSessionId) {
+          await this.lockOpenRegisterSession(tx, orgId, dto.registerSessionId);
+        }
+
+        const productIds = [
+          ...new Set(dto.items.map((item) => item.productId)),
+        ];
+        const products = await tx.product.findMany({
+          where: { id: { in: productIds }, organizationId: orgId },
+          include: { tax: true },
+        });
+        const snapshots = new Map<string, ProductTaxSnapshot>(
+          products.map((product) => [
+            product.id,
+            {
+              id: product.id,
+              baseCost:
+                product.baseCost == null ? null : Number(product.baseCost),
+              taxName: product.tax?.name ?? null,
+              taxPercentage:
+                product.tax?.percentage == null
+                  ? null
+                  : Number(product.tax.percentage),
+            },
+          ]),
+        );
+        const computed = recalculateSaleMath(dto, snapshots);
+        assertClientSaleMath(dto, computed);
+
+        const code = await this.allocateSaleCode(tx, orgId);
+
+        const created = await tx.sale.create({
           data: {
             organizationId: orgId,
-            idSale: created.id,
-            amount: unpaid,
-            credit: 0,
-            issueDate,
-            dueDate,
-            status: ArApStatus.Open,
+            companyId: this.context.getCurrent()?.companyId,
+            code,
+            date: new Date(dto.date),
+            amount: computed.amount,
+            amountUsd: computed.amountUsd,
+            exchangeRate: dto.exchangeRate,
+            paymentMethod: dto.paymentMethod,
+            status: issueImmediately ? SaleStatus.ISSUED : SaleStatus.DRAFT,
+            idCustomer: dto.idCustomer,
+            totalTax: computed.totalTax,
+            totalTaxUsd: computed.totalTaxUsd,
+            registerSessionId: dto.registerSessionId,
+            clientMutationId: dto.clientMutationId,
+            withholdingPercentage: dto.withholdingPercentage,
+            withholdingAmount: computed.withholdingAmount,
+            withholdingAmountUsd: computed.withholdingAmountUsd,
+            details: {
+              create: computed.items.map((item) => ({
+                organizationId: orgId,
+                idProduct: item.productId,
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
+                unitPriceUsd: item.unitPriceUsd,
+                subtotal: item.subtotal,
+                subtotalUsd: item.subtotalUsd,
+                taxName: item.taxName,
+                taxPercentage: item.taxPercentage,
+                taxAmount: item.taxAmount,
+                taxAmountUsd: item.taxAmountUsd,
+                unitCostUsd: item.unitCostUsd,
+                observation: item.observation,
+              })),
+            },
+            payments: dto.payments?.length
+              ? {
+                  create: dto.payments.map((p) => ({
+                    organizationId: orgId,
+                    method: p.method,
+                    amount: p.amount,
+                    currency: p.currency,
+                  })),
+                }
+              : undefined,
           },
+          include: this.saleInclude,
         });
+
+        const byProduct = new Map<string, number>();
+        for (const item of dto.items) {
+          const current = byProduct.get(item.productId) || 0;
+          byProduct.set(item.productId, current + item.quantity);
+        }
+        for (const productId of [...byProduct.keys()].sort()) {
+          await this.stocks.issue(tx, {
+            organizationId: orgId,
+            productId,
+            quantity: byProduct.get(productId) ?? 0,
+            referenceId: created.id,
+            observation: `Venta ${code}`,
+          });
+        }
+
+        const unpaid = this.unpaidAmount(dto, computed.netDue);
+        if (unpaid > 0.01) {
+          if (!dto.idCustomer) {
+            throw new AppException('SALE_004', HttpStatus.BAD_REQUEST);
+          }
+          const issueDate = new Date(dto.date);
+          const dueDate = new Date(issueDate);
+          dueDate.setDate(dueDate.getDate() + DEFAULT_DUE_DAYS);
+          await tx.accountsReceivable.create({
+            data: {
+              organizationId: orgId,
+              idSale: created.id,
+              amount: unpaid,
+              credit: 0,
+              issueDate,
+              dueDate,
+              status: ArApStatus.Open,
+            },
+          });
+        }
+
+        return created;
+      });
+
+      if (!replayed) {
+        await this.auditLog.log({
+          organizationId: orgId,
+          action: 'CREATE',
+          entity: 'Sale',
+          entityId: sale.id,
+        });
+
+        void this.dashboard.notifySaleCreated(orgId, sale);
       }
 
-      return created;
-    });
-
-    await this.auditLog.log({
-      organizationId: orgId,
-      action: 'CREATE',
-      entity: 'Sale',
-      entityId: sale.id,
-    });
-
-    void this.dashboard.notifySaleCreated(orgId, sale);
-
-    return sale;
+      return sale;
+    } catch (error) {
+      if (dto.clientMutationId && this.isUniqueViolation(error)) {
+        const existing = await this.findSaleByClientMutationId(
+          orgId,
+          dto.clientMutationId,
+        );
+        if (existing) return existing;
+      }
+      throw error;
+    }
   }
 
   async findAll(

@@ -131,7 +131,9 @@
       "noItems": "La venta no tiene ítems",
       "creditNeedsCustomer": "Una venta a crédito necesita un cliente",
       "insufficientStock": "No hay existencia suficiente para esta venta",
-      "annulmentReasonRequired": "La anulación requiere un motivo"
+      "annulmentReasonRequired": "La anulación requiere un motivo",
+      "totalsMismatch": "Los totales de la venta no coinciden con el recálculo del servidor",
+      "invalidRegisterSession": "La sesión de caja está cerrada o no pertenece a esta organización"
     }
   },
   "COMMON": {

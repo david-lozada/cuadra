@@ -39,9 +39,22 @@ export interface PushMutation {
   operation: 'create' | 'update' | 'delete';
   table: string;
   recordId?: string;
+  clientMutationId?: string;
   data: unknown;
   stockSnapshot?: Record<string, number>;
   localTimestamp: string;
+}
+
+export interface PushMutationResult {
+  clientMutationId?: string;
+  recordId?: string;
+  localTimestamp: string;
+  status: 'accepted' | 'conflict' | 'error' | 'noop';
+  saleId?: string;
+  code?: string | null;
+  issue?: string;
+  description?: string;
+  error?: string;
 }
 
 export interface PushRequest {
@@ -54,12 +67,16 @@ export interface PushResponse {
     conflicts: Array<{
       localTimestamp: string;
       recordId?: string;
+      clientMutationId?: string;
       issue: string;
       description: string;
     }>;
     errors: Array<{
       localTimestamp: string;
+      recordId?: string;
+      clientMutationId?: string;
       error: string;
     }>;
+    results?: PushMutationResult[];
   };
 }

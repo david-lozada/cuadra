@@ -23,11 +23,6 @@ export interface SyncProductWithStock {
   stock: number;
 }
 
-interface SaleWithDetails {
-  id: string;
-  details: { idProduct: string; quantity: number | null }[];
-}
-
 @Injectable()
 export class SyncService {
   constructor(
@@ -278,6 +273,7 @@ export class SyncService {
     const conflicts: Array<{
       localTimestamp: string;
       recordId?: string;
+      clientMutationId?: string;
       issue: string;
       description: string;
     }> = [];
@@ -291,9 +287,70 @@ export class SyncService {
       description: string;
       status: string;
     }> = [];
-    const errors: Array<{ localTimestamp: string; error: string }> = [];
+    const errors: Array<{
+      localTimestamp: string;
+      recordId?: string;
+      clientMutationId?: string;
+      error: string;
+    }> = [];
+    const results: Array<{
+      clientMutationId?: string;
+      recordId?: string;
+      localTimestamp: string;
+      status: 'accepted' | 'conflict' | 'error' | 'noop';
+      saleId?: string;
+      code?: string | null;
+      issue?: string;
+      description?: string;
+      error?: string;
+    }> = [];
+
+    const resolveMutationId = (
+      mutation: PushMutationDto,
+    ): string | undefined => {
+      if (mutation.clientMutationId) return mutation.clientMutationId;
+      if (mutation.recordId) return mutation.recordId;
+      const fromData = mutation.data?.clientMutationId;
+      return typeof fromData === 'string' ? fromData : undefined;
+    };
+
+    const recordOversold = (
+      mutation: PushMutationDto,
+      productId: string,
+      requested: number,
+      available: number,
+    ) => {
+      const clientMutationId = resolveMutationId(mutation);
+      const description = `Product ${productId}: requested ${requested}, available ${available}`;
+      conflicts.push({
+        localTimestamp: mutation.localTimestamp,
+        recordId: mutation.recordId,
+        clientMutationId,
+        issue: 'oversold',
+        description,
+      });
+      syncConflictsToCreate.push({
+        organizationId: orgId,
+        table: 'sales',
+        recordId: clientMutationId ?? mutation.recordId,
+        localData: JSON.stringify(mutation.data),
+        serverData: JSON.stringify({ currentStock: available }),
+        localTimestamp: new Date(mutation.localTimestamp),
+        description: `Oversold product ${productId}: requested ${requested}, available ${available}`,
+        status: 'pending',
+      });
+      results.push({
+        clientMutationId,
+        recordId: mutation.recordId,
+        localTimestamp: mutation.localTimestamp,
+        status: 'conflict',
+        issue: 'oversold',
+        description,
+      });
+    };
 
     for (const mutation of mutations) {
+      const clientMutationId = resolveMutationId(mutation);
       try {
         if (mutation.table === 'sales' && mutation.operation === 'create') {
           const mutationItems = mutation.data as {
@@ -301,69 +358,29 @@ export class SyncService {
           };
 
           let hasConflict = false;
-
-          for (const item of mutationItems.items) {
+          for (const item of mutationItems.items ?? []) {
             const currentStock = stockMap.get(item.productId);
-
-            if (!currentStock || currentStock.existence < item.quantity) {
-              const salesSince: SaleWithDetails[] =
-                await this.prisma.sale.findMany({
-                  where: {
-                    organizationId: orgId,
-                    createdAt: { gt: new Date(mutation.localTimestamp) },
-                    details: {
-                      some: { idProduct: item.productId },
-                    },
-                  },
-                  include: { details: true },
-                  take: 1000,
-                });
-
-              const consumedSince = salesSince.reduce(
-                (sum: number, sale: SaleWithDetails) => {
-                  const detail = sale.details.find(
-                    (d: { idProduct: string; quantity: number }) =>
-                      d.idProduct === item.productId,
-                  );
-                  return sum + (detail?.quantity || 0);
-                },
-                0,
+            const available = currentStock?.existence || 0;
+            if (available < item.quantity) {
+              hasConflict = true;
+              recordOversold(
+                mutation,
+                item.productId,
+                item.quantity,
+                available,
               );
-
-              const available = (currentStock?.existence || 0) - consumedSince;
-
-              if (available < item.quantity) {
-                hasConflict = true;
-                conflicts.push({
-                  localTimestamp: mutation.localTimestamp,
-                  recordId: mutation.recordId,
-                  issue: 'oversold',
-                  description: `Product ${item.productId}: requested ${item.quantity}, available ${available}`,
-                });
-
-                syncConflictsToCreate.push({
-                  organizationId: orgId,
-                  table: 'sales',
-                  recordId: mutation.recordId,
-                  localData: JSON.stringify(mutation.data),
-                  serverData: JSON.stringify({
-                    currentStock: currentStock?.existence || 0,
-                    consumedSince,
-                  }),
-                  localTimestamp: new Date(mutation.localTimestamp),
-                  description: `Oversold product ${item.productId}: requested ${item.quantity}, available ${available}`,
-                  status: 'pending',
-                });
-
-                break;
-              }
+              break;
             }
           }
 
           if (hasConflict) continue;
 
           const createSaleDto: CreateSaleDto = {
-            code: mutation.data.code as string,
+            code:
+              typeof mutation.data.code === 'string'
+                ? mutation.data.code
+                : undefined,
+            clientMutationId,
             date: new Date(mutation.data.date as string).toISOString(),
             amount: mutation.data.amount as number,
             amountUsd: mutation.data.amountUsd as number,
@@ -425,15 +442,66 @@ export class SyncService {
               : undefined,
           };
 
-          const sale = await this.salesService.create(createSaleDto);
+          const sale = await this.salesService.create(createSaleDto, {
+            issueImmediately: true,
+          });
           accepted.push(sale.id);
+          results.push({
+            clientMutationId,
+            recordId: mutation.recordId,
+            localTimestamp: mutation.localTimestamp,
+            status: 'accepted',
+            saleId: sale.id,
+            code: sale.code,
+          });
+
+          for (const item of mutationItems.items ?? []) {
+            const current = stockMap.get(item.productId);
+            if (current) {
+              current.existence = Math.max(
+                0,
+                current.existence - item.quantity,
+              );
+            }
+          }
         } else {
           accepted.push('');
+          results.push({
+            clientMutationId,
+            recordId: mutation.recordId,
+            localTimestamp: mutation.localTimestamp,
+            status: 'noop',
+          });
         }
       } catch (error) {
+        if (error instanceof AppException && error.errorCode === 'SALE_005') {
+          const firstItem = (
+            mutation.data as {
+              items?: Array<{ productId: string; quantity: number }>;
+            }
+          ).items?.[0];
+          recordOversold(
+            mutation,
+            firstItem?.productId ?? 'unknown',
+            firstItem?.quantity ?? 0,
+            stockMap.get(firstItem?.productId ?? '')?.existence ?? 0,
+          );
+          continue;
+        }
+        const message =
+          error instanceof Error ? error.message : 'Unknown error';
         errors.push({
           localTimestamp: mutation.localTimestamp,
-          error: error instanceof Error ? error.message : 'Unknown error',
+          recordId: mutation.recordId,
+          clientMutationId,
+          error: message,
+        });
+        results.push({
+          clientMutationId,
+          recordId: mutation.recordId,
+          localTimestamp: mutation.localTimestamp,
+          status: 'error',
+          error: message,
         });
       }
     }
@@ -454,7 +522,7 @@ export class SyncService {
         : Promise.resolve(),
     ]);
 
-    return { accepted, conflicts, errors };
+    return { accepted, conflicts, errors, results };
   }
 
   async getConflicts(page = 1, limit = 50) {

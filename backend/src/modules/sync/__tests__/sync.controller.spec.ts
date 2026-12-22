@@ -152,6 +152,7 @@ describe('Sync endpoints without organization context', () => {
       accepted: [],
       conflicts: [],
       errors: [],
+      results: [],
     });
     expect(prisma.syncCursor.upsert).toHaveBeenCalledWith(
       expect.objectContaining({

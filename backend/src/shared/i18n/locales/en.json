@@ -131,7 +131,9 @@
       "noItems": "The sale has no items",
       "creditNeedsCustomer": "A credit sale needs a customer",
       "insufficientStock": "Not enough stock for this sale",
-      "annulmentReasonRequired": "Annulment requires a reason"
+      "annulmentReasonRequired": "Annulment requires a reason",
+      "totalsMismatch": "Sale totals do not match the server recalculation",
+      "invalidRegisterSession": "The cash register session is closed or does not belong to this organization"
     }
   },
   "COMMON": {

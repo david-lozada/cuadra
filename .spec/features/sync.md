@@ -48,7 +48,9 @@ Throttle: 120/min
 
 - Implementado de verdad: `table === 'sales' && operation === 'create'`.
 - Si stock insuficiente vs ventas desde `localTimestamp` → conflicto `oversold` (`SyncConflict` pending); no crea venta.
-- Si OK → `SalesService.create(...)` con **payments** mapeados desde el payload Dexie.
+- Si OK → `SalesService.create(...)` con **payments** mapeados desde el payload Dexie, `clientMutationId` y emisión inmediata (`ISSUED`).
+- El pre-check de oversold usa el stock actual (ya descuenta ventas confirmadas). No se resta otra vez `sales since localTimestamp`. `SALE_005` de `create` se registra como conflicto `oversold`.
+- La respuesta incluye `results[]` por mutación, keyed por `clientMutationId` (también `accepted` / `conflicts` / `errors` para clientes viejos).
 - Otras tablas en push: accept no-op (no mutan servidor).
 
 Sale create puede abrir CXC si hay saldo a crédito ([accounts-receivable.md](accounts-receivable.md)).
