@@ -43,11 +43,11 @@ WHERE "kind" = 'platform';
 -- Tenant accounts must never keep a platform system role on users.id_role.
 UPDATE "users" AS u
 SET "id_role" = employee_role."id"
-FROM "roles" AS current_role, "roles" AS employee_role
-WHERE u."id_role" = current_role."id"
+FROM "roles" AS user_role, "roles" AS employee_role
+WHERE u."id_role" = user_role."id"
   AND employee_role."slug" = 'employee'
   AND u."kind" = 'tenant'
-  AND current_role."slug" IN ('master', 'admin', 'support');
+  AND user_role."slug" IN ('master', 'admin', 'support');
 
 -- If Default Organization lost its only member (the former seeded admin),
 -- attach a demo tenant executive so the catalog stays usable.
@@ -93,8 +93,8 @@ WHERE org."slug" = 'default'
     SELECT 1 FROM "users" AS existing WHERE existing."email" = 'demo@cuadra.app'
   );
 
-INSERT INTO "user_organizations" ("user_id", "organization_id", "role_id", "created_at")
-SELECT demo_user."id", org."id", executive_role."id", NOW()
+INSERT INTO "user_organizations" ("user_id", "organization_id", "role_id")
+SELECT demo_user."id", org."id", executive_role."id"
 FROM "users" AS demo_user
 CROSS JOIN "organizations" AS org
 CROSS JOIN "roles" AS executive_role
