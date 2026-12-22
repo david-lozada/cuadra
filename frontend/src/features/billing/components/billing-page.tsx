@@ -11,6 +11,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useI18n } from '@/i18n';
 import { parsePlanFeatures } from '@/lib/parse-features';
 import { cn } from '@/lib/utils';
+import { RoleGuard } from '@/components/ui/role-guard';
+import { ROLE_LEVEL } from '@/lib/auth/roles';
 import { useBilling } from '../hooks/use-billing';
 import { BillingPagoMovil } from './billing-pago-movil';
 import { BillingCash } from './billing-cash';
@@ -38,7 +40,27 @@ const FEATURE_TO_KEY: Record<string, string> = {
 
 const BASE_FEATURES = new Set(['basic_auth', 'multi_currency', 'basic_reports', 'advanced_reports']);
 
+function BillingAccessDenied() {
+  const { t } = useI18n();
+  return (
+    <Alert>
+      <AlertDescription className="space-y-1 leading-relaxed max-w-prose">
+        <p className="font-medium text-foreground">{t('billing.accessDenied.title')}</p>
+        <p>{t('billing.accessDenied.description')}</p>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 export default function BillingPage() {
+  return (
+    <RoleGuard minLevel={ROLE_LEVEL.executive} fallback={<BillingAccessDenied />}>
+      <BillingWorkspace />
+    </RoleGuard>
+  );
+}
+
+function BillingWorkspace() {
   const { t, tp } = useI18n();
   const { currentOrg } = useAuth();
   const { plans, loading, error } = useBilling();

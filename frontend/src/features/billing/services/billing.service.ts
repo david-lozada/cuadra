@@ -3,7 +3,7 @@ import { Plan, CreateCheckoutSessionResponse } from '../models/billing.model';
 
 export const billingService = {
   async getPlans(): Promise<Plan[]> {
-    const response = await apiClient.get('/admin/plans');
+    const response = await apiClient.get('/subscription-payments/plans');
     return response.data.data;
   },
 

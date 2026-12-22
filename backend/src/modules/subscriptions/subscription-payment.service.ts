@@ -67,6 +67,26 @@ export class SubscriptionPaymentService {
     };
   }
 
+  async getActivePlans() {
+    const plans = await this.prisma.plan.findMany({
+      where: { isActive: true, deletedAt: null },
+      orderBy: { amount: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        label: true,
+        amount: true,
+        annualAmount: true,
+        currency: true,
+        interval: true,
+        maxUsers: true,
+        features: true,
+        isActive: true,
+      },
+    });
+    return { data: plans };
+  }
+
   async findAll(status?: string) {
     const organizationId = this.getOrgId();
     const where: Record<string, unknown> = { organizationId };

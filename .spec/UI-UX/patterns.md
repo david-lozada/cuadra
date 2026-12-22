@@ -79,6 +79,7 @@ Antes de mergear un cambio de pantalla:
 | **POS nav lock** | API down mientras la ruta es `/pos` | Sidebar, tabs, org y logout deshabilitados (excepto POS) + tooltip `sync.posNavLocked`; cobro local sigue | Congelar la caja; dejar salir a pantallas que pegan al API |
 | **App shell Obsidian** | Dashboard autenticado | Sidebar 232px agrupado (Operaciones / Catálogo / Finanzas / Sistema) + header 54px con ⌘K, pill BCV real, sync y CTA Abrir POS | Hover-collapse; grupos Compras/Ventas; tasa BCV inventada |
 | **Shells plataforma / tenant** | Login `kind = platform` vs cliente | Plataforma: `/admin/*` (orgs, staff, directorio tenant, planes, invites, pagos, approvals, bandeja de soporte). Tenant: `/dashboard`, POS, catálogo, settings. Staff de plataforma solo ve el shell tenant durante impersonación | Sidebar mixto con ítems de ambos mundos; OrgSwitcher para staff de plataforma |
+| **Banner de solicitud de soporte** | Tenant autenticado con solicitud `pending` | Banner no intrusivo bajo el de impersonación, copy i18n y enlace a `/settings/#support-access`. Oculto durante impersonación | Modal bloqueante al entrar; banner durante modo soporte |
 
 ### Marketing (público)
 

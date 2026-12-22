@@ -327,3 +327,55 @@ describe('SubscriptionPaymentService', () => {
     });
   });
 });
+
+describe('SubscriptionPaymentService.getActivePlans', () => {
+  it('returns active plans ordered by amount ascending', async () => {
+    const plans = [
+      {
+        id: 'plan-low',
+        name: 'basico',
+        label: 'Básico',
+        amount: 19,
+        annualAmount: 190,
+        currency: 'usd',
+        interval: 'monthly',
+        maxUsers: 5,
+        features: '[]',
+        isActive: true,
+      },
+    ];
+    const prisma = {
+      plan: {
+        findMany: jest.fn().mockResolvedValue(plans),
+      },
+    };
+    const context = new ContextService();
+    const cache = { invalidate: jest.fn() };
+    const service = new SubscriptionPaymentService(
+      prisma as never,
+      context,
+      cache as never,
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
+    );
+
+    await expect(service.getActivePlans()).resolves.toEqual({ data: plans });
+    expect(prisma.plan.findMany).toHaveBeenCalledWith({
+      where: { isActive: true, deletedAt: null },
+      orderBy: { amount: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        label: true,
+        amount: true,
+        annualAmount: true,
+        currency: true,
+        interval: true,
+        maxUsers: true,
+        features: true,
+        isActive: true,
+      },
+    });
+  });
+});

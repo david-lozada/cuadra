@@ -200,8 +200,8 @@
     "exchangeRates": "Exchange Rates",
     "roles": "Roles",
     "adminOrganizations": "Organizations",
-    "adminStaff": "Staff",
-    "adminUsers": "Users (Admin)",
+    "adminStaff": "Platform Team",
+    "adminUsers": "Customer Users",
     "adminPlans": "Plans",
     "adminInvites": "Invitations",
     "adminApprovals": "Pending Approvals",
@@ -1460,10 +1460,40 @@
     },
     "support": {
       "empty": "No active support grants",
-      "emptyHint": "Customers appear here after they authorize support access.",
+      "emptyHint": "Customers appear here after they authorize support access, or after they accept a request.",
       "expires": "Expires {{time}}",
+      "requestAccess": "Request access",
+      "requestTitle": "Request support access",
+      "requestHint": "The customer will get an email and must accept the request before you can enter.",
+      "searchUser": "Search customer",
+      "searchPlaceholder": "Name or email",
+      "selectUser": "Select a customer",
+      "reason": "Reason",
+      "reasonPlaceholder": "Describe why you need to access the account",
+      "reasonRequired": "Enter a reason of at least 3 characters.",
+      "duration": "Duration",
+      "duration1h": "1 hour",
+      "duration2h": "2 hours",
+      "duration4h": "4 hours",
+      "duration24h": "24 hours",
+      "sendRequest": "Send request",
+      "cancelRequest": "Cancel",
+      "requestsTitle": "Pending / recent requests",
+      "requestsEmpty": "There are no recent access requests.",
+      "requestCreated": "Request sent to the customer.",
+      "requestCancelled": "Request cancelled.",
+      "noUsers": "No customers found.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Accepted",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
       "error": {
-        "load": "Error loading support grants"
+        "load": "Error loading support grants",
+        "request": "Error sending the access request",
+        "cancel": "Error cancelling the access request"
       }
     },
     "organizations": {
@@ -1472,26 +1502,45 @@
       "edit": "Edit Organization",
       "delete": "Delete Organization",
       "deleteConfirm": "Are you sure you want to delete organization {{name}}?",
+      "archive": "Archive",
+      "archiveConfirm": "Archive {{name}}? Member access is revoked and the data is preserved.",
+      "archived": "Organization archived",
+      "restore": "Restore",
+      "restoreConfirm": "Restore {{name}}? The organization will become active again.",
+      "restored": "Organization restored",
+      "permanentDelete": "Delete permanently",
+      "permanentDeleteConfirm": "Permanently delete {{name}}? This cannot be undone.",
+      "permanentDeleteTypeConfirm": "Type \"cuadra\" to confirm permanent deletion",
+      "permanentlyDeleted": "Organization permanently deleted",
       "created": "Organization created successfully",
       "updated": "Organization updated successfully",
       "deleted": "Organization deleted successfully",
       "empty": "No organizations registered",
+      "badge": {
+        "archived": "Archived"
+      },
       "field": {
         "id": "#",
         "name": "Name",
         "slug": "Slug",
         "plan": "Plan",
         "userCount": "Users",
-        "isActive": "Active"
+        "isActive": "Active",
+        "status": "Status"
       },
       "error": {
         "save": "Error saving organization",
         "load": "Error loading organizations",
-        "delete": "Error deleting organization"
+        "delete": "Error deleting organization",
+        "archive": "Error archiving organization",
+        "restore": "Error restoring organization",
+        "permanentDelete": "Error permanently deleting organization"
       },
       "filter": {
+        "status": "Status",
         "active": "Active",
         "inactive": "Inactive",
+        "archived": "Archived",
         "all": "All"
       },
       "members": {
@@ -1523,7 +1572,8 @@
       }
     },
     "staff": {
-      "title": "Staff",
+      "title": "Platform Team",
+      "subtitle": "Internal Cuadra administrators and support staff. They do not belong to customer organizations.",
       "new": "New staff",
       "edit": "Edit staff",
       "created": "Staff created successfully",
@@ -1549,7 +1599,8 @@
       }
     },
     "users": {
-      "title": "Users",
+      "title": "Customer Users",
+      "subtitle": "End users who belong to customer organizations.",
       "new": "New User",
       "edit": "Edit Admin User",
       "created": "User created successfully",
@@ -1558,10 +1609,17 @@
       "permanentDeleteConfirm": "Permanently delete {{name}}? This action cannot be undone.",
       "permanentDeleteTypeConfirm": "Type \"cuadra\" to confirm permanent deletion",
       "permanentlyDeleted": "User permanently deleted",
+      "archive": "Archive",
+      "archiveConfirm": "Archive {{name}}? Access is revoked and the data is preserved.",
+      "archived": "User archived",
+      "restore": "Restore",
+      "restoreConfirm": "Restore {{name}}? The user will become active again.",
+      "restored": "User restored",
       "empty": "No users registered",
       "badge": {
         "system": "System",
-        "supportAuthorized": "Support authorized"
+        "supportAuthorized": "Support authorized",
+        "archived": "Archived"
       },
       "impersonate": "Enter as support",
       "impersonateDisabled": "The customer must authorize support access",
@@ -1579,6 +1637,7 @@
         "password": "Password",
         "role": "Role",
         "isActive": "Active",
+        "status": "Status",
         "orgCount": "Organizations",
         "orgsList": "Organizations",
         "organization": "Organization",
@@ -1588,11 +1647,18 @@
         "save": "Error saving user",
         "load": "Error loading users",
         "permanentDelete": "Error permanently deleting user",
-        "resetPassword": "Error sending the password reset link"
+        "resetPassword": "Error sending the password reset link",
+        "archive": "Error archiving user",
+        "restore": "Error restoring user"
       },
       "filter": {
         "organization": "Organization",
-        "allOrgs": "All organizations"
+        "allOrgs": "All organizations",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "archived": "Archived",
+        "all": "All"
       }
     },
     "plans": {
@@ -1773,16 +1839,31 @@
       "history": "Recent access",
       "historyEmpty": "Support has not accessed your account yet.",
       "historyItem": "{{name}} connected on {{time}}",
+      "requestsTitle": "Support access requests",
+      "requestsHint": "An administrator asked to access your account. Review the reason and accept or reject.",
+      "requestFrom": "{{name}} requested access",
+      "requestReason": "Reason: {{reason}}",
+      "requestDuration": "Requested duration: {{duration}}",
+      "requestExpires": "Expires {{time}}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "requestAccepted": "Support access granted.",
+      "requestRejected": "Request rejected.",
+      "durationMinutes": "{{count}} min",
+      "durationHours": "{{count}} h",
       "error": {
         "load": "Error loading support access",
-        "save": "Error updating support access"
+        "save": "Error updating support access",
+        "respond": "Error responding to the access request"
       }
     }
   },
   "support": {
     "banner": "Support mode: viewing as {{name}} ({{organization}})",
     "remaining": "{{remaining}} remaining",
-    "leave": "Leave support"
+    "leave": "Leave support",
+    "requestBanner": "{{name}} requested support access to your account.",
+    "requestBannerAction": "Review request"
   },
   "pagoMovil": {
     "config": {
@@ -1874,7 +1955,11 @@
     "trialNote": "New organizations start with a 14-day free trial.",
     "intervalAria": "Billing interval",
     "renew": "Renew this plan",
-    "switchInterval": "Switch billing interval"
+    "switchInterval": "Switch billing interval",
+    "accessDenied": {
+      "title": "Billing is restricted",
+      "description": "Only the organization owner or an executive can view and manage the subscription."
+    }
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1981,7 +2066,8 @@
       "renew": "Renew",
       "renewPrompt": "Renew to keep your current plan.",
       "trialing": "Your {{plan}} free trial ends on {{date}}. Choose a plan to keep every feature.",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "contactExecutive": "Contact the organization owner or an executive to choose or renew a plan."
     },
     "status": {
       "inactive": "Your trial or subscription is inactive. Choose a paid plan to continue.",
@@ -2587,6 +2673,8 @@
       "INVALID_OLD_PASSWORD": "The current password is incorrect",
       "INVALID_REFRESH_TOKEN": "Your session expired. Please sign in again.",
       "USER_INACTIVE": "This account is deactivated",
+      "USER_ARCHIVED": "This account is archived",
+      "ORG_ARCHIVED": "This organization is archived",
       "PASSWORD_CHANGED": "Password updated",
       "PASSWORD_RESET": "Password reset",
       "RESET_TOKEN_INVALID": "This password reset link is invalid or has expired",
@@ -2607,12 +2695,23 @@
       "PERMANENT_DELETE_MASTER_ONLY": "Only a master can permanently delete a user",
       "USER_HAS_HISTORY": "This user has historical records (sales, cash register, or other activity) and cannot be deleted. Deactivate the account instead.",
       "USER_PERMANENTLY_DELETED": "User permanently deleted",
+      "USER_ARCHIVED": "This user is archived. Restore the account to activate it again.",
+      "USER_ALREADY_ARCHIVED": "This user is already archived",
+      "USER_NOT_ARCHIVED": "Archive the user before permanently deleting them",
+      "USER_RESTORED": "User restored",
       "ORG_SUSPEND_MASTER_ONLY": "Only a master can suspend or reactivate an organization",
       "ORG_NOT_FOUND": "Organization not found",
       "ORG_SLUG_EXISTS": "An organization with that identifier already exists",
       "ORG_CREATED": "Organization created",
       "ORG_UPDATED": "Organization updated",
       "ORG_DELETED": "Organization deleted",
+      "ORG_ARCHIVED": "Organization archived",
+      "ORG_ALREADY_ARCHIVED": "This organization is already archived",
+      "ORG_NOT_ARCHIVED": "Archive the organization before permanently deleting it",
+      "ORG_RESTORED": "Organization restored",
+      "ORG_HAS_HISTORY": "This organization has sales, purchase, payment, or cash-register history and cannot be permanently deleted.",
+      "ORG_PERMANENTLY_DELETED": "Organization permanently deleted",
+      "ORG_PERMANENT_DELETE_MASTER_ONLY": "Only a master can permanently delete an organization",
       "USER_NOT_FOUND": "User not found",
       "USER_CREATED": "User created",
       "USER_UPDATED": "User updated",
@@ -2625,7 +2724,7 @@
       "PLAN_CREATED": "Plan created",
       "PLAN_UPDATED": "Plan updated",
       "PLAN_DELETED": "Plan deleted",
-      "USE_STAFF_ENDPOINT": "Platform staff is managed from Staff",
+      "USE_STAFF_ENDPOINT": "Platform staff is managed from Platform Team",
       "STAFF_NOT_FOUND": "Platform staff member not found",
       "PLATFORM_USER_ORG_FORBIDDEN": "A platform user cannot belong to an organization",
       "STAFF_EXISTS": "Platform staff with those details already exists",
@@ -2778,7 +2877,16 @@
       "ORG_REQUIRED": "Select an organization to manage support access.",
       "INVALID_DURATION": "The support access duration is invalid.",
       "NOT_IMPERSONATING": "There is no active support session.",
-      "SESSION_INVALID": "The support session is no longer valid."
+      "SESSION_INVALID": "The support session is no longer valid.",
+      "TARGET_NOT_TENANT": "Support access can only be requested for a customer user.",
+      "REQUEST_ALREADY_PENDING": "There is already a pending support access request for this user.",
+      "REQUEST_CREATED": "Support access request sent.",
+      "REQUEST_CANCELLED": "Support access request cancelled.",
+      "REQUEST_APPROVED": "Support access request accepted.",
+      "REQUEST_REJECTED": "Support access request rejected.",
+      "REQUEST_NOT_FOUND": "We could not find that support access request.",
+      "REQUEST_NOT_PENDING": "That support access request is no longer pending.",
+      "REQUEST_EXPIRED": "That support access request has expired."
     },
     "COMMON": {
       "RECORD_NOT_FOUND": "Record not found",

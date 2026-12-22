@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { KeyRound, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
+import { Archive, ArchiveRestore, KeyRound, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,10 +33,10 @@ import { ImpersonateUserButton } from './impersonate-user-button';
 import { adminUsersService } from '@/features/admin/users/services/admin-users.service';
 
 export default function AdminUsersPage() {
-  const [filterActive, setFilterActive] = useState('true');
+  const [filterStatus, setFilterStatus] = useState('active');
   const [filterOrg, setFilterOrg] = useState('all');
   const { items: usersData, isLoading: loading, create, update, remove } = useAdminUsers(
-    filterActive,
+    filterStatus,
     filterOrg === 'all' ? undefined : filterOrg,
   );
   const { t, tp } = useI18n();
@@ -46,6 +46,11 @@ export default function AdminUsersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<AdminUser | null>(null);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreTarget, setRestoreTarget] = useState<AdminUser | null>(null);
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetTarget, setResetTarget] = useState<AdminUser | null>(null);
   const [resetLoading, setResetLoading] = useState(false);
@@ -108,8 +113,15 @@ export default function AdminUsersPage() {
     },
     {
       field: 'isActive',
-      render: (row) => (row.isActive ? t('common.yes') : t('common.no')),
-      headerName: t('admin.users.field.isActive'),
+      render: (row) =>
+        row.archivedAt ? (
+          <Badge variant="outline">{t('admin.users.badge.archived')}</Badge>
+        ) : row.isActive ? (
+          t('common.yes')
+        ) : (
+          t('common.no')
+        ),
+      headerName: t('admin.users.field.status'),
     },
     { field: 'orgCount', render: (row) => {
       const orgs = row.organizations?.map((o) => o.organization.name).join(', ') ?? '';
@@ -136,17 +148,21 @@ export default function AdminUsersPage() {
           row.role?.slug === 'master' ||
           (systemRoleSlug === 'admin' && row.role?.slug === 'admin');
         const canEdit = canManageAdminUser(systemRoleSlug, row.role?.slug);
-        const canPermanentlyDelete = isMaster && row.id !== currentUser?.id;
+        const isArchived = Boolean(row.archivedAt);
+        const canArchive = canEdit && !blockedTarget && !isArchived;
+        const canRestore = canEdit && isArchived;
+        const canPermanentlyDelete =
+          isMaster && row.id !== currentUser?.id && isArchived;
         return (
           <div className="flex items-center justify-end gap-1">
-            {!blockedTarget && (
+            {!blockedTarget && !isArchived && (
               <ImpersonateUserButton
                 user={row}
                 grant={grant}
                 onError={setError}
               />
             )}
-            {canEdit && (
+            {canEdit && !isArchived && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -160,7 +176,7 @@ export default function AdminUsersPage() {
                 <KeyRound className="h-4 w-4" />
               </Button>
             )}
-            {canEdit && (
+            {canEdit && !isArchived && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -168,6 +184,34 @@ export default function AdminUsersPage() {
                 aria-label={t('common.edit')}
               >
                 <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            {canArchive && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setArchiveTarget(row);
+                  setArchiveOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.users.archive')}
+              >
+                <Archive className="h-4 w-4" />
+              </Button>
+            )}
+            {canRestore && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setRestoreTarget(row);
+                  setRestoreOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.users.restore')}
+              >
+                <ArchiveRestore className="h-4 w-4" />
               </Button>
             )}
             {canPermanentlyDelete && (
@@ -222,6 +266,44 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleArchive = async () => {
+    if (!archiveTarget) return;
+    setError('');
+    setLifecycleLoading(true);
+    try {
+      await adminUsersService.archive(archiveTarget.id);
+      setArchiveOpen(false);
+      setArchiveTarget(null);
+      setFilterStatus('archived');
+      sileo.success({ description: t('admin.users.archived') });
+    } catch (err) {
+      setError(userFacingApiError(err, t('admin.users.error.archive')));
+      setArchiveOpen(false);
+      setArchiveTarget(null);
+    } finally {
+      setLifecycleLoading(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!restoreTarget) return;
+    setError('');
+    setLifecycleLoading(true);
+    try {
+      await adminUsersService.restore(restoreTarget.id);
+      setRestoreOpen(false);
+      setRestoreTarget(null);
+      setFilterStatus('active');
+      sileo.success({ description: t('admin.users.restored') });
+    } catch (err) {
+      setError(userFacingApiError(err, t('admin.users.error.restore')));
+      setRestoreOpen(false);
+      setRestoreTarget(null);
+    } finally {
+      setLifecycleLoading(false);
+    }
+  };
+
   const handlePermanentDelete = () => {
     if (!deleteTarget) return;
     const targetId = deleteTarget.id;
@@ -260,7 +342,7 @@ export default function AdminUsersPage() {
         {
           onSuccess: () => {
             setFilterOrg(createData.organizationId || 'all');
-            setFilterActive(createData.isActive === false ? 'false' : 'true');
+            setFilterStatus(createData.isActive === false ? 'inactive' : 'active');
             sileo.success({ description: t('admin.users.created') });
           },
           onError: (err) => { setError(userFacingApiError(err, t('admin.users.error.save'))); setFormOpen(true); },
@@ -377,6 +459,10 @@ export default function AdminUsersPage() {
       }
     >
       <div className="max-w-6xl mx-auto">
+        <div className="mb-4">
+          <p className="font-heading text-[21px] font-bold tracking-tight">{t('admin.users.title')}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('admin.users.subtitle')}</p>
+        </div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-2">
           <Select value={filterOrg} onValueChange={setFilterOrg}>
@@ -390,12 +476,15 @@ export default function AdminUsersPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={filterActive} onValueChange={setFilterActive}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="w-40" aria-label={t('admin.users.filter.status')}>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              <SelectItem value="true">{t('admin.organizations.filter.active')}</SelectItem>
-              <SelectItem value="false">{t('admin.organizations.filter.inactive')}</SelectItem>
-              <SelectItem value="all">{t('admin.organizations.filter.all')}</SelectItem>
+              <SelectItem value="active">{t('admin.users.filter.active')}</SelectItem>
+              <SelectItem value="inactive">{t('admin.users.filter.inactive')}</SelectItem>
+              <SelectItem value="archived">{t('admin.users.filter.archived')}</SelectItem>
+              <SelectItem value="all">{t('admin.users.filter.all')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -414,6 +503,44 @@ export default function AdminUsersPage() {
         emptyMessage={t('admin.users.empty')}
       />
       </div>
+      <ConfirmDialog
+        open={archiveOpen}
+        title={t('admin.users.archive')}
+        message={tp('admin.users.archiveConfirm', {
+          name: archiveTarget
+            ? `${archiveTarget.firstName} ${archiveTarget.lastName}`.trim()
+            : '',
+        })}
+        confirmLabel={t('admin.users.archive')}
+        onConfirm={() => {
+          void handleArchive();
+        }}
+        onCancel={() => {
+          if (lifecycleLoading) return;
+          setArchiveOpen(false);
+          setArchiveTarget(null);
+        }}
+        loading={lifecycleLoading}
+      />
+      <ConfirmDialog
+        open={restoreOpen}
+        title={t('admin.users.restore')}
+        message={tp('admin.users.restoreConfirm', {
+          name: restoreTarget
+            ? `${restoreTarget.firstName} ${restoreTarget.lastName}`.trim()
+            : '',
+        })}
+        confirmLabel={t('admin.users.restore')}
+        onConfirm={() => {
+          void handleRestore();
+        }}
+        onCancel={() => {
+          if (lifecycleLoading) return;
+          setRestoreOpen(false);
+          setRestoreTarget(null);
+        }}
+        loading={lifecycleLoading}
+      />
       <ConfirmDialog
         open={deleteOpen}
         title={t('admin.users.permanentDelete')}
