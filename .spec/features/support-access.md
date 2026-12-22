@@ -75,7 +75,7 @@ Estados de solicitud: `pending` | `approved` | `rejected` | `cancelled` | `expir
 - `/settings`: tarjeta Soporte / Acceso de soporte, más solicitudes pendientes con **Aceptar** / **Rechazar**.
 - Banner ligero en el shell tenant cuando hay una solicitud pendiente, con enlace a `/settings`.
 - `/admin/users`: badge `Soporte autorizado` y botón **Entrar como soporte**.
-- `/admin/support`: **Solicitar acceso**, grants activos y solicitudes pendientes/recientes.
+- `/admin/support`: **Solicitar acceso**, grants activos y solicitudes pendientes/recientes. El diálogo busca clientes tenant activos por nombre o correo (filtro local si el catálogo cabe en una página; si no, `GET /admin/users?search=`).
 - Banner persistente: *Modo soporte: viendo como [Nombre] ([Organización])* + **Salir de soporte**.
 
 ---

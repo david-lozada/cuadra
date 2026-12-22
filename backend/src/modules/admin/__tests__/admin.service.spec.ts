@@ -140,6 +140,96 @@ describe('AdminService invites', () => {
         }),
       );
     });
+
+    test('filtra por nombre o correo cuando hay search', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([]);
+      mockPrisma.user.count.mockResolvedValue(0);
+
+      await service.findAllUsers(
+        1,
+        20,
+        undefined,
+        undefined,
+        'active',
+        'ana@example.com',
+      );
+
+      expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            isActive: true,
+            archivedAt: null,
+            kind: 'tenant',
+            AND: [
+              {
+                OR: [
+                  {
+                    firstName: {
+                      contains: 'ana@example.com',
+                      mode: 'insensitive',
+                    },
+                  },
+                  {
+                    lastName: {
+                      contains: 'ana@example.com',
+                      mode: 'insensitive',
+                    },
+                  },
+                  {
+                    email: { contains: 'ana@example.com', mode: 'insensitive' },
+                  },
+                  {
+                    userName: {
+                      contains: 'ana@example.com',
+                      mode: 'insensitive',
+                    },
+                  },
+                ],
+              },
+            ],
+          }),
+        }),
+      );
+    });
+
+    test('exige que cada token del nombre coincida', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([]);
+      mockPrisma.user.count.mockResolvedValue(0);
+
+      await service.findAllUsers(
+        1,
+        20,
+        undefined,
+        undefined,
+        'active',
+        'Ana Pérez',
+      );
+
+      expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            AND: [
+              {
+                OR: [
+                  { firstName: { contains: 'Ana', mode: 'insensitive' } },
+                  { lastName: { contains: 'Ana', mode: 'insensitive' } },
+                  { email: { contains: 'Ana', mode: 'insensitive' } },
+                  { userName: { contains: 'Ana', mode: 'insensitive' } },
+                ],
+              },
+              {
+                OR: [
+                  { firstName: { contains: 'Pérez', mode: 'insensitive' } },
+                  { lastName: { contains: 'Pérez', mode: 'insensitive' } },
+                  { email: { contains: 'Pérez', mode: 'insensitive' } },
+                  { userName: { contains: 'Pérez', mode: 'insensitive' } },
+                ],
+              },
+            ],
+          }),
+        }),
+      );
+    });
   });
 
   describe('createUser()', () => {

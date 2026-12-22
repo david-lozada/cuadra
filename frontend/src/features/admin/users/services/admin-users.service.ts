@@ -6,13 +6,31 @@ export const adminUsersService = {
     status?: string,
     organizationId?: string,
     limit?: number,
+    search?: string,
   ): Promise<AdminUser[]> {
+    const result = await this.list({ status, organizationId, limit, search });
+    return result.data;
+  },
+
+  async list(options: {
+    status?: string;
+    organizationId?: string;
+    limit?: number;
+    page?: number;
+    search?: string;
+  } = {}): Promise<{ data: AdminUser[]; total: number }> {
     const params: Record<string, string> = {};
-    if (status) params.status = status;
-    if (organizationId) params.organizationId = organizationId;
-    if (limit) params.limit = String(limit);
+    if (options.status) params.status = options.status;
+    if (options.organizationId) params.organizationId = options.organizationId;
+    if (options.limit) params.limit = String(options.limit);
+    if (options.page) params.page = String(options.page);
+    if (options.search?.trim()) params.search = options.search.trim();
     const response = await apiClient.get('/admin/users', { params });
-    return response.data.data;
+    const data = (response.data.data ?? []) as AdminUser[];
+    return {
+      data,
+      total: response.data.meta?.total ?? data.length,
+    };
   },
 
   async create(data: CreateAdminUserRequest): Promise<AdminUser> {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -25,6 +25,7 @@ import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { adminUsersService } from '@/features/admin/users/services/admin-users.service';
 import { AdminUser } from '@/features/admin/users/models/admin-user.model';
 import { supportAccessService } from '@/features/support-access/services/support-access.service';
+import { SupportCustomerSelector } from './support-customer-selector';
 import { sileo } from 'sileo';
 
 const DURATION_OPTIONS = [60, 120, 240, 1440] as const;
@@ -41,38 +42,24 @@ export function RequestSupportAccessDialog({
   onCreated,
 }: RequestSupportAccessDialogProps) {
   const { t } = useI18n();
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [query, setQuery] = useState('');
-  const [targetUserId, setTargetUserId] = useState('');
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [reason, setReason] = useState('');
   const [durationMinutes, setDurationMinutes] = useState('60');
   const [error, setError] = useState('');
-  const [loadingUsers, setLoadingUsers] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setLoadingUsers(true);
-    setError('');
-    adminUsersService
-      .getAll('active', undefined, 100)
-      .then(setUsers)
-      .catch((err) => setError(userFacingApiError(err, t('admin.support.error.request'))))
-      .finally(() => setLoadingUsers(false));
-  }, [open, t]);
-
-  const filteredUsers = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return users;
-    return users.filter((user) => {
-      const haystack = `${user.firstName} ${user.lastName} ${user.email} ${user.userName}`.toLowerCase();
-      return haystack.includes(needle);
-    });
-  }, [query, users]);
+  const loadCustomers = useCallback(
+    ({ search, limit }: { search?: string; limit?: number }) =>
+      adminUsersService.list({
+        status: 'active',
+        search,
+        limit: limit ?? 100,
+      }),
+    [],
+  );
 
   const reset = () => {
-    setQuery('');
-    setTargetUserId('');
+    setSelectedUser(null);
     setReason('');
     setDurationMinutes('60');
     setError('');
@@ -87,7 +74,7 @@ export function RequestSupportAccessDialog({
 
   const handleSubmit = async () => {
     setError('');
-    if (!targetUserId) {
+    if (!selectedUser) {
       setError(t('admin.support.selectUser'));
       return;
     }
@@ -95,14 +82,13 @@ export function RequestSupportAccessDialog({
       setError(t('admin.support.reasonRequired'));
       return;
     }
-    const selected = users.find((user) => user.id === targetUserId);
     setSaving(true);
     try {
       await supportAccessService.createRequest({
-        targetUserId,
+        targetUserId: selectedUser.id,
         reason: reason.trim(),
         durationMinutes: Number(durationMinutes),
-        organizationId: selected?.organizations?.[0]?.organization.id,
+        organizationId: selectedUser.organizations?.[0]?.organization.id,
       });
       sileo.success({ description: t('admin.support.requestCreated') });
       reset();
@@ -130,38 +116,13 @@ export function RequestSupportAccessDialog({
           )}
           <div className="space-y-2">
             <Label htmlFor="support-user-search">{t('admin.support.searchUser')}</Label>
-            <Input
-              id="support-user-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('admin.support.searchPlaceholder')}
-              autoFocus
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>{t('admin.support.selectUser')}</Label>
-            <Select value={targetUserId} onValueChange={setTargetUserId}>
-              <SelectTrigger aria-label={t('admin.support.selectUser')}>
-                <SelectValue placeholder={t('admin.support.selectUser')} />
-              </SelectTrigger>
-              <SelectContent>
-                {loadingUsers ? (
-                  <SelectItem value="__loading" disabled>
-                    {t('common.loading')}
-                  </SelectItem>
-                ) : filteredUsers.length === 0 ? (
-                  <SelectItem value="__empty" disabled>
-                    {t('admin.support.noUsers')}
-                  </SelectItem>
-                ) : (
-                  filteredUsers.map((user) => (
-                    <SelectItem key={user.id} value={user.id}>
-                      {`${user.firstName} ${user.lastName}`.trim()} · {user.email}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
+            {open ? (
+              <SupportCustomerSelector
+                value={selectedUser}
+                onChange={setSelectedUser}
+                loadCustomers={loadCustomers}
+              />
+            ) : null}
           </div>
           <div className="space-y-2">
             <Label htmlFor="support-request-reason">{t('admin.support.reason')}</Label>

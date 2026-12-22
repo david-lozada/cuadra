@@ -1502,6 +1502,7 @@
       "requestCreated": "Solicitud enviada al cliente.",
       "requestCancelled": "Solicitud cancelada.",
       "noUsers": "No se encontraron clientes.",
+      "clearCustomer": "Quitar cliente seleccionado",
       "status": {
         "pending": "Pendiente",
         "approved": "Aceptada",

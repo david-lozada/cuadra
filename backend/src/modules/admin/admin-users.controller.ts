@@ -60,6 +60,7 @@ export class AdminUsersController {
       query.isActive,
       query.organizationId,
       query.status,
+      query.search,
     );
   }
 

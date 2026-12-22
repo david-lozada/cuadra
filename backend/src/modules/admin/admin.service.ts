@@ -551,6 +551,7 @@ export class AdminService {
     isActive?: string,
     organizationId?: string,
     status?: string,
+    search?: string,
   ) {
     const skip = (page - 1) * limit;
     const where: Record<string, unknown> = {};
@@ -558,6 +559,22 @@ export class AdminService {
     where.kind = 'tenant';
     if (organizationId) {
       where.organizations = { some: { organizationId } };
+    }
+    const tokens = (search ?? '')
+      .trim()
+      .slice(0, 100)
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 8);
+    if (tokens.length > 0) {
+      where.AND = tokens.map((token) => ({
+        OR: [
+          { firstName: { contains: token, mode: 'insensitive' } },
+          { lastName: { contains: token, mode: 'insensitive' } },
+          { email: { contains: token, mode: 'insensitive' } },
+          { userName: { contains: token, mode: 'insensitive' } },
+        ],
+      }));
     }
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
