@@ -3,7 +3,7 @@ import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { AdminService } from '../admin.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
-import { MailService } from '../../../shared/mail/mail.service';
+import { EmailService } from '../../../shared/mail/email.service';
 import { OrgPlanCache } from '../../../shared/cache/org-plan-cache.service';
 import { PasswordResetService } from '../../auth/password-reset.service';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
@@ -54,7 +54,7 @@ describe('AdminService invites', () => {
   };
 
   const mockContext = { getCurrent: () => ({ organizationId: 'org-current' }) };
-  const mockMail = { sendInviteEmail: jest.fn() };
+  const mockMail = { sendInvite: jest.fn() };
   const mockOrgPlanCache = {
     invalidate: jest.fn(),
     invalidateMany: jest.fn(),
@@ -69,7 +69,7 @@ describe('AdminService invites', () => {
         AdminService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: ContextService, useValue: mockContext },
-        { provide: MailService, useValue: mockMail },
+        { provide: EmailService, useValue: mockMail },
         { provide: OrgPlanCache, useValue: mockOrgPlanCache },
         { provide: PasswordResetService, useValue: mockPasswordReset },
       ],

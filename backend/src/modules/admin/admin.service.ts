@@ -25,7 +25,7 @@ import {
   isPlatformKind,
   isPlatformRoleSlug,
 } from '../../common/auth/user-kind';
-import { MailService } from '../../shared/mail/mail.service';
+import { EmailService } from '../../shared/mail/email.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import { PasswordResetService } from '../auth/password-reset.service';
 import * as bcrypt from 'bcrypt';
@@ -101,7 +101,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
-    private readonly mail: MailService,
+    private readonly mail: EmailService,
     private readonly orgPlanCache: OrgPlanCache,
     private readonly passwordReset: PasswordResetService,
   ) {}
@@ -1466,7 +1466,7 @@ export class AdminService {
     ).replace(/\/$/, '');
     const inviteUrl = `${frontendUrl}/invite/?code=${encodeURIComponent(invite.code)}`;
 
-    const emailSent = await this.mail.sendInviteEmail({
+    const emailSent = await this.mail.sendInvite({
       to: invite.email,
       organizationName: invite.organization.name,
       roleName: invite.role.name,

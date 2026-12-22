@@ -198,7 +198,7 @@ describe('plan cache invalidation', () => {
     admin = new AdminService(
       prisma as never,
       context,
-      { sendInviteEmail: jest.fn() } as never,
+      { sendInvite: jest.fn() } as never,
       orgPlanCache,
       { issueForUser: jest.fn() } as never,
     );

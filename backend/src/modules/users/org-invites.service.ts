@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
-import { MailService } from '../../shared/mail/mail.service';
+import { EmailService } from '../../shared/mail/email.service';
 import { CreateOrgInviteDto } from './dto/create-org-invite.dto';
 import { assertCanAssignRole } from '../../common/auth/role-hierarchy';
 import { assertTenantOrgRole } from '../../common/auth/user-kind';
@@ -21,7 +21,7 @@ export class OrgInvitesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
-    private readonly mail: MailService,
+    private readonly mail: EmailService,
     private readonly auditLog: AuditLogService,
   ) {}
 
@@ -267,7 +267,7 @@ export class OrgInvitesService {
     fallbackMessage: string,
   ) {
     const inviteUrl = buildInviteUrl(invite.code);
-    const emailSent = await this.mail.sendInviteEmail({
+    const emailSent = await this.mail.sendInvite({
       to: invite.email,
       organizationName: invite.organization.name,
       roleName: invite.role.name,
