@@ -29,11 +29,13 @@ interface UserFormDialogProps {
   error: string;
   saving: boolean;
   canRemove: boolean;
+  canPermanentDelete?: boolean;
   focusPassword?: boolean;
   onChange: (next: UserFormState) => void;
   onClose: () => void;
   onSave: () => void;
   onRemove: () => void;
+  onPermanentDelete?: () => void;
 }
 
 export function UserFormDialog({
@@ -44,13 +46,15 @@ export function UserFormDialog({
   error,
   saving,
   canRemove,
+  canPermanentDelete = false,
   focusPassword,
   onChange,
   onClose,
   onSave,
   onRemove,
+  onPermanentDelete,
 }: UserFormDialogProps) {
-  const { t } = useI18n();
+  const { t, tp } = useI18n();
   const passwordRef = useRef<HTMLInputElement>(null);
   const firstNameRef = useRef<HTMLInputElement>(null);
   const onSaveRef = useRef(onSave);
@@ -248,6 +252,25 @@ export function UserFormDialog({
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {t('users.removeAction')}
+              </Button>
+            </div>
+          )}
+
+          {isEdit && canPermanentDelete && onPermanentDelete && (
+            <div className="flex items-center gap-3 rounded-[9px] border border-destructive/30 bg-destructive/[0.04] px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[12.5px] font-semibold text-destructive">{t('users.permanentDelete')}</div>
+                <div className="mt-0.5 text-[11.5px] text-muted-foreground">{tp('users.permanentDeleteConfirm', { name: user ? userFullName(user) : '' })}</div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-[26px] rounded-[7px] border-destructive/35 bg-destructive/[0.06] px-2 text-[11.5px] text-destructive hover:bg-destructive/10"
+                onClick={onPermanentDelete}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('users.permanentDelete')}
               </Button>
             </div>
           )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, ShieldCheck } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { useUsers } from '@/features/users/hooks/use-users';
+import { userService } from '@/features/users/services/user.service';
 import type { CreateUserRequest, User } from '@/features/users/models/user.model';
 import { AccessTabs } from '@/features/users/components/access-tabs';
 import { UserFormDialog, type UserFormState } from '@/features/users/components/user-form-dialog';
@@ -26,7 +28,7 @@ import { roleDisplayName } from '@/features/users/lib/role-scope';
 import { useRoles } from '@/features/roles/hooks/use-roles';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
-import { canAssignRole, hasMinLevel } from '@/lib/auth/roles';
+import { canAssignRole, hasMinLevel, isMasterRole } from '@/lib/auth/roles';
 import { sileo } from 'sileo';
 
 const PAGE_SIZE = 10;
@@ -46,17 +48,27 @@ export default function UsersPage() {
   const { items: usersData, isLoading: loading, create, update, remove } = useUsers();
   const { items: rolesData } = useRoles();
   const { t, tp } = useI18n();
-  const { effectiveRoleSlug, currentOrg } = useAuth();
+  const { user: currentUser, effectiveRoleSlug, currentOrg, systemRoleSlug } = useAuth();
+  const queryClient = useQueryClient();
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
   const canDelete = hasMinLevel(effectiveRoleSlug, 100);
+  const canPermanentDelete = isMasterRole(systemRoleSlug);
+  const permanentDelete = useMutation({
+    mutationFn: (id: string) => userService.permanentDelete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+  });
 
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [permanentDeleteOpen, setPermanentDeleteOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [focusPassword, setFocusPassword] = useState(false);
   const [formData, setFormData] = useState<UserFormState>(EMPTY_FORM);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [permanentDeleteTarget, setPermanentDeleteTarget] = useState<User | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
@@ -190,6 +202,31 @@ export default function UsersPage() {
     });
   };
 
+  const openPermanentDelete = (user: User) => {
+    if (user.id === currentUser?.id) return;
+    setPermanentDeleteTarget(user);
+    setPermanentDeleteOpen(true);
+    setError('');
+  };
+
+  const handlePermanentDelete = () => {
+    if (!permanentDeleteTarget) return;
+    const targetId = permanentDeleteTarget.id;
+    permanentDelete.mutate(targetId, {
+      onSuccess: () => {
+        sileo.success({ description: t('users.permanentlyDeleted') });
+        setPermanentDeleteOpen(false);
+        setPermanentDeleteTarget(null);
+        setFormOpen(false);
+      },
+      onError: (err) => {
+        setError(extractApiError(err) ?? t('users.error.permanentDelete'));
+        setPermanentDeleteOpen(false);
+        setPermanentDeleteTarget(null);
+      },
+    });
+  };
+
   const orgName = currentOrg?.name ?? t('users.orgFallback');
 
   return (
@@ -262,6 +299,8 @@ export default function UsersPage() {
         selectedId={highlightedId}
         canEdit={canEdit}
         canDelete={canDelete}
+        canPermanentDelete={canPermanentDelete}
+        currentUserId={currentUser?.id}
         page={currentPage}
         pageSize={PAGE_SIZE}
         total={filtered.length}
@@ -273,6 +312,7 @@ export default function UsersPage() {
           setDeleteTarget(user);
           setDeleteOpen(true);
         }}
+        onPermanentDelete={openPermanentDelete}
       />
 
       <UserFormDialog
@@ -283,6 +323,7 @@ export default function UsersPage() {
         error={error}
         saving={create.isPending || update.isPending}
         canRemove={canDelete}
+        canPermanentDelete={canPermanentDelete && selectedUser?.id !== currentUser?.id}
         focusPassword={focusPassword}
         onChange={setFormData}
         onClose={() => setFormOpen(false)}
@@ -291,6 +332,10 @@ export default function UsersPage() {
           if (!selectedUser) return;
           setDeleteTarget(selectedUser);
           setDeleteOpen(true);
+        }}
+        onPermanentDelete={() => {
+          if (!selectedUser) return;
+          openPermanentDelete(selectedUser);
         }}
       />
 
@@ -305,6 +350,21 @@ export default function UsersPage() {
           setDeleteTarget(null);
         }}
         loading={remove.isPending}
+      />
+
+      <ConfirmDialog
+        open={permanentDeleteOpen}
+        title={t('users.permanentDelete')}
+        message={tp('users.permanentDeleteConfirm', {
+          name: permanentDeleteTarget ? userFullName(permanentDeleteTarget) : '',
+        })}
+        confirmLabel={t('users.permanentDelete')}
+        onConfirm={handlePermanentDelete}
+        onCancel={() => {
+          setPermanentDeleteOpen(false);
+          setPermanentDeleteTarget(null);
+        }}
+        loading={permanentDelete.isPending}
       />
     </div>
   );

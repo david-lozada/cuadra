@@ -99,6 +99,34 @@ export class AdminUsersController {
     return result;
   }
 
+  @Delete(':id/permanent')
+  @MinLevel(ROLE_LEVEL.master)
+  async permanentRemove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') actorId: string,
+    @CurrentUser('role') actorRole: string,
+  ) {
+    const before = await this.adminService.findOneUser(id);
+    const result = await this.adminService.permanentlyDeleteUser(
+      id,
+      actorId,
+      actorRole,
+    );
+    await this.approvalsService.log({
+      action: 'PERMANENT_DELETE_ADMIN_USER',
+      entity: 'User',
+      entityId: id,
+      description: `Permanently deleted user "${before.userName}" (${before.email})`,
+      performedById: actorId,
+      metadata: {
+        userName: before.userName,
+        email: before.email,
+        role: before.role?.slug,
+      },
+    });
+    return result;
+  }
+
   @Delete(':id')
   @MinLevel(ROLE_LEVEL.master)
   remove(

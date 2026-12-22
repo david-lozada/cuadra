@@ -246,6 +246,9 @@
     "updated": "Usuario actualizado exitosamente",
     "deleted": "Usuario quitado de la organización",
     "deleteConfirm": "¿Quitar a {{name}} de esta organización? El usuario no se borra; se puede volver a asignar.",
+    "permanentDelete": "Eliminar permanentemente",
+    "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
+    "permanentlyDeleted": "Usuario eliminado permanentemente",
     "empty": "No hay usuarios registrados",
     "emptyHint": "Crea el primer usuario o ajusta los filtros.",
     "tableLabel": "Tabla de usuarios",
@@ -291,6 +294,7 @@
       "save": "Error al guardar usuario",
       "load": "Error al cargar usuarios",
       "delete": "Error al quitar usuario de la organización",
+      "permanentDelete": "Error al eliminar el usuario permanentemente",
       "required": "Completa nombre, apellido, usuario, correo y rol",
       "passwordRequired": "La contraseña es obligatoria al crear un usuario"
     }
@@ -1411,6 +1415,9 @@
       "edit": "Editar Usuario Admin",
       "created": "Usuario creado exitosamente",
       "updated": "Usuario actualizado exitosamente",
+      "permanentDelete": "Eliminar permanentemente",
+      "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
+      "permanentlyDeleted": "Usuario eliminado permanentemente",
       "empty": "No hay usuarios registrados",
       "badge": {
         "system": "Sistema"
@@ -1432,7 +1439,8 @@
       },
       "error": {
         "save": "Error al guardar usuario",
-        "load": "Error al cargar usuarios"
+        "load": "Error al cargar usuarios",
+        "permanentDelete": "Error al eliminar el usuario permanentemente"
       },
       "filter": {
         "organization": "Organización",

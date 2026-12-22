@@ -28,4 +28,8 @@ export const adminUsersService = {
   async deactivate(id: string): Promise<void> {
     await apiClient.delete(`/admin/users/${id}`);
   },
+
+  async permanentDelete(id: string): Promise<void> {
+    await apiClient.delete(`/admin/users/${id}/permanent`);
+  },
 };

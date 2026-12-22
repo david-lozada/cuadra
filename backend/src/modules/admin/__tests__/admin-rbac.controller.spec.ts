@@ -75,6 +75,12 @@ describe('Admin RBAC controller levels', () => {
         ROLE_LEVEL.master,
       );
     });
+
+    test('DELETE /admin/users/:id/permanent is master-only', () => {
+      expect(minLevel(AdminUsersController.prototype.permanentRemove)).toBe(
+        ROLE_LEVEL.master,
+      );
+    });
   });
 
   describe('AdminInvitesController', () => {
