@@ -13,14 +13,12 @@ import {
   type InventoryFilter,
   type InventorySort,
 } from '@/features/stocks/lib/inventory-status';
-import { useI18n } from '@/i18n';
 
 const PAGE_SIZE = 12;
 
 export function useInventoryCatalog() {
   const products = useProducts();
   const stocks = useStocks();
-  const { t } = useI18n();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<InventoryFilter>('all');
   const [categoryId, setCategoryId] = useState('all');
@@ -28,19 +26,23 @@ export function useInventoryCatalog() {
   const [page, setPage] = useState(1);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [categoriesUnavailable, setCategoriesUnavailable] = useState(false);
   const [bcvRate, setBcvRate] = useState(0);
-  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    categoryService.getAll().then((rows) => setCategories(rows.map((c) => ({ id: c.id, name: c.name })))).catch(() => {
-      setLoadError(t('stocks.error.load'));
+    categoryService.getAll().then((rows) => {
+      setCategories(rows.map((c) => ({ id: c.id, name: c.name })));
+      setCategoriesUnavailable(false);
+    }).catch(() => {
+      setCategories([]);
+      setCategoriesUnavailable(true);
     });
     exchangeRateService.getLatest().then((day) => {
       if (day?.rateBcvUsd) setBcvRate(day.rateBcvUsd);
     }).catch(() => {
       setBcvRate(0);
     });
-  }, [t]);
+  }, []);
 
   const counts = useMemo(() => {
     const low = products.items.filter((p) => inventoryStatus(p) === 'low').length;
@@ -105,8 +107,8 @@ export function useInventoryCatalog() {
     toggleCheck,
     toggleCheckAll,
     categories,
+    categoriesUnavailable,
     bcvRate,
-    loadError,
     counts,
     filtered,
     pageRows,

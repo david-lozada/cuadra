@@ -31,6 +31,7 @@ export class SuppliersController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.suppliersService.findAll(
@@ -42,6 +43,7 @@ export class SuppliersController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.suppliersService.findOne(id);

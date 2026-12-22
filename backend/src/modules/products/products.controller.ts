@@ -31,6 +31,7 @@ export class ProductsController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() query: ProductsQueryDto) {
     const page = query.page ?? 1;
@@ -52,6 +53,7 @@ export class ProductsController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.productsService.findOne(id);

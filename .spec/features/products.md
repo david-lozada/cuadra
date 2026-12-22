@@ -95,7 +95,7 @@ Preferir desactivación vía API pública. No hard-delete filas con historial en
 ## 4. API contract
 
 Base: `/api/products`  
-Plan: `@PlanLevel('starter')` en el controller.
+Plan: lecturas GET `@PlanLevel('free')`; escrituras heredan `@PlanLevel('starter')` del controller.
 
 | Método | Ruta | Min org level | Notas |
 |---|---|---|---|
@@ -162,13 +162,13 @@ producto/código · categoría · costo $ · PVP $ / Bs. (tasa BCV viva) · marg
 | POS / sync (Dexie) | Catálogo offline; `LocalProduct` en sync engine |
 | `sales` / `purchase-orders` | Líneas referencian `id_product` |
 | `exchange-rates` | Tasa BCV para VES |
-| Plan gating | Feature flag `products`; API requiere plan ≥ starter |
+| Plan gating | Feature flag `products`; GET de catálogo en plan `free`; escrituras requieren plan ≥ starter |
 
 ---
 
 ## 7. Definition of Done
 
-- [ ] CRUD cumple RBAC y `@PlanLevel('starter')`
+- [ ] CRUD cumple RBAC; GET `@PlanLevel('free')`; escrituras `@PlanLevel('starter')`
 - [ ] Precios siguen fórmulas de §3 (con/sin override)
 - [ ] Listados solo productos `available: true` de la org actual
 - [ ] Cache invalidado en CUD

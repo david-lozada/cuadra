@@ -38,24 +38,28 @@ export class CashRegisterController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findAll() {
     return this.cashRegisterService.findAll();
   }
 
   @Get('my-active-session')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   myActiveSession(@Req() req: AuthenticatedRequest) {
     return this.cashRegisterService.findMyActiveSession(req.user!.id);
   }
 
   @Get('sessions')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findSessions(@Query('status') status?: string) {
     return this.cashRegisterService.findSessions(status);
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.cashRegisterService.findOne(id);

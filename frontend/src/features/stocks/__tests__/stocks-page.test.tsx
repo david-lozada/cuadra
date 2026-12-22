@@ -58,6 +58,8 @@ import { useAuth } from '@/providers/auth-provider';
 import { useProducts } from '@/features/products/hooks/use-products';
 import { useStocks } from '@/features/stocks/hooks/use-stocks';
 import { productService } from '@/features/products/services/product.service';
+import { categoryService } from '@/features/categories/services/category.service';
+import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 
 const mockUseAuth = vi.mocked(useAuth);
 const mockUseProducts = vi.mocked(useProducts);
@@ -199,5 +201,35 @@ describe('StocksPage inventory table', () => {
     await waitFor(() => {
       expect(productService.update).toHaveBeenCalled();
     });
+  });
+
+  it('keeps inventory rows and KPIs when the categories query returns 403', async () => {
+    vi.mocked(categoryService.getAll).mockRejectedValueOnce({
+      response: {
+        status: 403,
+        data: { error: { code: 'HTTP_403', message: 'PLAN.UPGRADE_REQUIRED' } },
+      },
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Café Fama').length).toBeGreaterThan(0);
+    });
+    expect(screen.getAllByText('Harina PAN').length).toBeGreaterThan(0);
+    expect(screen.getByText('stocks.kpi.products')).toBeInTheDocument();
+    expect(screen.queryByText('stocks.error.load')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'stocks.categoryAll' })).not.toBeInTheDocument();
+  });
+
+  it('keeps inventory rows when the exchange-rate query fails', async () => {
+    vi.mocked(exchangeRateService.getLatest).mockRejectedValueOnce(new Error('rate unavailable'));
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Café Fama').length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText('stocks.error.load')).not.toBeInTheDocument();
   });
 });

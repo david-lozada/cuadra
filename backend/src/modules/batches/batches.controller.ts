@@ -31,6 +31,7 @@ export class BatchesController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.batchesService.findAll(
@@ -41,6 +42,7 @@ export class BatchesController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.batchesService.findOne(id);

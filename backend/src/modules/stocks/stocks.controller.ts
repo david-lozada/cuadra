@@ -32,18 +32,21 @@ export class StocksController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.stocksService.findAll(pagination.page, pagination.limit);
   }
 
   @Get('alerts')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   getAlerts(@Query('threshold') threshold?: string) {
     return this.stocksService.getAlerts(threshold ? Number(threshold) : 5);
   }
 
   @Get('kardex')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findKardex(@Query() query: KardexQueryDto) {
     return this.stocksService.findKardex(
@@ -54,6 +57,7 @@ export class StocksController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.stocksService.findOne(id);

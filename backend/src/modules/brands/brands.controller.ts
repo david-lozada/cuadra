@@ -31,6 +31,7 @@ export class BrandsController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findAll(@Query() pagination?: ListBrandsQueryDto) {
     const includeUnavailable =
@@ -44,6 +45,7 @@ export class BrandsController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.brandsService.findOne(id);

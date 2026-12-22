@@ -58,7 +58,7 @@ Filas anteriores al kardex pueden tener `balanceAfter` nulo. La pantalla y el re
 
 ## 4. API
 
-Plan: `@PlanLevel('professional')`. Lectura: `@MinOrgLevel(employee)`. Escritura de stock: manager. Baja: master.
+Plan: lecturas GET `@PlanLevel('free')`; escrituras heredan `@PlanLevel('professional')` del controller. Lectura: `@MinOrgLevel(employee)`. Escritura de stock: manager. Baja: master. Un fallo de `GET /categories` o de la tasa BCV no debe ocultar la tabla de inventario.
 
 | Método | Ruta | Notas |
 |---|---|---|

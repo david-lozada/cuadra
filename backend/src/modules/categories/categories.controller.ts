@@ -31,6 +31,7 @@ export class CategoriesController {
   }
 
   @Get()
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findAll(@Query() pagination?: ListCategoriesQueryDto) {
     const includeUnavailable =
@@ -44,6 +45,7 @@ export class CategoriesController {
   }
 
   @Get(':id')
+  @PlanLevel('free')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoriesService.findOne(id);
