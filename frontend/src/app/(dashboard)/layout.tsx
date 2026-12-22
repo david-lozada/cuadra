@@ -154,7 +154,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   );
   const badges = useNavBadges({
     inventory: canSeeInventory,
-    receivables: canSeeReceivables,
+    receivables: canSeeReceivables && userFeatures.includes('sales'),
   });
 
   if (isLoading) {
