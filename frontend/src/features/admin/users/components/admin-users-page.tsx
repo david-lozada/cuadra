@@ -377,6 +377,10 @@ export default function AdminUsersPage() {
       }
     >
       <div className="max-w-6xl mx-auto">
+        <div className="mb-4">
+          <p className="font-heading text-[21px] font-bold tracking-tight">{t('admin.users.title')}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('admin.users.subtitle')}</p>
+        </div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-2">
           <Select value={filterOrg} onValueChange={setFilterOrg}>

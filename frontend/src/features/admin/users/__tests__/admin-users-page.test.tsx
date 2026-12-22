@@ -175,6 +175,14 @@ describe('AdminUsersPage permanent delete confirmation', () => {
     } as unknown as ReturnType<typeof useAdminUsers>);
   });
 
+  it('shows the customer users heading and subtitle', async () => {
+    renderAdminUsersPage();
+    await waitForPageReady();
+
+    expect(screen.getByText('admin.users.title')).toBeInTheDocument();
+    expect(screen.getByText('admin.users.subtitle')).toBeInTheDocument();
+  });
+
   it('keeps the permanent delete confirm button disabled until cuadra is typed', async () => {
     const user = userEvent.setup();
     renderAdminUsersPage();

@@ -200,8 +200,8 @@
     "exchangeRates": "Exchange Rates",
     "roles": "Roles",
     "adminOrganizations": "Organizations",
-    "adminStaff": "Staff",
-    "adminUsers": "Users (Admin)",
+    "adminStaff": "Platform Team",
+    "adminUsers": "Customer Users",
     "adminPlans": "Plans",
     "adminInvites": "Invitations",
     "adminApprovals": "Pending Approvals",
@@ -1523,7 +1523,8 @@
       }
     },
     "staff": {
-      "title": "Staff",
+      "title": "Platform Team",
+      "subtitle": "Internal Cuadra administrators and support staff. They do not belong to customer organizations.",
       "new": "New staff",
       "edit": "Edit staff",
       "created": "Staff created successfully",
@@ -1549,7 +1550,8 @@
       }
     },
     "users": {
-      "title": "Users",
+      "title": "Customer Users",
+      "subtitle": "End users who belong to customer organizations.",
       "new": "New User",
       "edit": "Edit Admin User",
       "created": "User created successfully",
@@ -2599,7 +2601,7 @@
       "PLAN_CREATED": "Plan created",
       "PLAN_UPDATED": "Plan updated",
       "PLAN_DELETED": "Plan deleted",
-      "USE_STAFF_ENDPOINT": "Platform staff is managed from Staff",
+      "USE_STAFF_ENDPOINT": "Platform staff is managed from Platform Team",
       "STAFF_NOT_FOUND": "Platform staff member not found",
       "PLATFORM_USER_ORG_FORBIDDEN": "A platform user cannot belong to an organization",
       "STAFF_EXISTS": "Platform staff with those details already exists",
