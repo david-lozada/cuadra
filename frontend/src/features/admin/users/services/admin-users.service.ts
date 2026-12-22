@@ -2,10 +2,15 @@ import apiClient from '@/lib/api/api-client';
 import { AdminUser, CreateAdminUserRequest, UpdateAdminUserRequest } from '../models/admin-user.model';
 
 export const adminUsersService = {
-  async getAll(status?: string, organizationId?: string): Promise<AdminUser[]> {
+  async getAll(
+    status?: string,
+    organizationId?: string,
+    limit?: number,
+  ): Promise<AdminUser[]> {
     const params: Record<string, string> = {};
     if (status) params.status = status;
     if (organizationId) params.organizationId = organizationId;
+    if (limit) params.limit = String(limit);
     const response = await apiClient.get('/admin/users', { params });
     return response.data.data;
   },

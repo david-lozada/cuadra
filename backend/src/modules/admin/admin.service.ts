@@ -351,6 +351,9 @@ export class AdminService {
     await tx.supportAccessGrant.deleteMany({
       where: { organizationId: orgId },
     });
+    await tx.supportAccessRequest.deleteMany({
+      where: { organizationId: orgId },
+    });
     await tx.assistantThread.deleteMany({ where: { organizationId: orgId } });
     await tx.generatedReport.deleteMany({ where: { organizationId: orgId } });
     await tx.savedReport.deleteMany({ where: { organizationId: orgId } });
@@ -975,6 +978,9 @@ export class AdminService {
         await tx.invite.deleteMany({ where: { invitedById: id } });
         await tx.assistantThread.deleteMany({ where: { userId: id } });
         await tx.generatedReport.deleteMany({ where: { userId: id } });
+        await tx.supportAccessRequest.deleteMany({
+          where: { OR: [{ requestedById: id }, { targetUserId: id }] },
+        });
         await tx.user.delete({ where: { id } });
       });
     } catch (error) {

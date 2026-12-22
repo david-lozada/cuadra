@@ -1460,10 +1460,40 @@
     },
     "support": {
       "empty": "No hay autorizaciones de soporte activas",
-      "emptyHint": "Los clientes aparecen aquí después de autorizar el acceso de soporte.",
+      "emptyHint": "Los clientes aparecen aquí después de autorizar el acceso de soporte, o cuando aceptan una solicitud.",
       "expires": "Vence {{time}}",
+      "requestAccess": "Solicitar acceso",
+      "requestTitle": "Solicitar acceso de soporte",
+      "requestHint": "El cliente recibirá un correo y deberá aceptar la solicitud antes de que puedas entrar.",
+      "searchUser": "Buscar cliente",
+      "searchPlaceholder": "Nombre o correo",
+      "selectUser": "Selecciona un cliente",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Describe por qué necesitas entrar a la cuenta",
+      "reasonRequired": "Escribe un motivo de al menos 3 caracteres.",
+      "duration": "Duración",
+      "duration1h": "1 hora",
+      "duration2h": "2 horas",
+      "duration4h": "4 horas",
+      "duration24h": "24 horas",
+      "sendRequest": "Enviar solicitud",
+      "cancelRequest": "Cancelar",
+      "requestsTitle": "Solicitudes pendientes / recientes",
+      "requestsEmpty": "No hay solicitudes de acceso recientes.",
+      "requestCreated": "Solicitud enviada al cliente.",
+      "requestCancelled": "Solicitud cancelada.",
+      "noUsers": "No se encontraron clientes.",
+      "status": {
+        "pending": "Pendiente",
+        "approved": "Aceptada",
+        "rejected": "Rechazada",
+        "cancelled": "Cancelada",
+        "expired": "Vencida"
+      },
       "error": {
-        "load": "Error al cargar las autorizaciones de soporte"
+        "load": "Error al cargar las autorizaciones de soporte",
+        "request": "Error al enviar la solicitud de acceso",
+        "cancel": "Error al cancelar la solicitud de acceso"
       }
     },
     "organizations": {
@@ -1809,16 +1839,31 @@
       "history": "Accesos recientes",
       "historyEmpty": "Nadie de soporte ha entrado a tu cuenta todavía.",
       "historyItem": "{{name}} se conectó el {{time}}",
+      "requestsTitle": "Solicitudes de acceso de soporte",
+      "requestsHint": "Un administrador pidió entrar a tu cuenta. Revisa el motivo y acepta o rechaza.",
+      "requestFrom": "{{name}} solicitó acceso",
+      "requestReason": "Motivo: {{reason}}",
+      "requestDuration": "Duración solicitada: {{duration}}",
+      "requestExpires": "Vence {{time}}",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "requestAccepted": "Acceso de soporte autorizado.",
+      "requestRejected": "Solicitud rechazada.",
+      "durationMinutes": "{{count}} min",
+      "durationHours": "{{count}} h",
       "error": {
         "load": "Error al cargar el acceso de soporte",
-        "save": "Error al actualizar el acceso de soporte"
+        "save": "Error al actualizar el acceso de soporte",
+        "respond": "Error al responder la solicitud de acceso"
       }
     }
   },
   "support": {
     "banner": "Modo soporte: viendo como {{name}} ({{organization}})",
     "remaining": "{{remaining}} restantes",
-    "leave": "Salir de soporte"
+    "leave": "Salir de soporte",
+    "requestBanner": "{{name}} solicitó acceso de soporte a tu cuenta.",
+    "requestBannerAction": "Revisar solicitud"
   },
   "pagoMovil": {
     "config": {
@@ -2803,7 +2848,16 @@
       "ORG_REQUIRED": "Selecciona una organización para gestionar el acceso de soporte.",
       "INVALID_DURATION": "La duración del acceso de soporte no es válida.",
       "NOT_IMPERSONATING": "No hay una sesión de soporte activa.",
-      "SESSION_INVALID": "La sesión de soporte ya no es válida."
+      "SESSION_INVALID": "La sesión de soporte ya no es válida.",
+      "TARGET_NOT_TENANT": "Solo se puede solicitar acceso a un usuario cliente.",
+      "REQUEST_ALREADY_PENDING": "Ya hay una solicitud de acceso pendiente para este usuario.",
+      "REQUEST_CREATED": "Solicitud de acceso de soporte enviada.",
+      "REQUEST_CANCELLED": "Solicitud de acceso de soporte cancelada.",
+      "REQUEST_APPROVED": "Solicitud de acceso de soporte aceptada.",
+      "REQUEST_REJECTED": "Solicitud de acceso de soporte rechazada.",
+      "REQUEST_NOT_FOUND": "No encontramos esa solicitud de acceso de soporte.",
+      "REQUEST_NOT_PENDING": "Esa solicitud de acceso de soporte ya no está pendiente.",
+      "REQUEST_EXPIRED": "Esa solicitud de acceso de soporte ya venció."
     },
     "COMMON": {
       "RECORD_NOT_FOUND": "Registro no encontrado",

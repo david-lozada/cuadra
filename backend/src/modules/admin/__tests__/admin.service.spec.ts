@@ -43,6 +43,7 @@ describe('AdminService invites', () => {
     passwordResetToken: { deleteMany: jest.fn() },
     assistantThread: { deleteMany: jest.fn() },
     generatedReport: { deleteMany: jest.fn() },
+    supportAccessRequest: { deleteMany: jest.fn() },
     registerSession: { count: jest.fn() },
     registerSettlement: { count: jest.fn() },
     pagoMovilTransaction: { count: jest.fn() },
@@ -890,6 +891,9 @@ describe('AdminService invites', () => {
       mockPrisma.invite.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.assistantThread.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.generatedReport.deleteMany.mockResolvedValue({ count: 0 });
+      mockPrisma.supportAccessRequest.deleteMany.mockResolvedValue({
+        count: 0,
+      });
       mockPrisma.user.delete.mockResolvedValue(mistakenUser);
     });
 

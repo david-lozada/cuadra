@@ -79,6 +79,8 @@ model User {
   supportAccessGranted    SupportAccessGrant[] @relation("SupportGrantGrantedBy")
   impersonationsAsAdmin   SupportImpersonationSession[] @relation("ImpersonationAdmin")
   impersonationsAsTarget  SupportImpersonationSession[] @relation("ImpersonationTarget")
+  supportAccessRequestsMade     SupportAccessRequest[] @relation("SupportRequestRequester")
+  supportAccessRequestsReceived SupportAccessRequest[] @relation("SupportRequestTarget")
 
   @@map("users")
   @@index([idRole])
@@ -196,6 +198,7 @@ model Organization {
   registerSettlements    RegisterSettlement[]
   supportAccessGrants    SupportAccessGrant[]
   supportImpersonationSessions SupportImpersonationSession[]
+  supportAccessRequests  SupportAccessRequest[]
 
   @@map("organizations")
   @@index([planId])
@@ -1351,4 +1354,26 @@ model SupportImpersonationSession {
   @@index([targetUserId, startedAt])
   @@index([endedAt])
   @@index([expiresAt])
+}
+
+model SupportAccessRequest {
+  id               String    @id @default(uuid()) @db.Uuid @map("id")
+  requestedById    String    @db.Uuid @map("requested_by_id")
+  targetUserId     String    @db.Uuid @map("target_user_id")
+  organizationId   String?   @db.Uuid @map("organization_id")
+  reason           String    @map("reason")
+  durationMinutes  Int       @map("duration_minutes")
+  status           String    @default("pending") @map("status")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz()
+  respondedAt      DateTime? @map("responded_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  requestedBy  User          @relation("SupportRequestRequester", fields: [requestedById], references: [id])
+  targetUser   User          @relation("SupportRequestTarget", fields: [targetUserId], references: [id])
+  organization Organization? @relation(fields: [organizationId], references: [id])
+
+  @@map("support_access_requests")
+  @@index([targetUserId, status])
+  @@index([status, createdAt])
 }

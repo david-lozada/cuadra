@@ -321,6 +321,7 @@ describe('AdminService archive lifecycle', () => {
             user: { updateMany: jest.fn() },
             supportImpersonationSession: { deleteMany: jest.fn() },
             supportAccessGrant: { deleteMany: jest.fn() },
+            supportAccessRequest: { deleteMany: jest.fn() },
             assistantThread: { deleteMany: jest.fn() },
             generatedReport: { deleteMany: jest.fn() },
             savedReport: { deleteMany: jest.fn() },

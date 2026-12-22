@@ -169,6 +169,15 @@
     "ORG_REQUIRED": "Selecciona una organización para gestionar el acceso de soporte.",
     "INVALID_DURATION": "La duración del acceso de soporte no es válida.",
     "NOT_IMPERSONATING": "No hay una sesión de soporte activa.",
-    "SESSION_INVALID": "La sesión de soporte ya no es válida."
+    "SESSION_INVALID": "La sesión de soporte ya no es válida.",
+    "TARGET_NOT_TENANT": "Solo se puede solicitar acceso a un usuario cliente.",
+    "REQUEST_ALREADY_PENDING": "Ya hay una solicitud de acceso pendiente para este usuario.",
+    "REQUEST_CREATED": "Solicitud de acceso de soporte enviada.",
+    "REQUEST_CANCELLED": "Solicitud de acceso de soporte cancelada.",
+    "REQUEST_APPROVED": "Solicitud de acceso de soporte aceptada.",
+    "REQUEST_REJECTED": "Solicitud de acceso de soporte rechazada.",
+    "REQUEST_NOT_FOUND": "No encontramos esa solicitud de acceso de soporte.",
+    "REQUEST_NOT_PENDING": "Esa solicitud de acceso de soporte ya no está pendiente.",
+    "REQUEST_EXPIRED": "Esa solicitud de acceso de soporte ya venció."
   }
 }
