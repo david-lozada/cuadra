@@ -320,7 +320,45 @@
     "error": {
       "save": "Error saving customer",
       "load": "Error loading customers",
-      "delete": "Error deleting customer"
+      "delete": "Error deleting customer",
+      "upload": "Error uploading the receipt"
+    },
+    "subtitle": "Customer directory · people and companies with tax data",
+    "searchPlaceholder": "Search customer, ID, or RIF…",
+    "agentPercent": "Agent {{percent}}%",
+    "kpi": {
+      "split": "{{people}} people · {{companies}} companies",
+      "receivable": "Receivable balance",
+      "withholding": "Withholding agents",
+      "withholdingHint": "withhold VAT"
+    },
+    "filter": {
+      "people": "People",
+      "companies": "Companies",
+      "balance": "With balance",
+      "withholding": "Withholding"
+    },
+    "table": {
+      "customer": "Customer",
+      "idCardNumber": "ID / RIF",
+      "withholding": "Withholding",
+      "status": "Status"
+    },
+    "drawer": {
+      "file": "Customer file",
+      "newSale": "New sale",
+      "statement": "Statement",
+      "receivable": "Accounts receivable",
+      "purchases90": "Purchases (90 days)",
+      "sales": "sales",
+      "openAccounts": "Open accounts",
+      "noBalance": "No open accounts",
+      "section": "Customer details",
+      "fiscal": "Tax details",
+      "withholdingHint": "Withholds VAT on payment · receipt required",
+      "available": "Active customer",
+      "availableHint": "Inactive customers do not appear in POS search",
+      "noActivity": "No sales in the last 90 days"
     }
   },
   "accountsReceivable": {
@@ -516,6 +554,24 @@
       "save": "Error saving supplier",
       "load": "Error loading suppliers",
       "delete": "Error deleting supplier"
+    },
+    "subtitle": "Supplier directory · tax data and contact",
+    "searchPlaceholder": "Search supplier, RIF, or contact…",
+    "kpi": {
+      "payable": "Payable balance",
+      "withholding": "Withholding agents"
+    },
+    "filter": {
+      "balance": "With balance"
+    },
+    "drawer": {
+      "file": "Supplier file",
+      "statement": "Statement",
+      "payable": "Accounts payable",
+      "section": "Supplier details",
+      "withholdingHint": "This supplier is a withholding agent",
+      "available": "Active supplier",
+      "availableHint": "Inactive suppliers do not appear in purchasing"
     }
   },
   "companies": {
@@ -544,6 +600,21 @@
       "save": "Error saving company",
       "load": "Error loading companies",
       "delete": "Error deleting company"
+    },
+    "subtitle": "Company directory · RIF, contact, and website",
+    "searchPlaceholder": "Search company, RIF, or email…",
+    "kpi": {
+      "hint": "registered in the organization",
+      "withholding": "Withholding agents",
+      "website": "With website"
+    },
+    "filter": {
+      "website": "With website"
+    },
+    "drawer": {
+      "file": "Company file",
+      "section": "Company details",
+      "withholdingHint": "Withholds VAT on payment"
     }
   },
   "cashRegisters": {
@@ -1648,7 +1719,6 @@
       "issueDate": "Issue date",
       "dueDate": "Due date",
       "credit": "Credited",
-      "balance": "Balance",
       "aging": "Aging",
       "agingOpen": "Open",
       "agingCurrent": "Current",
@@ -1828,6 +1898,32 @@
       "stock": "Which products are low on stock?",
       "purchases": "Which purchase orders are still open?",
       "iva": "Generate this month's VAT report"
+    }
+  },
+  "directory": {
+    "export": "Export",
+    "whatsapp": "WhatsApp",
+    "unsaved": "Unsaved",
+    "editing": "Editing",
+    "saveChanges": "Save changes",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activePlural": "Active",
+    "inactiveCount": "{{count}} inactive",
+    "unavailable": "Unavailable",
+    "yes": "Yes",
+    "showing": "Showing {{start}}–{{end}} of {{total}} {{noun}}",
+    "filter": {
+      "all": "All"
+    },
+    "sort": {
+      "name": "Sort: Name",
+      "id": "Sort: ID / RIF",
+      "balance": "Sort: Balance"
+    },
+    "tab": {
+      "data": "Details",
+      "activity": "Activity"
     }
   }
 }
