@@ -13,6 +13,7 @@ import { getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
 import { sileo } from 'sileo';
 import { BarChart } from './charts/bar-chart';
 import { downloadExcel } from '@/features/finances/lib/export';
+import { CuadraLogo } from '@/components/brand/cuadra-logo';
 
 interface ReportViewerProps {
   reportId: string;
@@ -53,7 +54,7 @@ function ReportLayout({ reportType, reportName, meta, children }: ReportLayoutPr
     <div id="report-document" className="report-document print:block print:p-0">
       {/* Print-only header band */}
       <div className="report-band hidden print:flex">
-        <span className="band-title">Cuadra</span>
+        <CuadraLogo variant="full" size={22} theme="light" />
         <span className="band-subtitle">{t('reports.title')}</span>
       </div>
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { CuadraLogo } from '@/components/brand/cuadra-logo';
 
 const NAV_LINKS = [
   { href: '#producto', labelKey: 'landing.nav.product' },
@@ -36,8 +37,8 @@ export function LandingNav() {
         className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
         aria-label={t('landing.nav.aria')}
       >
-        <a href="#top" className="font-heading text-lg font-semibold tracking-tight text-[#5EEAD4]">
-          Cuadra
+        <a href="#top" className="inline-flex items-center">
+          <CuadraLogo variant="full" size={28} theme="dark" />
         </a>
         <div className="hidden items-center gap-6 text-sm font-medium text-[#9CA3AF] md:flex">
           {NAV_LINKS.map((link) => (

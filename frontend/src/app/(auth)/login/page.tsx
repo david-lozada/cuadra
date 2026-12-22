@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import LoginForm from '@/features/auth/components/login-form';
 import { isPlatformUser, postLoginPath } from '@/lib/auth/post-login-path';
 import { safeInternalRedirect } from '@/lib/auth/safe-redirect';
+import { CuadraLogo } from '@/components/brand/cuadra-logo';
 
 function LoginPageInner() {
   const { isAuthenticated, isLoading, user, organizations } = useAuth();
@@ -84,12 +85,9 @@ function LoginPageInner() {
             </Link>
           </motion.div>
 
-          <motion.p
-            className="mb-3 font-heading text-sm font-bold tracking-wide text-primary"
-            {...fadeUp(0.12)}
-          >
-            Cuadra
-          </motion.p>
+          <motion.div className="mb-3" {...fadeUp(0.12)}>
+            <CuadraLogo variant="full" size={32} theme="auto" />
+          </motion.div>
           <motion.h1
             className="font-heading text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl"
             {...fadeUp(0.22)}
