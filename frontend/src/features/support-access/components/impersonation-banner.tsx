@@ -48,6 +48,7 @@ export function ImpersonationBanner() {
       // Session may already be revoked; still restore the admin session.
     }
     restoreImpersonationBackup();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- session restore requires a document navigation
     window.location.href = '/admin/users/';
   };
 
