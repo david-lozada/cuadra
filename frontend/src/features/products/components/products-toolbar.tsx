@@ -46,7 +46,7 @@ export function ProductsToolbar({
   children,
 }: ProductsToolbarProps) {
   const { t, tp, locale } = useI18n();
-  const canWriteByPlan = usePlanLevel('negocio');
+  const canWriteByPlan = usePlanLevel('basico');
   const rateLabel =
     bcvRate > 0
       ? bcvRate.toLocaleString(locale === 'en' ? 'en-US' : 'es-VE', {

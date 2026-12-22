@@ -223,6 +223,83 @@ describe('StocksPage inventory table', () => {
     expect(screen.queryByRole('combobox', { name: 'stocks.categoryAll' })).not.toBeInTheDocument();
   });
 
+  it('lets a basico manager create products, adjust stock, and save the inventory drawer', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { role: { id: '2', name: 'Manager', slug: 'manager' } },
+      token: 'token',
+      isAuthenticated: true,
+      isLoading: false,
+      organizations: [],
+      currentOrg: {
+        id: 'org-1',
+        name: 'Bodega',
+        slug: 'bodega',
+        plan: { name: 'basico', label: 'Básico', features: '[]' },
+        subscriptionStatus: 'active',
+        subscriptionExpiresAt: null,
+        role: 'manager',
+      },
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'manager',
+      login: vi.fn(),
+      logout: vi.fn(),
+      selectOrg: vi.fn(),
+    } as unknown as ReturnType<typeof useAuth>);
+
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getAllByText('Café Fama').length).toBeGreaterThan(0);
+    });
+
+    expect(screen.getByRole('button', { name: 'products.new' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'stocks.adjust' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByText('Café Fama')[0]);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'stocks.drawer.save' })).toBeInTheDocument();
+    });
+    expect(screen.getByDisplayValue('Café Fama')).not.toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'stocks.drawer.save' }));
+    await waitFor(() => {
+      expect(productService.update).toHaveBeenCalled();
+    });
+  });
+
+  it('hides lote assignment on the basico stock adjustment form', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { role: { id: '2', name: 'Manager', slug: 'manager' } },
+      token: 'token',
+      isAuthenticated: true,
+      isLoading: false,
+      organizations: [],
+      currentOrg: {
+        id: 'org-1',
+        name: 'Bodega',
+        slug: 'bodega',
+        plan: { name: 'basico', label: 'Básico', features: '[]' },
+        subscriptionStatus: 'active',
+        subscriptionExpiresAt: null,
+        role: 'manager',
+      },
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'manager',
+      login: vi.fn(),
+      logout: vi.fn(),
+      selectOrg: vi.fn(),
+    } as unknown as ReturnType<typeof useAuth>);
+
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'stocks.adjust' })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'stocks.adjust' }));
+    await waitFor(() => {
+      expect(screen.getByText('stocks.field.existence')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('stocks.field.batch')).not.toBeInTheDocument();
+  });
+
   it('keeps inventory rows when the exchange-rate query fails', async () => {
     vi.mocked(exchangeRateService.getLatest).mockRejectedValueOnce(new Error('rate unavailable'));
 

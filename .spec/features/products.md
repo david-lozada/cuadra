@@ -96,7 +96,7 @@ Preferir desactivación vía API pública. No hard-delete filas con historial en
 ## 4. API contract
 
 Base: `/api/products`  
-Plan: lecturas GET `@PlanLevel('free')`; escrituras heredan `@PlanLevel('starter')` del controller.
+Plan: lecturas y escrituras `@PlanLevel('basico')`. Alta inline de marcas sigue `@PlanLevel('negocio')`.
 
 | Método | Ruta | Min org level | Notas |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Plan: lecturas GET `@PlanLevel('free')`; escrituras heredan `@PlanLevel('starter
 | `GET` | `/?includeUnavailable=true` | employee (40) | Incluye productos `available: false` (catálogo admin). Default sigue filtrando activos |
 | `GET` | `/:id` | employee (40) | UUID |
 | `PATCH` | `/:id` | manager (60) | Partial update |
-| `DELETE` | `/:id` | master (100) | Soft-deactivate (`available: false`) |
+| `DELETE` | `/:id` | executive (80) | Soft-deactivate (`available: false`) |
 
 Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryDto`).
 
@@ -142,8 +142,9 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
 - Catálogo `/products`: KPI strip + búsqueda/filtros + tabla densa + drawer derecho de alta/edición. Delete: `ConfirmDialog`.
 - Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de edición rápida.
-- Create button: `RoleGuard minLevel={60}` **y** plan `starter`+ (`usePlanLevel('starter')`). En `free` no se renderizan crear, editar, borrar ni acciones masivas de escritura. Export CSV sí.
-- Edit: `hasMinLevel(role, 60)` y plan `starter`+; Delete: `hasMinLevel(role, 100)` y plan `starter`+.
+- Create button: `RoleGuard minLevel={60}` **y** plan `basico`+ (`usePlanLevel('basico')`). CSV export sí.
+- Edit: `hasMinLevel(role, 60)` y plan `basico`+; Delete: `hasMinLevel(role, 80)` y plan `basico`+.
+- Alta inline de marca en el drawer: plan `negocio`+.
 - Success: `sileo.success` + i18n `products.{created,updated,deleted}`.
 - Validación local: inline `<Alert variant="destructive">`.
 - Errores de API: `sileo.error` con copy `apiError.*`. Restricciones `PLAN.*`: `sileo.warning` con copy `plan.*`. Nunca el key crudo ni un banner rojo.
@@ -164,13 +165,13 @@ producto/código · categoría · costo $ · PVP $ / Bs. (tasa BCV viva) · marg
 | POS / sync (Dexie) | Catálogo offline; `LocalProduct` en sync engine |
 | `sales` / `purchase-orders` | Líneas referencian `id_product` |
 | `exchange-rates` | Tasa BCV para VES |
-| Plan gating | Feature flag `products`; GET de catálogo en plan `free`; escrituras requieren plan ≥ starter |
+| Plan gating | Feature flag `products`; lecturas y escrituras de producto en plan `basico`; alta de marcas en `negocio` |
 
 ---
 
 ## 7. Definition of Done
 
-- [ ] CRUD cumple RBAC; GET `@PlanLevel('free')`; escrituras `@PlanLevel('starter')`
+- [ ] CRUD cumple RBAC; lecturas y escrituras `@PlanLevel('basico')`
 - [ ] Precios siguen fórmulas de §3 (con/sin override)
 - [ ] Listados solo productos `available: true` de la org actual
 - [ ] Cache invalidado en CUD

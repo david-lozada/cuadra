@@ -48,6 +48,7 @@ interface InventoryQuickEditDrawerProps {
   categories: { id: string; name: string }[];
   bcvRate: number;
   canEdit: boolean;
+  canAssignBatch?: boolean;
   saving: boolean;
   error: string;
   onClose: () => void;
@@ -60,6 +61,7 @@ export function InventoryQuickEditDrawer({
   categories,
   bcvRate,
   canEdit,
+  canAssignBatch = true,
   saving,
   error,
   onClose,
@@ -99,6 +101,7 @@ export function InventoryQuickEditDrawer({
           categories={categories}
           bcvRate={bcvRate}
           canEdit={canEdit}
+          canAssignBatch={canAssignBatch}
           saving={saving}
           error={error}
           onClose={onClose}
@@ -115,6 +118,7 @@ function DrawerBody({
   categories,
   bcvRate,
   canEdit,
+  canAssignBatch = true,
   saving,
   error,
   onClose,
@@ -279,7 +283,9 @@ function DrawerBody({
                     <span>{row.supplier?.companyName ?? t('common.none')}</span>
                     <span className="tabular-nums font-semibold">{row.existence}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground">{row.batch?.code ?? t('stocks.drawer.noBatch')}</div>
+                  {canAssignBatch && (
+                    <div className="text-xs text-muted-foreground">{row.batch?.code ?? t('stocks.drawer.noBatch')}</div>
+                  )}
                 </div>
               ))
             )}

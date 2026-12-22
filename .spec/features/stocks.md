@@ -59,7 +59,7 @@ Filas anteriores al kardex pueden tener `balanceAfter` nulo. La pantalla y el re
 
 ## 4. API
 
-Plan: lecturas GET `@PlanLevel('free')`; escrituras heredan `@PlanLevel('professional')` del controller. Lectura: `@MinOrgLevel(employee)`. Escritura de stock: manager. Baja: master. Un fallo de `GET /categories` o de la tasa BCV no debe ocultar la tabla de inventario.
+Plan: lecturas y escrituras de inventario básico `@PlanLevel('basico')`. Asignar `idBatch` exige plan `negocio`. Lectura: `@MinOrgLevel(employee)`. Escritura de stock: manager. Baja: executive. Un fallo de `GET /categories` o de la tasa BCV no debe ocultar la tabla de inventario.
 
 | Método | Ruta | Notas |
 |---|---|---|
@@ -74,8 +74,8 @@ Inventario (`/stocks`) lista productos (no filas de stock): KPIs, chips de estad
 - Stock bajo: `stock > 0` y `stock <= minStock` (default `5`).
 - Agotado: `stock <= 0`.
 - Disponible: `stock > minStock`.
-- El panel edita nombre, categoría, stock, mínimo, costo y PVP vía `PATCH /products` y ajuste de existencia en `stocks`. El kardex del producto vive en la pestaña Historial.
-- Alta/edición/baja de entradas de stock se conserva en **Ajuste de stock**.
+- El panel edita nombre, categoría, stock, mínimo, costo y PVP vía `PATCH /products` y ajuste de existencia en `stocks`, desde plan `basico` si el rol alcanza. El kardex del producto vive en la pestaña Historial.
+- Alta/edición/baja de entradas de stock se conserva en **Ajuste de stock**, también desde plan `basico`. El selector de lote permanece en plan `negocio`.
 
 El reporte Movimientos de Inventario lee las mismas filas con `balance_after`.
 

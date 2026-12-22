@@ -21,7 +21,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { KardexQueryDto } from './dto/kardex-query.dto';
 
 @Controller('stocks')
-@PlanLevel('profesional')
+@PlanLevel('basico')
 export class StocksController {
   constructor(private readonly stocksService: StocksService) {}
 

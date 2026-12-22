@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { ProductsQueryDto } from './dto/products-query.dto';
 
 @Controller('products')
-@PlanLevel('negocio')
+@PlanLevel('basico')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 

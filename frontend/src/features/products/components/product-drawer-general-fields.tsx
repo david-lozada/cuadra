@@ -22,6 +22,7 @@ interface ProductDrawerGeneralFieldsProps {
   categories: { id: string; name: string }[];
   brands: { id: string; name: string }[];
   taxes: { id: string; name: string; percentage: number }[];
+  canCreateBrand?: boolean;
   showNewBrand: boolean;
   newBrandName: string;
   onDraft: (draft: ProductDraft) => void;
@@ -36,6 +37,7 @@ export function ProductDrawerGeneralFields({
   categories,
   brands,
   taxes,
+  canCreateBrand = true,
   showNewBrand,
   newBrandName,
   onDraft,
@@ -124,10 +126,12 @@ export function ProductDrawerGeneralFields({
                     {brand.name}
                   </SelectItem>
                 ))}
-                <SelectItem value="__new__" className="font-medium text-primary">
-                  <Plus className="mr-1 inline h-3 w-3" />
-                  {t('products.addBrand')}
-                </SelectItem>
+                {canCreateBrand && (
+                  <SelectItem value="__new__" className="font-medium text-primary">
+                    <Plus className="mr-1 inline h-3 w-3" />
+                    {t('products.addBrand')}
+                  </SelectItem>
+                )}
               </SelectContent>
             </Select>
           )}

@@ -40,7 +40,7 @@ export default function ProductsPage() {
   const queryClient = useQueryClient();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteByPlan = usePlanLevel('negocio');
+  const canWriteByPlan = usePlanLevel('basico');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
 

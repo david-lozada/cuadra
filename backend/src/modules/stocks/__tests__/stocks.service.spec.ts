@@ -128,3 +128,57 @@ describe('StocksService.update', () => {
     );
   });
 });
+
+describe('StocksService batch assignment plan gate', () => {
+  const orgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const stockId = '00000000-0000-0000-0000-000000000010';
+  const productId = '00000000-0000-0000-0000-000000000099';
+  const batchId = '00000000-0000-0000-0000-0000000000bb';
+
+  async function buildService(planName: string, systemRole?: string) {
+    const mockPrisma = {
+      $transaction: jest.fn(),
+      stock: { findUnique: jest.fn() },
+    };
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        StocksService,
+        { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: ContextService,
+          useValue: {
+            getCurrent: () => ({
+              organizationId: orgId,
+              plan: { name: planName, features: [] },
+              systemRole,
+            }),
+          },
+        },
+      ],
+    }).compile();
+    return {
+      service: module.get(StocksService),
+      mockPrisma,
+    };
+  }
+
+  it('rejects assigning a lote on Plan Básico', async () => {
+    const { service, mockPrisma } = await buildService('basico');
+    await expect(
+      service.create({ idProduct: productId, idBatch: batchId, existence: 1 }),
+    ).rejects.toMatchObject({ message: 'PLAN.UPGRADE_REQUIRED' });
+    await expect(
+      service.update(stockId, { idBatch: batchId }),
+    ).rejects.toMatchObject({ message: 'PLAN.UPGRADE_REQUIRED' });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('lets Plan Negocio assign a lote', async () => {
+    const { service, mockPrisma } = await buildService('negocio');
+    mockPrisma.$transaction.mockResolvedValue({ id: stockId });
+    await expect(
+      service.create({ idProduct: productId, idBatch: batchId, existence: 0 }),
+    ).resolves.toEqual({ data: { id: stockId }, message: 'STOCK.CREATED' });
+    expect(mockPrisma.$transaction).toHaveBeenCalled();
+  });
+});

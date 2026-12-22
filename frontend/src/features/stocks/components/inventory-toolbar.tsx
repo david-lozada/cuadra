@@ -52,8 +52,8 @@ export function InventoryToolbar({
   children,
 }: InventoryToolbarProps) {
   const { t } = useI18n();
-  const canWriteProducts = usePlanLevel('negocio');
-  const canWriteStock = usePlanLevel('profesional');
+  const canWriteProducts = usePlanLevel('basico');
+  const canWriteStock = usePlanLevel('basico');
 
   return (
     <>

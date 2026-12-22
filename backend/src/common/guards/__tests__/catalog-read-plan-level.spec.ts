@@ -42,13 +42,17 @@ describe('Básico-plan catalog and inventory reads', () => {
     },
   );
 
-  it('keeps catalog writes on Negocio and inventory writes on Profesional', () => {
+  it('lets Básico write products and basic inventory, and keeps remaining catalog writes on Negocio', () => {
+    expect(effectivePlanLevel(ProductsController, 'create')).toBe('basico');
+    expect(effectivePlanLevel(ProductsController, 'update')).toBe('basico');
+    expect(effectivePlanLevel(ProductsController, 'remove')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'create')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'update')).toBe('basico');
+    expect(effectivePlanLevel(StocksController, 'remove')).toBe('basico');
     expect(effectivePlanLevel(CategoriesController, 'create')).toBe('negocio');
     expect(effectivePlanLevel(BrandsController, 'create')).toBe('negocio');
     expect(effectivePlanLevel(TaxesController, 'create')).toBe('negocio');
-    expect(effectivePlanLevel(ProductsController, 'create')).toBe('negocio');
     expect(effectivePlanLevel(SuppliersController, 'create')).toBe('negocio');
-    expect(effectivePlanLevel(StocksController, 'create')).toBe('profesional');
     expect(effectivePlanLevel(BatchesController, 'create')).toBe('negocio');
   });
 });
