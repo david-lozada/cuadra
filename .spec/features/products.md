@@ -20,7 +20,7 @@ Maestro de productos (SKU/código + nombre + precios multi-moneda + tax/brand/ca
 - No es dueño del movimiento de stock (eso es `stocks` / `batches`).
 - No emite ventas ni cobros (eso es `sales` / POS / `pago-movil`).
 - No es facturación fiscal SENIAT (fuera de scope — ver product-strategy Later).
-- Brands no tienen página de nav dedicada hoy; se crean inline desde el form de producto o vía API `/brands`.
+- Brands no tienen ítem de nav dedicado; se administran en el hub `/categories` (pestaña Marcas), se crean inline desde el form de producto o vía API `/brands`.
 
 ---
 

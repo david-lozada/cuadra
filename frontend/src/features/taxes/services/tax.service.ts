@@ -1,10 +1,10 @@
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import apiClient from '@/lib/api/api-client';
 import { Tax, CreateTaxRequest, UpdateTaxRequest } from '../models/tax.model';
 
 export const taxService = {
   async getAll(): Promise<Tax[]> {
-    const response = await apiClient.get('/taxes');
-    return response.data.data;
+    return fetchAllPages<Tax>('/taxes');
   },
 
   async getById(id: string): Promise<Tax> {

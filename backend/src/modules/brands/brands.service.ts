@@ -25,15 +25,18 @@ export class BrandsService {
     return { data: brand, message: 'BRAND.CREATED' };
   }
 
-  async findAll(page = 1, limit = 20) {
+  async findAll(page = 1, limit = 20, includeUnavailable = false) {
     const skip = (page - 1) * limit;
-    const where = { organizationId: this.orgId, available: true };
+    const where = includeUnavailable
+      ? { organizationId: this.orgId }
+      : { organizationId: this.orgId, available: true };
     const [data, total] = await Promise.all([
       this.prisma.brand.findMany({
         where,
         skip,
         take: limit,
         orderBy: { name: 'asc' },
+        include: { _count: { select: { products: true } } },
       }),
       this.prisma.brand.count({ where }),
     ]);

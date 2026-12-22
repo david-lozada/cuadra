@@ -1,7 +1,7 @@
 'use client';
 
 import { useOptimisticCrud } from '@/hooks/use-optimistic-crud';
-import { Brand, CreateBrandRequest } from '../models/brand.model';
+import { Brand, CreateBrandRequest, UpdateBrandRequest } from '../models/brand.model';
 import { brandService } from '../services/brand.service';
 
 function buildOptimistic(data: CreateBrandRequest, tempId: string): Brand {
@@ -10,15 +10,16 @@ function buildOptimistic(data: CreateBrandRequest, tempId: string): Brand {
     name: data.name,
     description: data.description,
     available: true,
+    productCount: 0,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 }
 
-export function useBrands() {
-  return useOptimisticCrud<Brand, CreateBrandRequest, Partial<CreateBrandRequest>>({
-    queryKey: ['brands'],
-    queryFn: () => brandService.getAll(),
+export function useBrands(includeUnavailable = false) {
+  return useOptimisticCrud<Brand, CreateBrandRequest, UpdateBrandRequest>({
+    queryKey: includeUnavailable ? ['brands', 'all'] : ['brands'],
+    queryFn: () => brandService.getAll({ includeUnavailable }),
     createFn: (data) => brandService.create(data),
     updateFn: (id, data) => brandService.update(id, data),
     deleteFn: (id) => brandService.delete(id),
