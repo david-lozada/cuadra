@@ -2,8 +2,8 @@ import apiClient from '@/lib/api/api-client';
 import { AdminOrg, CreateAdminOrgRequest, UpdateAdminOrgRequest } from '../models/admin-org.model';
 
 export const adminOrgsService = {
-  async getAll(isActive?: string): Promise<AdminOrg[]> {
-    const params = isActive ? { isActive } : {};
+  async getAll(status?: string): Promise<AdminOrg[]> {
+    const params = status ? { status } : {};
     const response = await apiClient.get('/admin/orgs', { params });
     return response.data.data;
   },
@@ -24,7 +24,17 @@ export const adminOrgsService = {
   },
 
   async delete(id: string): Promise<void> {
-    await apiClient.delete(`/admin/orgs/${id}`);
+    await apiClient.delete(`/admin/orgs/${id}/permanent`);
+  },
+
+  async archive(id: string): Promise<AdminOrg> {
+    const response = await apiClient.post(`/admin/orgs/${id}/archive`);
+    return response.data.data;
+  },
+
+  async restore(id: string): Promise<AdminOrg> {
+    const response = await apiClient.post(`/admin/orgs/${id}/restore`);
+    return response.data.data;
   },
 
   async assignUser(orgId: string, userId: string, roleId: string): Promise<void> {

@@ -113,6 +113,7 @@ describe('AdminService invites', () => {
         expect.objectContaining({
           where: {
             isActive: true,
+            archivedAt: null,
             kind: 'tenant',
             organizations: { some: { organizationId: orgId } },
           },
@@ -129,7 +130,7 @@ describe('AdminService invites', () => {
 
       expect(mockPrisma.user.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { kind: 'tenant' },
+          where: { archivedAt: null, kind: 'tenant' },
         }),
       );
     });
@@ -843,7 +844,8 @@ describe('AdminService invites', () => {
       firstName: 'Mis',
       lastName: 'Take',
       idRole: 'role-employee',
-      isActive: true,
+      isActive: false,
+      archivedAt: new Date('2026-01-01T00:00:00.000Z'),
       role: { slug: 'employee' },
       organizations: [],
     };
@@ -855,7 +857,8 @@ describe('AdminService invites', () => {
       firstName: 'M',
       lastName: 'A',
       idRole: 'role-master',
-      isActive: true,
+      isActive: false,
+      archivedAt: new Date('2026-01-01T00:00:00.000Z'),
       role: { slug: 'master' },
       organizations: [],
     };
@@ -934,20 +937,29 @@ describe('AdminService invites', () => {
       mockPrisma.user.findUnique.mockImplementation(
         (args: { select?: { isActive?: boolean } }) => {
           if (args.select?.isActive) {
-            return Promise.resolve({ isActive: true });
+            return Promise.resolve({ isActive: false });
           }
           return Promise.resolve(masterUser);
         },
       );
-      mockPrisma.role.findUnique.mockResolvedValue({
-        id: 'role-master',
-        slug: 'master',
-      });
-      mockPrisma.user.count.mockResolvedValue(1);
+      mockPrisma.user.count.mockResolvedValue(0);
 
       await expect(
         service.permanentlyDeleteUser(masterUser.id, 'other-master', 'master'),
       ).rejects.toMatchObject({ message: 'ADMIN.LAST_MASTER' });
+      expect(mockPrisma.user.delete).not.toHaveBeenCalled();
+    });
+
+    test('exige que el usuario este archivado antes de eliminarlo', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ...mistakenUser,
+        archivedAt: null,
+        isActive: true,
+      });
+
+      await expect(
+        service.permanentlyDeleteUser(mistakenUser.id, 'master-1', 'master'),
+      ).rejects.toMatchObject({ message: 'ADMIN.USER_NOT_ARCHIVED' });
       expect(mockPrisma.user.delete).not.toHaveBeenCalled();
     });
 
