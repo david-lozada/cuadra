@@ -35,16 +35,21 @@ export class CategoriesService {
     return { data: category, message: 'CATEGORY.CREATED' };
   }
 
-  async findAll(page = 1, limit = 50) {
+  async findAll(page = 1, limit = 50, includeUnavailable = false) {
     const skip = (page - 1) * limit;
-    const where = { organizationId: this.orgId, available: true };
+    const where = includeUnavailable
+      ? { organizationId: this.orgId }
+      : { organizationId: this.orgId, available: true };
     const [data, total] = await Promise.all([
       this.prisma.category.findMany({
         where,
         skip,
         take: limit,
         orderBy: [{ idParent: 'asc' as const }, { name: 'asc' }],
-        include: { parent: { select: { id: true, name: true } } },
+        include: {
+          parent: { select: { id: true, name: true } },
+          _count: { select: { products: true } },
+        },
       }),
       this.prisma.category.count({ where }),
     ]);

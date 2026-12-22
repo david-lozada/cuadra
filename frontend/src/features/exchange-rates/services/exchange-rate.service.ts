@@ -1,15 +1,16 @@
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import apiClient from '@/lib/api/api-client';
 import { ExchangeRateDay, CreateExchangeRateRequest, UpdateExchangeRateRequest } from '../models/exchange-rate.model';
 
 export const exchangeRateService = {
   async getAll(): Promise<ExchangeRateDay[]> {
-    const response = await apiClient.get('/exchange-rates');
-    return response.data.data;
+    return fetchAllPages<ExchangeRateDay>('/exchange-rates');
   },
 
   async getLatest(): Promise<ExchangeRateDay | null> {
     const response = await apiClient.get('/exchange-rates/latest');
-    return response.data.data;
+    const day = response.data.data as ExchangeRateDay | null | undefined;
+    return day?.id ? day : null;
   },
 
   async create(data: CreateExchangeRateRequest): Promise<ExchangeRateDay> {
