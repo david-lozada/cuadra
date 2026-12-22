@@ -6,6 +6,8 @@ import { ContextService } from '../../tenant/context.service';
 import { UserRepository } from '../repository/user.repository';
 import { UserFactory } from '../user.factory';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
+import { AuditLogService } from '../../audit-log/audit-log.service';
+import { CompaniesService } from '../../companies/companies.service';
 
 describe('UsersService hierarchy', () => {
   let service: UsersService;
@@ -30,7 +32,7 @@ describe('UsersService hierarchy', () => {
   const mockPrisma = {
     role: { findUnique: jest.fn(), findFirst: jest.fn() },
     organization: { findUnique: jest.fn() },
-    user: { update: jest.fn() },
+    user: { update: jest.fn(), create: jest.fn() },
     userOrganization: {
       count: jest.fn(),
       create: jest.fn(),
@@ -41,7 +43,10 @@ describe('UsersService hierarchy', () => {
       delete: jest.fn(),
     },
     invite: { count: jest.fn() },
+    company: { findMany: jest.fn() },
+    userCompany: { upsert: jest.fn(), deleteMany: jest.fn() },
     $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
   };
 
   const mockUserRepository = {
@@ -74,11 +79,37 @@ describe('UsersService hierarchy', () => {
         { provide: ContextService, useValue: mockContext },
         { provide: UserRepository, useValue: mockUserRepository },
         { provide: UserFactory, useValue: mockUserFactory },
+        {
+          provide: AuditLogService,
+          useValue: { log: jest.fn().mockResolvedValue(undefined) },
+        },
+        {
+          provide: CompaniesService,
+          useValue: {
+            listUserCompanies: jest.fn(),
+            setUserCompanies: jest.fn(),
+          },
+        },
       ],
     }).compile();
 
     service = module.get(UsersService);
     jest.clearAllMocks();
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
+    );
+    mockPrisma.$executeRaw.mockResolvedValue(1);
+    mockPrisma.company.findMany.mockResolvedValue([]);
+    mockPrisma.user.create.mockImplementation(
+      async ({ data }: { data: Record<string, unknown> }) => ({
+        id: 'u1',
+        ...data,
+        password: 'hash',
+        lastLogin: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }),
+    );
     mockPrisma.role.findFirst.mockResolvedValue({
       id: employeeRoleId,
       slug: 'employee',
@@ -127,14 +158,21 @@ describe('UsersService hierarchy', () => {
 
     const result = await service.create(dto);
     expect(result.message).toBe('USER.CREATED');
-    expect(mockUserRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ idRole: employeeRoleId, kind: 'tenant' }),
+    expect(mockPrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          idRole: employeeRoleId,
+          kind: 'tenant',
+          mustChangePassword: true,
+        }),
+      }),
     );
     expect(mockPrisma.userOrganization.create).toHaveBeenCalledWith({
       data: {
         userId: 'u1',
         organizationId: mockOrgId,
         roleId: employeeRoleId,
+        isActive: true,
       },
     });
   });
@@ -167,14 +205,20 @@ describe('UsersService hierarchy', () => {
 
     await service.create({ ...dto, idRole: managerRoleId });
 
-    expect(mockUserRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ idRole: employeeRoleId, kind: 'tenant' }),
+    expect(mockPrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          idRole: employeeRoleId,
+          kind: 'tenant',
+        }),
+      }),
     );
     expect(mockPrisma.userOrganization.create).toHaveBeenCalledWith({
       data: {
-        userId: 'u-mgr',
+        userId: 'u1',
         organizationId: mockOrgId,
         roleId: managerRoleId,
+        isActive: true,
       },
     });
   });
@@ -421,6 +465,11 @@ describe('UsersService hierarchy', () => {
         }),
       }),
     );
+    expect(mockPrisma.userOrganization.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ isActive: true }),
+      }),
+    );
     expect(
       mockPrisma.user.update.mock.calls[0][0].data.password,
     ).toBeUndefined();
@@ -466,6 +515,7 @@ describe('UsersService hierarchy', () => {
         .mockResolvedValueOnce({
           role: { slug: orgRoleSlug },
           roleId: orgRoleId,
+          isActive: true,
           user: { isActive: true },
         })
         .mockResolvedValueOnce({
@@ -639,7 +689,11 @@ describe('UsersService hierarchy', () => {
       message: 'ADMIN.MAX_USERS_REACHED',
     });
     expect(mockPrisma.userOrganization.count).toHaveBeenCalledWith({
-      where: { organizationId: mockOrgId, user: { isActive: true } },
+      where: {
+        organizationId: mockOrgId,
+        isActive: true,
+        user: { isActive: true, archivedAt: null },
+      },
     });
   });
 });

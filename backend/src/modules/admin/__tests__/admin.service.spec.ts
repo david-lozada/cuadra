@@ -50,6 +50,7 @@ describe('AdminService invites', () => {
     subscriptionPayment: { count: jest.fn() },
     adminApproval: { count: jest.fn() },
     $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
   };
 
   const mockContext = { getCurrent: () => ({ organizationId: 'org-current' }) };
@@ -76,6 +77,10 @@ describe('AdminService invites', () => {
 
     service = module.get(AdminService);
     jest.clearAllMocks();
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
+    );
+    mockPrisma.$executeRaw.mockResolvedValue(1);
   });
 
   describe('findAllInvites()', () => {

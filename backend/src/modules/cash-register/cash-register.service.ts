@@ -61,7 +61,11 @@ export class CashRegisterService {
 
   async create(dto: CreateCashRegisterDto) {
     const cashRegister = await this.prisma.cashRegister.create({
-      data: { ...dto, organizationId: this.orgId },
+      data: {
+        ...dto,
+        organizationId: this.orgId,
+        companyId: this.context.getCurrent()?.companyId,
+      },
     });
     return { data: cashRegister, message: 'CASH_REGISTER.CREATED' };
   }
@@ -116,6 +120,8 @@ export class CashRegisterService {
         cashRegisterId,
         userId,
         organizationId: this.orgId,
+        companyId:
+          cashRegister.companyId ?? this.context.getCurrent()?.companyId,
         initialCash: dto.initialCash,
         initialCashUsd: dto.initialCashUsd ?? 0,
       },

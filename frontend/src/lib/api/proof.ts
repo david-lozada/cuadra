@@ -38,6 +38,8 @@ export async function openProof(path: string): Promise<void> {
   const orgId = localStorage.getItem('currentOrgId');
   if (token) headers.Authorization = `Bearer ${token}`;
   if (orgId) headers['x-organization-id'] = orgId;
+  const companyId = localStorage.getItem('currentCompanyId');
+  if (companyId) headers['x-company-id'] = companyId;
 
   const response = await fetch(resolveProofFetchUrl(path), { headers });
   if (!response.ok) {

@@ -19,7 +19,10 @@ import {
   assertNotPlatformUser,
   assertTenantOrgRole,
 } from '../../common/auth/user-kind';
-import { assertCanAddMember } from './org-seats';
+import { assertCanAddMember, withOrgSeatLock } from './org-seats';
+import { AuditLogService } from '../audit-log/audit-log.service';
+import { AssignUserCompaniesDto } from '../companies/dto/assign-company-users.dto';
+import { CompaniesService } from '../companies/companies.service';
 
 type SafeUser = Omit<UserEntity, 'password'>;
 
@@ -38,6 +41,8 @@ export class UsersService {
     private readonly userFactory: UserFactory,
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
+    private readonly auditLog: AuditLogService,
+    private readonly companies: CompaniesService,
   ) {}
 
   private getCurrentOrgId(): string {
@@ -54,6 +59,10 @@ export class UsersService {
       throw new ForbiddenException();
     }
     return ctx.orgRole;
+  }
+
+  private getActorId(): string | undefined {
+    return this.context.getCurrent()?.userId;
   }
 
   async create(
@@ -77,28 +86,54 @@ export class UsersService {
     }
 
     const willBeActive = dto.isActive ?? true;
-    if (willBeActive) {
-      await assertCanAddMember(this.prisma, organizationId, {
-        includePendingInvites: true,
-      });
-    }
-
     const memberSystemRole = await this.requireTenantSystemRole();
     const userData = await this.userFactory.createFromDto(dto);
-    const user = await this.userRepository.create({
-      ...userData,
-      idRole: memberSystemRole.id,
-      kind: 'tenant',
-      isActive: willBeActive,
-    });
 
-    await this.prisma.userOrganization.create({
-      data: {
-        userId: user.id,
-        organizationId,
-        roleId: dto.idRole,
+    const user = await withOrgSeatLock(
+      this.prisma,
+      organizationId,
+      async (tx) => {
+        if (willBeActive) {
+          await assertCanAddMember(tx, organizationId, {
+            includePendingInvites: true,
+          });
+        }
+        const created = await tx.user.create({
+          data: {
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            userName: userData.userName,
+            password: userData.password,
+            email: userData.email,
+            idRole: memberSystemRole.id,
+            kind: 'tenant',
+            isActive: willBeActive,
+            mustChangePassword: true,
+          },
+        });
+        await tx.userOrganization.create({
+          data: {
+            userId: created.id,
+            organizationId,
+            roleId: dto.idRole,
+            isActive: willBeActive,
+          },
+        });
+        return created;
       },
-    });
+    );
+
+    await this.assignDefaultCompanies(user.id, organizationId);
+    await this.auditLog
+      .log({
+        organizationId,
+        userId: this.getActorId(),
+        action: 'CREATE',
+        entity: 'User',
+        entityId: user.id,
+        metadata: { email: dto.email, role: targetRole.slug },
+      })
+      .catch(() => {});
 
     return {
       data: {
@@ -146,7 +181,8 @@ export class UsersService {
       },
     });
 
-    if (membership && existing.isActive) {
+    const membershipActive = membership?.isActive !== false;
+    if (membership && membershipActive && existing.isActive) {
       throw new ConflictException('USER.ALREADY_IN_ORG');
     }
 
@@ -155,32 +191,45 @@ export class UsersService {
     }
 
     const willBeActive = dto.isActive ?? true;
-    if (willBeActive && !existing.isActive) {
-      await assertCanAddMember(this.prisma, organizationId, {
-        includePendingInvites: true,
-      });
-    }
+    await withOrgSeatLock(this.prisma, organizationId, async (tx) => {
+      if (willBeActive && (!membershipActive || !existing.isActive)) {
+        await assertCanAddMember(tx, organizationId, {
+          includePendingInvites: true,
+        });
+      }
 
-    if (!existing.isActive && willBeActive) {
-      await this.prisma.user.update({
-        where: { id: existing.id },
-        data: {
-          isActive: true,
-          deletedAt: null,
-          currentOrganizationId:
-            existing.currentOrganizationId ?? organizationId,
+      if (!existing.isActive && willBeActive) {
+        await tx.user.update({
+          where: { id: existing.id },
+          data: {
+            isActive: true,
+            deletedAt: null,
+            currentOrganizationId:
+              existing.currentOrganizationId ?? organizationId,
+          },
+        });
+      }
+
+      await tx.userOrganization.update({
+        where: {
+          userId_organizationId: { userId: existing.id, organizationId },
         },
+        data: { roleId: dto.idRole, isActive: willBeActive },
       });
-    }
-
-    await this.prisma.userOrganization.update({
-      where: {
-        userId_organizationId: { userId: existing.id, organizationId },
-      },
-      data: { roleId: dto.idRole },
     });
 
+    await this.assignDefaultCompanies(existing.id, organizationId);
+
     const restored = await this.findById(existing.id);
+    await this.auditLog
+      .log({
+        organizationId,
+        userId: this.getActorId(),
+        action: 'REACTIVATE',
+        entity: 'User',
+        entityId: existing.id,
+      })
+      .catch(() => {});
     return { data: restored, message: 'USER.CREATED' };
   }
 
@@ -207,9 +256,11 @@ export class UsersService {
       (m: {
         user: UserEntity;
         roleId: string;
+        isActive: boolean;
         role: { id: string; name: string; slug: string };
       }) => ({
         ...stripPassword(m.user),
+        isActive: m.isActive,
         idRole: m.roleId,
         role: {
           id: m.role.id,
@@ -240,6 +291,7 @@ export class UsersService {
 
     return {
       ...stripPassword(membership.user),
+      isActive: membership.isActive,
       idRole: membership.roleId,
       role: {
         id: membership.role.id,
@@ -282,12 +334,13 @@ export class UsersService {
       nextRoleSlug = targetRole.slug;
     }
 
+    const membershipActive = membership.isActive !== false;
     const demoting =
       dto.idRole !== undefined &&
       membership.role.slug === 'executive' &&
       nextRoleSlug !== 'executive';
-    const deactivating = dto.isActive === false && membership.user.isActive;
-    const reactivating = dto.isActive === true && !membership.user.isActive;
+    const deactivating = dto.isActive === false && membershipActive;
+    const reactivating = dto.isActive === true && !membershipActive;
 
     if (actorId === id && (demoting || deactivating)) {
       throw new ForbiddenException('USER.SELF_LOCKOUT');
@@ -295,15 +348,30 @@ export class UsersService {
 
     if (
       membership.role.slug === 'executive' &&
-      membership.user.isActive &&
+      membershipActive &&
       (demoting || deactivating)
     ) {
       await this.assertNotLastActiveExecutive(organizationId);
     }
 
     if (reactivating) {
-      await assertCanAddMember(this.prisma, organizationId, {
-        includePendingInvites: true,
+      await withOrgSeatLock(this.prisma, organizationId, async (tx) => {
+        await assertCanAddMember(tx, organizationId, {
+          includePendingInvites: true,
+        });
+        await tx.userOrganization.update({
+          where: {
+            userId_organizationId: { userId: id, organizationId },
+          },
+          data: { isActive: true },
+        });
+      });
+    } else if (deactivating) {
+      await this.prisma.userOrganization.update({
+        where: {
+          userId_organizationId: { userId: id, organizationId },
+        },
+        data: { isActive: false },
       });
     }
 
@@ -325,15 +393,27 @@ export class UsersService {
       hashedPassword = await bcrypt.hash(dto.password, salt);
     }
 
-    // Org-level edits must never overwrite User.idRole (platform/system role).
+    // Org-level edits must never overwrite User.idRole or global User.isActive.
     await this.userRepository.update(id, {
       firstName: dto.firstName,
       lastName: dto.lastName,
       email: dto.email,
-      isActive: dto.isActive,
       password: hashedPassword,
     });
     const updated = await this.findById(id);
+    await this.auditLog
+      .log({
+        organizationId,
+        userId: actorId,
+        action: deactivating
+          ? 'DEACTIVATE'
+          : reactivating
+            ? 'REACTIVATE'
+            : 'UPDATE',
+        entity: 'User',
+        entityId: id,
+      })
+      .catch(() => {});
     return { data: updated, message: 'USER.UPDATED' };
   }
 
@@ -360,12 +440,22 @@ export class UsersService {
 
     assertCanAssignRole(actorSlug, membership.role.slug);
 
-    if (membership.role.slug === 'executive' && membership.user.isActive) {
+    if (
+      membership.role.slug === 'executive' &&
+      membership.isActive !== false &&
+      membership.user.isActive
+    ) {
       await this.assertNotLastActiveExecutive(organizationId);
     }
 
     const user = await this.findById(id);
 
+    await this.prisma.userCompany.deleteMany({
+      where: {
+        userId: id,
+        company: { organizationId },
+      },
+    });
     await this.prisma.userOrganization.delete({
       where: {
         userId_organizationId: { userId: id, organizationId },
@@ -379,7 +469,48 @@ export class UsersService {
       });
     }
 
+    await this.auditLog
+      .log({
+        organizationId,
+        userId: actorId,
+        action: 'REMOVE',
+        entity: 'User',
+        entityId: id,
+      })
+      .catch(() => {});
+
     return { data: stripPassword(user), message: 'USER.DELETED' };
+  }
+
+  listUserCompanies(userId: string) {
+    return this.companies.listUserCompanies(userId);
+  }
+
+  setUserCompanies(userId: string, dto: AssignUserCompaniesDto) {
+    return this.companies.setUserCompanies(userId, dto);
+  }
+
+  private async assignDefaultCompanies(userId: string, organizationId: string) {
+    const companies = await this.prisma.company.findMany({
+      where: { organizationId, deletedAt: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+    if (companies.length === 0) return;
+
+    for (const [index, company] of companies.entries()) {
+      await this.prisma.userCompany.upsert({
+        where: {
+          userId_companyId: { userId, companyId: company.id },
+        },
+        create: {
+          userId,
+          companyId: company.id,
+          isDefault: index === 0,
+        },
+        update: {},
+      });
+    }
   }
 
   private async assertNotLastActiveExecutive(
@@ -388,6 +519,7 @@ export class UsersService {
     const activeExecutives = await this.prisma.userOrganization.count({
       where: {
         organizationId,
+        isActive: true,
         role: { slug: 'executive' },
         user: { isActive: true, kind: 'tenant' },
       },

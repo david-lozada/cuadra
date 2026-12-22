@@ -72,7 +72,11 @@
     "CREATED": "Empresa creada exitosamente",
     "UPDATED": "Empresa actualizada exitosamente",
     "DELETED": "La empresa fue eliminada",
-    "NOT_FOUND": "Empresa no encontrada"
+    "NOT_FOUND": "Empresa no encontrada",
+    "ACCESS_DENIED": "No tienes acceso a esta empresa",
+    "EXECUTIVE_ALL_COMPANIES": "Los ejecutivos ya tienen acceso a todas las empresas",
+    "USER_ASSIGNED": "Usuario asignado a la empresa",
+    "USER_UNASSIGNED": "Usuario quitado de la empresa"
   },
   "TAX": {
     "CREATED": "Impuesto creado exitosamente",

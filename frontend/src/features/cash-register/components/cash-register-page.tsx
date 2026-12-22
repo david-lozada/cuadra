@@ -16,11 +16,15 @@ import { sileo } from 'sileo';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { RoleGuard } from '@/components/ui/role-guard';
 import { usePlanLevel } from '@/hooks/use-plan-level';
+import { useAuth } from '@/providers/auth-provider';
+import { hasMinLevel } from '@/lib/auth/roles';
 
 export default function CashRegisterPage() {
   const { items: cashRegisters, isLoading, create, update, remove } = useCashRegisters();
   const { t, tp } = useI18n();
   const canWriteByPlan = usePlanLevel('basico');
+  const { effectiveRoleSlug } = useAuth();
+  const canManageRegisters = canWriteByPlan && hasMinLevel(effectiveRoleSlug, 60);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashRegister | null>(null);
@@ -106,7 +110,7 @@ export default function CashRegisterPage() {
       <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         {canWriteByPlan && (
-          <RoleGuard minLevel={80}>
+          <RoleGuard minLevel={60}>
             <Button onClick={openCreate}>
               <Plus className="mr-2 h-4 w-4" />
               {t('cashRegisters.new')}
@@ -121,8 +125,8 @@ export default function CashRegisterPage() {
         columns={columns}
         rows={cashRegisters}
         loading={isLoading}
-        onEdit={canWriteByPlan ? openEdit : undefined}
-        onDelete={canWriteByPlan ? (cr) => { setDeleteTarget(cr); setDeleteOpen(true); } : undefined}
+        onEdit={canManageRegisters ? openEdit : undefined}
+        onDelete={canManageRegisters ? (cr) => { setDeleteTarget(cr); setDeleteOpen(true); } : undefined}
         emptyMessage={t('cashRegisters.empty')}
       />
 

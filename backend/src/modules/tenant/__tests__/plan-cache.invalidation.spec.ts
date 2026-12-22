@@ -65,6 +65,8 @@ describe('plan cache invalidation', () => {
       update: jest.fn(),
     },
     userOrganization: { findUnique: jest.fn() },
+    company: { findMany: jest.fn().mockResolvedValue([]) },
+    userCompany: { findMany: jest.fn().mockResolvedValue([]) },
   };
 
   const req = {
@@ -157,6 +159,7 @@ describe('plan cache invalidation', () => {
       { id: OTHER_ORG_ID },
     ]);
     prisma.userOrganization.findUnique.mockResolvedValue({
+      isActive: true,
       role: { slug: 'employee' },
       user: { isActive: true, archivedAt: null },
       organization: { isActive: true, archivedAt: null },

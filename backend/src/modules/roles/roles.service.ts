@@ -10,7 +10,12 @@ export class RolesService {
     // Org managers must not receive system roles (master/admin) for assignment UIs.
     const where = { type: 'org' };
     const [data, total] = await Promise.all([
-      this.prisma.role.findMany({ where, skip, take: limit }),
+      this.prisma.role.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ level: 'desc' }, { slug: 'asc' }],
+      }),
       this.prisma.role.count({ where }),
     ]);
     return { data, total, page, limit };

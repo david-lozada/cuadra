@@ -78,6 +78,7 @@ export class SalesService {
       const created = await tx.sale.create({
         data: {
           organizationId: orgId,
+          companyId: this.context.getCurrent()?.companyId,
           code: dto.code,
           date: new Date(dto.date),
           amount: computed.amount,

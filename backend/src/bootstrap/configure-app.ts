@@ -82,6 +82,7 @@ export function configureApp(app: NestExpressApplication): void {
       'Accept',
       'Accept-Language',
       'x-organization-id',
+      'x-company-id',
     ],
     credentials: true,
   });

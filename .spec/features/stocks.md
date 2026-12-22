@@ -27,7 +27,7 @@ Llevar la existencia por fila de stock (producto, proveedor, lote) y un kardex p
 
 ### `Stock` (`stocks`)
 
-Existencia operativa de un producto. `products.totalExistence` es la suma de las filas no eliminadas.
+Existencia operativa de un producto. `products.totalExistence` es la suma de las filas no eliminadas. Cada fila puede llevar `companyId` (nullable) para inventario por empresa; el catálogo de productos sigue siendo de la organización.
 
 ### `StockDet` (`stock_details`) — kardex
 

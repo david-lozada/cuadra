@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/i18n';
 import { OrgSwitcher } from '@/components/ui/org-switcher';
+import { CompanySwitcher } from '@/components/ui/company-switcher';
 import { ServerLockLink } from '@/components/server-lock-link';
 import { usePosNavLock } from '@/lib/sync/hooks/use-pos-nav-lock';
 import type { NavGroup } from '@/config/navigation.config';
@@ -32,6 +33,7 @@ export function AppSidebar({ groups, badges = {}, shell = 'tenant' }: AppSidebar
       {shell === 'tenant' && (
         <div className="mb-2">
           <OrgSwitcher />
+          <CompanySwitcher />
         </div>
       )}
 

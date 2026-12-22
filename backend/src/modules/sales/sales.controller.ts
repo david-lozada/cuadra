@@ -59,6 +59,7 @@ export class SalesController {
   }
 
   @Post(':id/annul')
+  @MinOrgLevel(ROLE_LEVEL.manager)
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async annul(
     @Param('id', ParseUUIDPipe) id: string,
@@ -68,6 +69,7 @@ export class SalesController {
   }
 
   @Delete(':id')
+  @MinOrgLevel(ROLE_LEVEL.executive)
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.salesService.remove(id);

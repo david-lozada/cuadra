@@ -29,4 +29,17 @@ export const userService = {
   async permanentDelete(id: string): Promise<void> {
     await apiClient.delete(`/users/${id}/permanent`);
   },
+
+  async getCompanies(id: string): Promise<Array<{ companyId: string; isDefault: boolean }>> {
+    const response = await apiClient.get(`/users/${id}/companies`);
+    return response.data.data;
+  },
+
+  async setCompanies(id: string, companyIds: string[], defaultCompanyId?: string) {
+    const response = await apiClient.put(`/users/${id}/companies`, {
+      companyIds,
+      defaultCompanyId,
+    });
+    return response.data.data;
+  },
 };

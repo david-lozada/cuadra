@@ -58,6 +58,7 @@ Antes de mergear un cambio de pantalla:
 | **Productos: catálogo + drawer** | `/products` | KPI strip (total, activos, margen, stock bajo) + búsqueda/filtros + tabla (costo, PVP $ / Bs., margen, existencia vs mínimo) + barra de acciones masivas + drawer 420px de alta/edición | DataTable genérico; SlideForm para el alta/edición del catálogo |
 | **CRUD de referencia compacto** | `/categories`, `/taxes`, `/batches`, `/exchange-rates` | Header compacto, chips/métricas, tabla densa Obsidian, modal centrado de crear/editar con Danger Zone. `/categories` agrupa Categorías, Marcas e Impuestos; `/taxes` sigue siendo ruta directa | SlideForm lateral para estos catálogos; Danger Zone que tape el footer del modal |
 | **Directorio: tabla + ficha** | `/customers`, `/suppliers`, `/companies` | KPI strip + chips + tabla densa + drawer derecho de ficha con edición en línea, WhatsApp y retención. Create sigue en `SlideForm`. Saldos CxC/CxP solo si el API responde | DataTable genérico; saldos inventados; drawer que reemplace el alta |
+| **Selector de empresa activa** | Shell tenant cuando la org tiene empresas | Debajo del org switcher; persiste `currentCompanyId` y envía `x-company-id` | Selector que permita elegir una empresa no asignada |
 
 ### Forms
 

@@ -68,7 +68,10 @@ describe('AuthService', () => {
     organization: {
       findUnique: jest.fn(),
     },
+    company: { findMany: jest.fn() },
+    userCompany: { upsert: jest.fn() },
     $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
   };
 
   const mockAuditLog = {
@@ -101,6 +104,8 @@ describe('AuthService', () => {
 
     service = module.get<AuthService>(AuthService);
     jest.clearAllMocks();
+    mockPrisma.company.findMany.mockResolvedValue([]);
+    mockPrisma.$executeRaw.mockResolvedValue(1);
   });
 
   describe('login()', () => {
@@ -563,11 +568,21 @@ describe('AuthService', () => {
       (bcrypt.hash as jest.Mock).mockResolvedValue('$2b$10$hash');
 
       const tx = {
-        invite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+        invite: {
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+          count: jest.fn().mockResolvedValue(0),
+        },
         user: {
           create: jest.fn().mockResolvedValue({ id: 'user-new' }),
         },
-        userOrganization: { create: jest.fn().mockResolvedValue({}) },
+        userOrganization: {
+          create: jest.fn().mockResolvedValue({}),
+          count: jest.fn().mockResolvedValue(0),
+        },
+        organization: {
+          findUnique: jest.fn().mockResolvedValue({ plan: null }),
+        },
+        $executeRaw: jest.fn().mockResolvedValue(1),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (t: typeof tx) => Promise<string>) => fn(tx),
@@ -672,9 +687,19 @@ describe('AuthService', () => {
         });
       mockPrisma.organization.findUnique.mockResolvedValue({ plan: null });
       const tx = {
-        invite: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
-        userOrganization: { create: jest.fn().mockResolvedValue({}) },
+        invite: {
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+          count: jest.fn().mockResolvedValue(0),
+        },
+        userOrganization: {
+          create: jest.fn().mockResolvedValue({}),
+          count: jest.fn().mockResolvedValue(0),
+        },
         user: { update: jest.fn().mockResolvedValue({}) },
+        organization: {
+          findUnique: jest.fn().mockResolvedValue({ plan: null }),
+        },
+        $executeRaw: jest.fn().mockResolvedValue(1),
       };
       mockPrisma.$transaction.mockImplementation(
         async (fn: (t: typeof tx) => Promise<void>) => fn(tx),

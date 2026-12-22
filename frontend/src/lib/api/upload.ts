@@ -10,6 +10,8 @@ export async function uploadFile(file: File): Promise<string> {
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (orgId) headers['x-organization-id'] = orgId;
+  const companyId = localStorage.getItem('currentCompanyId');
+  if (companyId) headers['x-company-id'] = companyId;
 
   const response = await fetch(`${API_URL}/uploads/proof`, {
     method: 'POST',

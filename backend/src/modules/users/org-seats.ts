@@ -1,18 +1,25 @@
 import { ForbiddenException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 
-/** Active memberships occupy a plan seat; inactive members free theirs. */
+type SeatClient = PrismaService | Prisma.TransactionClient;
+
+/** Active org memberships occupy a plan seat; inactive memberships free theirs. */
 export async function countActiveMembers(
-  prisma: PrismaService,
+  prisma: SeatClient,
   organizationId: string,
 ): Promise<number> {
   return prisma.userOrganization.count({
-    where: { organizationId, user: { isActive: true } },
+    where: {
+      organizationId,
+      isActive: true,
+      user: { isActive: true, archivedAt: null },
+    },
   });
 }
 
 export async function countPendingInvites(
-  prisma: PrismaService,
+  prisma: SeatClient,
   organizationId: string,
 ): Promise<number> {
   return prisma.invite.count({
@@ -25,7 +32,7 @@ export async function countPendingInvites(
 }
 
 export async function assertCanAddMember(
-  prisma: PrismaService,
+  prisma: SeatClient,
   organizationId: string,
   options?: { includePendingInvites?: boolean },
 ): Promise<void> {
@@ -42,4 +49,20 @@ export async function assertCanAddMember(
   if (active + pending >= org.plan.maxUsers) {
     throw new ForbiddenException('ADMIN.MAX_USERS_REACHED');
   }
+}
+
+/**
+ * Serialize seat checks for an organization so concurrent adds cannot exceed maxUsers.
+ */
+export async function withOrgSeatLock<T>(
+  prisma: PrismaService,
+  organizationId: string,
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`
+      SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR UPDATE
+    `;
+    return fn(tx);
+  });
 }

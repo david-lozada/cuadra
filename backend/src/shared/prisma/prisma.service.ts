@@ -30,6 +30,14 @@ export const TENANT_SCOPED_MODELS: readonly string[] = [
   'AssistantThread',
 ];
 
+/** Operational models scoped by the validated active company when present. */
+export const COMPANY_SCOPED_MODELS: readonly string[] = [
+  'Sale',
+  'CashRegister',
+  'RegisterSession',
+  'Stock',
+];
+
 @Injectable()
 export class PrismaService
   extends PrismaClient
@@ -108,9 +116,18 @@ export class PrismaService
 
             if (operation === 'create') {
               const data = args.data as Record<string, unknown> | undefined;
-              if (!data?.organizationId) {
-                args.data = { ...data, organizationId: ctx.organizationId };
+              const nextData = { ...data };
+              if (!nextData.organizationId) {
+                nextData.organizationId = ctx.organizationId;
               }
+              if (
+                COMPANY_SCOPED_MODELS.includes(model) &&
+                ctx.companyId &&
+                nextData.companyId == null
+              ) {
+                nextData.companyId = ctx.companyId;
+              }
+              args.data = nextData;
               return query(args);
             }
 
@@ -122,12 +139,23 @@ export class PrismaService
               'delete',
               'updateMany',
               'deleteMany',
+              'count',
             ];
             if (actionsWithWhere.includes(operation)) {
               args.where = {
                 ...(args.where as Record<string, unknown>),
                 organizationId: ctx.organizationId,
               };
+            }
+            if (
+              COMPANY_SCOPED_MODELS.includes(model) &&
+              ctx.companyId &&
+              actionsWithWhere.includes(operation)
+            ) {
+              const whereObj = args.where as Record<string, unknown>;
+              if (!('companyId' in (whereObj ?? {}))) {
+                args.where = { ...whereObj, companyId: ctx.companyId };
+              }
             }
 
             const softDeleteModels = [
