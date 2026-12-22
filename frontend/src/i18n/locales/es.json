@@ -56,7 +56,17 @@
     "noPlan": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
     "limitReached": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.",
     "limitReachedNamed": "Alcanzaste el límite de {{limit}} de tu plan actual. Actualiza tu plan para continuar.",
-    "generic": "Esta acción no está disponible en tu plan actual. Actualiza tu plan para continuar."
+    "generic": "Esta acción no está disponible en tu plan actual. Actualiza tu plan para continuar.",
+    "upgradeScreen": {
+      "title": "Este módulo no está en tu plan",
+      "description": "Disponible desde el plan {{plan}}.",
+      "descriptionNamed": "{{module}} está disponible desde el plan {{plan}}.",
+      "cta": "Ver planes"
+    },
+    "readonly": {
+      "purchaseOrders": "Crear y editar pedidos está disponible desde el plan Negocio",
+      "suppliers": "Crear y editar proveedores está disponible desde el plan Negocio"
+    }
   },
   "auth": {
     "title": "Cuadra",
@@ -1102,6 +1112,7 @@
     "deleteConfirm": "¿Está seguro de eliminar el pedido #{{code}}?",
     "empty": "No hay pedidos registrados",
     "emptyHint": "Crea un pedido o ajusta los filtros para ver las órdenes de compra.",
+    "emptyHintReadonly": "Cuando existan pedidos, podrás consultarlos y exportarlos aquí.",
     "subtitle": "Órdenes de compra a proveedores · montos en $ con referencia en Bs. a tasa BCV {{rate}}",
     "export": "Exportar",
     "searchPlaceholder": "Buscar por código o proveedor…",
@@ -2079,6 +2090,13 @@
   },
   "reports": {
     "title": "Reportes",
+    "fixed": {
+      "title": "Plantillas fijas",
+      "description": "Genera reportes de ventas, inventario, fiscal y finanzas con plantillas predefinidas."
+    },
+    "dynamic": {
+      "upgradeHint": "El generador de reportes dinámico está disponible desde el plan Profesional."
+    },
     "generate": "Generar Reporte",
     "generating": "Generando",
     "regenerate": "Regenerar",
@@ -2512,35 +2530,35 @@
       "enterpriseNote": "¿Necesitas Empresarial? Contáctanos para un plan a medida.",
       "basico": {
         "name": "Básico",
-        "desc": "POS esencial para un mostrador pequeño.",
-        "f1": "POS, BCV y multi-moneda",
-        "f2": "Inventario y cierre de caja",
-        "f3": "Reportes básicos",
-        "f4": "Hasta 2 usuarios y 1 caja"
+        "desc": "POS, caja, clientes e inventario básico.",
+        "f1": "Dashboard, punto de venta y cajas",
+        "f2": "Clientes, productos, categorías y marcas",
+        "f3": "Cuentas por cobrar y pedidos/proveedores en solo lectura",
+        "f4": "Hasta 2 usuarios"
       },
       "negocio": {
         "name": "Negocio",
-        "desc": "Catálogo, proveedores y compras.",
+        "desc": "Compras, lotes, tasas y reportes con plantillas.",
         "f1": "Todo lo de Básico",
-        "f2": "Productos, clientes y proveedores",
-        "f3": "Órdenes de compra y cuentas por pagar",
-        "f4": "Exportaciones y hasta 10 usuarios"
+        "f2": "Crear y editar pedidos y proveedores",
+        "f3": "Lotes, tasas de cambio y reportes con plantillas fijas",
+        "f4": "Hasta 10 usuarios"
       },
       "profesional": {
         "name": "Profesional",
-        "desc": "Inventario completo, auditoría y API.",
+        "desc": "Reportes dinámicos, multiempresa, IA y Pago Móvil.",
         "f1": "Todo lo de Negocio",
-        "f2": "Reportes avanzados y bitácora",
-        "f3": "Acceso API",
-        "f4": "Ventas e inventario completo, hasta 50 usuarios"
+        "f2": "Generador de reportes dinámico",
+        "f3": "Empresas múltiples y asistente IA",
+        "f4": "Transacciones Pago Móvil y hasta 50 usuarios"
       },
       "empresarial": {
         "name": "Empresarial",
-        "desc": "Varias organizaciones y soporte prioritario.",
+        "desc": "Todo Profesional con límites empresariales.",
         "f1": "Todo lo de Profesional",
-        "f2": "Múltiples organizaciones",
-        "f3": "Marca blanca",
-        "f4": "Soporte prioritario y usuarios ilimitados"
+        "f2": "Hasta 999 usuarios",
+        "f3": "Soporte prioritario",
+        "f4": "Operación multiempresa a escala"
       }
     },
     "testimonials": {

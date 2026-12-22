@@ -54,10 +54,20 @@ import { ReportBuilderPanel } from './report-builder-panel';
 import { ReportsTemplatesPanel } from './reports-templates-panel';
 import { getReportTypeLabel } from '../lib/report-labels';
 import { useReports } from '../hooks/use-reports';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { ReportsFixedPage } from './reports-fixed-page';
 
 const PRESETS: DatePreset[] = ['today', 'thisMonth', 'lastMonth', 'thisYear'];
 
 export function ReportsPage() {
+  const canUseDynamic = usePlanLevel('profesional');
+  if (!canUseDynamic) {
+    return <ReportsFixedPage />;
+  }
+  return <DynamicReportsPage />;
+}
+
+function DynamicReportsPage() {
   const { t, tp } = useI18n();
   const initial = useMemo(() => defaultReportConfig(t('reports.builder.defaultTitle')), [t]);
   const [draft, setDraft] = useState<DynamicReportConfig>(initial);

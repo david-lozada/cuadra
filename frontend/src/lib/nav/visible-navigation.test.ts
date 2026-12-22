@@ -1,6 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { filterVisibleGroups } from './visible-navigation';
 
+const BASICO_FEATURES = [
+  'sales',
+  'inventory',
+  'customers',
+  'products',
+  'suppliers',
+  'purchase_orders',
+];
+const NEGOCIO_FEATURES = [...BASICO_FEATURES, 'basic_reports', 'export'];
+const PROFESIONAL_FEATURES = [...NEGOCIO_FEATURES, 'advanced_reports', 'multiple_orgs'];
+
+function tenantPaths(planName: string, userFeatures: string[], role = 'executive') {
+  return filterVisibleGroups({
+    effectiveRoleSlug: role,
+    systemRoleSlug: 'employee',
+    userFeatures,
+    shell: 'tenant',
+    planName,
+  }).flatMap((group) => group.items.map((item) => item.path));
+}
+
 describe('filterVisibleGroups', () => {
   it('hides tenant modules from platform staff on the platform shell', () => {
     const groups = filterVisibleGroups({
@@ -61,5 +82,54 @@ describe('filterVisibleGroups', () => {
 
     expect(managerPaths).not.toContain('/billing');
     expect(executivePaths).toContain('/billing');
+  });
+
+  it('hides Negocio and Profesional modules from the Básico sidebar', () => {
+    const paths = tenantPaths('basico', BASICO_FEATURES);
+    expect(paths).toContain('/products');
+    expect(paths).toContain('/purchase-orders');
+    expect(paths).toContain('/suppliers');
+    expect(paths).toContain('/accounts-receivable');
+    expect(paths).not.toContain('/batches');
+    expect(paths).not.toContain('/exchange-rates');
+    expect(paths).not.toContain('/reports');
+    expect(paths).not.toContain('/companies');
+    expect(paths).not.toContain('/assistant');
+    expect(paths).not.toContain('/settings/payments/transactions');
+  });
+
+  it('shows Negocio modules and still hides Profesional-only items', () => {
+    const paths = tenantPaths('negocio', NEGOCIO_FEATURES);
+    expect(paths).toContain('/batches');
+    expect(paths).toContain('/exchange-rates');
+    expect(paths).toContain('/reports');
+    expect(paths).toContain('/purchase-orders');
+    expect(paths).not.toContain('/companies');
+    expect(paths).not.toContain('/assistant');
+    expect(paths).not.toContain('/settings/payments/transactions');
+  });
+
+  it('shows every tenant module on Profesional', () => {
+    const paths = tenantPaths('profesional', PROFESIONAL_FEATURES);
+    expect(paths).toContain('/batches');
+    expect(paths).toContain('/reports');
+    expect(paths).toContain('/companies');
+    expect(paths).toContain('/assistant');
+    expect(paths).toContain('/settings/payments/transactions');
+  });
+
+  it('lets platform master see every tenant module regardless of plan', () => {
+    const paths = filterVisibleGroups({
+      effectiveRoleSlug: 'executive',
+      systemRoleSlug: 'master',
+      userFeatures: [],
+      shell: 'tenant',
+      planName: 'basico',
+    }).flatMap((group) => group.items.map((item) => item.path));
+    expect(paths).toContain('/batches');
+    expect(paths).toContain('/reports');
+    expect(paths).toContain('/companies');
+    expect(paths).toContain('/assistant');
+    expect(paths).toContain('/settings/payments/transactions');
   });
 });

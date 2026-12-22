@@ -15,6 +15,7 @@ import { useI18n } from '@/i18n';
 interface SupplierTableProps {
   loading: boolean;
   emptyCatalog: boolean;
+  emptyDescription?: string;
   rows: Supplier[];
   selectedId: string | null;
   balancesAvailable: boolean;
@@ -29,6 +30,7 @@ interface SupplierTableProps {
 export function SupplierTable({
   loading,
   emptyCatalog,
+  emptyDescription,
   rows,
   selectedId,
   balancesAvailable,
@@ -46,7 +48,7 @@ export function SupplierTable({
       {loading ? (
         <div className="space-y-2 p-4" aria-busy="true">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
       ) : rows.length === 0 ? (
-        <EmptyState icon={Truck} title={emptyCatalog ? t('suppliers.empty') : t('common.noResults')} description={emptyCatalog ? undefined : t('common.noResultsHint')} />
+        <EmptyState icon={Truck} title={emptyCatalog ? t('suppliers.empty') : t('common.noResults')} description={emptyCatalog ? emptyDescription : t('common.noResultsHint')} />
       ) : (
         <>
           <div className="hidden overflow-x-auto lg:block">

@@ -16,9 +16,11 @@ import {
   MinOrgLevel,
   ROLE_LEVEL,
 } from '../../common/decorators/min-level.decorator';
+import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('companies')
+@PlanLevel('profesional')
 export class CompaniesController {
   constructor(private readonly companiesService: CompaniesService) {}
 
@@ -29,12 +31,14 @@ export class CompaniesController {
   }
 
   @Get()
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.executive)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.companiesService.findAll(pagination.page, pagination.limit);
   }
 
   @Get(':id')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.executive)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.companiesService.findOne(id);

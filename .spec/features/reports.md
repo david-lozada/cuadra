@@ -32,7 +32,7 @@ Generar reportes parametrizados, persistir resultados (`generated_reports`), vis
 | Registry | `report-registry.ts` — un objeto por tipo |
 | API | `POST /reports`, `GET /reports`, `GET /reports/types`, `GET /reports/:id`, `DELETE /reports/:id` |
 | Dynamic API | `GET /reports/dynamic/catalog`, `POST /reports/dynamic/query`, saved CRUD `GET/POST /reports/saved`, `GET/PATCH/DELETE /reports/saved/:id` |
-| Plan | `@PlanLevel('free')` |
+| Plan | Plantillas fijas `@PlanLevel('negocio')`; constructor dinámico y saved reports `@PlanLevel('profesional')` |
 | RBAC | `@MinOrgLevel(employee)` |
 | Persistencia | `GeneratedReport` — immutable snapshot; regenerar = nuevo registro |
 | PDF | Client `window.print()` |

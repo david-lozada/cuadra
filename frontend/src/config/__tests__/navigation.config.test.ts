@@ -121,7 +121,11 @@ describe('navigationGroups', () => {
     const adminOrgs = navigationConfig.find((item) => item.key === 'adminOrganizations');
 
     expect(pos?.minLevel).toBe(40);
-    expect(products?.requiredFeature).toBe('products');
+    expect(products?.requiredPlan).toBe('basico');
+    expect(navigationConfig.find((item) => item.key === 'batches')?.requiredPlan).toBe('negocio');
+    expect(navigationConfig.find((item) => item.key === 'reports')?.requiredPlan).toBe('negocio');
+    expect(navigationConfig.find((item) => item.key === 'companies')?.requiredPlan).toBe('profesional');
+    expect(navigationConfig.find((item) => item.key === 'assistant')?.requiredPlan).toBe('profesional');
     expect(users?.minLevel).toBe(60);
     expect(billing?.minLevel).toBe(80);
     expect(adminOrgs?.minLevel).toBe(90);

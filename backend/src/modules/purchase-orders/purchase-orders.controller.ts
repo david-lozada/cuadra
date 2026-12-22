@@ -32,6 +32,7 @@ export class PurchaseOrdersController {
   }
 
   @Get()
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.purchaseOrdersService.findAll(
@@ -41,6 +42,7 @@ export class PurchaseOrdersController {
   }
 
   @Get(':id')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.purchaseOrdersService.findOne(id);

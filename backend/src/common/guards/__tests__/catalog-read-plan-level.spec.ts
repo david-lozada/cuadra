@@ -49,6 +49,6 @@ describe('Básico-plan catalog and inventory reads', () => {
     expect(effectivePlanLevel(ProductsController, 'create')).toBe('negocio');
     expect(effectivePlanLevel(SuppliersController, 'create')).toBe('negocio');
     expect(effectivePlanLevel(StocksController, 'create')).toBe('profesional');
-    expect(effectivePlanLevel(BatchesController, 'create')).toBe('profesional');
+    expect(effectivePlanLevel(BatchesController, 'create')).toBe('negocio');
   });
 });

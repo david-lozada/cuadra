@@ -56,7 +56,17 @@
     "noPlan": "Your organization does not have an active plan. Choose a plan to continue.",
     "limitReached": "You reached the limit of your current plan. Upgrade your plan to continue.",
     "limitReachedNamed": "You reached the {{limit}} limit of your current plan. Upgrade your plan to continue.",
-    "generic": "This action is not available on your current plan. Upgrade your plan to continue."
+    "generic": "This action is not available on your current plan. Upgrade your plan to continue.",
+    "upgradeScreen": {
+      "title": "This module is not included in your plan",
+      "description": "Available from the {{plan}} plan.",
+      "descriptionNamed": "{{module}} is available from the {{plan}} plan.",
+      "cta": "View plans"
+    },
+    "readonly": {
+      "purchaseOrders": "Creating and editing purchase orders is available from the Negocio plan",
+      "suppliers": "Creating and editing suppliers is available from the Negocio plan"
+    }
   },
   "auth": {
     "title": "Cuadra",
@@ -1102,6 +1112,7 @@
     "deleteConfirm": "Are you sure you want to delete order #{{code}}?",
     "empty": "No purchase orders registered",
     "emptyHint": "Create an order or adjust the filters to see purchase orders.",
+    "emptyHintReadonly": "When purchase orders exist, you can review and export them here.",
     "subtitle": "Supplier purchase orders · amounts in $ with Bs. reference at BCV rate {{rate}}",
     "export": "Export",
     "searchPlaceholder": "Search by code or supplier…",
@@ -2079,6 +2090,13 @@
   },
   "reports": {
     "title": "Reports",
+    "fixed": {
+      "title": "Fixed templates",
+      "description": "Generate sales, inventory, fiscal, and finance reports from predefined templates."
+    },
+    "dynamic": {
+      "upgradeHint": "The dynamic report builder is available from the Profesional plan."
+    },
     "generate": "Generate Report",
     "generating": "Generating",
     "regenerate": "Regenerate",
@@ -2512,35 +2530,35 @@
       "enterpriseNote": "Need Empresarial? Contact us for a custom plan.",
       "basico": {
         "name": "Básico",
-        "desc": "Core POS for a small counter.",
-        "f1": "POS, BCV, and multi-currency",
-        "f2": "Inventory and cash close",
-        "f3": "Basic reports",
-        "f4": "Up to 2 users and 1 register"
+        "desc": "POS, cash, customers, and basic inventory.",
+        "f1": "Dashboard, point of sale, and cash registers",
+        "f2": "Customers, products, categories, and brands",
+        "f3": "Accounts receivable plus read-only orders and suppliers",
+        "f4": "Up to 2 users"
       },
       "negocio": {
         "name": "Negocio",
-        "desc": "Catalog, suppliers, and purchasing.",
+        "desc": "Purchasing, batches, rates, and template reports.",
         "f1": "Everything in Básico",
-        "f2": "Products, customers, and suppliers",
-        "f3": "Purchase orders and accounts payable",
-        "f4": "Exports and up to 10 users"
+        "f2": "Create and edit purchase orders and suppliers",
+        "f3": "Batches, exchange rates, and fixed report templates",
+        "f4": "Up to 10 users"
       },
       "profesional": {
         "name": "Profesional",
-        "desc": "Full inventory, audit, and API.",
+        "desc": "Dynamic reports, multi-company, AI, and Pago Móvil.",
         "f1": "Everything in Negocio",
-        "f2": "Advanced reports and audit log",
-        "f3": "API access",
-        "f4": "Sales and full inventory, up to 50 users"
+        "f2": "Dynamic report builder",
+        "f3": "Multiple companies and AI assistant",
+        "f4": "Pago Móvil transactions and up to 50 users"
       },
       "empresarial": {
         "name": "Empresarial",
-        "desc": "Multi-org operations and priority support.",
+        "desc": "Everything in Profesional with enterprise limits.",
         "f1": "Everything in Profesional",
-        "f2": "Multiple organizations",
-        "f3": "White-label",
-        "f4": "Priority support and unlimited users"
+        "f2": "Up to 999 users",
+        "f3": "Priority support",
+        "f4": "Multi-company operations at scale"
       }
     },
     "testimonials": {

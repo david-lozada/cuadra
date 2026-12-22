@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('batches')
-@PlanLevel('profesional')
+@PlanLevel('negocio')
 export class BatchesController {
   constructor(private readonly batchesService: BatchesService) {}
 

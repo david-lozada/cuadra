@@ -27,6 +27,7 @@ import { hasMinLevel } from '@/lib/auth/roles';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { sileo } from 'sileo';
+import { PlanReadonlyBanner } from '@/components/plan/plan-readonly-banner';
 
 export default function PurchaseOrdersPage() {
   const { items: orders, isLoading, create, update, remove } = usePurchaseOrders();
@@ -93,6 +94,7 @@ export default function PurchaseOrdersPage() {
   return (
     <>
       <div className="flex flex-col gap-3">
+        {!canWriteByPlan && <PlanReadonlyBanner messageKey="plan.readonly.purchaseOrders" />}
         <PurchaseOrdersToolbar
           search={search}
           status={status}
@@ -127,6 +129,7 @@ export default function PurchaseOrdersPage() {
           total={filtered.length}
           canEdit={canEdit}
           canDelete={canDelete}
+          emptyHint={canWriteByPlan ? undefined : t('purchaseOrders.emptyHintReadonly')}
           onPageChange={setPage}
           onSelect={(order) => void workspace.openView(order)}
           onReceive={(order) => void workspace.openReceive(order)}

@@ -44,15 +44,14 @@
 
 ## Pricing & Plans
 
-> Slugs canónicos en código: [plan-gating.md](../system/plan-gating.md).  
-> Marketing puede usar nombres display; **código y specs de sistema usan** `free` / `starter` / `professional` / `enterprise`.
+> Slugs canónicos en código: [plan-gating.md](../system/plan-gating.md).
 
-| Plan (slug) | Display | Precio (USD/mes) | Features clave (resumen) |
+| Plan (slug) | Display | Precio | Features clave (resumen) |
 |---|---|---|---|
-| `free` | Free | $0 | Operación básica (customers, dashboard, reports básicos, tasas) |
-| `starter` | Starter | Por definir | Catálogo (products/brands/categories/taxes), suppliers, cash-register |
-| `professional` | Professional | Por definir | Sales/POS persistencia, inventory (stocks/batches), Pago Móvil tx, POs |
-| `enterprise` | Enterprise | Custom | Tier máximo + flags enterprise (API, multi-org, SLAs según producto) |
+| `basico` | Básico | $12/mes · $120/año · 2 usuarios | Dashboard, POS, cajas, clientes, inventario básico, CxC, pedidos/proveedores solo lectura |
+| `negocio` | Negocio | $29/mes · $290/año · 10 usuarios | Crear/editar pedidos y proveedores, lotes, tasas, reportes con plantillas fijas |
+| `profesional` | Profesional | $59/mes · $590/año · 50 usuarios | Reportes dinámicos, multiempresa, asistente IA, transacciones Pago Móvil |
+| `empresarial` | Empresarial | desde $149/mes · $1,490/año · 999 usuarios | Todo Profesional + soporte prioritario |
 
 Detalle de `@PlanLevel` por controller: [plan-gating.md](../system/plan-gating.md).
 
