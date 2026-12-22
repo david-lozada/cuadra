@@ -6,6 +6,7 @@ import React, { useState, createContext, useContext, useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { CuadraLogo } from "@/components/brand/cuadra-logo";
 
 interface Links {
   label: string;
@@ -118,7 +119,7 @@ export const MobileSidebar = ({
         data-sidebar="mobile-bar"
         {...props}
       >
-        <span className="font-heading font-semibold">Cuadra</span>
+        <CuadraLogo variant="full" size={24} theme="dark" />
         <button
           type="button"
           onClick={() => setOpen(!open)}

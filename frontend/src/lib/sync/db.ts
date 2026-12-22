@@ -53,6 +53,7 @@ export type SaleServerStatus = 'DRAFT' | 'ISSUED' | 'ANNULLED';
 export interface LocalSale {
   id?: number;
   localId: string;
+  clientMutationId?: string;
   data: unknown;
   syncedAt?: string;
   createdAt: string;

@@ -33,7 +33,8 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 | `id` | UUID |
 | `organizationId` | Tenant |
 | `idCustomer` | Opcional |
-| `code`, `date` | Identificación de negocio |
+| `code`, `date` | Identificación de negocio. `code` lo asigna el servidor (`00001`…) de forma atómica por organización |
+| `clientMutationId` | Idempotencia POS/sync; único por `(organizationId, clientMutationId)` |
 | `amount` / `amountUsd` | Totales |
 | `exchangeRate` (+ refs) | Multi-moneda |
 | `totalTax` / withholding fields | Impuestos / retenciones |
@@ -56,7 +57,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 
 ## 3. Business rules
 
-1. **Create** siempre persiste `status: DRAFT` (ignora `status` del DTO si viene). El cobro del POS no emite solo: la emisión es `POST /sales/:id/issue` (regla MVP **B** del plan alpha; sync/push sigue creando borrador). El servidor recalcula subtotales, IVA de línea, `amount`, `totalTax` y retención; persiste `taxName`/`taxPercentage`/`taxAmount`/`taxAmountUsd` y el costo unitario `unitCostUsd` del producto. Totales adulterados → `SALE_007`.
+1. **Create** ignora `status` del DTO. `POST /sales` sin `registerSessionId` persiste `DRAFT` (factura manual). El cobro POS / `POST /sync/push` y cualquier create con `registerSessionId` persisten `ISSUED` para que el cierre de caja cuente el efectivo. `POST /sales/:id/issue` sigue emitiendo borradores manuales. Si llega `clientMutationId` y ya existe esa venta en la org, se devuelve la original sin volver a descontar stock. El servidor asigna el `code` canónico; el `code` del cliente es opcional. Si `registerSessionId` viene, la sesión debe ser de la misma org y `abierta` (`SALE_008`). El servidor recalcula subtotales, IVA de línea, `amount`, `totalTax` y retención; persiste `taxName`/`taxPercentage`/`taxAmount`/`taxAmountUsd` y el costo unitario `unitCostUsd` del producto. Totales adulterados → `SALE_007`.
 2. Create descuenta la fila de stock más antigua del producto (y la siguiente si no alcanza), escribe una salida de kardex por fila y recalcula `product.totalExistence`. Si no hay existencia, `SALE_005` y no quedan movimientos. Ver [stocks.md](stocks.md).
 3. **Issue** (`DRAFT` → `ISSUED`) exige al menos un ítem con cantidad > 0 (`SALE_003` si no). No vuelve a descontar stock ni abre otra CXC: esos efectos ya ocurrieron en create y se conservan. Otro estado, o una carrera que ya cambió el borrador, → `SALE_001`.
 4. **Update** solo si `isMutable`; si no → `SALE_001` (`AppException`).
@@ -69,7 +70,6 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 
 ### Known gaps (documentar, no inventar)
 
-- El POS no emite al cobrar. La venta queda `DRAFT` hasta `POST /sales/:id/issue` desde el historial.
 - DTO tipa `status` como `number` en create; schema usa string — deuda.
 
 ---
@@ -102,6 +102,7 @@ Throttle create/update/delete: 30/min
 | `SALE_005` | Existencia insuficiente — la venta no se guarda | Sí |
 | `SALE_006` | Anulación sin motivo | Sí |
 | `SALE_007` | Totales de línea/cabecera/pago no coinciden con el recálculo | Sí |
+| `SALE_008` | `registerSessionId` cerrado, inexistente o de otra organización | Sí |
 
 ---
 

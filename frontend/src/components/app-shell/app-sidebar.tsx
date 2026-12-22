@@ -8,14 +8,21 @@ import { ServerLockLink } from '@/components/server-lock-link';
 import { usePosNavLock } from '@/lib/sync/hooks/use-pos-nav-lock';
 import type { NavGroup } from '@/config/navigation.config';
 import { SidebarUserFooter } from './sidebar-user-footer';
+import { CuadraLogo } from '@/components/brand/cuadra-logo';
 
 interface AppSidebarProps {
   groups: NavGroup[];
   badges?: Partial<Record<string, number>>;
   shell?: 'platform' | 'tenant';
+  collapsed?: boolean;
 }
 
-export function AppSidebar({ groups, badges = {}, shell = 'tenant' }: AppSidebarProps) {
+export function AppSidebar({
+  groups,
+  badges = {},
+  shell = 'tenant',
+  collapsed = false,
+}: AppSidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { lockNav } = usePosNavLock();
@@ -24,10 +31,11 @@ export function AppSidebar({ groups, badges = {}, shell = 'tenant' }: AppSidebar
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2.5 px-1.5 pb-3.5 pt-0.5">
-        <div className="grid h-7 w-7 place-items-center rounded-lg bg-primary font-heading text-[15px] font-extrabold text-[#0b1f1c]">
-          C
-        </div>
-        <div className="font-heading text-base font-bold tracking-[-0.2px]">{t('shell.brand')}</div>
+        <CuadraLogo
+          variant={collapsed ? 'mark' : 'full'}
+          size={28}
+          theme="dark"
+        />
       </div>
 
       {shell === 'tenant' && (

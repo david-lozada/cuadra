@@ -1,7 +1,8 @@
 import { localDb } from './db';
 import { syncQueue, MAX_PUSH_RETRIES, getBackoffDelay } from './sync-queue';
 import { networkStatus } from './network-status';
-import type { SyncEvent, SyncListener, PullResponse, PushResponse } from './types';
+import type { SyncEvent, SyncListener, PullResponse, PushResponse, PushMutationResult } from './types';
+import type { CreateSaleRequest } from '@/features/pos/models/pos.model';
 import apiClient from '@/lib/api/api-client';
 import { isNetworkError } from '@/lib/api/is-network-error';
 import { accessTokenHasOrgId } from '@/lib/auth/access-token';
@@ -235,6 +236,7 @@ export class SyncEngine {
         operation: item.operation,
         table: item.table,
         recordId: item.recordId,
+        clientMutationId: item.recordId,
         data: item.data,
         stockSnapshot: item.stockSnapshot,
         localTimestamp: item.localTimestamp,
@@ -244,26 +246,86 @@ export class SyncEngine {
         mutations,
       });
 
-      const { accepted, conflicts, errors } = response.data.data;
+      const { accepted, conflicts, errors, results } = response.data.data;
 
-      for (let i = 0; i < accepted.length; i++) {
-        const item = pending[i];
-        if (item?.id !== undefined) {
-          await syncQueue.markComplete(item.id);
+      const mutationKey = (item: { recordId?: string; data: unknown; localTimestamp: string }) => {
+        if (item.recordId) return item.recordId;
+        const data = item.data as { clientMutationId?: string } | undefined;
+        return data?.clientMutationId;
+      };
+
+      const findPending = (key?: string, localTimestamp?: string) => {
+        if (key) {
+          const byKey = pending.find(item => mutationKey(item) === key);
+          if (byKey) return byKey;
         }
-      }
-
-      for (const conflict of conflicts) {
-        const item = pending.find(p => p.localTimestamp === conflict.localTimestamp);
-        if (item?.id !== undefined) {
-          await syncQueue.markFailed(item.id);
+        if (localTimestamp) {
+          return pending.find(item => item.localTimestamp === localTimestamp);
         }
-      }
+        return undefined;
+      };
 
-      for (const error of errors) {
-        const item = pending.find(p => p.localTimestamp === error.localTimestamp);
-        if (item?.id !== undefined) {
-          await syncQueue.markFailed(item.id);
+      const applyAcceptedSale = async (result: PushMutationResult) => {
+        const key = result.clientMutationId ?? result.recordId;
+        if (!key) return;
+        const local = await localDb.sales
+          .filter(sale => sale.clientMutationId === key || sale.localId === key)
+          .first();
+        if (!local?.id) return;
+        const data = (local.data ?? {}) as CreateSaleRequest;
+        await localDb.sales.update(local.id, {
+          localId: result.saleId ?? local.localId,
+          syncedAt: new Date().toISOString(),
+          serverStatus: 'ISSUED',
+          data: {
+            ...data,
+            code: result.code ?? data.code,
+          },
+        });
+      };
+
+      if (results && results.length > 0) {
+        for (const result of results) {
+          const item = findPending(
+            result.clientMutationId ?? result.recordId,
+            result.clientMutationId || result.recordId ? undefined : result.localTimestamp,
+          );
+          if (item?.id === undefined) continue;
+          if (result.status === 'accepted' || result.status === 'noop') {
+            await syncQueue.markComplete(item.id);
+            if (result.status === 'accepted') {
+              await applyAcceptedSale(result);
+            }
+          } else {
+            await syncQueue.markFailed(item.id);
+          }
+        }
+      } else {
+        for (let i = 0; i < accepted.length; i++) {
+          const item = pending[i];
+          if (item?.id !== undefined) {
+            await syncQueue.markComplete(item.id);
+          }
+        }
+
+        for (const conflict of conflicts) {
+          const item = findPending(
+            conflict.clientMutationId ?? conflict.recordId,
+            conflict.localTimestamp,
+          );
+          if (item?.id !== undefined) {
+            await syncQueue.markFailed(item.id);
+          }
+        }
+
+        for (const error of errors) {
+          const item = findPending(
+            error.clientMutationId ?? error.recordId,
+            error.localTimestamp,
+          );
+          if (item?.id !== undefined) {
+            await syncQueue.markFailed(item.id);
+          }
         }
       }
 

@@ -22,6 +22,10 @@ export class PushMutationDto {
   @IsUUID()
   recordId?: string;
 
+  @IsOptional()
+  @IsUUID()
+  clientMutationId?: string;
+
   @IsObject()
   data: Record<string, unknown>;
 

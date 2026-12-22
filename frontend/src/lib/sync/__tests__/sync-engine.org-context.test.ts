@@ -55,7 +55,14 @@ vi.mock('../db', () => {
       cashRegisters: localTable(),
       exchangeRates: localTable(),
       exchangeRateDays: localTable(),
-      sales: localTable(),
+      sales: {
+        ...localTable(),
+        filter: vi.fn(() => ({
+          first: vi.fn().mockResolvedValue(undefined),
+          delete: vi.fn().mockResolvedValue(undefined),
+        })),
+        update: vi.fn().mockResolvedValue(undefined),
+      },
       syncQueue: localTable(),
       stockCache: localTable(),
       parkedOrders: localTable(),

@@ -7,6 +7,7 @@ import { CreateStockDto } from './dto/create-stock.dto';
 import { UpdateStockDto } from './dto/update-stock.dto';
 import {
   issueProductStock,
+  lockProductStocks,
   recordMovement,
   restoreSaleStock,
   StockMovementType,
@@ -276,7 +277,8 @@ export class StocksService {
   }
 
   async update(id: string, dto: UpdateStockDto) {
-    const before = await this.findOne(id);
+    const orgId = this.contextService?.getCurrent()?.organizationId;
+    if (!orgId) throw new Error('No organization context');
     if (dto.existence !== undefined && dto.existence < 0) {
       throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
     }
@@ -284,16 +286,42 @@ export class StocksService {
     const data = Object.fromEntries(
       Object.entries(rest).filter(([, value]) => value !== undefined),
     );
-    const nextProductId = rest.idProduct ?? before.idProduct;
 
     const stock = await this.prisma.$transaction(async (tx) => {
+      const before = await tx.stock.findFirst({
+        where: { id, organizationId: orgId, deletedAt: null },
+      });
+      if (!before) throw new NotFoundException('STOCK.NOT_FOUND');
+
+      const nextProductId = rest.idProduct ?? before.idProduct;
+      const productIds = [...new Set([before.idProduct, nextProductId])].sort();
+      for (const productId of productIds) {
+        await lockProductStocks(
+          tx,
+          orgId,
+          productId,
+          before.companyId ?? undefined,
+        );
+      }
+
+      const locked = await tx.stock.findFirst({
+        where: { id, organizationId: orgId, deletedAt: null },
+      });
+      if (!locked) throw new NotFoundException('STOCK.NOT_FOUND');
+
       if (Object.keys(data).length > 0) {
         await tx.stock.update({ where: { id }, data });
       }
-      if (existence !== undefined && existence !== before.existence) {
-        const delta = existence - before.existence;
+      if (existence !== undefined && existence !== locked.existence) {
+        if (existence < 0) {
+          throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+        }
+        const delta = existence - locked.existence;
+        if (locked.existence + delta < 0) {
+          throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+        }
         await recordMovement(tx, {
-          organizationId: before.organizationId,
+          organizationId: locked.organizationId,
           productId: nextProductId,
           stockId: id,
           type: delta > 0 ? StockMovementType.Entry : StockMovementType.Exit,
@@ -305,7 +333,7 @@ export class StocksService {
       }
       if (nextProductId !== before.idProduct) {
         await this.recalcTotalExistence(before.idProduct, tx);
-        if (existence === undefined || existence === before.existence) {
+        if (existence === undefined || existence === locked.existence) {
           await this.recalcTotalExistence(nextProductId, tx);
         }
       }

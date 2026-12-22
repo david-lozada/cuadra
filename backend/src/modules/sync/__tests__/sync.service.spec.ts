@@ -234,6 +234,7 @@ describe('SyncService', () => {
       ]);
       mockSalesService.create.mockResolvedValue({
         id: '00000000-0000-0000-0000-000000000s01',
+        code: '00001',
       });
       mockPrisma.syncCursor.upsert.mockResolvedValue({});
 
@@ -293,7 +294,7 @@ describe('SyncService', () => {
       expect(result.conflicts[0].issue).toBe('oversold');
     });
 
-    test('debe restar ventas recientes del stock disponible al detectar conflicto', async () => {
+    test('no debe restar otra vez las ventas ya reflejadas en el stock actual', async () => {
       mockPrisma.stock.findMany.mockResolvedValue([
         {
           idProduct: '00000000-0000-0000-0000-000000000001',
@@ -301,34 +302,95 @@ describe('SyncService', () => {
           organizationId: MOCK_ORG_ID,
         },
       ]);
-      mockPrisma.sale.findMany.mockResolvedValue([
-        {
-          id: 'other-sale',
-          details: [
-            { idProduct: '00000000-0000-0000-0000-000000000001', quantity: 3 },
-          ],
-        },
-      ]);
       mockPrisma.syncCursor.upsert.mockResolvedValue({});
       mockPrisma.syncConflict.createMany.mockResolvedValue({ count: 1 });
+      mockSalesService.create.mockResolvedValue({
+        id: 'sale-ok',
+        code: '00002',
+      });
 
       const mutation = createSalePushMutation({
         items: [
           {
             productId: '00000000-0000-0000-0000-000000000001',
-            quantity: 10,
+            quantity: 8,
             unitPrice: 100,
             unitPriceUsd: 2.82,
-            subtotal: 1000,
-            subtotalUsd: 28.2,
+            subtotal: 800,
+            subtotalUsd: 22.56,
           },
         ],
       });
 
       const result = await service.push([mutation]);
 
+      expect(result.conflicts).toHaveLength(0);
+      expect(result.accepted).toEqual(['sale-ok']);
+      expect(mockSalesService.create).toHaveBeenCalledTimes(1);
+    });
+
+    test('debe registrar SALE_005 como conflicto oversold', async () => {
+      mockPrisma.stock.findMany.mockResolvedValue([
+        {
+          idProduct: '00000000-0000-0000-0000-000000000001',
+          existence: 10,
+          organizationId: MOCK_ORG_ID,
+        },
+      ]);
+      mockPrisma.syncCursor.upsert.mockResolvedValue({});
+      mockPrisma.syncConflict.createMany.mockResolvedValue({ count: 1 });
+      mockSalesService.create.mockRejectedValue(
+        new AppException('SALE_005', HttpStatus.CONFLICT),
+      );
+
+      const mutation = createSalePushMutation({
+        recordId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      });
+      const result = await service.push([mutation]);
+
       expect(result.conflicts).toHaveLength(1);
-      expect(result.conflicts[0].description).toContain('available 5');
+      expect(result.conflicts[0].issue).toBe('oversold');
+      expect(result.results[0]).toMatchObject({
+        status: 'conflict',
+        clientMutationId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      });
+    });
+
+    test('debe devolver resultados por clientMutationId cuando un lote falla a medias', async () => {
+      mockPrisma.stock.findMany.mockResolvedValue([
+        {
+          idProduct: '00000000-0000-0000-0000-000000000001',
+          existence: 50,
+          organizationId: MOCK_ORG_ID,
+        },
+      ]);
+      mockPrisma.syncCursor.upsert.mockResolvedValue({});
+      mockSalesService.create
+        .mockRejectedValueOnce(new Error('mutation-1-failed'))
+        .mockResolvedValueOnce({ id: 'sale-2', code: '00009' });
+
+      const mutation1 = createSalePushMutation({
+        recordId: '11111111-1111-1111-1111-111111111111',
+      });
+      const mutation2 = createSalePushMutation({
+        recordId: '22222222-2222-2222-2222-222222222222',
+      });
+      const result = await service.push([mutation1, mutation2]);
+
+      expect(result.results).toEqual([
+        expect.objectContaining({
+          clientMutationId: '11111111-1111-1111-1111-111111111111',
+          status: 'error',
+        }),
+        expect.objectContaining({
+          clientMutationId: '22222222-2222-2222-2222-222222222222',
+          status: 'accepted',
+          saleId: 'sale-2',
+          code: '00009',
+        }),
+      ]);
+      expect(result.accepted).toEqual(['sale-2']);
+      expect(result.errors).toHaveLength(1);
     });
 
     test('debe crear múltiples ventas cuando hay varias mutaciones válidas', async () => {
@@ -396,8 +458,14 @@ describe('SyncService', () => {
     });
 
     test('debe capturar errores y devolverlos en el array de errors', async () => {
-      mockPrisma.stock.findMany.mockResolvedValue([]);
-      mockPrisma.sale.findMany.mockRejectedValue(new Error('DB down'));
+      mockPrisma.stock.findMany.mockResolvedValue([
+        {
+          idProduct: '00000000-0000-0000-0000-000000000001',
+          existence: 10,
+          organizationId: MOCK_ORG_ID,
+        },
+      ]);
+      mockSalesService.create.mockRejectedValue(new Error('DB down'));
       mockPrisma.syncCursor.upsert.mockResolvedValue({});
 
       const mutation = createSalePushMutation();

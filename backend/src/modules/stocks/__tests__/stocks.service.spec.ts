@@ -1,0 +1,130 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { HttpStatus } from '@nestjs/common';
+import { StocksService } from '../stocks.service';
+import { PrismaService } from '../../../shared/prisma/prisma.service';
+import { ContextService } from '../../tenant/context.service';
+
+describe('StocksService.update', () => {
+  let service: StocksService;
+  const orgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const stockId = '00000000-0000-0000-0000-000000000010';
+  const productId = '00000000-0000-0000-0000-000000000099';
+
+  const mockPrisma = {
+    $transaction: jest.fn(),
+    stock: { findUnique: jest.fn() },
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        StocksService,
+        { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: ContextService,
+          useValue: { getCurrent: () => ({ organizationId: orgId }) },
+        },
+      ],
+    }).compile();
+    service = module.get(StocksService);
+    jest.clearAllMocks();
+  });
+
+  it('debe bloquear el stock, releer la existencia y rechazar un ajuste negativo', async () => {
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ id: stockId, existence: 2 }]);
+    const recordUpdate = jest.fn();
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          stock: {
+            findFirst: jest
+              .fn()
+              .mockResolvedValueOnce({
+                id: stockId,
+                idProduct: productId,
+                organizationId: orgId,
+                companyId: null,
+                existence: 8,
+              })
+              .mockResolvedValueOnce({
+                id: stockId,
+                idProduct: productId,
+                organizationId: orgId,
+                companyId: null,
+                existence: 2,
+              }),
+            update: recordUpdate,
+            findUniqueOrThrow: jest.fn(),
+          },
+        };
+        return fn(tx);
+      },
+    );
+
+    await expect(
+      service.update(stockId, { existence: -1 }),
+    ).rejects.toMatchObject({
+      errorCode: 'STOCK_001',
+      status: HttpStatus.BAD_REQUEST,
+    });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('debe calcular el delta con la existencia bloqueada y no usar la lectura previa', async () => {
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ id: stockId, existence: 2 }]);
+    const stockUpdate = jest.fn().mockResolvedValue({});
+    const stockDetCreate = jest.fn().mockResolvedValue({});
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          stock: {
+            findFirst: jest
+              .fn()
+              .mockResolvedValueOnce({
+                id: stockId,
+                idProduct: productId,
+                organizationId: orgId,
+                companyId: null,
+                existence: 8,
+              })
+              .mockResolvedValueOnce({
+                id: stockId,
+                idProduct: productId,
+                organizationId: orgId,
+                companyId: null,
+                existence: 2,
+              }),
+            update: stockUpdate,
+            aggregate: jest.fn().mockResolvedValue({ _sum: { existence: 5 } }),
+            findUniqueOrThrow: jest.fn().mockResolvedValue({
+              id: stockId,
+              existence: 5,
+            }),
+          },
+          product: { update: jest.fn().mockResolvedValue({}) },
+          stockDet: { create: stockDetCreate },
+        };
+        return fn(tx);
+      },
+    );
+
+    await service.update(stockId, { existence: 5 });
+
+    expect(queryRaw).toHaveBeenCalled();
+    const sql = (queryRaw.mock.calls[0][0] as TemplateStringsArray).join(' ');
+    expect(sql).toContain('FOR UPDATE');
+    expect(stockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          existence: { increment: 3 },
+        }),
+      }),
+    );
+  });
+});

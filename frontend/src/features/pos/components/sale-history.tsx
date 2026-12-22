@@ -132,6 +132,7 @@ export function SaleHistory({ onSelectSale, variant = 'accordion' }: SaleHistory
           .filter((code) => code.length > 0),
       );
       const pending = local.filter((sale) => {
+        if (sale.syncedAt) return false;
         const code = (sale.data as CreateSaleRequest).code ?? '';
         return code.length === 0 || !remoteCodes.has(code);
       });

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-label="Cuadra">
+  <title>Cuadra</title>
+  <rect width="512" height="512" fill="#0B0F14"/>
+  <g transform="translate(91.19999999999999 91.19999999999999) scale(5.15)">
+  <path d="M10 2H24A5 5 0 0 1 29 7V32A3 3 0 0 0 32 35H57A5 5 0 0 1 62 40V54A8 8 0 0 1 54 62H10A8 8 0 0 1 2 54V10A8 8 0 0 1 10 2Z" fill="#FFFFFF" fill-opacity="1"/>
+  <rect x="35" y="2" width="27" height="27" rx="6" fill="#14B8A6" fill-opacity="1"/>
+  </g>
+</svg>
