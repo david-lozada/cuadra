@@ -596,6 +596,7 @@ model Product {
   dollarPrice     Decimal?     @db.Decimal(18,4) @map("dollar_price")
   baseCost        Decimal?     @db.Decimal(18,4) @map("base_cost")
   margin          Float        @default(20) @map("margin")
+  minStock        Int          @default(5) @map("min_stock")
   totalExistence  Int          @default(0) @map("total_existence")
   idTax           String? @db.Uuid @map("id_tax")
   idBrand         String? @db.Uuid @map("id_brand")

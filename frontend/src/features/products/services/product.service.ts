@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/api-client';
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import {
   Product,
   CreateProductRequest,
@@ -8,8 +9,8 @@ import {
 
 export const productService = {
   async getAll(): Promise<Product[]> {
-    const response = await apiClient.get('/products?includeStock=true');
-    return productSchema.array().parse(response.data.data);
+    const rows = await fetchAllPages<unknown>('/products', { includeStock: true });
+    return productSchema.array().parse(rows);
   },
 
   async getById(id: string): Promise<Product> {

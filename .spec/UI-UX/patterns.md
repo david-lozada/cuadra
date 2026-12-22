@@ -51,6 +51,7 @@ Antes de mergear un cambio de pantalla:
 | **Error inline en form** | Fallo de save/validación | `<Alert variant="destructive">` | Toast de error para fallos de form |
 | **Success via Sileo** | Tras create/update/delete OK | `sileo.success({ description: t('…') })` | Toast de error; éxito solo con Alert |
 | **Optimistic CRUD** | Catálogos estándar | `useOptimisticCrud` | Refetch manual sin feedback |
+| **Inventario: tabla + drawer** | `/stocks` | KPI strip + chips de estado + tabla de productos + drawer derecho de edición rápida. Kardex en pestaña Historial. Create/ajuste siguen en `SlideForm` | Tabla de filas de stock como vista principal; drawer que tape el contexto de la tabla |
 
 ### Forms
 

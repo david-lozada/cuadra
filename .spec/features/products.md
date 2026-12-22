@@ -37,6 +37,7 @@ Maestro de productos (SKU/código + nombre + precios multi-moneda + tax/brand/ca
 | `dollarPrice` | Decimal(18,4)? | PVP en USD |
 | `baseCost` | Decimal(18,4)? | Costo base USD |
 | `margin` | Float | Default `20` (%) |
+| `minStock` | Int | Default `5`. Umbral de stock bajo por producto |
 | `totalExistence` | Int | Denormalizado; stock operativo vive en `stocks` |
 | `idTax` / `idBrand` / `idCategory` | UUID? | FKs opcionales |
 | `observation` / `image` | string? | Metadata |
@@ -138,6 +139,7 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
 - Create/Edit: `SlideForm`; Delete: `ConfirmDialog`.
+- Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de edición rápida.
 - Create button: `RoleGuard minLevel={60}`.
 - Edit: `hasMinLevel(role, 60)`; Delete: `hasMinLevel(role, 100)`.
 - Success: `sileo.success` + i18n `products.{created,updated,deleted}`.
