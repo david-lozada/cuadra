@@ -89,10 +89,24 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
+            available: true,
             OR: expect.arrayContaining([
               expect.objectContaining({ name: { contains: 'Laptop' } }),
             ]),
           }),
+        }),
+      );
+    });
+
+    test('incluye productos inactivos cuando includeUnavailable es true', async () => {
+      mockPrisma.product.findMany.mockResolvedValue([]);
+      mockPrisma.product.count.mockResolvedValue(0);
+
+      await service.findAll(1, 20, undefined, true);
+
+      expect(mockPrisma.product.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {},
         }),
       );
     });
@@ -138,6 +152,19 @@ describe('ProductsService', () => {
       expect(row.baseCost).toBeNull();
       expect(row.minStock).toBe(12);
       expect(result.total).toBe(1);
+    });
+
+    test('omite available:true cuando includeUnavailable es true', async () => {
+      mockPrisma.product.findMany.mockResolvedValue([]);
+      mockPrisma.product.count.mockResolvedValue(0);
+
+      await service.findAllWithStock(1, 20, true);
+
+      expect(mockPrisma.product.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organizationId: mockOrgId },
+        }),
+      );
     });
   });
 

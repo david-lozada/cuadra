@@ -25,10 +25,11 @@ function buildOptimistic(data: CreateProductRequest, tempId: string): Product {
   };
 }
 
-export function useProducts() {
+export function useProducts(options?: { includeUnavailable?: boolean }) {
+  const includeUnavailable = options?.includeUnavailable === true;
   return useOptimisticCrud<Product, CreateProductRequest, UpdateProductRequest>({
-    queryKey: ['products'],
-    queryFn: () => productService.getAll(),
+    queryKey: includeUnavailable ? ['products', 'catalog'] : ['products'],
+    queryFn: () => productService.getAll({ includeUnavailable }),
     createFn: (data) => productService.create(data),
     updateFn: (id, data) => productService.update(id, data),
     deleteFn: (id) => productService.delete(id),

@@ -8,8 +8,10 @@ import {
 } from '../models/product.model';
 
 export const productService = {
-  async getAll(): Promise<Product[]> {
-    const rows = await fetchAllPages<unknown>('/products', { includeStock: true });
+  async getAll(options?: { includeUnavailable?: boolean }): Promise<Product[]> {
+    const params: Record<string, string | number | boolean> = { includeStock: true };
+    if (options?.includeUnavailable) params.includeUnavailable = true;
+    const rows = await fetchAllPages<unknown>('/products', params);
     return productSchema.array().parse(rows);
   },
 

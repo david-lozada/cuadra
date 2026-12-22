@@ -81,7 +81,7 @@ PVP_VES = PVP_USD × rateBcvUsd   // última ExchangeRateDay de la org
 |---|---|
 | `DELETE /api/products/:id` (service `remove`) | Setea `available: false` (desactiva). **No** setea `deletedAt` |
 | `prisma.product.delete` (si se usara) | Extension Prisma → `deletedAt = now()` |
-| Listados (`findAll`, `findAllWithStock`) | Solo `available: true` (+ `deletedAt: null` vía extension) |
+| Listados (`findAll`, `findAllWithStock`) | Solo `available: true` (+ `deletedAt: null` vía extension). `includeUnavailable=true` incluye inactivos para el catálogo admin |
 
 Preferir desactivación vía API pública. No hard-delete filas con historial en `sale_details` / `purchase_order_details` / `stocks`.
 
@@ -102,6 +102,7 @@ Plan: `@PlanLevel('starter')` en el controller.
 | `POST` | `/` | manager (60) | Create |
 | `GET` | `/` | employee (40) | Paginated; `search` en name/code; cache 5 min si no hay search |
 | `GET` | `/?includeStock=true` | employee (40) | Incluye stock agregado |
+| `GET` | `/?includeUnavailable=true` | employee (40) | Incluye productos `available: false` (catálogo admin). Default sigue filtrando activos |
 | `GET` | `/:id` | employee (40) | UUID |
 | `PATCH` | `/:id` | manager (60) | Partial update |
 | `DELETE` | `/:id` | master (100) | Soft-deactivate (`available: false`) |
@@ -138,7 +139,7 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 ### UX rules
 
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
-- Create/Edit: `SlideForm`; Delete: `ConfirmDialog`.
+- Catálogo `/products`: KPI strip + búsqueda/filtros + tabla densa + drawer derecho de alta/edición. Delete: `ConfirmDialog`.
 - Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de edición rápida.
 - Create button: `RoleGuard minLevel={60}`.
 - Edit: `hasMinLevel(role, 60)`; Delete: `hasMinLevel(role, 100)`.
@@ -148,7 +149,7 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 
 ### Columns
 
-name · PVP USD · PVP VES · stock · tax · brand · category · available
+producto/código · categoría · costo $ · PVP $ / Bs. (tasa BCV viva) · margen · existencia vs `minStock` · disponible
 
 ---
 

@@ -21,10 +21,11 @@ export class ProductCrudTask extends CrudTask<ProductData> {
   }
 
   async create(data: ProductData): Promise<void> {
-    await this.pageObj.table.clickCreate();
+    await this.pageObj.clickCreate();
     await this.form.waitForOpen();
+    await this.form.fill('code', `E2E-${Date.now()}`);
     await this.form.fill('name', data.name);
-    await this.form.fill('price', String(data.price));
+    await this.form.fill('baseCost', String(data.cost ?? data.price));
     await this.form.submit();
     await this.validator.expectSuccess();
     await this.form.waitForClose();
@@ -38,7 +39,7 @@ export class ProductCrudTask extends CrudTask<ProductData> {
     await this.pageObj.table.clickRowAction(name, 'edit');
     await this.form.waitForOpen();
     if (data.name) await this.form.fill('name', data.name);
-    if (data.price) await this.form.fill('price', String(data.price));
+    if (data.price) await this.form.fill('baseCost', String(data.cost ?? data.price));
     await this.form.submit();
     await this.validator.expectSuccess();
     await this.form.waitForClose();
