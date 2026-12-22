@@ -234,16 +234,46 @@
   },
   "users": {
     "title": "Users",
-    "new": "New User",
-    "edit": "Edit User",
+    "subtitle": "People with access to {{org}} · roles and account status",
+    "new": "New user",
+    "newHint": "Create an account and assign a role in this organization",
+    "edit": "Edit user",
     "delete": "Remove from organization",
+    "removeAction": "Remove…",
+    "removeHint": "The user account is not deleted and can be assigned again later.",
     "created": "User created successfully",
     "updated": "User updated successfully",
     "deleted": "User removed from the organization",
     "deleteConfirm": "Remove {{name}} from this organization? The account is not deleted and can be assigned again.",
     "empty": "No users registered",
+    "emptyHint": "Create the first user or adjust the filters.",
+    "tableLabel": "Users table",
+    "searchPlaceholder": "Search by name, username, or email…",
+    "roleAll": "Role: All",
+    "showing": "Showing {{shown}} of {{total}} users",
+    "memberOne": "user",
+    "memberMany": "users",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "orgFallback": "this organization",
+    "resetPassword": "Reset",
+    "passwordKeep": "leave blank to keep the current password",
+    "activeTitle": "Active user",
+    "activeHint": "If deactivated, they cannot sign in to this organization",
+    "saveChanges": "Save changes",
+    "modalHint": "Esc to close · ⌘↵ to save",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
     "field": {
       "id": "#",
+      "user": "User",
       "firstName": "First Name",
       "lastName": "Last Name",
       "userName": "Username",
@@ -252,12 +282,16 @@
       "passwordEdit": "Password (leave blank to keep)",
       "role": "Role",
       "isActive": "Active",
+      "status": "Status",
+      "lastAccess": "Last access",
       "available": "Available"
     },
     "error": {
       "save": "Error saving user",
       "load": "Error loading users",
-      "delete": "Error deleting user"
+      "delete": "Error removing user from the organization",
+      "required": "Fill in first name, last name, username, email, and role",
+      "passwordRequired": "Password is required when creating a user"
     }
   },
   "customers": {
@@ -1074,12 +1108,26 @@
   },
   "roles": {
     "title": "Roles",
+    "subtitle": "Organization roles, access level, and scope",
     "empty": "No roles registered",
+    "emptyHint": "Organization roles will appear here.",
+    "tableLabel": "Roles table",
+    "showing": "{{count}} roles",
+    "level": "Level {{level}}",
+    "scope": {
+      "master": "Full access, including deleting records",
+      "admin": "Configures catalog, users, and finances",
+      "executive": "Sales, customers, and accounts receivable",
+      "manager": "Manages inventory, purchasing, and reports",
+      "employee": "Point of sale and lookups"
+    },
     "field": {
       "id": "#",
       "name": "Name",
       "slug": "Slug",
-      "description": "Description"
+      "description": "Description",
+      "level": "Level",
+      "members": "Members"
     }
   },
   "admin": {
