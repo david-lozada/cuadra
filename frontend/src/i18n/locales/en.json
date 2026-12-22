@@ -1460,10 +1460,40 @@
     },
     "support": {
       "empty": "No active support grants",
-      "emptyHint": "Customers appear here after they authorize support access.",
+      "emptyHint": "Customers appear here after they authorize support access, or after they accept a request.",
       "expires": "Expires {{time}}",
+      "requestAccess": "Request access",
+      "requestTitle": "Request support access",
+      "requestHint": "The customer will get an email and must accept the request before you can enter.",
+      "searchUser": "Search customer",
+      "searchPlaceholder": "Name or email",
+      "selectUser": "Select a customer",
+      "reason": "Reason",
+      "reasonPlaceholder": "Describe why you need to access the account",
+      "reasonRequired": "Enter a reason of at least 3 characters.",
+      "duration": "Duration",
+      "duration1h": "1 hour",
+      "duration2h": "2 hours",
+      "duration4h": "4 hours",
+      "duration24h": "24 hours",
+      "sendRequest": "Send request",
+      "cancelRequest": "Cancel",
+      "requestsTitle": "Pending / recent requests",
+      "requestsEmpty": "There are no recent access requests.",
+      "requestCreated": "Request sent to the customer.",
+      "requestCancelled": "Request cancelled.",
+      "noUsers": "No customers found.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Accepted",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
       "error": {
-        "load": "Error loading support grants"
+        "load": "Error loading support grants",
+        "request": "Error sending the access request",
+        "cancel": "Error cancelling the access request"
       }
     },
     "organizations": {
@@ -1773,16 +1803,31 @@
       "history": "Recent access",
       "historyEmpty": "Support has not accessed your account yet.",
       "historyItem": "{{name}} connected on {{time}}",
+      "requestsTitle": "Support access requests",
+      "requestsHint": "An administrator asked to access your account. Review the reason and accept or reject.",
+      "requestFrom": "{{name}} requested access",
+      "requestReason": "Reason: {{reason}}",
+      "requestDuration": "Requested duration: {{duration}}",
+      "requestExpires": "Expires {{time}}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "requestAccepted": "Support access granted.",
+      "requestRejected": "Request rejected.",
+      "durationMinutes": "{{count}} min",
+      "durationHours": "{{count}} h",
       "error": {
         "load": "Error loading support access",
-        "save": "Error updating support access"
+        "save": "Error updating support access",
+        "respond": "Error responding to the access request"
       }
     }
   },
   "support": {
     "banner": "Support mode: viewing as {{name}} ({{organization}})",
     "remaining": "{{remaining}} remaining",
-    "leave": "Leave support"
+    "leave": "Leave support",
+    "requestBanner": "{{name}} requested support access to your account.",
+    "requestBannerAction": "Review request"
   },
   "pagoMovil": {
     "config": {
@@ -2749,7 +2794,16 @@
       "ORG_REQUIRED": "Select an organization to manage support access.",
       "INVALID_DURATION": "The support access duration is invalid.",
       "NOT_IMPERSONATING": "There is no active support session.",
-      "SESSION_INVALID": "The support session is no longer valid."
+      "SESSION_INVALID": "The support session is no longer valid.",
+      "TARGET_NOT_TENANT": "Support access can only be requested for a customer user.",
+      "REQUEST_ALREADY_PENDING": "There is already a pending support access request for this user.",
+      "REQUEST_CREATED": "Support access request sent.",
+      "REQUEST_CANCELLED": "Support access request cancelled.",
+      "REQUEST_APPROVED": "Support access request accepted.",
+      "REQUEST_REJECTED": "Support access request rejected.",
+      "REQUEST_NOT_FOUND": "We could not find that support access request.",
+      "REQUEST_NOT_PENDING": "That support access request is no longer pending.",
+      "REQUEST_EXPIRED": "That support access request has expired."
     },
     "COMMON": {
       "RECORD_NOT_FOUND": "Record not found",
