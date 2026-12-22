@@ -21,7 +21,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { KardexQueryDto } from './dto/kardex-query.dto';
 
 @Controller('stocks')
-@PlanLevel('professional')
+@PlanLevel('profesional')
 export class StocksController {
   constructor(private readonly stocksService: StocksService) {}
 
@@ -32,14 +32,14 @@ export class StocksController {
   }
 
   @Get()
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.stocksService.findAll(pagination.page, pagination.limit);
   }
 
   @Get('alerts')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   getAlerts(@Query('threshold') threshold?: string) {
     return this.stocksService.getAlerts(
@@ -48,7 +48,7 @@ export class StocksController {
   }
 
   @Get('kardex')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findKardex(@Query() query: KardexQueryDto) {
     return this.stocksService.findKardex(
@@ -59,7 +59,7 @@ export class StocksController {
   }
 
   @Get(':id')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.stocksService.findOne(id);

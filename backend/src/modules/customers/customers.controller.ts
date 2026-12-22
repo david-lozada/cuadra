@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('customers')
-@PlanLevel('free')
+@PlanLevel('basico')
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 

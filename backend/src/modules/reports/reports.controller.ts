@@ -37,7 +37,7 @@ interface AuthenticatedRequest extends Request {
 }
 
 @Controller('reports')
-@PlanLevel('free')
+@PlanLevel('basico')
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 

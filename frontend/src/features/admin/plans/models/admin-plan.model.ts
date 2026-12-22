@@ -3,6 +3,7 @@ export interface AdminPlan {
   name: string;
   label: string;
   amount: number;
+  annualAmount?: number | null;
   currency: string;
   interval: string;
   features: string;
@@ -16,6 +17,7 @@ export interface CreateAdminPlanRequest {
   name: string;
   label: string;
   amount: number;
+  annualAmount?: number;
   currency?: string;
   interval: string;
   features?: string;
@@ -27,6 +29,7 @@ export interface UpdateAdminPlanRequest {
   name?: string;
   label?: string;
   amount?: number;
+  annualAmount?: number;
   currency?: string;
   interval?: string;
   features?: string;

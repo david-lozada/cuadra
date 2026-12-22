@@ -28,6 +28,8 @@ import {
 import { MailService } from '../../shared/mail/mail.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
 import * as bcrypt from 'bcrypt';
+import { PLAN_NAMES } from '../../common/plans/plan-catalog';
+import { SUBSCRIPTION_STATUS, trialExpiry } from '../subscriptions/constants';
 
 export interface UserWithRelations {
   id: string;
@@ -142,12 +144,23 @@ export class AdminService {
     });
     if (existing) throw new ConflictException('ADMIN.ORG_SLUG_EXISTS');
 
+    const defaultPlan = dto.planId
+      ? await this.prisma.plan.findUnique({ where: { id: dto.planId } })
+      : await this.prisma.plan.findFirst({
+          where: { name: { in: [PLAN_NAMES.BASICO, 'free', 'Free'] } },
+        });
+
     const org = await this.prisma.organization.create({
       data: {
         name: dto.name,
         slug,
-        planId: dto.planId ?? null,
+        planId: defaultPlan?.id ?? dto.planId ?? null,
         isActive: dto.isActive ?? true,
+        subscriptionStatus: defaultPlan
+          ? SUBSCRIPTION_STATUS.TRIALING
+          : SUBSCRIPTION_STATUS.INACTIVE,
+        subscriptionExpiresAt: defaultPlan ? trialExpiry() : null,
+        billingInterval: 'monthly',
       },
       include: { plan: true },
     });
@@ -978,6 +991,7 @@ export class AdminService {
         name: dto.name,
         label: dto.label,
         amount: dto.amount,
+        annualAmount: dto.annualAmount ?? null,
         currency: dto.currency ?? 'usd',
         interval: dto.interval,
         features: dto.features ?? '',
@@ -995,6 +1009,7 @@ export class AdminService {
     if (dto.name !== undefined) data.name = dto.name;
     if (dto.label !== undefined) data.label = dto.label;
     if (dto.amount !== undefined) data.amount = dto.amount;
+    if (dto.annualAmount !== undefined) data.annualAmount = dto.annualAmount;
     if (dto.currency !== undefined) data.currency = dto.currency;
     if (dto.interval !== undefined) data.interval = dto.interval;
     if (dto.features !== undefined) data.features = dto.features;

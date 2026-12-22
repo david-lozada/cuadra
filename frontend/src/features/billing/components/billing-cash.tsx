@@ -8,25 +8,28 @@ import { SlideForm } from '@/components/ui/slide-form';
 import { useI18n } from '@/i18n';
 import { useSubscriptionPayment } from '../hooks/use-subscription-payment';
 import type { Plan } from '../models/billing.model';
+import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
 
 interface BillingCashProps {
   plan: Plan;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  interval?: BillingInterval;
 }
 
-export function BillingCash({ plan, open, onOpenChange }: BillingCashProps) {
+export function BillingCash({ plan, open, onOpenChange, interval = 'monthly' }: BillingCashProps) {
   const { t } = useI18n();
   const { submitting, create } = useSubscriptionPayment();
   const [error, setError] = useState('');
 
-  const amountUsd = plan.amount / 100;
+  const amountUsd = planAmountUsd(plan, interval);
 
   const handleSubmit = async () => {
     setError('');
     const ok = await create({
       planId: plan.id,
       method: 'cash_usd',
+      billingInterval: interval,
     });
     if (ok) onOpenChange(false);
   };

@@ -20,7 +20,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('batches')
-@PlanLevel('professional')
+@PlanLevel('profesional')
 export class BatchesController {
   constructor(private readonly batchesService: BatchesService) {}
 
@@ -31,7 +31,7 @@ export class BatchesController {
   }
 
   @Get()
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   async findAll(@Query() pagination: PaginationQueryDto) {
     return this.batchesService.findAll(
@@ -42,7 +42,7 @@ export class BatchesController {
   }
 
   @Get(':id')
-  @PlanLevel('free')
+  @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.batchesService.findOne(id);

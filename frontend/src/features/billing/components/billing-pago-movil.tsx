@@ -14,6 +14,7 @@ import { useSubscriptionPayment } from '../hooks/use-subscription-payment';
 import { uploadFile } from '@/lib/api/upload';
 import { ProofLink } from '@/components/ui/proof-link';
 import type { Plan } from '../models/billing.model';
+import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
 
 import { VENEZUELA_BANKS, getBankName } from '@/lib/venezuela-banks';
 
@@ -21,9 +22,10 @@ interface BillingPagoMovilProps {
   plan: Plan;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  interval?: BillingInterval;
 }
 
-export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilProps) {
+export function BillingPagoMovil({ plan, open, onOpenChange, interval = 'monthly' }: BillingPagoMovilProps) {
   const { t } = useI18n();
   const { config, loadConfig, submitting, create } = useSubscriptionPayment();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +37,7 @@ export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilP
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
-  const amountUsd = plan.amount / 100;
+  const amountUsd = planAmountUsd(plan, interval);
 
   useEffect(() => {
     if (open) {
@@ -68,6 +70,7 @@ export function BillingPagoMovil({ plan, open, onOpenChange }: BillingPagoMovilP
     const ok = await create({
       planId: plan.id,
       method: 'pago_movil',
+      billingInterval: interval,
       bankId,
       phoneNumber,
       reference,

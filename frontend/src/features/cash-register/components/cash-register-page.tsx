@@ -20,7 +20,7 @@ import { usePlanLevel } from '@/hooks/use-plan-level';
 export default function CashRegisterPage() {
   const { items: cashRegisters, isLoading, create, update, remove } = useCashRegisters();
   const { t, tp } = useI18n();
-  const canWriteByPlan = usePlanLevel('starter');
+  const canWriteByPlan = usePlanLevel('basico');
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashRegister | null>(null);

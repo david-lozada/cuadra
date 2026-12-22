@@ -3,6 +3,7 @@ export interface Plan {
   name: string;
   label: string;
   amount: number;
+  annualAmount?: number | null;
   currency: string;
   interval: string;
   features: string;

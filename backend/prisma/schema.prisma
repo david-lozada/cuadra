@@ -129,6 +129,7 @@ model Organization {
   planId                String? @db.Uuid @map("plan_id")
   subscriptionStatus    String     @default("inactive") @map("subscription_status")
   subscriptionExpiresAt DateTime?  @map("subscription_expires_at")
+  billingInterval       String     @default("monthly") @map("billing_interval")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -184,6 +185,7 @@ model Plan {
   name      String   @unique @map("name")
   label     String   @map("label")
   amount    Decimal  @db.Decimal(18,4) @map("amount")
+  annualAmount Decimal? @db.Decimal(18,4) @map("annual_amount")
   currency  String   @default("usd") @map("currency")
   interval  String   @map("interval")
   features  String   @map("features")
@@ -210,6 +212,7 @@ model SubscriptionPayment {
   planId            String @db.Uuid @map("plan_id")
   method            String    @map("method")
   amountUsd         Decimal   @db.Decimal(18,4) @map("amount_usd")
+  billingInterval   String    @default("monthly") @map("billing_interval")
   status            String    @default("pending") @map("status")
 
   bankId            String?   @map("bank_id")

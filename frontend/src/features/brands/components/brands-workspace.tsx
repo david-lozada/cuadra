@@ -38,7 +38,7 @@ export function BrandsWorkspace({
   const { items: brands, isLoading, create, update, remove } = useBrands(true);
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canWriteByPlan = usePlanLevel('starter');
+  const canWriteByPlan = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const [search, setSearch] = useState('');

@@ -8,7 +8,7 @@ import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 
 @Controller('currencies')
-@PlanLevel('free')
+@PlanLevel('basico')
 export class CurrenciesController {
   constructor(private readonly currenciesService: CurrenciesService) {}
 

@@ -11,11 +11,12 @@ import {
   CreateSubscriptionPaymentDto,
   ReviewSubscriptionPaymentDto,
 } from './subscription-payment.dto';
+import { SUBSCRIPTION_STATUS, paidPeriodDays, addDays } from './constants';
 import {
-  SUBSCRIPTION_STATUS,
-  SUBSCRIPTION_DURATION_DAYS,
-  DAY_MS,
-} from './constants';
+  BILLING_INTERVAL,
+  planAmountCents,
+  type BillingInterval,
+} from '../../common/plans/plan-catalog';
 
 @Injectable()
 export class SubscriptionPaymentService {
@@ -50,7 +51,15 @@ export class SubscriptionPaymentService {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
-        plan: { select: { id: true, name: true, label: true, amount: true } },
+        plan: {
+          select: {
+            id: true,
+            name: true,
+            label: true,
+            amount: true,
+            annualAmount: true,
+          },
+        },
         reviewer: { select: { id: true, firstName: true, lastName: true } },
       },
     });
@@ -64,7 +73,15 @@ export class SubscriptionPaymentService {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
-        plan: { select: { id: true, name: true, label: true, amount: true } },
+        plan: {
+          select: {
+            id: true,
+            name: true,
+            label: true,
+            amount: true,
+            annualAmount: true,
+          },
+        },
         organization: { select: { id: true, name: true, slug: true } },
         reviewer: { select: { id: true, firstName: true, lastName: true } },
       },
@@ -81,6 +98,15 @@ export class SubscriptionPaymentService {
     if (!plan.isActive)
       throw new BadRequestException('SUBSCRIPTION.PLAN_INACTIVE');
 
+    const billingInterval = (dto.billingInterval ??
+      BILLING_INTERVAL.MONTHLY) as BillingInterval;
+    let amountCents: number;
+    try {
+      amountCents = planAmountCents(plan, billingInterval);
+    } catch {
+      throw new BadRequestException('SUBSCRIPTION.ANNUAL_UNAVAILABLE');
+    }
+
     if (dto.method === 'pago_movil') {
       if (!dto.bankId || !dto.phoneNumber || !dto.reference) {
         throw new BadRequestException('SUBSCRIPTION.PAGO_MOVIL_INCOMPLETE');
@@ -92,7 +118,8 @@ export class SubscriptionPaymentService {
         organizationId,
         planId: dto.planId,
         method: dto.method,
-        amountUsd: Number(plan.amount) / 100,
+        amountUsd: amountCents / 100,
+        billingInterval,
         status: 'pending',
         bankId: dto.bankId ?? null,
         phoneNumber: dto.phoneNumber ?? null,
@@ -133,21 +160,18 @@ export class SubscriptionPaymentService {
         });
 
         const now = new Date();
+        const durationDays = paidPeriodDays(payment.billingInterval);
         let newExpiresAt: Date;
 
         if (
-          org?.subscriptionStatus === SUBSCRIPTION_STATUS.ACTIVE &&
+          (org?.subscriptionStatus === SUBSCRIPTION_STATUS.ACTIVE ||
+            org?.subscriptionStatus === SUBSCRIPTION_STATUS.TRIALING) &&
           org?.subscriptionExpiresAt &&
           org.subscriptionExpiresAt > now
         ) {
-          newExpiresAt = new Date(
-            org.subscriptionExpiresAt.getTime() +
-              SUBSCRIPTION_DURATION_DAYS * DAY_MS,
-          );
+          newExpiresAt = addDays(org.subscriptionExpiresAt, durationDays);
         } else {
-          newExpiresAt = new Date(
-            now.getTime() + SUBSCRIPTION_DURATION_DAYS * DAY_MS,
-          );
+          newExpiresAt = addDays(now, durationDays);
         }
 
         await tx.organization.update({
@@ -156,6 +180,8 @@ export class SubscriptionPaymentService {
             planId: payment.planId,
             subscriptionStatus: SUBSCRIPTION_STATUS.ACTIVE,
             subscriptionExpiresAt: newExpiresAt,
+            billingInterval:
+              payment.billingInterval ?? BILLING_INTERVAL.MONTHLY,
           },
         });
       }

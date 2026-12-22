@@ -36,6 +36,7 @@ export interface SubscriptionPayment {
 export interface CreateSubscriptionPaymentRequest {
   planId: string;
   method: 'pago_movil' | 'cash_usd';
+  billingInterval?: 'monthly' | 'annual';
   bankId?: string;
   phoneNumber?: string;
   reference?: string;

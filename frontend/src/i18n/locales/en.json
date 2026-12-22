@@ -1597,8 +1597,41 @@
         "interval": "Interval",
         "maxUsers": "Max Users",
         "features": "Features",
-        "isActive": "Active"
+        "isActive": "Active",
+        "annualAmount": "Annual amount"
       },
+      "currency": {
+        "usd": "USD",
+        "ves": "VES",
+        "eur": "EUR"
+      },
+      "interval": {
+        "month": "Month",
+        "monthly": "Monthly",
+        "year": "Year",
+        "yearly": "Yearly",
+        "annual": "Annual",
+        "lifetime": "Lifetime"
+      },
+      "feature": {
+        "basic_auth": "Basic authentication",
+        "multi_currency": "Multi-currency and BCV",
+        "basic_reports": "Basic reports",
+        "advanced_reports": "Advanced reports",
+        "sales": "POS and sales",
+        "inventory": "Inventory",
+        "customers": "Customers",
+        "suppliers": "Suppliers",
+        "products": "Products, categories, and taxes",
+        "purchase_orders": "Purchase orders",
+        "export": "Data export",
+        "api_access": "API access",
+        "audit_log": "Audit log",
+        "multiple_orgs": "Multiple organizations",
+        "white_label": "White label",
+        "priority_support": "Priority support"
+      },
+      "unknownFeature": "Additional feature: {{key}}",
       "error": {
         "save": "Error saving plan",
         "load": "Error loading plans",
@@ -1817,7 +1850,11 @@
       "load": "Error loading plans",
       "checkout": "Error starting checkout",
       "notConfigured": "Stripe is not configured. Contact the administrator."
-    }
+    },
+    "monthly": "Monthly",
+    "annual": "Annual · 2 months free",
+    "trialNote": "New organizations start with a 14-day free trial.",
+    "intervalAria": "Billing interval"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1899,14 +1936,17 @@
     "banner": {
       "pastDue": "Your {{plan}} subscription expired on {{date}}. Renew before {{graceEnd}} to keep your plan.",
       "renew": "Renew",
-      "renewPrompt": "Renew to keep your current plan."
+      "renewPrompt": "Renew to keep your current plan.",
+      "trialing": "Your {{plan}} free trial ends on {{date}}. Choose a plan to keep every feature.",
+      "choosePlan": "Choose a plan"
     },
     "status": {
-      "inactive": "Your current plan is Free. Upgrade to access more features.",
+      "inactive": "Your trial or subscription is inactive. Choose a paid plan to continue.",
       "active": "{{plan}} plan active until {{date}}.",
-      "pastDue": "Your subscription expired on {{date}}."
+      "pastDue": "Your subscription expired on {{date}}.",
+      "trialing": "{{plan}} trial active until {{date}}."
     },
-    "downgraded": "Your subscription has been downgraded to the Free plan. Your data is safe."
+    "downgraded": "Your subscription ended and the organization is now on Básico. Your data is safe."
   },
   "reports": {
     "title": "Reports",
@@ -2156,7 +2196,7 @@
       "pricing": "Pricing",
       "faq": "FAQ",
       "login": "Log in",
-      "start": "Start for free",
+      "start": "Start 14-day trial",
       "menu": "Open menu",
       "closeMenu": "Close menu"
     },
@@ -2168,7 +2208,7 @@
       "headline": "Your register, inventory, and accounts, in order.",
       "subtitle": "Sell offline. Charge in VES and USD. The POS that keeps running when the internet drops.",
       "lead": "Sell in dollars and bolívares with the day's BCV rate, control your stock, and close the register without surprises.",
-      "ctaPrimary": "Start for free",
+      "ctaPrimary": "Start 14-day trial",
       "ctaSecondary": "See how it works",
       "syncOnline": "Sync · Online"
     },
@@ -2328,35 +2368,50 @@
     "pricing": {
       "eyebrow": "Pricing",
       "title": "Simple plans",
-      "subtitle": "Start free. Scale when your business needs it.",
+      "subtitle": "Start with a 14-day free trial. Scale when your business needs it.",
       "perMonth": "/ month",
+      "perYear": "/ year",
       "popular": "Recommended",
-      "cta": "Get started",
-      "enterpriseNote": "Need Enterprise? Contact us for a custom plan.",
-      "free": {
-        "name": "Free",
-        "price": "$0",
-        "desc": "Basic ops to get started.",
-        "f1": "Customers and dashboard",
-        "f2": "Basic reports",
-        "f3": "Exchange rates"
+      "cta": "Start 14-day trial",
+      "contactSales": "Contact sales",
+      "from": "From",
+      "trialNote": "14-day free trial on every plan.",
+      "monthly": "Monthly",
+      "annual": "Annual · 2 months free",
+      "intervalAria": "Billing interval",
+      "annualEquivalent": "{{amount}} / month billed annually",
+      "enterpriseNote": "Need Empresarial? Contact us for a custom plan.",
+      "basico": {
+        "name": "Básico",
+        "desc": "Core POS for a small counter.",
+        "f1": "POS, BCV, and multi-currency",
+        "f2": "Inventory and cash close",
+        "f3": "Basic reports",
+        "f4": "Up to 2 users and 1 register"
       },
-      "starter": {
-        "name": "Starter",
-        "price": "TBD",
-        "desc": "Catalog and register to grow.",
-        "f1": "Products, brands, and categories",
-        "f2": "Suppliers",
-        "f3": "Cash register"
+      "negocio": {
+        "name": "Negocio",
+        "desc": "Catalog, suppliers, and purchasing.",
+        "f1": "Everything in Básico",
+        "f2": "Products, customers, and suppliers",
+        "f3": "Purchase orders and accounts payable",
+        "f4": "Exports and up to 10 users"
       },
-      "professional": {
-        "name": "Professional",
-        "price": "TBD",
-        "desc": "Full POS and inventory.",
-        "f1": "POS and persistent sales",
-        "f2": "Inventory and batches",
-        "f3": "Pago Móvil",
-        "f4": "Purchase orders"
+      "profesional": {
+        "name": "Profesional",
+        "desc": "Full inventory, audit, and API.",
+        "f1": "Everything in Negocio",
+        "f2": "Advanced reports and audit log",
+        "f3": "API access",
+        "f4": "Sales and full inventory, up to 50 users"
+      },
+      "empresarial": {
+        "name": "Empresarial",
+        "desc": "Multi-org operations and priority support.",
+        "f1": "Everything in Profesional",
+        "f2": "Multiple organizations",
+        "f3": "White-label",
+        "f4": "Priority support and unlimited users"
       }
     },
     "testimonials": {
@@ -2388,11 +2443,11 @@
       },
       "pricing": {
         "q": "How much does it cost?",
-        "a": "There's a Free plan to start. Starter and Professional USD prices will be published as we close soft launch."
+        "a": "Every plan is paid. Básico is $12/month or $120/year, Negocio $29/$290, Profesional $59/$590, and Empresarial from $149/$1,490. New organizations get a 14-day free trial. Annual billing includes 2 months free."
       },
       "pagoMovil": {
         "q": "Does it include Pago Móvil?",
-        "a": "On Professional you can record Pago Móvil charges in the sale flow. Receipt verification evolves with the product."
+        "a": "On Profesional you can record Pago Móvil charges in the sale flow. Receipt verification evolves with the product."
       },
       "devices": {
         "q": "Do I need to install an app?",
@@ -2410,8 +2465,8 @@
     "finalCta": {
       "eyebrow": "Start today",
       "title": "Make your business balance every day.",
-      "subtitle": "Start for free and keep register, inventory, and accounts in one place.",
-      "cta": "Start for free"
+      "subtitle": "Start a 14-day free trial and keep register, inventory, and accounts in one place.",
+      "cta": "Start 14-day trial"
     },
     "footer": {
       "rights": "All rights reserved."

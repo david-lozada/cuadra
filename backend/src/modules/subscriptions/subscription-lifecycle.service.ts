@@ -1,11 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
+import { PLAN_NAMES } from '../../common/plans/plan-catalog';
 import {
   SUBSCRIPTION_STATUS,
   GRACE_PERIOD_DAYS,
-  SUBSCRIPTION_DURATION_DAYS,
   DAY_MS,
+  trialExpiry,
 } from './constants';
 
 @Injectable()
@@ -43,27 +44,25 @@ export class SubscriptionLifecycleService {
       return;
     }
 
-    if (org.plan?.name === 'free') {
-      if (org.subscriptionStatus !== SUBSCRIPTION_STATUS.INACTIVE) {
+    if (!org.subscriptionExpiresAt) {
+      if (org.subscriptionStatus === SUBSCRIPTION_STATUS.INACTIVE) {
+        return;
+      }
+      if (org.subscriptionStatus === SUBSCRIPTION_STATUS.ACTIVE) {
         await this.prisma.organization.update({
           where: { id: organizationId },
           data: {
-            subscriptionStatus: SUBSCRIPTION_STATUS.INACTIVE,
-            subscriptionExpiresAt: null,
+            subscriptionStatus: SUBSCRIPTION_STATUS.ACTIVE,
+            subscriptionExpiresAt: new Date(Date.now() + 30 * DAY_MS),
           },
         });
+        return;
       }
-      return;
-    }
-
-    if (!org.subscriptionExpiresAt) {
       await this.prisma.organization.update({
         where: { id: organizationId },
         data: {
-          subscriptionStatus: SUBSCRIPTION_STATUS.ACTIVE,
-          subscriptionExpiresAt: new Date(
-            Date.now() + SUBSCRIPTION_DURATION_DAYS * DAY_MS,
-          ),
+          subscriptionStatus: SUBSCRIPTION_STATUS.TRIALING,
+          subscriptionExpiresAt: trialExpiry(),
         },
       });
       return;
@@ -72,10 +71,14 @@ export class SubscriptionLifecycleService {
     const now = new Date();
 
     if (org.subscriptionExpiresAt > now) {
-      if (org.subscriptionStatus !== SUBSCRIPTION_STATUS.ACTIVE) {
+      const expectedStatus =
+        org.subscriptionStatus === SUBSCRIPTION_STATUS.TRIALING
+          ? SUBSCRIPTION_STATUS.TRIALING
+          : SUBSCRIPTION_STATUS.ACTIVE;
+      if (org.subscriptionStatus !== expectedStatus) {
         await this.prisma.organization.update({
           where: { id: organizationId },
-          data: { subscriptionStatus: SUBSCRIPTION_STATUS.ACTIVE },
+          data: { subscriptionStatus: expectedStatus },
         });
       }
       return;
@@ -95,12 +98,12 @@ export class SubscriptionLifecycleService {
       return;
     }
 
-    const freePlan = await this.prisma.plan.findUnique({
-      where: { name: 'free' },
+    const basicoPlan = await this.prisma.plan.findFirst({
+      where: { name: { in: [PLAN_NAMES.BASICO, 'free', 'Free'] } },
     });
-    if (!freePlan) {
+    if (!basicoPlan) {
       this.logger.warn(
-        `Free plan not found, cannot downgrade org ${organizationId}`,
+        `Básico plan not found, cannot expire org ${organizationId}`,
       );
       return;
     }
@@ -108,13 +111,15 @@ export class SubscriptionLifecycleService {
     await this.prisma.organization.update({
       where: { id: organizationId },
       data: {
-        planId: freePlan.id,
+        planId: basicoPlan.id,
         subscriptionStatus: SUBSCRIPTION_STATUS.INACTIVE,
         subscriptionExpiresAt: null,
       },
     });
     await this.orgPlanCache.invalidate(organizationId);
-    this.logger.log(`Organization ${organizationId} downgraded to Free plan`);
+    this.logger.log(
+      `Organization ${organizationId} subscription expired; moved to Básico inactive`,
+    );
   }
 
   async evaluateAllActive(): Promise<void> {

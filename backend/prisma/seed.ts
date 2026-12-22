@@ -2,6 +2,11 @@ import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { Logger } from '@nestjs/common';
 import { demoAccountsPayableData } from '../src/common/seed/demo-accounts-payable';
+import {
+  startTrialForUnpaidBasicoOrgs,
+  upsertCanonicalPlans,
+} from '../src/common/plans/upsert-canonical-plans';
+import { SUBSCRIPTION_STATUS, trialExpiry } from '../src/modules/subscriptions/constants';
 
 const logger = new Logger('Seed');
 const prisma = new PrismaClient();
@@ -109,53 +114,18 @@ async function ensurePlatformAndDemoIdentity(password: string) {
 async function main() {
   const password = await bcrypt.hash('000000', 10);
   const existingOrgs = await prisma.organization.count();
+  const { basico } = await upsertCanonicalPlans(prisma);
+  logger.log('Canonical paid plans upserted');
+
   if (existingOrgs > 0) {
+    await startTrialForUnpaidBasicoOrgs(prisma, basico.id);
     await ensurePlatformAndDemoIdentity(password);
-    logger.log('Seed already applied, identity repaired');
+    logger.log('Seed already applied, identity and plans repaired');
     return;
   }
 
   await upsertCanonicalRoles();
   logger.log('Roles created');
-
-  // ── Plans (upsert by unique name) ──
-  const freePlan = await prisma.plan.upsert({
-    where: { name: 'free' },
-    update: {},
-    create: {
-      name: 'free', label: 'Free', amount: 0, currency: 'usd', interval: 'lifetime',
-      features: JSON.stringify(['basic_auth', 'multi_currency', 'basic_reports']),
-      maxUsers: 5,
-    },
-  });
-  await prisma.plan.upsert({
-    where: { name: 'starter' },
-    update: {},
-    create: {
-      name: 'starter', label: 'Starter', amount: 2999, currency: 'usd', interval: 'monthly',
-      features: JSON.stringify(['basic_auth', 'multi_currency', 'basic_reports', 'suppliers', 'customers', 'products', 'export']),
-      maxUsers: 10,
-    },
-  });
-  await prisma.plan.upsert({
-    where: { name: 'professional' },
-    update: {},
-    create: {
-      name: 'professional', label: 'Professional', amount: 9999, currency: 'usd', interval: 'monthly',
-      features: JSON.stringify(['basic_auth', 'multi_currency', 'basic_reports', 'advanced_reports', 'suppliers', 'customers', 'products', 'export', 'api_access', 'audit_log', 'purchase_orders', 'sales', 'inventory']),
-      maxUsers: 50,
-    },
-  });
-  await prisma.plan.upsert({
-    where: { name: 'enterprise' },
-    update: {},
-    create: {
-      name: 'enterprise', label: 'Enterprise', amount: 29999, currency: 'usd', interval: 'monthly',
-      features: JSON.stringify(['basic_auth', 'multi_currency', 'basic_reports', 'advanced_reports', 'suppliers', 'customers', 'products', 'export', 'api_access', 'audit_log', 'purchase_orders', 'sales', 'inventory', 'multiple_orgs', 'white_label', 'priority_support']),
-      maxUsers: 999,
-    },
-  });
-  logger.log('Plans created');
 
   // ── Default Organization (upsert by unique slug) ──
   const org = await prisma.organization.upsert({
@@ -164,7 +134,10 @@ async function main() {
     create: {
       name: 'Default Organization', slug: 'default', isActive: true,
       settings: JSON.stringify({ requireInvite: false, allowPublicSignup: false }),
-      planId: freePlan.id, subscriptionStatus: 'inactive', subscriptionExpiresAt: null,
+      planId: basico.id,
+      subscriptionStatus: SUBSCRIPTION_STATUS.TRIALING,
+      subscriptionExpiresAt: trialExpiry(),
+      billingInterval: 'monthly',
     },
   });
   logger.log('Default organization created');

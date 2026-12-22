@@ -1597,8 +1597,41 @@
         "interval": "Intervalo",
         "maxUsers": "Máx. Usuarios",
         "features": "Características",
-        "isActive": "Activo"
+        "isActive": "Activo",
+        "annualAmount": "Monto anual"
       },
+      "currency": {
+        "usd": "USD",
+        "ves": "VES",
+        "eur": "EUR"
+      },
+      "interval": {
+        "month": "Mes",
+        "monthly": "Mensual",
+        "year": "Año",
+        "yearly": "Anual",
+        "annual": "Anual",
+        "lifetime": "Vitalicio"
+      },
+      "feature": {
+        "basic_auth": "Autenticación básica",
+        "multi_currency": "Multi-moneda y BCV",
+        "basic_reports": "Reportes básicos",
+        "advanced_reports": "Reportes avanzados",
+        "sales": "POS y ventas",
+        "inventory": "Inventario",
+        "customers": "Clientes",
+        "suppliers": "Proveedores",
+        "products": "Productos, categorías e impuestos",
+        "purchase_orders": "Órdenes de compra",
+        "export": "Exportación de datos",
+        "api_access": "Acceso API",
+        "audit_log": "Bitácora de auditoría",
+        "multiple_orgs": "Múltiples organizaciones",
+        "white_label": "Marca blanca",
+        "priority_support": "Soporte prioritario"
+      },
+      "unknownFeature": "Función adicional: {{key}}",
       "error": {
         "save": "Error al guardar plan",
         "load": "Error al cargar planes",
@@ -1817,7 +1850,11 @@
       "load": "Error al cargar planes",
       "checkout": "Error al iniciar pago",
       "notConfigured": "Stripe no está configurado. Contacta al administrador."
-    }
+    },
+    "monthly": "Mensual",
+    "annual": "Anual · 2 meses gratis",
+    "trialNote": "Las organizaciones nuevas empiezan con 14 días de prueba gratis.",
+    "intervalAria": "Intervalo de facturación"
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -1899,14 +1936,17 @@
     "banner": {
       "pastDue": "Tu suscripción de {{plan}} venció el {{date}}. Renueva antes del {{graceEnd}} para mantener tu plan.",
       "renew": "Renovar",
-      "renewPrompt": "Renueva para mantener tu plan actual."
+      "renewPrompt": "Renueva para mantener tu plan actual.",
+      "trialing": "Tu prueba gratis de {{plan}} termina el {{date}}. Elige un plan para conservar todas las funciones.",
+      "choosePlan": "Elegir plan"
     },
     "status": {
-      "inactive": "Tu plan actual es Free. Mejora tu plan para acceder a más funcionalidades.",
+      "inactive": "Tu prueba o suscripción está inactiva. Elige un plan de pago para continuar.",
       "active": "Plan {{plan}} activo hasta el {{date}}.",
-      "pastDue": "Tu suscripción venció el {{date}}."
+      "pastDue": "Tu suscripción venció el {{date}}.",
+      "trialing": "Prueba de {{plan}} activa hasta el {{date}}."
     },
-    "downgraded": "Tu suscripción ha sido degradada al plan Free. Tus datos están intactos."
+    "downgraded": "Tu suscripción terminó y la organización quedó en Básico. Tus datos están intactos."
   },
   "reports": {
     "title": "Reportes",
@@ -2156,7 +2196,7 @@
       "pricing": "Precios",
       "faq": "FAQ",
       "login": "Entrar",
-      "start": "Empezar gratis",
+      "start": "Probar 14 días gratis",
       "menu": "Abrir menú",
       "closeMenu": "Cerrar menú"
     },
@@ -2168,7 +2208,7 @@
       "headline": "Tu caja, tu inventario y tus cuentas, en orden.",
       "subtitle": "Vende offline. Cobra en VES y USD. El POS que no se detiene cuando cae internet.",
       "lead": "Vende en dólares y bolívares con la tasa BCV del día, controla tu stock y cierra la caja sin sorpresas.",
-      "ctaPrimary": "Empezar gratis",
+      "ctaPrimary": "Probar 14 días gratis",
       "ctaSecondary": "Ver cómo funciona",
       "syncOnline": "Sync · Online"
     },
@@ -2328,35 +2368,50 @@
     "pricing": {
       "eyebrow": "Precios",
       "title": "Planes simples",
-      "subtitle": "Empieza gratis. Escala cuando tu negocio lo pida.",
+      "subtitle": "Empieza con 14 días de prueba gratis. Escala cuando tu negocio lo pida.",
       "perMonth": "/ mes",
+      "perYear": "/ año",
       "popular": "Recomendado",
-      "cta": "Empezar",
-      "enterpriseNote": "¿Necesitas Enterprise? Contáctanos para un plan a medida.",
-      "free": {
-        "name": "Free",
-        "price": "$0",
-        "desc": "Operación básica para empezar.",
-        "f1": "Clientes y dashboard",
-        "f2": "Reportes básicos",
-        "f3": "Tasas de cambio"
+      "cta": "Probar 14 días gratis",
+      "contactSales": "Hablar con ventas",
+      "from": "Desde",
+      "trialNote": "14 días de prueba gratis en todos los planes.",
+      "monthly": "Mensual",
+      "annual": "Anual · 2 meses gratis",
+      "intervalAria": "Intervalo de facturación",
+      "annualEquivalent": "{{amount}} / mes con cobro anual",
+      "enterpriseNote": "¿Necesitas Empresarial? Contáctanos para un plan a medida.",
+      "basico": {
+        "name": "Básico",
+        "desc": "POS esencial para un mostrador pequeño.",
+        "f1": "POS, BCV y multi-moneda",
+        "f2": "Inventario y cierre de caja",
+        "f3": "Reportes básicos",
+        "f4": "Hasta 2 usuarios y 1 caja"
       },
-      "starter": {
-        "name": "Starter",
-        "price": "Por definir",
-        "desc": "Catálogo y caja para crecer.",
-        "f1": "Productos, marcas y categorías",
-        "f2": "Proveedores",
-        "f3": "Caja registradora"
+      "negocio": {
+        "name": "Negocio",
+        "desc": "Catálogo, proveedores y compras.",
+        "f1": "Todo lo de Básico",
+        "f2": "Productos, clientes y proveedores",
+        "f3": "Órdenes de compra y cuentas por pagar",
+        "f4": "Exportaciones y hasta 10 usuarios"
       },
-      "professional": {
-        "name": "Professional",
-        "price": "Por definir",
-        "desc": "POS completo e inventario.",
-        "f1": "POS y ventas persistentes",
-        "f2": "Inventario y lotes",
-        "f3": "Pago Móvil",
-        "f4": "Órdenes de compra"
+      "profesional": {
+        "name": "Profesional",
+        "desc": "Inventario completo, auditoría y API.",
+        "f1": "Todo lo de Negocio",
+        "f2": "Reportes avanzados y bitácora",
+        "f3": "Acceso API",
+        "f4": "Ventas e inventario completo, hasta 50 usuarios"
+      },
+      "empresarial": {
+        "name": "Empresarial",
+        "desc": "Varias organizaciones y soporte prioritario.",
+        "f1": "Todo lo de Profesional",
+        "f2": "Múltiples organizaciones",
+        "f3": "Marca blanca",
+        "f4": "Soporte prioritario y usuarios ilimitados"
       }
     },
     "testimonials": {
@@ -2388,11 +2443,11 @@
       },
       "pricing": {
         "q": "¿Cuánto cuesta?",
-        "a": "Hay un plan Free para empezar. Starter y Professional tendrán precios en USD publicados al cerrar el soft launch."
+        "a": "Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290, Profesional $59/$590 y Empresarial desde $149/$1.490. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis."
       },
       "pagoMovil": {
         "q": "¿Incluye Pago Móvil?",
-        "a": "En Professional puedes registrar cobros con Pago Móvil en el flujo de la venta. La verificación de comprobantes evoluciona con el producto."
+        "a": "En Profesional puedes registrar cobros con Pago Móvil en el flujo de la venta. La verificación de comprobantes evoluciona con el producto."
       },
       "devices": {
         "q": "¿Necesito instalar una app?",
@@ -2410,8 +2465,8 @@
     "finalCta": {
       "eyebrow": "Empieza hoy",
       "title": "Haz que tu negocio cuadre todos los días.",
-      "subtitle": "Empieza gratis y lleva caja, inventario y cuentas en el mismo lugar.",
-      "cta": "Empezar gratis"
+      "subtitle": "Prueba 14 días gratis y lleva caja, inventario y cuentas en el mismo lugar.",
+      "cta": "Probar 14 días gratis"
     },
     "footer": {
       "rights": "Todos los derechos reservados."

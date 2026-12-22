@@ -8,6 +8,11 @@ export class CreateSubscriptionPaymentDto {
   @IsIn(['pago_movil', 'cash_usd'])
   method: string;
 
+  @IsOptional()
+  @IsString()
+  @IsIn(['monthly', 'annual'])
+  billingInterval?: string;
+
   // Pago Móvil
   @IsOptional()
   @IsString()

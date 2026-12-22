@@ -17,7 +17,7 @@ import {
 import { PlanLevel } from '../../common/decorators/plan-level.decorator';
 
 @Controller('accounts-receivable')
-@PlanLevel('professional')
+@PlanLevel('profesional')
 export class AccountsReceivableController {
   constructor(private readonly service: AccountsReceivableService) {}
 

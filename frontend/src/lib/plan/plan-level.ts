@@ -1,8 +1,12 @@
 export const PLAN_ORDER = {
   free: 0,
+  basico: 0,
   starter: 1,
+  negocio: 1,
   professional: 2,
+  profesional: 2,
   enterprise: 3,
+  empresarial: 3,
 } as const;
 
 export type PlanTier = keyof typeof PLAN_ORDER;
