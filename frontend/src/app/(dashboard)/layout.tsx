@@ -9,7 +9,7 @@ import { navigationConfig } from '@/config/navigation.config';
 import { parsePlanFeatures } from '@/lib/parse-features';
 import { filterVisibleGroups, type AppShellKind } from '@/lib/nav/visible-navigation';
 import { isAdminPath, isPlatformUser, platformHomePath } from '@/lib/auth/post-login-path';
-import { isImpersonating } from '@/lib/auth/impersonation-session';
+import { useIsImpersonating } from '@/lib/auth/use-is-impersonating';
 import { useI18n } from '@/i18n';
 import { Sidebar, SidebarBody } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -103,7 +103,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     setSidebarOpen(false);
   }, [pathname]);
 
-  const impersonating = typeof window !== 'undefined' && isImpersonating();
+  const impersonating = useIsImpersonating();
   const platformSession = isPlatformUser(user) && !impersonating;
   const shell: AppShellKind = platformSession || isAdminPath(pathname) ? 'platform' : 'tenant';
 

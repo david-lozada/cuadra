@@ -27,6 +27,7 @@ export function readImpersonationMeta(): ImpersonationMeta | null {
 }
 
 export function isImpersonating(): boolean {
+  if (typeof window === 'undefined') return false;
   return Boolean(readImpersonationMeta() && localStorage.getItem(BACKUP_KEY));
 }
 

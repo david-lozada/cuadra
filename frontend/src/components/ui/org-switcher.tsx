@@ -4,7 +4,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useI18n } from '@/i18n';
 import { usePosNavLock } from '@/lib/sync/hooks/use-pos-nav-lock';
 import { isPlatformUser } from '@/lib/auth/post-login-path';
-import { isImpersonating } from '@/lib/auth/impersonation-session';
+import { useIsImpersonating } from '@/lib/auth/use-is-impersonating';
 import {
   Select,
   SelectContent,
@@ -44,9 +44,10 @@ export function OrgSwitcher() {
   const { organizations, currentOrg, selectOrg, user } = useAuth();
   const { t } = useI18n();
   const { lockNav } = usePosNavLock();
+  const impersonating = useIsImpersonating();
 
   if (!currentOrg) return null;
-  if (isPlatformUser(user) && !isImpersonating()) return null;
+  if (isPlatformUser(user) && !impersonating) return null;
 
   const subtitle = currentOrg.plan?.label ?? currentOrg.slug;
   const canSwitch = organizations.length > 1;
