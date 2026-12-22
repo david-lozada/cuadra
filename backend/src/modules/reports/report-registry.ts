@@ -23,6 +23,34 @@ export interface ReportDefinition {
   ) => Promise<unknown>;
 }
 
+/** Inclusive America/Caracas calendar days: [dateFrom 00:00, dateTo+1 00:00). */
+function caracasDateFilter(
+  column: 's.date' | 'sd.created_at' | 'w.created_at' | 'ar' | 'ap',
+  dateFrom?: string,
+  dateTo?: string,
+) {
+  const col =
+    column === 'ar'
+      ? Prisma.sql`COALESCE(ar.issue_date, ar.created_at)`
+      : column === 'ap'
+        ? Prisma.sql`COALESCE(ap.issue_date, ap.created_at)`
+        : column === 'sd.created_at'
+          ? Prisma.sql`sd.created_at`
+          : column === 'w.created_at'
+            ? Prisma.sql`w.created_at`
+            : Prisma.sql`s.date`;
+  if (dateFrom && dateTo) {
+    return Prisma.sql`AND ${col} >= ((${dateFrom}::date)::timestamp AT TIME ZONE 'America/Caracas') AND ${col} < (((${dateTo}::date + INTERVAL '1 day')::timestamp) AT TIME ZONE 'America/Caracas')`;
+  }
+  if (dateFrom) {
+    return Prisma.sql`AND ${col} >= ((${dateFrom}::date)::timestamp AT TIME ZONE 'America/Caracas')`;
+  }
+  if (dateTo) {
+    return Prisma.sql`AND ${col} < (((${dateTo}::date + INTERVAL '1 day')::timestamp) AT TIME ZONE 'America/Caracas')`;
+  }
+  return Prisma.sql``;
+}
+
 function salesSummaryQuery(
   orgId: string,
   params: Record<string, unknown>,
@@ -31,14 +59,11 @@ function salesSummaryQuery(
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
 
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND s.date >= ${dateFrom}::timestamptz AND s.date <= ${dateTo}::timestamptz`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('s.date', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
-      to_char(s.date, 'YYYY-MM') AS month,
+      to_char(s.date AT TIME ZONE 'America/Caracas', 'YYYY-MM') AS month,
       COUNT(*)::int AS total_sales,
       COALESCE(SUM(s.amount), 0) AS total_revenue,
       COALESCE(SUM(s.total_tax), 0) AS total_tax
@@ -61,10 +86,7 @@ function salesByCustomerQuery(
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
 
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND s.date >= ${dateFrom}::timestamptz AND s.date <= ${dateTo}::timestamptz`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('s.date', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -93,10 +115,7 @@ function salesByProductQuery(
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
 
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND s.date >= ${dateFrom}::timestamptz AND s.date <= ${dateTo}::timestamptz`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('s.date', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -123,12 +142,16 @@ function inventoryStatusQuery(
   params: Record<string, unknown>,
   prisma: PrismaService,
 ) {
-  const lowStockThreshold = Number(params.lowStockThreshold) || 10;
   const onlyLowStock =
     params.onlyLowStock === true || params.onlyLowStock === 'true';
+  const overrideThreshold = Number(params.lowStockThreshold);
+  const thresholdSql =
+    Number.isFinite(overrideThreshold) && overrideThreshold > 0
+      ? Prisma.sql`${overrideThreshold}`
+      : Prisma.sql`COALESCE(p.min_stock, 5)`;
 
   const lowStockFilter = onlyLowStock
-    ? Prisma.sql`AND p.total_existence <= ${lowStockThreshold}`
+    ? Prisma.sql`AND p.total_existence <= ${thresholdSql}`
     : Prisma.sql``;
 
   return prisma.$queryRaw`
@@ -139,7 +162,7 @@ function inventoryStatusQuery(
       p.total_existence,
       p.price,
       ROUND(p.price * p.total_existence, 2) AS inventory_value,
-      CASE WHEN p.total_existence <= ${lowStockThreshold} THEN true ELSE false END AS is_low_stock
+      CASE WHEN p.total_existence <= ${thresholdSql} THEN true ELSE false END AS is_low_stock
     FROM products p
     WHERE p.organization_id = ${orgId}::uuid
       AND p.deleted_at IS NULL
@@ -158,10 +181,7 @@ function stockMovementsQuery(
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
 
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND sd.created_at >= ${dateFrom}::timestamptz AND sd.created_at <= ${dateTo}::timestamptz`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('sd.created_at', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -194,27 +214,40 @@ function fiscalIvaQuery(
 ) {
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND s.date >= ${dateFrom}::timestamptz AND s.date < (${dateTo}::date + interval '1 day')`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('s.date', dateFrom, dateTo);
 
   return prisma.$queryRaw`
+    WITH issued AS (
+      SELECT s.id, s.total_tax
+      FROM sales s
+      WHERE s.organization_id = ${orgId}::uuid
+        AND s.deleted_at IS NULL
+        ${ISSUED_SALE_STATUS}
+        ${dateFilter}
+    ),
+    lines AS (
+      SELECT
+        sd.id_sale,
+        COALESCE(sd.tax_name, 'Sin impuesto') AS tax_name,
+        COALESCE(sd.tax_percentage, 0) AS tax_percentage,
+        COALESCE(SUM(sd.subtotal), 0) AS taxable_base,
+        SUM(sd.tax_amount) AS tax_amount
+      FROM sale_details sd
+      WHERE sd.id_sale IN (SELECT id FROM issued)
+      GROUP BY sd.id_sale, sd.tax_name, sd.tax_percentage
+    )
     SELECT
-      COALESCE(sd.tax_name, 'Sin impuesto') AS tax_name,
-      COALESCE(sd.tax_percentage, 0) AS tax_percentage,
-      COUNT(DISTINCT s.id)::int AS sales_count,
-      COALESCE(SUM(sd.subtotal), 0) AS taxable_base,
-      COALESCE(SUM(sd.tax_amount), 0) AS tax_amount,
-      COALESCE(SUM(sd.subtotal), 0) + COALESCE(SUM(sd.tax_amount), 0) AS total_with_tax
-    FROM sale_details sd
-    JOIN sales s ON s.id = sd.id_sale
-    WHERE s.organization_id = ${orgId}::uuid
-      AND s.deleted_at IS NULL
-      ${ISSUED_SALE_STATUS}
-      ${dateFilter}
-    GROUP BY sd.tax_name, sd.tax_percentage
-    ORDER BY tax_percentage DESC, tax_name
+      lines.tax_name,
+      lines.tax_percentage,
+      COUNT(DISTINCT issued.id)::int AS sales_count,
+      COALESCE(SUM(lines.taxable_base), 0) AS taxable_base,
+      COALESCE(SUM(COALESCE(lines.tax_amount, issued.total_tax)), 0) AS tax_amount,
+      COALESCE(SUM(lines.taxable_base), 0)
+        + COALESCE(SUM(COALESCE(lines.tax_amount, issued.total_tax)), 0) AS total_with_tax
+    FROM issued
+    JOIN lines ON lines.id_sale = issued.id
+    GROUP BY lines.tax_name, lines.tax_percentage
+    ORDER BY lines.tax_percentage DESC, lines.tax_name
   `;
 }
 
@@ -225,10 +258,7 @@ function fiscalWithholdingQuery(
 ) {
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND w.created_at >= ${dateFrom}::timestamptz AND w.created_at < (${dateTo}::date + interval '1 day')`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('w.created_at', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -260,10 +290,7 @@ function financialArQuery(
 ) {
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND COALESCE(ar.issue_date, ar.created_at) >= ${dateFrom}::timestamptz AND COALESCE(ar.issue_date, ar.created_at) < (${dateTo}::date + interval '1 day')`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('ar', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -299,10 +326,7 @@ function financialApQuery(
 ) {
   const dateFrom = params.dateFrom as string | undefined;
   const dateTo = params.dateTo as string | undefined;
-  const dateFilter =
-    dateFrom && dateTo
-      ? Prisma.sql`AND COALESCE(ap.issue_date, ap.created_at) >= ${dateFrom}::timestamptz AND COALESCE(ap.issue_date, ap.created_at) < (${dateTo}::date + interval '1 day')`
-      : Prisma.sql``;
+  const dateFilter = caracasDateFilter('ap', dateFrom, dateTo);
 
   return prisma.$queryRaw`
     SELECT
@@ -428,7 +452,7 @@ export const reportRegistry: ReportDefinition[] = [
         label: 'reports.params.lowStockThreshold',
         type: 'number',
         required: false,
-        defaultValue: 10,
+        defaultValue: 5,
       },
       {
         key: 'onlyLowStock',

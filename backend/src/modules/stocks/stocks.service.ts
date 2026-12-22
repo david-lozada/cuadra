@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { AppException } from '../../common/errors';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../../modules/tenant/context.service';
@@ -40,7 +41,7 @@ export class StocksService {
     tx: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
     const result = await tx.stock.aggregate({
-      where: { idProduct: productId },
+      where: { idProduct: productId, available: true, deletedAt: null },
       _sum: { existence: true },
     });
     await tx.product.update({
@@ -101,25 +102,41 @@ export class StocksService {
     });
   }
 
-  async getAlerts(threshold = 5) {
+  async getAlerts(threshold?: number) {
     const ctx = this.contextService?.getCurrent();
     const orgId = ctx?.organizationId;
-    return this.prisma.product.findMany({
+    const products = await this.prisma.product.findMany({
       where: {
         organizationId: orgId!,
         available: true,
-        totalExistence: { lte: threshold },
       },
-      select: { id: true, name: true, price: true, totalExistence: true },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        totalExistence: true,
+        minStock: true,
+      },
       orderBy: { totalExistence: 'asc' },
-      take: 10,
     });
+    return products
+      .filter((product) => {
+        const min =
+          threshold != null && Number.isFinite(threshold)
+            ? threshold
+            : (product.minStock ?? 5);
+        return product.totalExistence <= min;
+      })
+      .slice(0, 10);
   }
 
   async create(dto: CreateStockDto) {
     const ctx = this.contextService?.getCurrent();
     const orgId = ctx?.organizationId;
     if (!orgId) throw new Error('No organization context');
+    if (dto.existence < 0) {
+      throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+    }
 
     const stock = await this.prisma.$transaction(async (tx) => {
       const created = await tx.stock.create({
@@ -223,6 +240,9 @@ export class StocksService {
 
   async update(id: string, dto: UpdateStockDto) {
     const before = await this.findOne(id);
+    if (dto.existence !== undefined && dto.existence < 0) {
+      throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+    }
     const { existence, ...rest } = dto;
     const data = Object.fromEntries(
       Object.entries(rest).filter(([, value]) => value !== undefined),

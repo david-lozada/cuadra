@@ -277,13 +277,13 @@ function dateRangeSql(
   dateTo?: string,
 ): Prisma.Sql {
   if (dateFrom && dateTo) {
-    return Prisma.sql`AND ${column} >= ${dateFrom}::date AND ${column} < (${dateTo}::date + interval '1 day')`;
+    return Prisma.sql`AND ${column} >= ((${dateFrom}::date)::timestamp AT TIME ZONE 'America/Caracas') AND ${column} < (((${dateTo}::date + INTERVAL '1 day')::timestamp) AT TIME ZONE 'America/Caracas')`;
   }
   if (dateFrom) {
-    return Prisma.sql`AND ${column} >= ${dateFrom}::date`;
+    return Prisma.sql`AND ${column} >= ((${dateFrom}::date)::timestamp AT TIME ZONE 'America/Caracas')`;
   }
   if (dateTo) {
-    return Prisma.sql`AND ${column} < (${dateTo}::date + interval '1 day')`;
+    return Prisma.sql`AND ${column} < (((${dateTo}::date + INTERVAL '1 day')::timestamp) AT TIME ZONE 'America/Caracas')`;
   }
   return Prisma.sql``;
 }
@@ -569,10 +569,10 @@ export function buildSalesQuery(
         COALESCE(SUM(sd.quantity), 0)::int AS units,
         COALESCE(SUM(sd.subtotal_usd), 0) AS revenue_usd,
         COALESCE(SUM(sd.subtotal), 0) AS revenue_ves,
-        COALESCE(SUM(COALESCE(p.base_cost, 0) * COALESCE(sd.quantity, 0)), 0) AS cost_usd,
-        COALESCE(SUM(COALESCE(p.base_cost, 0) * COALESCE(sd.quantity, 0) * COALESCE(s.exchange_rate, 0)), 0) AS cost_ves,
-        COALESCE(SUM(sd.tax_amount_usd), 0) AS tax_usd,
-        COALESCE(SUM(sd.tax_amount), 0) AS tax_ves,
+        COALESCE(SUM(COALESCE(sd.unit_cost_usd, p.base_cost, 0) * COALESCE(sd.quantity, 0)), 0) AS cost_usd,
+        COALESCE(SUM(COALESCE(sd.unit_cost_usd, p.base_cost, 0) * COALESCE(sd.quantity, 0) * COALESCE(s.exchange_rate, 0)), 0) AS cost_ves,
+        SUM(sd.tax_amount_usd) AS tax_usd,
+        SUM(sd.tax_amount) AS tax_ves,
         0::numeric AS discounts_usd,
         0::numeric AS discounts_ves
       FROM sale_details sd
@@ -614,11 +614,11 @@ export function buildSalesQuery(
       SELECT
         sd.id_sale,
         COALESCE(SUM(sd.quantity), 0) AS units,
-        COALESCE(SUM(COALESCE(p.base_cost, 0) * COALESCE(sd.quantity, 0)), 0) AS cost_usd,
+        COALESCE(SUM(COALESCE(sd.unit_cost_usd, p.base_cost, 0) * COALESCE(sd.quantity, 0)), 0) AS cost_usd,
         COALESCE(SUM(sd.subtotal_usd), 0) AS revenue_usd,
         COALESCE(SUM(sd.subtotal), 0) AS revenue_ves,
-        COALESCE(SUM(sd.tax_amount_usd), 0) AS tax_usd,
-        COALESCE(SUM(sd.tax_amount), 0) AS tax_ves
+        SUM(sd.tax_amount_usd) AS tax_usd,
+        SUM(sd.tax_amount) AS tax_ves
       FROM sale_details sd
       JOIN products p ON p.id = sd.id_product
       WHERE sd.id_sale IN (SELECT id FROM scoped)
@@ -691,7 +691,7 @@ export function buildInventoryQuery(
       COUNT(*)::int AS count,
       COALESCE(SUM(p.total_existence), 0)::int AS units,
       COALESCE(SUM(COALESCE(p.base_cost, 0) * p.total_existence), 0) AS cost_usd,
-      COALESCE(SUM(COALESCE(p.price, 0) * p.total_existence), 0) AS cost_ves,
+      COALESCE(SUM(COALESCE(p.base_cost, 0) * COALESCE(bcv.rate_bcv_usd, 0) * p.total_existence), 0) AS cost_ves,
       COALESCE(SUM(COALESCE(p.dollar_price, 0) * p.total_existence), 0) AS inventory_value_usd,
       COALESCE(SUM(COALESCE(p.price, 0) * p.total_existence), 0) AS inventory_value_ves,
       COALESCE(SUM(COALESCE(p.dollar_price, 0) * p.total_existence), 0) AS revenue_usd,
@@ -708,6 +708,13 @@ export function buildInventoryQuery(
       LIMIT 1
     ) st ON true
     LEFT JOIN suppliers sup ON sup.id = st.id_supplier
+    LEFT JOIN LATERAL (
+      SELECT erd.rate_bcv_usd
+      FROM exchange_rate_days erd
+      WHERE erd.organization_id = p.organization_id
+      ORDER BY erd.date DESC
+      LIMIT 1
+    ) bcv ON true
     WHERE p.organization_id = ${orgId}::uuid
       AND p.deleted_at IS NULL
       ${filters}

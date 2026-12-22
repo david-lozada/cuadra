@@ -15,6 +15,11 @@ import {
   DEFAULT_DUE_DAYS,
   PaymentMethod,
 } from '../../common/types/payment-method';
+import {
+  assertClientSaleMath,
+  recalculateSaleMath,
+  type ProductTaxSnapshot,
+} from './sale-math';
 
 @Injectable()
 export class SalesService {
@@ -26,14 +31,10 @@ export class SalesService {
     private readonly stocks: StocksService,
   ) {}
 
-  private unpaidAmount(dto: CreateSaleDto): number {
-    const total =
-      Number(dto.amount) +
-      Number(dto.totalTax ?? 0) -
-      Number(dto.withholdingAmount ?? 0);
+  private unpaidAmount(dto: CreateSaleDto, netDue: number): number {
     const payments = dto.payments ?? [];
     if (payments.length === 0) {
-      return dto.paymentMethod === PaymentMethod.Credit ? total : 0;
+      return dto.paymentMethod === PaymentMethod.Credit ? netDue : 0;
     }
     const paidNow = payments
       .filter((p) => p.method !== PaymentMethod.Credit)
@@ -43,7 +44,7 @@ export class SalesService {
         }
         return sum + p.amount;
       }, 0);
-    return Math.max(0, Math.round((total - paidNow) * 10000) / 10000);
+    return Math.max(0, Math.round((netDue - paidNow) * 10000) / 10000);
   }
 
   async create(dto: CreateSaleDto) {
@@ -51,25 +52,48 @@ export class SalesService {
     if (!orgId) throw new Error('No organization context');
 
     const sale = await this.prisma.$transaction(async (tx) => {
+      const productIds = [...new Set(dto.items.map((item) => item.productId))];
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds }, organizationId: orgId },
+        include: { tax: true },
+      });
+      const snapshots = new Map<string, ProductTaxSnapshot>(
+        products.map((product) => [
+          product.id,
+          {
+            id: product.id,
+            baseCost:
+              product.baseCost == null ? null : Number(product.baseCost),
+            taxName: product.tax?.name ?? null,
+            taxPercentage:
+              product.tax?.percentage == null
+                ? null
+                : Number(product.tax.percentage),
+          },
+        ]),
+      );
+      const computed = recalculateSaleMath(dto, snapshots);
+      assertClientSaleMath(dto, computed);
+
       const created = await tx.sale.create({
         data: {
           organizationId: orgId,
           code: dto.code,
           date: new Date(dto.date),
-          amount: dto.amount,
-          amountUsd: dto.amountUsd,
+          amount: computed.amount,
+          amountUsd: computed.amountUsd,
           exchangeRate: dto.exchangeRate,
           paymentMethod: dto.paymentMethod,
           status: SaleStatus.DRAFT,
           idCustomer: dto.idCustomer,
-          totalTax: dto.totalTax,
-          totalTaxUsd: dto.totalTaxUsd,
+          totalTax: computed.totalTax,
+          totalTaxUsd: computed.totalTaxUsd,
           registerSessionId: dto.registerSessionId,
           withholdingPercentage: dto.withholdingPercentage,
-          withholdingAmount: dto.withholdingAmount,
-          withholdingAmountUsd: dto.withholdingAmountUsd,
+          withholdingAmount: computed.withholdingAmount,
+          withholdingAmountUsd: computed.withholdingAmountUsd,
           details: {
-            create: dto.items.map((item) => ({
+            create: computed.items.map((item) => ({
               organizationId: orgId,
               idProduct: item.productId,
               quantity: item.quantity,
@@ -77,6 +101,11 @@ export class SalesService {
               unitPriceUsd: item.unitPriceUsd,
               subtotal: item.subtotal,
               subtotalUsd: item.subtotalUsd,
+              taxName: item.taxName,
+              taxPercentage: item.taxPercentage,
+              taxAmount: item.taxAmount,
+              taxAmountUsd: item.taxAmountUsd,
+              unitCostUsd: item.unitCostUsd,
               observation: item.observation,
             })),
           },
@@ -113,7 +142,7 @@ export class SalesService {
         });
       }
 
-      const unpaid = this.unpaidAmount(dto);
+      const unpaid = this.unpaidAmount(dto, computed.netDue);
       if (unpaid > 0.01) {
         if (!dto.idCustomer) {
           throw new AppException('SALE_004', HttpStatus.BAD_REQUEST);

@@ -9,6 +9,41 @@ import { CreateCashRegisterDto } from './dto/create-cash-register.dto';
 import { UpdateCashRegisterDto } from './dto/update-cash-register.dto';
 import { OpenRegisterDto } from './dto/open-register.dto';
 import { CloseRegisterDto } from './dto/close-register.dto';
+import { SaleStatus } from '../../common/types/statuses';
+import { PaymentMethod } from '../../common/types/payment-method';
+
+const CASH_SALE_STATUSES = new Set<string>([SaleStatus.ISSUED]);
+
+export function expectedCashFromSession(session: {
+  initialCash: unknown;
+  initialCashUsd: unknown;
+  sales: Array<{
+    status?: string | null;
+    exchangeRate?: unknown;
+    payments: Array<{ method: number; amount: unknown; currency: string }>;
+  }>;
+}): { expectedCash: number; expectedCashUsd: number } {
+  let cashVes = 0;
+  let cashUsd = 0;
+  for (const sale of session.sales) {
+    if (!sale.status || !CASH_SALE_STATUSES.has(sale.status)) continue;
+    const rate = Number(sale.exchangeRate) || 0;
+    for (const payment of sale.payments) {
+      if (payment.method !== PaymentMethod.Cash) continue;
+      const amount = Number(payment.amount) || 0;
+      if (payment.currency === 'USD') {
+        cashUsd += amount;
+        cashVes += amount * rate;
+      } else {
+        cashVes += amount;
+      }
+    }
+  }
+  return {
+    expectedCash: Number(session.initialCash) + cashVes,
+    expectedCashUsd: Number(session.initialCashUsd) + cashUsd,
+  };
+}
 
 @Injectable()
 export class CashRegisterService {
@@ -102,18 +137,12 @@ export class CashRegisterService {
     if (session.status === 'cerrada')
       throw new BadRequestException('CASH_REGISTER.ALREADY_CLOSED');
 
-    let totalCashSales = 0;
-    for (const sale of session.sales) {
-      for (const payment of sale.payments) {
-        if (payment.method === 1) {
-          totalCashSales += Number(payment.amount);
-        }
-      }
-    }
-
-    const expectedCash = Number(session.initialCash) + totalCashSales;
+    const { expectedCash, expectedCashUsd } = expectedCashFromSession(session);
     const countedCash = dto.countedCash;
     const difference = countedCash - expectedCash;
+    const countedCashUsd = dto.countedCashUsd;
+    const differenceUsd =
+      countedCashUsd == null ? undefined : countedCashUsd - expectedCashUsd;
 
     const [updated, settlement] = await this.prisma.$transaction([
       this.prisma.registerSession.update({
@@ -137,7 +166,17 @@ export class CashRegisterService {
       }),
     ]);
 
-    return { data: { session: updated, settlement } };
+    return {
+      data: {
+        session: updated,
+        settlement: {
+          ...settlement,
+          expectedCashUsd,
+          countedCashUsd: countedCashUsd ?? null,
+          differenceUsd: differenceUsd ?? null,
+        },
+      },
+    };
   }
 
   async findSessions(status?: string) {

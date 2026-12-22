@@ -71,7 +71,8 @@ PVP_VES = PVP_USD × rateBcvUsd   // última ExchangeRateDay de la org
 | Regla | Comportamiento |
 |---|---|
 | Si hay `baseCost` + `margin` y **no** se envía `dollarPrice` explícito | Backend calcula `dollarPrice` |
-| Si falta `price` y hay `dollarPrice` > 0 | Backend intenta rellenar `price` con tasa BCV; fallo de tasa **no** bloquea el CUD |
+| Si falta `price` y hay `dollarPrice` > 0 | Backend rellena `price` con tasa BCV. Si la tasa es ≤ 0, **no** escribe `price = 0`: en update conserva el `price` existente; en create responde `PRODUCT_003` |
+| PVP | Precio **sin IVA**. El IVA se suma en POS (`PVP × pct / 100`). El catálogo muestra IVA a agregar y total con IVA |
 | Override manual de PVP USD | UI: toggle `pvpOverride`; envía `dollarPrice` explícito |
 | Margen default | `20` |
 

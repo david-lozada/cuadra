@@ -212,6 +212,42 @@ describe('ProductsService', () => {
     });
   });
 
+  describe('C6 BCV guard', () => {
+    test('no escribe price 0 cuando dollarPrice=10 y la tasa BCV es 0', async () => {
+      mockPrisma.exchangeRateDay.findFirst.mockResolvedValue({
+        rateBcvUsd: 0,
+      });
+      await expect(
+        service.create({
+          code: 'P-BCV',
+          name: 'Sin tasa',
+          price: 0,
+          dollarPrice: 10,
+        }),
+      ).rejects.toMatchObject({ errorCode: 'PRODUCT_003' });
+      expect(mockPrisma.product.create).not.toHaveBeenCalled();
+    });
+
+    test('en update conserva el price existente si BCV es 0', async () => {
+      const existing = createTestProductEntity({ price: 450 });
+      mockPrisma.product.findUnique.mockResolvedValue(existing);
+      mockPrisma.exchangeRateDay.findFirst.mockResolvedValue({
+        rateBcvUsd: 0,
+      });
+      mockPrisma.product.update.mockResolvedValue({
+        ...existing,
+        dollarPrice: 10,
+      });
+
+      await service.update(existing.id, { price: 0, dollarPrice: 10 });
+      expect(mockPrisma.product.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ price: 450 }),
+        }),
+      );
+    });
+  });
+
   describe('remove()', () => {
     test('debe hacer soft-delete de un producto (available: false)', async () => {
       const entity = createTestProductEntity();

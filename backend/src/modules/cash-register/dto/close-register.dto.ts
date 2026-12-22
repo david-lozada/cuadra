@@ -5,6 +5,11 @@ export class CloseRegisterDto {
   @Min(0)
   countedCash: number;
 
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  countedCashUsd?: number;
+
   @IsString()
   @IsOptional()
   notes?: string;

@@ -123,9 +123,14 @@ export default function ProductsPage() {
 
   const handleSave = async (draft: ProductDraft) => {
     setDrawerError('');
-    setSaving(true);
     const dollarPrice = draft.dollarPrice;
-    const price = computePvpVes(dollarPrice, bcvRate);
+    const converted = computePvpVes(dollarPrice, bcvRate);
+    if (converted == null) {
+      setDrawerError(t('products.error.bcvRateRequired'));
+      return;
+    }
+    const price = converted;
+    setSaving(true);
     const payload = {
       code: draft.code.trim(),
       name: draft.name.trim(),
@@ -208,13 +213,23 @@ export default function ProductsPage() {
     if (!Number.isFinite(margin) || margin < 0) return;
     setMarginDialogOpen(false);
     try {
+      if (bcvRate <= 0) {
+        setError(t('products.error.bcvRateRequired'));
+        return;
+      }
+      const eligible = selectedRows.filter((product) => (product.baseCost ?? 0) > 0);
+      if (eligible.length === 0) {
+        setError(t('products.error.bulkMarginNoCost'));
+        return;
+      }
       await Promise.all(
-        selectedRows.map((product) => {
+        eligible.map((product) => {
           const dollarPrice = computePvpUsd(product.baseCost ?? 0, margin);
+          const price = computePvpVes(dollarPrice, bcvRate);
           return productService.update(product.id, {
             margin,
             dollarPrice,
-            price: computePvpVes(dollarPrice, bcvRate),
+            price: price ?? product.price,
           });
         }),
       );

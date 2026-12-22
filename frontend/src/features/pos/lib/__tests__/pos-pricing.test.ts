@@ -28,5 +28,6 @@ describe('pos-pricing', () => {
     expect(stockTone(0)).toBe('out');
     expect(stockTone(4)).toBe('low');
     expect(stockTone(42)).toBe('ok');
+    expect(stockTone(10, 20)).toBe('low');
   });
 });

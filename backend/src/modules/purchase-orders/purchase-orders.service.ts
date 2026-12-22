@@ -301,6 +301,12 @@ export class PurchaseOrdersService {
     if (existing.status === PurchaseOrderStatus.RECEIVED) {
       throw new AppException('PO_003', HttpStatus.BAD_REQUEST);
     }
+    if (
+      existing.status === PurchaseOrderStatus.DRAFT ||
+      existing.status === PurchaseOrderStatus.ANNULLED
+    ) {
+      throw new AppException('PO_009', HttpStatus.BAD_REQUEST);
+    }
     const orgId = this.orgId;
 
     await this.prisma.$transaction(async (tx) => {
@@ -395,8 +401,19 @@ export class PurchaseOrdersService {
         if (!existingAp) {
           const po = await tx.purchaseOrder.findFirst({
             where: { id, organizationId: orgId },
-            select: { amount: true },
+            select: {
+              amount: true,
+              withholdingRecords: {
+                where: { deletedAt: null },
+                select: { withheldAmount: true },
+              },
+            },
           });
+          const withheld = (po?.withholdingRecords ?? []).reduce(
+            (sum, row) => sum + Number(row.withheldAmount ?? 0),
+            0,
+          );
+          const payable = Math.max(0, Number(po?.amount ?? 0) - withheld);
           const issueDate = new Date();
           const dueDate = new Date(issueDate);
           dueDate.setDate(dueDate.getDate() + DEFAULT_DUE_DAYS);
@@ -404,7 +421,7 @@ export class PurchaseOrdersService {
             data: {
               organizationId: orgId,
               idPurchaseOrder: id,
-              amount: po?.amount ?? 0,
+              amount: payable,
               credit: 0,
               issueDate,
               dueDate,

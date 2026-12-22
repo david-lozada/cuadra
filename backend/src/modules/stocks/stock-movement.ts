@@ -49,6 +49,7 @@ export async function lockProductStocks(
     WHERE id_product = ${productId}::uuid
       AND organization_id = ${organizationId}::uuid
       AND deleted_at IS NULL
+      AND available = true
     ORDER BY created_at ASC, id ASC
     FOR UPDATE
   `;
@@ -85,6 +86,8 @@ export async function recordMovement(
     where: {
       idProduct: input.productId,
       organizationId: input.organizationId,
+      available: true,
+      deletedAt: null,
     },
     _sum: { existence: true },
   });

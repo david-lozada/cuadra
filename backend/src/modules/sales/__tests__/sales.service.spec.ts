@@ -30,6 +30,7 @@ describe('SalesService', () => {
       aggregate: jest.fn(),
     },
     product: {
+      findMany: jest.fn(),
       update: jest.fn(),
     },
     $transaction: jest.fn(),
@@ -82,9 +83,18 @@ describe('SalesService', () => {
           unitPriceUsd: 1,
           subtotal: 100,
           subtotalUsd: 2,
+          taxPercentage: 16,
+          taxAmount: 16,
+          taxAmountUsd: 0.32,
         },
       ],
     } as CreateSaleDto;
+
+    const productSnapshot = {
+      id: '00000000-0000-0000-0000-000000000099',
+      baseCost: 5,
+      tax: { name: 'IVA', percentage: 16 },
+    };
 
     it('debe crear una venta en estado DRAFT con los items proporcionados', async () => {
       const createdSale = {
@@ -106,7 +116,10 @@ describe('SalesService', () => {
                 .fn()
                 .mockResolvedValue({ _sum: { existence: 0 } }),
             },
-            product: { update: jest.fn().mockResolvedValue({}) },
+            product: {
+              findMany: jest.fn().mockResolvedValue([productSnapshot]),
+              update: jest.fn().mockResolvedValue({}),
+            },
           };
           return fn(tx);
         },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Product } from '@/features/products/models/product.model';
 import {
-  includedTaxVes,
+  exclusiveTaxVes,
   inventoryStatus,
   inventoryValueVes,
   marginPercent,
@@ -40,6 +40,6 @@ describe('inventory status helpers', () => {
     expect(inventoryValueVes([product({ stock: 2, price: 100 }), product({ stock: 1, price: 50 })])).toBe(250);
     expect(stockBarPercent(product({ stock: 0 }))).toBe(0);
     expect(marginPercent(398, 312)).toBeCloseTo(27.56, 1);
-    expect(includedTaxVes(398, 16)).toBeCloseTo(54.9, 1);
+    expect(exclusiveTaxVes(116, 16)).toBeCloseTo(18.56, 2);
   });
 });

@@ -20,7 +20,7 @@ export interface SyncConflict {
 
 export interface PullResponse {
   data: {
-    products: Array<{ id: string; name: string; price: number; dollarPrice?: number; baseCost?: number; margin: number; stock: number; idTax?: string; idBrand?: string; idCategory?: string; code?: string; updatedAt: string }>;
+    products: Array<{ id: string; name: string; price: number; dollarPrice?: number; baseCost?: number; margin: number; minStock?: number; stock: number; idTax?: string; idBrand?: string; idCategory?: string; code?: string; updatedAt: string }>;
     customers: Array<{ id: string; firstName: string; lastName: string; idCardNumber: string; phoneNumber?: string; isWithholdingAgent?: boolean; withholdingPercentage?: number; withholdingProof?: string; updatedAt: string }>;
     exchangeRates: Array<{ id: string; rate: number; updatedAt: string }>;
     exchangeRateDays: Array<{ id: string; date: string; rateBcvUsd: number | null; rateParalelo: number | null; updatedAt: string }>;

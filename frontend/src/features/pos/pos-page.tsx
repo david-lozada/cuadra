@@ -35,6 +35,8 @@ interface ReceiptData {
   items: CartItem[];
   total: number;
   totalUsd: number;
+  withholdingAmount?: number;
+  withholdingAmountUsd?: number;
   customerName?: string;
   customerTaxId?: string;
   payments: SalePayment[];
@@ -62,7 +64,7 @@ export default function PosPage() {
 
   const { createSale } = useOfflineSale();
   const { isOnline } = useOffline();
-  const [receipt, setReceipt] = useState<ReceiptData>({ open: false, code: '', items: [], total: 0, totalUsd: 0, payments: [], exchangeRate: 0 });
+  const [receipt, setReceipt] = useState<ReceiptData>({ open: false, code: '', items: [], total: 0, totalUsd: 0, withholdingAmount: 0, withholdingAmountUsd: 0, payments: [], exchangeRate: 0 });
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [gridRefresh, setGridRefresh] = useState(0);
@@ -150,7 +152,7 @@ export default function PosPage() {
     const primaryMethod = payments.length === 1 ? payments[0].method : PaymentMethod.Mixed;
     const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, customerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession?.id, payments);
     sileo.success({ description: t('pos.completed') });
-    setReceipt({ open: true, code: saleCode, items: [...cart], total, totalUsd, customerName, customerTaxId, payments, exchangeRate });
+    setReceipt({ open: true, code: saleCode, items: [...cart], total, totalUsd, withholdingAmount, withholdingAmountUsd, customerName, customerTaxId, payments, exchangeRate });
     clearCart();
     clearCustomer();
     setPaymentOpen(false);
@@ -316,6 +318,8 @@ export default function PosPage() {
         items={receipt.items}
         total={receipt.total}
         totalUsd={receipt.totalUsd}
+        withholdingAmount={receipt.withholdingAmount}
+        withholdingAmountUsd={receipt.withholdingAmountUsd}
         customerName={receipt.customerName}
         customerTaxId={receipt.customerTaxId}
         payments={receipt.payments}

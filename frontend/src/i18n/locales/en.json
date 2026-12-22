@@ -751,6 +751,8 @@
       "pvpVes": "PVP in bolivars (BCV)",
       "profit": "Profit per unit",
       "taxIncluded": "VAT {{percent}}% included in PVP",
+      "taxToAdd": "VAT {{percent}}% to add",
+      "totalWithTax": "Total with VAT",
       "historyEmpty": "Save the product to see its history"
     },
     "field": {
@@ -785,7 +787,9 @@
     "error": {
       "save": "Error saving product",
       "load": "Error loading products",
-      "delete": "Error deleting product"
+      "delete": "Error deleting product",
+      "bcvRateRequired": "There is no valid BCV rate. The bolivar PVP cannot be recalculated.",
+      "bulkMarginNoCost": "None of the selected products has a base cost greater than zero."
     },
     "uncategorized": "Uncategorized"
   },
@@ -999,6 +1003,8 @@
       "escHint": "Esc to close",
       "usdRefRate": "USD ref. price (BCV {{rate}})",
       "taxIncluded": "VAT {{percent}}% included",
+      "taxToAdd": "VAT {{percent}}% to add",
+      "totalWithTax": "Total with VAT",
       "noLots": "This product has no stock rows",
       "noBatch": "No batch"
     },
@@ -1329,6 +1335,7 @@
     },
     "withholding": {
       "agentBadge": "W/H Agent",
+      "label": "Withholding",
       "rate": "VAT Withholding ({{percentage}}%)",
       "netToCollect": "Net to collect",
       "invoiceTotal": "Invoice total"
@@ -2533,6 +2540,7 @@
     "SALE_004": "A credit sale needs a customer",
     "SALE_005": "Not enough stock for this sale",
     "SALE_006": "Annulment requires a reason",
+    "SALE_007": "Sale totals do not match the server calculation",
     "PO_001": "A received purchase order cannot be changed this way",
     "PO_002": "Purchase order not found",
     "PO_003": "The purchase order has already been received",
@@ -2541,6 +2549,9 @@
     "PO_006": "Withholding proof is required",
     "PO_007": "Purchase order detail not found",
     "PO_008": "Received quantity exceeds the ordered quantity",
+    "PO_009": "Only an issued purchase order can be received",
+    "PRODUCT_003": "There is no valid BCV rate to calculate the bolivar PVP",
+    "STOCK_001": "Stock quantity cannot be negative",
     "SYNC_001": "Select an organization before syncing",
     "AUTH_001": "Invalid username or password",
     "AUTH_002": "Your session expired. Please sign in again.",
@@ -2597,7 +2608,8 @@
     "products": {
       "error": {
         "codeDuplicate": "A product with that code already exists",
-        "hasSales": "A product with sales cannot be deleted"
+        "hasSales": "A product with sales cannot be deleted",
+        "bcvRateRequired": "There is no valid BCV rate to calculate the bolivar PVP"
       }
     },
     "customers": {
@@ -2617,7 +2629,8 @@
         "noItems": "The sale has no items",
         "creditNeedsCustomer": "A credit sale needs a customer",
         "insufficientStock": "Not enough stock for this sale",
-        "annulmentReasonRequired": "Annulment requires a reason"
+        "annulmentReasonRequired": "Annulment requires a reason",
+        "totalsMismatch": "Sale totals do not match the server calculation"
       }
     },
     "purchaseOrders": {
@@ -2629,7 +2642,8 @@
         "missingWithholdingPct": "Withholding percentage is required",
         "missingWithholdingProof": "Withholding proof is required",
         "detailNotFound": "Purchase order detail not found",
-        "quantityExceeded": "Received quantity exceeds the ordered quantity"
+        "quantityExceeded": "Received quantity exceeds the ordered quantity",
+        "cannotReceive": "Only an issued purchase order can be received"
       }
     },
     "taxes": {

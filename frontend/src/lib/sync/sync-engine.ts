@@ -86,6 +86,7 @@ export class SyncEngine {
           baseCost: product.baseCost ?? undefined,
           margin: product.margin ?? 20,
           stock: product.stock,
+          minStock: product.minStock ?? 5,
           taxId: product.idTax ?? undefined,
           code: product.code,
           brandId: product.idBrand ?? undefined,

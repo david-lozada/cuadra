@@ -15,6 +15,13 @@ import {
 
 export const LOW_STOCK_THRESHOLD = 5;
 
+function isLowStock(product: {
+  totalExistence: number;
+  minStock?: number | null;
+}): boolean {
+  return product.totalExistence <= (product.minStock ?? LOW_STOCK_THRESHOLD);
+}
+
 export interface ProductWithExistence {
   id: string;
   name: string;
@@ -108,13 +115,7 @@ export class DashboardService {
     const [todayAgg, yesterdayAgg, lowStockCount] = await Promise.all([
       this.aggregateSales(orgId, today.start, today.end),
       this.aggregateSales(orgId, yesterday.start, yesterday.end),
-      this.prisma.product.count({
-        where: {
-          organizationId: orgId,
-          available: true,
-          totalExistence: { lte: LOW_STOCK_THRESHOLD },
-        },
-      }),
+      this.countLowStock(orgId),
     ]);
 
     const avgTicket =
@@ -200,17 +201,26 @@ export class DashboardService {
       where: {
         organizationId: orgId,
         available: true,
-        totalExistence: { lte: LOW_STOCK_THRESHOLD },
       },
-      select: { id: true, name: true, totalExistence: true },
+      select: { id: true, name: true, totalExistence: true, minStock: true },
       orderBy: { totalExistence: 'asc' },
-      take: 10,
     });
-    return products.map((p) => ({
-      id: p.id,
-      name: p.name,
-      totalExistence: p.totalExistence,
-    }));
+    return products
+      .filter(isLowStock)
+      .slice(0, 10)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        totalExistence: p.totalExistence,
+      }));
+  }
+
+  private async countLowStock(orgId: string): Promise<number> {
+    const products = await this.prisma.product.findMany({
+      where: { organizationId: orgId, available: true },
+      select: { totalExistence: true, minStock: true },
+    });
+    return products.filter(isLowStock).length;
   }
 
   private async getArApSummary(orgId: string) {
@@ -278,15 +288,15 @@ export class DashboardService {
       ];
       if (productIds.length === 0) return;
 
-      const low = await this.prisma.product.findMany({
+      const candidates = await this.prisma.product.findMany({
         where: {
           organizationId: orgId,
           id: { in: productIds },
           available: true,
-          totalExistence: { lte: LOW_STOCK_THRESHOLD },
         },
-        select: { id: true, name: true, totalExistence: true },
+        select: { id: true, name: true, totalExistence: true, minStock: true },
       });
+      const low = candidates.filter(isLowStock);
       for (const p of low) {
         this.events.publish(orgId, 'stock.low', {
           id: p.id,
@@ -421,7 +431,10 @@ export class DashboardService {
 
     const [recentSales, allSales] = await Promise.all([
       this.prisma.sale.findMany({
-        where: { organizationId: orgId },
+        where: {
+          organizationId: orgId,
+          status: { not: SaleStatus.ANNULLED },
+        },
         take: 5,
         orderBy: { createdAt: 'desc' },
         select: {
@@ -433,7 +446,11 @@ export class DashboardService {
         },
       }),
       this.prisma.sale.findMany({
-        where: { organizationId: orgId, date: { not: null } },
+        where: {
+          organizationId: orgId,
+          date: { not: null },
+          status: { not: SaleStatus.ANNULLED },
+        },
         select: { date: true, amount: true },
         orderBy: { date: 'desc' },
         take: 100,
@@ -443,7 +460,7 @@ export class DashboardService {
     const monthCounts = new Map<string, number>();
     for (const sale of allSales) {
       if (!sale.date) continue;
-      const month = sale.date.toISOString().substring(0, 7);
+      const month = localYmd(sale.date).substring(0, 7);
       monthCounts.set(month, (monthCounts.get(month) || 0) + 1);
     }
 

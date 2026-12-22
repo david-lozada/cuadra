@@ -9,6 +9,7 @@ export interface LocalProduct {
   baseCost?: number;
   margin: number;
   stock: number;
+  minStock?: number;
   taxId?: string;
   code?: string;
   brandId?: string;

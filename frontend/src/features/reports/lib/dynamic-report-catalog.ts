@@ -7,6 +7,12 @@ import type {
   DynamicSource,
   SourceUiCatalog,
 } from '../models/dynamic-report.model';
+import {
+  caracasFirstOfMonth,
+  caracasFirstOfYear,
+  caracasLastMonthRange,
+  caracasYmd,
+} from '@/lib/caracas-date';
 
 const TEXT_OPS: DynamicOperator[] = ['eq', 'neq', 'in', 'contains'];
 const NUM_OPS: DynamicOperator[] = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'in'];
@@ -112,21 +118,16 @@ export const SOURCE_UI_CATALOG: Record<DynamicSource, SourceUiCatalog> = {
 };
 
 export function isoDate(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return caracasYmd(date);
 }
 
 export function rangeForPreset(preset: DatePreset): { from: string; to: string } {
-  const now = new Date();
-  const today = isoDate(now);
+  const today = caracasYmd();
   if (preset === 'today') return { from: today, to: today };
-  if (preset === 'thisYear') return { from: `${now.getFullYear()}-01-01`, to: today };
-  if (preset === 'lastMonth') {
-    const last = new Date(now.getFullYear(), now.getMonth(), 0);
-    const first = new Date(last.getFullYear(), last.getMonth(), 1);
-    return { from: isoDate(first), to: isoDate(last) };
-  }
+  if (preset === 'thisYear') return { from: caracasFirstOfYear(), to: today };
+  if (preset === 'lastMonth') return caracasLastMonthRange();
   return {
-    from: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`,
+    from: caracasFirstOfMonth(),
     to: today,
   };
 }

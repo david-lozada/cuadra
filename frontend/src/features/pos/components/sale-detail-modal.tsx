@@ -87,7 +87,15 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
   }, [open, sale]);
 
   const items = data && Array.isArray(data.items) ? (data.items as SaleItem[]) : [];
-  const hasWithholding = data && (data.withholdingAmount ?? 0) > 0;
+  const subtotal = data?.amount ?? 0;
+  const tax = data?.totalTax ?? 0;
+  const withholding = data?.withholdingAmount ?? 0;
+  const grandTotal = subtotal + tax - withholding;
+  const subtotalUsd = data?.amountUsd ?? 0;
+  const taxUsd = data?.totalTaxUsd ?? 0;
+  const withholdingUsd = data?.withholdingAmountUsd ?? 0;
+  const grandTotalUsd = subtotalUsd + taxUsd - withholdingUsd;
+  const hasWithholding = withholding > 0;
   const canMutate = isServerSaleId(sale?.localId);
 
   async function issueSale() {
@@ -162,28 +170,28 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
             <div className="space-y-1 text-xs text-muted-foreground">
               <div className="flex justify-between">
                 <span>{t('pos.cart.subtotal')}</span>
-                <span className="tabular-nums">Bs. {(data.amount - (data.totalTax ?? 0)).toFixed(2)}</span>
+                <span className="tabular-nums">Bs. {subtotal.toFixed(2)}</span>
               </div>
-              {data.totalTax && data.totalTax > 0 && (
+              {tax > 0 && (
                 <div className="flex justify-between">
                   <span>{t('pos.cart.tax')}</span>
-                  <span className="tabular-nums">Bs. {data.totalTax.toFixed(2)}</span>
+                  <span className="tabular-nums">Bs. {tax.toFixed(2)}</span>
                 </div>
               )}
               {hasWithholding && (
                 <div className="flex justify-between text-destructive">
                   <span>{tp('pos.withholding.rate', { percentage: String(data.withholdingPercentage) })}</span>
-                  <span className="tabular-nums">-Bs. {data.withholdingAmount!.toFixed(2)}</span>
+                  <span className="tabular-nums">-Bs. {withholding.toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-foreground pt-1 border-t border-border/50">
                 <span>{t('pos.cart.totalVes')}</span>
-                <span className="tabular-nums text-primary">Bs. {data.amount.toFixed(2)}</span>
+                <span className="tabular-nums text-primary">Bs. {grandTotal.toFixed(2)}</span>
               </div>
-              {data.amountUsd > 0 && (
+              {grandTotalUsd > 0 && (
                 <div className="flex justify-between">
                   <span>{t('pos.cart.totalUsd')}</span>
-                  <span className="tabular-nums">$ {data.amountUsd.toFixed(2)}</span>
+                  <span className="tabular-nums">$ {grandTotalUsd.toFixed(2)}</span>
                 </div>
               )}
               {data.exchangeRate > 0 && (

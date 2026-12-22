@@ -169,4 +169,36 @@ describe('dynamic SQL org scoping and parameterization', () => {
     expect(text).toContain("s.status IN ('DRAFT', 'ISSUED')");
     expect(text).not.toContain('ANNULLED');
   });
+
+  it('C1: lines CTE does not force SUM(tax_amount) to 0', () => {
+    const sql = buildDynamicQuery(ORG, baseDto({ groupBy: 'day' }));
+    const { text } = sqlFingerprint(sql);
+    expect(text).toContain('SUM(sd.tax_amount) AS tax_ves');
+    expect(text).not.toContain('COALESCE(SUM(sd.tax_amount), 0) AS tax_ves');
+    expect(text).toContain('COALESCE(lines.tax_ves, s.total_tax)');
+  });
+
+  it('C8: COGS uses sale-time unit_cost_usd before live base_cost', () => {
+    const sql = buildDynamicQuery(ORG, baseDto({ groupBy: 'product' }));
+    const { text } = sqlFingerprint(sql);
+    expect(text).toContain('COALESCE(sd.unit_cost_usd, p.base_cost, 0)');
+  });
+
+  it('C9: inventory cost_ves uses base_cost × BCV, not retail price', () => {
+    const sql = buildDynamicQuery(
+      ORG,
+      baseDto({
+        source: 'inventory',
+        groupBy: 'product',
+        metrics: ['cost'],
+      }),
+    );
+    const { text } = sqlFingerprint(sql);
+    expect(text).toContain(
+      'COALESCE(p.base_cost, 0) * COALESCE(bcv.rate_bcv_usd, 0) * p.total_existence',
+    );
+    expect(text).not.toContain(
+      'COALESCE(SUM(COALESCE(p.price, 0) * p.total_existence), 0) AS cost_ves',
+    );
+  });
 });

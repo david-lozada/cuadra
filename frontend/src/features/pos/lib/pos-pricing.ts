@@ -1,4 +1,5 @@
-export const LOW_STOCK_THRESHOLD = 5;
+export const DEFAULT_MIN_STOCK = 5;
+export const LOW_STOCK_THRESHOLD = DEFAULT_MIN_STOCK;
 
 export type StockTone = 'out' | 'low' | 'ok';
 
@@ -19,8 +20,8 @@ export function formatUsd(amount: number): string {
   return `$ ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function stockTone(stock: number): StockTone {
+export function stockTone(stock: number, minStock = DEFAULT_MIN_STOCK): StockTone {
   if (stock <= 0) return 'out';
-  if (stock <= LOW_STOCK_THRESHOLD) return 'low';
+  if (stock <= (minStock ?? DEFAULT_MIN_STOCK)) return 'low';
   return 'ok';
 }

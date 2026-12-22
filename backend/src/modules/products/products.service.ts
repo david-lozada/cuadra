@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { AppException } from '../../common/errors';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { ContextService } from '../../modules/tenant/context.service';
@@ -45,6 +46,7 @@ export class ProductsService {
 
   private async enrichWithPvp(
     dto: CreateProductDto | UpdateProductDto,
+    existingPrice?: number,
   ): Promise<void> {
     const record = dto as Record<string, unknown>;
     const baseCost = record.baseCost;
@@ -65,20 +67,30 @@ export class ProductsService {
       ? dto.dollarPrice
       : (record.dollarPrice as number | undefined);
 
-    if (missingPrice && currentDollarPrice != null && currentDollarPrice > 0) {
-      try {
-        const orgId = this.contextService?.getCurrent()?.organizationId;
-        if (orgId) {
-          const latest = await this.prisma.exchangeRateDay.findFirst({
+    const incomingPrice =
+      'price' in dto && dto.price !== undefined && dto.price !== null
+        ? Number(dto.price)
+        : undefined;
+    const needsVesFromUsd =
+      currentDollarPrice != null &&
+      currentDollarPrice > 0 &&
+      (missingPrice || incomingPrice === 0);
+
+    if (needsVesFromUsd) {
+      const orgId = this.contextService?.getCurrent()?.organizationId;
+      const latest = orgId
+        ? await this.prisma.exchangeRateDay.findFirst({
             where: { organizationId: orgId },
             orderBy: { date: 'desc' },
-          });
-          if (latest?.rateBcvUsd) {
-            record.price = Number(currentDollarPrice) * latest.rateBcvUsd;
-          }
-        }
-      } catch {
-        // silencioso — si falla la tasa, no bloquear la operación
+          })
+        : null;
+      const rate = latest?.rateBcvUsd != null ? Number(latest.rateBcvUsd) : 0;
+      if (rate > 0) {
+        record.price = Number(currentDollarPrice) * rate;
+      } else if (existingPrice != null && existingPrice > 0) {
+        record.price = existingPrice;
+      } else {
+        throw new AppException('PRODUCT_003', HttpStatus.BAD_REQUEST);
       }
     }
   }
@@ -156,8 +168,8 @@ export class ProductsService {
   }
 
   async update(id: string, dto: UpdateProductDto) {
-    await this.findOne(id);
-    await this.enrichWithPvp(dto);
+    const existing = await this.findOne(id);
+    await this.enrichWithPvp(dto, Number(existing.price));
     const product = await this.prisma.product.update({
       where: { id },
       data: dto,

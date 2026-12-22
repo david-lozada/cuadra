@@ -28,7 +28,7 @@ Abrir CXP cuando un PO pasa a `RECEIVED`, listar saldos, registrar abonos. Balan
 
 Prisma `AccountsPayable`: `idPurchaseOrder`, `amount`, `credit`, `issueDate`, `dueDate` (+30d), `status` (0 open / 1 paid).
 
-Creación idempotente en `PurchaseOrdersService.receive` al set `RECEIVED`.
+Creación idempotente en `PurchaseOrdersService.receive` al set `RECEIVED`. El monto de CXP es el neto: `po.amount − Σ withheldAmount`. Recibir un pedido `DRAFT` o `ANNULLED` responde `PO_009`.
 
 ---
 
