@@ -44,7 +44,11 @@ describe('UsersService hierarchy', () => {
     },
     invite: { count: jest.fn() },
     company: { findMany: jest.fn() },
-    userCompany: { upsert: jest.fn(), deleteMany: jest.fn() },
+    userCompany: {
+      upsert: jest.fn(),
+      deleteMany: jest.fn(),
+      findMany: jest.fn(),
+    },
     $transaction: jest.fn(),
     $executeRaw: jest.fn(),
   };
@@ -100,6 +104,7 @@ describe('UsersService hierarchy', () => {
     );
     mockPrisma.$executeRaw.mockResolvedValue(1);
     mockPrisma.company.findMany.mockResolvedValue([]);
+    mockPrisma.userCompany.findMany.mockResolvedValue([]);
     mockPrisma.user.create.mockImplementation(
       async ({ data }: { data: Record<string, unknown> }) => ({
         id: 'u1',

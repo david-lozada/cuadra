@@ -17,6 +17,10 @@ import type { Role } from '@/features/roles/models/role.model';
 import type { CreateUserRequest, User } from '@/features/users/models/user.model';
 import { roleDescription, roleDisplayName } from '@/features/users/lib/role-scope';
 import { userFullName, userInitials } from '@/features/users/lib/user-display';
+import {
+  CompanyMultiSelect,
+  type CompanyOption,
+} from '@/features/users/components/company-multi-select';
 import { useI18n } from '@/i18n';
 
 export type UserFormState = CreateUserRequest & { isActive?: boolean };
@@ -26,6 +30,7 @@ interface UserFormDialogProps {
   user: User | null;
   formData: UserFormState;
   roles: Role[];
+  companies?: CompanyOption[];
   error: string;
   saving: boolean;
   canRemove: boolean;
@@ -43,6 +48,7 @@ export function UserFormDialog({
   user,
   formData,
   roles,
+  companies = [],
   error,
   saving,
   canRemove,
@@ -225,6 +231,15 @@ export function UserFormDialog({
               })}
             </div>
           </div>
+
+          {formData.idRole &&
+            roles.find((role) => role.id === formData.idRole)?.slug !== 'executive' && (
+              <CompanyMultiSelect
+                companies={companies}
+                value={formData.companyIds ?? []}
+                onChange={(companyIds) => onChange({ ...formData, companyIds })}
+              />
+            )}
 
           <div className="flex items-center justify-between gap-3 rounded-[9px] border border-border bg-background px-3 py-2.5">
             <div>

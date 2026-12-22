@@ -9,6 +9,7 @@ import {
   readRequestedCompanyId,
   resolveActiveCompanyId,
 } from '../companies/company-access';
+import { readBodyCompanyId } from '../companies/company-scope';
 
 interface CachedOrgPlan {
   organizationId: string;
@@ -87,6 +88,7 @@ export class TenantMiddleware implements NestMiddleware {
 
     const systemRole = tokenPayload.role;
     const requestedCompany = readRequestedCompanyId(req);
+    const bodyCompanyId = readBodyCompanyId(req.body);
     const companyId =
       tokenPayload.sub && resolved.orgRole
         ? await resolveActiveCompanyId(this.prisma, {
@@ -97,6 +99,22 @@ export class TenantMiddleware implements NestMiddleware {
             explicit: requestedCompany.explicit,
           })
         : undefined;
+    if (bodyCompanyId && tokenPayload.sub && resolved.orgRole) {
+      const allowedBodyCompanyId = await resolveActiveCompanyId(this.prisma, {
+        userId: tokenPayload.sub,
+        organizationId: cached.organizationId,
+        orgRole: resolved.orgRole,
+        requestedCompanyId: bodyCompanyId,
+        explicit: true,
+      });
+      if (
+        companyId &&
+        allowedBodyCompanyId &&
+        allowedBodyCompanyId !== companyId
+      ) {
+        throw new ForbiddenException('COMPANY.ACCESS_DENIED');
+      }
+    }
     const ctx: TenantContext = {
       organizationId: cached.organizationId,
       organizationSlug: cached.organizationSlug,

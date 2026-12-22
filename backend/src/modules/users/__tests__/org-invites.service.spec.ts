@@ -16,6 +16,8 @@ describe('OrgInvitesService', () => {
     role: { findUnique: jest.fn() },
     organization: { findUnique: jest.fn() },
     userOrganization: { findFirst: jest.fn(), count: jest.fn() },
+    company: { findMany: jest.fn() },
+    userCompany: { findMany: jest.fn() },
     invite: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
@@ -30,7 +32,11 @@ describe('OrgInvitesService', () => {
   };
   const mockMail = { sendInviteEmail: jest.fn().mockResolvedValue(false) };
   const mockContext = {
-    getCurrent: () => ({ organizationId: orgId, orgRole }),
+    getCurrent: () => ({
+      organizationId: orgId,
+      orgRole,
+      userId: 'actor-1',
+    }),
   };
 
   beforeEach(async () => {
@@ -62,6 +68,8 @@ describe('OrgInvitesService', () => {
       async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
     );
     mockPrisma.$executeRaw.mockResolvedValue(1);
+    mockPrisma.company.findMany.mockResolvedValue([]);
+    mockPrisma.userCompany.findMany.mockResolvedValue([]);
   });
 
   it('lets an executive invite another executive and returns a copyable URL', async () => {

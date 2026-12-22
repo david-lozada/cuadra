@@ -12,6 +12,10 @@ import {
   localYmd,
   pctChange,
 } from './dashboard-day.util';
+import {
+  companyScopeWhere,
+  companyStockWhere,
+} from '../companies/company-scope';
 
 export const LOW_STOCK_THRESHOLD = 5;
 
@@ -70,6 +74,36 @@ export class DashboardService {
     const orgId = ctx?.organizationId;
     if (!orgId) throw new Error('No organization context');
     return orgId;
+  }
+
+  private saleScope(orgId: string) {
+    return {
+      organizationId: orgId,
+      ...companyScopeWhere(this.contextService?.getCurrent()?.companyId),
+    };
+  }
+
+  private async companyExistenceByProduct(
+    orgId: string,
+    productIds?: string[],
+  ): Promise<Map<string, number>> {
+    const companyId = this.contextService?.getCurrent()?.companyId;
+    const rows = await this.prisma.stock.findMany({
+      where: {
+        organizationId: orgId,
+        ...companyStockWhere(companyId),
+        ...(productIds ? { idProduct: { in: productIds } } : {}),
+      },
+      select: { idProduct: true, existence: true },
+    });
+    const totals = new Map<string, number>();
+    for (const row of rows) {
+      totals.set(
+        row.idProduct,
+        (totals.get(row.idProduct) ?? 0) + row.existence,
+      );
+    }
+    return totals;
   }
 
   private getOrgRole(): string | undefined {
@@ -143,7 +177,7 @@ export class DashboardService {
   ): Promise<{ count: number; revenue: number }> {
     const rows = await this.prisma.sale.aggregate({
       where: {
-        organizationId: orgId,
+        ...this.saleScope(orgId),
         status: { not: SaleStatus.ANNULLED },
         date: { gte: start, lt: end },
       },
@@ -162,7 +196,7 @@ export class DashboardService {
   ): Promise<DashboardSaleFeedItem[]> {
     const sales = await this.prisma.sale.findMany({
       where: {
-        organizationId: orgId,
+        ...this.saleScope(orgId),
         status: { not: SaleStatus.ANNULLED },
       },
       take,
@@ -203,10 +237,20 @@ export class DashboardService {
         available: true,
       },
       select: { id: true, name: true, totalExistence: true, minStock: true },
-      orderBy: { totalExistence: 'asc' },
     });
+    const companyId = this.contextService?.getCurrent()?.companyId;
+    const existence = companyId
+      ? await this.companyExistenceByProduct(orgId)
+      : null;
     return products
+      .map((p) => ({
+        ...p,
+        totalExistence: existence
+          ? (existence.get(p.id) ?? 0)
+          : p.totalExistence,
+      }))
       .filter(isLowStock)
+      .sort((a, b) => a.totalExistence - b.totalExistence)
       .slice(0, 10)
       .map((p) => ({
         id: p.id,
@@ -218,9 +262,17 @@ export class DashboardService {
   private async countLowStock(orgId: string): Promise<number> {
     const products = await this.prisma.product.findMany({
       where: { organizationId: orgId, available: true },
-      select: { totalExistence: true, minStock: true },
+      select: { id: true, totalExistence: true, minStock: true },
     });
-    return products.filter(isLowStock).length;
+    const companyId = this.contextService?.getCurrent()?.companyId;
+    if (!companyId) return products.filter(isLowStock).length;
+    const existence = await this.companyExistenceByProduct(orgId);
+    return products.filter((product) =>
+      isLowStock({
+        totalExistence: existence.get(product.id) ?? 0,
+        minStock: product.minStock,
+      }),
+    ).length;
   }
 
   private async getArApSummary(orgId: string) {
@@ -296,7 +348,18 @@ export class DashboardService {
         },
         select: { id: true, name: true, totalExistence: true, minStock: true },
       });
-      const low = candidates.filter(isLowStock);
+      const companyId = this.contextService?.getCurrent()?.companyId;
+      const existence = companyId
+        ? await this.companyExistenceByProduct(orgId, productIds)
+        : null;
+      const low = candidates
+        .map((p) => ({
+          ...p,
+          totalExistence: existence
+            ? (existence.get(p.id) ?? 0)
+            : p.totalExistence,
+        }))
+        .filter(isLowStock);
       for (const p of low) {
         this.events.publish(orgId, 'stock.low', {
           id: p.id,
@@ -324,7 +387,7 @@ export class DashboardService {
         where: { available: true, organizationId: orgId },
       }),
       this.prisma.purchaseOrder.count({ where: { organizationId: orgId } }),
-      this.prisma.sale.count({ where: { organizationId: orgId } }),
+      this.prisma.sale.count({ where: this.saleScope(orgId) }),
     ]);
 
     return {
@@ -355,7 +418,12 @@ export class DashboardService {
             id: true,
             name: true,
             price: true,
-            stocks: { select: { existence: true } },
+            stocks: {
+              where: companyStockWhere(
+                this.contextService?.getCurrent()?.companyId,
+              ),
+              select: { existence: true },
+            },
           },
           take: 200,
         }),
@@ -432,7 +500,7 @@ export class DashboardService {
     const [recentSales, allSales] = await Promise.all([
       this.prisma.sale.findMany({
         where: {
-          organizationId: orgId,
+          ...this.saleScope(orgId),
           status: { not: SaleStatus.ANNULLED },
         },
         take: 5,
@@ -447,7 +515,7 @@ export class DashboardService {
       }),
       this.prisma.sale.findMany({
         where: {
-          organizationId: orgId,
+          ...this.saleScope(orgId),
           date: { not: null },
           status: { not: SaleStatus.ANNULLED },
         },

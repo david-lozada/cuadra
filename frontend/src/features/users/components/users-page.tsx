@@ -24,8 +24,9 @@ import { UserFormDialog, type UserFormState } from '@/features/users/components/
 import { UserRoleCards } from '@/features/users/components/user-role-cards';
 import { UsersTable } from '@/features/users/components/users-table';
 import { InviteUserDialog } from '@/features/users/components/invite-user-dialog';
-import { UserCompaniesDialog } from '@/features/users/components/user-companies-dialog';
 import { OrgInvitesPanel } from '@/features/users/components/org-invites-panel';
+import { companyService } from '@/features/companies/services/company.service';
+import type { CompanyOption } from '@/features/users/components/company-multi-select';
 import { orgInviteService } from '@/features/users/services/org-invite.service';
 import type { OrgInvite } from '@/features/users/models/org-invite.model';
 import { countUsersByRole, mergeRolesWithUsers, userFullName } from '@/features/users/lib/user-display';
@@ -45,6 +46,7 @@ const EMPTY_FORM: UserFormState = {
   email: '',
   idRole: '',
   isActive: true,
+  companyIds: [],
 };
 
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -58,7 +60,7 @@ export default function UsersPage() {
   const canEdit = hasMinLevel(effectiveRoleSlug, 60);
   const canDelete = hasMinLevel(effectiveRoleSlug, 80);
   const canPermanentDelete = isMasterRole(systemRoleSlug);
-  const canAssignCompanies = hasMinLevel(effectiveRoleSlug, 80);
+  const canAssignCompanies = hasMinLevel(effectiveRoleSlug, 60);
   const permanentDelete = useMutation({
     mutationFn: (id: string) => userService.permanentDelete(id),
     onSuccess: () => {
@@ -85,7 +87,7 @@ export default function UsersPage() {
   const [invites, setInvites] = useState<OrgInvite[]>([]);
   const [invitesLoading, setInvitesLoading] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<OrgInvite | null>(null);
-  const [companiesUser, setCompaniesUser] = useState<User | null>(null);
+  const [assignableCompanies, setAssignableCompanies] = useState<CompanyOption[]>([]);
 
   const roles = useMemo(() => mergeRolesWithUsers(rolesData, usersData), [rolesData, usersData]);
   const assignableRoles = roles.filter((role) => canAssignRole(effectiveRoleSlug, role.slug));
@@ -130,11 +132,25 @@ export default function UsersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section, canEdit]);
 
+  useEffect(() => {
+    if (!canAssignCompanies) return;
+    void companyService
+      .getMine()
+      .then((rows) =>
+        setAssignableCompanies(rows.map((row) => ({ id: row.id, name: row.name }))),
+      )
+      .catch(() => setAssignableCompanies([]));
+  }, [canAssignCompanies]);
+
   const openCreate = () => {
     setSelectedUser(null);
     setFocusPassword(false);
     setError('');
-    setFormData({ ...EMPTY_FORM, idRole: assignableRoles[assignableRoles.length - 1]?.id ?? '' });
+    setFormData({
+      ...EMPTY_FORM,
+      idRole: assignableRoles[assignableRoles.length - 1]?.id ?? '',
+      companyIds: assignableCompanies.map((company) => company.id),
+    });
     setFormOpen(true);
   };
 
@@ -151,6 +167,7 @@ export default function UsersPage() {
       email: user.email ?? '',
       idRole: user.idRole,
       isActive: user.isActive,
+      companyIds: (user.companies ?? []).map((company) => company.id),
     });
     setFormOpen(true);
   };
@@ -169,6 +186,15 @@ export default function UsersPage() {
       setError(t('users.error.required'));
       return;
     }
+    const selectedRole = roles.find((role) => role.id === formData.idRole);
+    if (
+      selectedRole?.slug !== 'executive' &&
+      assignableCompanies.length > 0 &&
+      (formData.companyIds ?? []).length === 0
+    ) {
+      setError(t('users.error.companiesRequired'));
+      return;
+    }
 
     const isEdit = !!selectedUser;
     if (isEdit) {
@@ -181,6 +207,9 @@ export default function UsersPage() {
             email: formData.email || undefined,
             idRole: formData.idRole,
             isActive: formData.isActive,
+            ...(selectedRole?.slug !== 'executive'
+              ? { companyIds: formData.companyIds ?? [] }
+              : {}),
             ...(formData.password ? { password: formData.password } : {}),
           },
         },
@@ -205,6 +234,9 @@ export default function UsersPage() {
       email: formData.email,
       idRole: formData.idRole,
       isActive: formData.isActive ?? true,
+      ...(selectedRole?.slug !== 'executive'
+        ? { companyIds: formData.companyIds ?? [] }
+        : {}),
     };
     create.mutate(payload, {
       onSuccess: () => {
@@ -404,21 +436,13 @@ export default function UsersPage() {
           setDeleteOpen(true);
         }}
         onPermanentDelete={openPermanentDelete}
-        onAssignCompanies={
-          canAssignCompanies ? (user) => setCompaniesUser(user) : undefined
-        }
       />
       )}
-
-      <UserCompaniesDialog
-        user={companiesUser}
-        open={Boolean(companiesUser)}
-        onClose={() => setCompaniesUser(null)}
-      />
 
       <InviteUserDialog
         open={inviteOpen}
         roles={assignableRoles}
+        companies={assignableCompanies}
         onClose={() => setInviteOpen(false)}
         onCreated={() => {
           void loadInvites();
@@ -430,6 +454,7 @@ export default function UsersPage() {
         user={selectedUser}
         formData={formData}
         roles={assignableRoles}
+        companies={assignableCompanies}
         error={error}
         saving={create.isPending || update.isPending}
         canRemove={canDelete}

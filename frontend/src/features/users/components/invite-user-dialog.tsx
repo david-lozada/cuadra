@@ -22,6 +22,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { Role } from '@/features/roles/models/role.model';
 import { roleDisplayName } from '@/features/users/lib/role-scope';
 import { orgInviteService } from '@/features/users/services/org-invite.service';
+import {
+  CompanyMultiSelect,
+  type CompanyOption,
+} from '@/features/users/components/company-multi-select';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
@@ -29,14 +33,22 @@ import { sileo } from 'sileo';
 interface InviteUserDialogProps {
   open: boolean;
   roles: Role[];
+  companies?: CompanyOption[];
   onClose: () => void;
   onCreated: () => void;
 }
 
-export function InviteUserDialog({ open, roles, onClose, onCreated }: InviteUserDialogProps) {
+export function InviteUserDialog({
+  open,
+  roles,
+  companies = [],
+  onClose,
+  onCreated,
+}: InviteUserDialogProps) {
   const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [roleId, setRoleId] = useState('');
+  const [companyIds, setCompanyIds] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [inviteUrl, setInviteUrl] = useState('');
@@ -44,6 +56,7 @@ export function InviteUserDialog({ open, roles, onClose, onCreated }: InviteUser
   const reset = () => {
     setEmail('');
     setRoleId(roles[roles.length - 1]?.id ?? '');
+    setCompanyIds(companies.map((company) => company.id));
     setError('');
     setInviteUrl('');
   };
@@ -63,7 +76,12 @@ export function InviteUserDialog({ open, roles, onClose, onCreated }: InviteUser
     }
     setSaving(true);
     try {
-      const created = await orgInviteService.create({ email: email.trim(), roleId });
+      const selectedRole = roles.find((role) => role.id === roleId);
+      const created = await orgInviteService.create({
+        email: email.trim(),
+        roleId,
+        ...(selectedRole?.slug !== 'executive' ? { companyIds } : {}),
+      });
       setInviteUrl(created.inviteUrl);
       sileo.success({
         description: created.emailSent ? t('users.inviteCreated') : t('apiError.USER.INVITE_CREATED'),
@@ -142,6 +160,13 @@ export function InviteUserDialog({ open, roles, onClose, onCreated }: InviteUser
                 </SelectContent>
               </Select>
             </div>
+            {roles.find((role) => role.id === roleId)?.slug !== 'executive' && (
+              <CompanyMultiSelect
+                companies={companies}
+                value={companyIds}
+                onChange={setCompanyIds}
+              />
+            )}
             <Button type="button" className="w-full" disabled={saving} onClick={() => void handleSubmit()}>
               {t('users.invite')}
             </Button>

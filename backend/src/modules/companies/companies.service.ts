@@ -142,10 +142,20 @@ export class CompaniesService {
   async listUserCompanies(userId: string) {
     const organizationId = this.getOrgId();
     await this.requireOrgMember(userId, organizationId);
+    const actor = this.getActor();
+    const accessible = await listAccessibleCompanies(this.prisma, {
+      userId: actor.userId!,
+      organizationId,
+      orgRole: actor.orgRole,
+    });
+    const accessibleIds = accessible.map((company) => company.id);
     const rows = await this.prisma.userCompany.findMany({
       where: {
         userId,
         company: { organizationId, deletedAt: null },
+        ...(isExecutiveRole(actor.orgRole)
+          ? {}
+          : { companyId: { in: accessibleIds } }),
       },
       include: { company: { select: { id: true, name: true, taxId: true } } },
     });
@@ -166,6 +176,17 @@ export class CompaniesService {
     }
 
     const uniqueIds = [...new Set(dto.companyIds)];
+    const actor = this.getActor();
+    const accessible = await listAccessibleCompanies(this.prisma, {
+      userId: actor.userId!,
+      organizationId,
+      orgRole: actor.orgRole,
+    });
+    const accessibleIds = new Set(accessible.map((company) => company.id));
+    if (uniqueIds.some((id) => !accessibleIds.has(id))) {
+      throw new ForbiddenException('COMPANY.ACCESS_DENIED');
+    }
+
     if (uniqueIds.length > 0) {
       const companies = await this.prisma.company.findMany({
         where: {
@@ -178,12 +199,30 @@ export class CompaniesService {
       if (companies.length !== uniqueIds.length) {
         throw new NotFoundException('COMPANY.NOT_FOUND');
       }
+    } else if (accessible.length > 0) {
+      throw new BadRequestException('COMPANY.ASSIGNMENT_REQUIRED');
     }
 
+    const existing = await this.prisma.userCompany.findMany({
+      where: {
+        userId,
+        company: { organizationId, deletedAt: null },
+      },
+      select: { companyId: true, isDefault: true },
+    });
+    const preserved = isExecutiveRole(actor.orgRole)
+      ? []
+      : existing
+          .map((row) => row.companyId)
+          .filter((companyId) => !accessibleIds.has(companyId));
+    const nextIds = [...new Set([...preserved, ...uniqueIds])];
+
     const defaultCompanyId =
-      dto.defaultCompanyId && uniqueIds.includes(dto.defaultCompanyId)
+      dto.defaultCompanyId && nextIds.includes(dto.defaultCompanyId)
         ? dto.defaultCompanyId
-        : uniqueIds[0];
+        : (nextIds.find((id) =>
+            existing.some((row) => row.companyId === id && row.isDefault),
+          ) ?? nextIds[0]);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.userCompany.deleteMany({
@@ -192,9 +231,9 @@ export class CompaniesService {
           company: { organizationId },
         },
       });
-      if (uniqueIds.length > 0) {
+      if (nextIds.length > 0) {
         await tx.userCompany.createMany({
-          data: uniqueIds.map((companyId) => ({
+          data: nextIds.map((companyId) => ({
             userId,
             companyId,
             isDefault: companyId === defaultCompanyId,

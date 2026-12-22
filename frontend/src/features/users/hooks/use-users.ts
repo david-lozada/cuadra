@@ -13,6 +13,7 @@ function buildOptimistic(data: CreateUserRequest, tempId: string): User {
     email: data.email,
     idRole: data.idRole,
     isActive: data.isActive ?? true,
+    companies: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

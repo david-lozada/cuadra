@@ -1,5 +1,5 @@
 import { describe, expect, vi, beforeEach, it } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import UsersPage from '@/features/users/components/users-page';
 
@@ -48,6 +48,15 @@ vi.mock('@/features/roles/hooks/use-roles', () => ({
   useRoles: vi.fn(),
 }));
 
+vi.mock('@/features/companies/services/company.service', () => ({
+  companyService: {
+    getMine: vi.fn().mockResolvedValue([
+      { id: 'co-a', name: 'Empresa A', taxId: 'J-1', isDefault: true },
+      { id: 'co-b', name: 'Empresa B', taxId: 'J-2', isDefault: false },
+    ]),
+  },
+}));
+
 import { useAuth } from '@/providers/auth-provider';
 import { useUsers } from '@/features/users/hooks/use-users';
 import { useRoles } from '@/features/roles/hooks/use-roles';
@@ -67,6 +76,10 @@ const sampleUsers = [
     isActive: true,
     lastLogin: null,
     role: { id: 'r-manager', name: 'Gerente', slug: 'manager', level: 60 },
+    companies: [
+      { id: 'co-a', name: 'Empresa A' },
+      { id: 'co-b', name: 'Empresa B' },
+    ],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -152,6 +165,20 @@ describe('UsersPage', () => {
     expect(screen.getByText('users.delete')).toBeInTheDocument();
     expect(screen.getByText('users.removeHint')).toBeInTheDocument();
     expect(screen.getAllByText('users.permanentDelete').length).toBeGreaterThan(0);
+  });
+
+  it('shows assigned company badges and pre-populates them on edit', async () => {
+    renderUsersPage();
+    expect(screen.getAllByText('Empresa A').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Empresa B').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByLabelText('common.edit')[0]);
+    expect(screen.getAllByText('users.assignedCompanies').length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Empresa A/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
   });
 
   it('shows the invite-by-email action for managers and executives', () => {

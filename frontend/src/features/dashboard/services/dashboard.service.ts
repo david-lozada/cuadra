@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api/api-client';
+import { getActiveCompanyId } from '@/stores/company-store';
 import { env } from '@/config/env';
 import type { SalesAnalytics } from '../models/dashboard-analytics.model';
 import type {
@@ -35,8 +36,8 @@ export const dashboardService = {
         Accept: 'text/event-stream',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(orgId ? { 'x-organization-id': orgId } : {}),
-        ...(typeof window !== 'undefined' && localStorage.getItem('currentCompanyId')
-          ? { 'x-company-id': localStorage.getItem('currentCompanyId') as string }
+        ...(typeof window !== 'undefined' && getActiveCompanyId()
+          ? { 'x-company-id': getActiveCompanyId() }
           : {}),
       },
       signal,

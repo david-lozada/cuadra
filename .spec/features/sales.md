@@ -63,7 +63,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 5. Update DTO permite solo campos no financieros: `code`, `date`, `paymentMethod`, `idCustomer` — no items/payments/montos. No cambia `status`.
 6. **Delete** solo si el estado es mutable (`DRAFT` o ausente). Escribe entradas de kardex en las mismas filas que la venta descontó, marca `deletedAt` en la CXC de esa venta y soft-delete de la venta. `ISSUED` y `ANNULLED` → `SALE_001` (una emitida se anula, no se borra).
 7. **Annul** solo desde `ISSUED`. Motivo obligatorio (trim, 1–500, `SALE_006` si viene vacío). Pasa a `ANNULLED`, guarda `annulledAt` + `annulmentReason`, escribe entradas de kardex («Devolución por anulación») y marca `deletedAt` en la CXC. No hay nota de crédito. Borrador o ya anulada → `SALE_001`.
-8. Multi-tenant: siempre scoped por `organizationId`.
+8. Multi-tenant: siempre scoped por `organizationId`. Con `x-company-id` activo, lecturas y mutaciones de venta quedan scoped a esa empresa (`Sale.companyId`).
 9. No hard-delete de ventas con historial.
 10. Si al crear hay saldo no pagado en efectivo/transfer/etc. (incl. `PaymentMethod.Credit=6`), se crea `AccountsReceivable` con `amount = unpaid`, `credit = 0`, `dueDate = issue + 30d` (ver [accounts-receivable.md](accounts-receivable.md)). Anular o borrar el borrador cierra esa CXC (`deletedAt`).
 

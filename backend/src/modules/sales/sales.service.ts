@@ -31,6 +31,17 @@ export class SalesService {
     private readonly stocks: StocksService,
   ) {}
 
+  private saleScope(orgId: string): {
+    organizationId: string;
+    companyId?: string;
+  } {
+    const companyId = this.context.getCurrent()?.companyId;
+    return {
+      organizationId: orgId,
+      ...(companyId ? { companyId } : {}),
+    };
+  }
+
   private unpaidAmount(dto: CreateSaleDto, netDue: number): number {
     const payments = dto.payments ?? [];
     if (payments.length === 0) {
@@ -193,7 +204,7 @@ export class SalesService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
-    const where: Prisma.SaleWhereInput = { organizationId: orgId };
+    const where: Prisma.SaleWhereInput = { ...this.saleScope(orgId) };
     const search = query.search?.trim();
     if (search) {
       const tokens = search.split(/\s+/).filter(Boolean);
@@ -236,7 +247,7 @@ export class SalesService {
     const orgId = this.context.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
     const sale = await this.prisma.sale.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, ...this.saleScope(orgId) },
       include: {
         details: true,
         customer: true,
@@ -255,7 +266,7 @@ export class SalesService {
     if (!orgId) throw new Error('No organization context');
 
     const existing = await this.prisma.sale.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, ...this.saleScope(orgId) },
     });
     if (!existing) throw new AppException('SALE_002', HttpStatus.NOT_FOUND);
     if (
@@ -266,7 +277,7 @@ export class SalesService {
     }
 
     const sale = await this.prisma.sale.update({
-      where: { id, organizationId: orgId },
+      where: { id, ...this.saleScope(orgId) },
       data: {
         ...(dto.code !== undefined && { code: dto.code }),
         ...(dto.date !== undefined && { date: new Date(dto.date) }),
@@ -295,7 +306,7 @@ export class SalesService {
     if (!orgId) throw new Error('No organization context');
 
     const existing = await this.prisma.sale.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, ...this.saleScope(orgId) },
       include: { details: true },
     });
     if (!existing) throw new AppException('SALE_002', HttpStatus.NOT_FOUND);
@@ -310,7 +321,7 @@ export class SalesService {
       const updated = await tx.sale.updateMany({
         where: {
           id,
-          organizationId: orgId,
+          ...this.saleScope(orgId),
           OR: [{ status: SaleStatus.DRAFT }, { status: null }],
         },
         data: { status: SaleStatus.ISSUED },
@@ -319,7 +330,7 @@ export class SalesService {
         throw new AppException('SALE_001', HttpStatus.FORBIDDEN);
       }
       return tx.sale.findFirst({
-        where: { id, organizationId: orgId },
+        where: { id, ...this.saleScope(orgId) },
         include: { details: true, customer: true },
       });
     });
@@ -342,7 +353,7 @@ export class SalesService {
     }
 
     const existing = await this.prisma.sale.findFirst({
-      where: { id, organizationId: orgId },
+      where: { id, ...this.saleScope(orgId) },
       include: { details: true },
     });
     if (!existing) throw new AppException('SALE_002', HttpStatus.NOT_FOUND);
@@ -352,7 +363,7 @@ export class SalesService {
 
     const sale = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.sale.updateMany({
-        where: { id, organizationId: orgId, status: SaleStatus.ISSUED },
+        where: { id, ...this.saleScope(orgId), status: SaleStatus.ISSUED },
         data: {
           status: SaleStatus.ANNULLED,
           annulledAt: new Date(),
@@ -373,7 +384,7 @@ export class SalesService {
       });
       await this.closeReceivables(tx, orgId, id);
       return tx.sale.findFirst({
-        where: { id, organizationId: orgId },
+        where: { id, ...this.saleScope(orgId) },
         include: { details: true, customer: true },
       });
     });
@@ -411,7 +422,7 @@ export class SalesService {
       await this.closeReceivables(tx, orgId, id);
 
       await tx.sale.delete({
-        where: { id, organizationId: orgId },
+        where: { id, ...this.saleScope(orgId) },
       });
     });
 

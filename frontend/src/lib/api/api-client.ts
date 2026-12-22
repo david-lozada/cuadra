@@ -6,6 +6,7 @@ import {
   isImpersonating,
   restoreImpersonationBackup,
 } from '@/lib/auth/impersonation-session';
+import { getActiveCompanyId } from '@/stores/company-store';
 
 const API_URL = env.NEXT_PUBLIC_API_URL;
 
@@ -40,7 +41,7 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     if (currentOrgId) {
       config.headers['x-organization-id'] = currentOrgId;
     }
-    const currentCompanyId = localStorage.getItem('currentCompanyId');
+    const currentCompanyId = getActiveCompanyId();
     if (currentCompanyId) {
       config.headers['x-company-id'] = currentCompanyId;
     }

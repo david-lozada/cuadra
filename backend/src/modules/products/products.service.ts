@@ -6,6 +6,7 @@ import { ContextService } from '../../modules/tenant/context.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Prisma } from '@prisma/client';
+import { companyStockWhere } from '../companies/company-scope';
 
 const PRODUCTS_CACHE_TTL = 300;
 
@@ -117,9 +118,10 @@ export class ProductsService {
     includeUnavailable = false,
   ) {
     const orgId = this.contextService?.getCurrent()?.organizationId;
+    const companyId = this.contextService?.getCurrent()?.companyId ?? 'all';
     const cacheKey =
       orgId && !search
-        ? `${this.productsListPrefix(orgId)}${page}:${limit}:${includeUnavailable ? 'all' : 'active'}`
+        ? `${this.productsListPrefix(orgId)}${companyId}:${page}:${limit}:${includeUnavailable ? 'all' : 'active'}`
         : null;
 
     if (cacheKey) {
@@ -203,7 +205,11 @@ export class ProductsService {
           tax: true,
           brand: true,
           category: true,
-          stocks: true,
+          stocks: {
+            where: companyStockWhere(
+              this.contextService.getCurrent()?.companyId,
+            ),
+          },
         },
         skip,
         take: limit,

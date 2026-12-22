@@ -52,13 +52,13 @@ export class UsersController {
   }
 
   @Get(':id/companies')
-  @MinOrgLevel(ROLE_LEVEL.executive)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   listUserCompanies(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.listUserCompanies(id);
   }
 
   @Put(':id/companies')
-  @MinOrgLevel(ROLE_LEVEL.executive)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   setUserCompanies(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AssignUserCompaniesDto,

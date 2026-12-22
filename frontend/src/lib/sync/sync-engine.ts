@@ -464,6 +464,17 @@ export class SyncEngine {
     this._lastSyncAt = undefined;
     await this.pull();
   }
+
+  async onCompanySwitch(): Promise<void> {
+    if (!accessTokenHasOrgId()) return;
+    await this.push();
+    await localDb.products.clear();
+    await localDb.cashRegisters.clear();
+    await localDb.stockCache.clear();
+    await localDb.syncMetadata.delete('lastPullAt');
+    this._lastSyncAt = undefined;
+    await this.pull();
+  }
 }
 
 export const syncEngine = new SyncEngine();

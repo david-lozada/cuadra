@@ -4,6 +4,8 @@ import {
   IsOptional,
   IsBoolean,
   IsUUID,
+  IsArray,
+  ArrayUnique,
   MinLength,
   MaxLength,
 } from 'class-validator';
@@ -42,4 +44,10 @@ export class CreateUserDto {
   @IsOptional()
   @IsBoolean({ message: 'Estado activo debe ser verdadero o falso' })
   isActive?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('4', { each: true })
+  companyIds?: string[];
 }

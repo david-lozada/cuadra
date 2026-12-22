@@ -230,6 +230,7 @@
     "accountsPayable": "Accounts Payable",
     "org": "Organization",
     "company": "Company",
+    "switchCompany": "Switch company",
     "logout": "Log Out",
     "profile": "Profile",
     "lightMode": "Light Mode",
@@ -324,6 +325,7 @@
     "passwordKeep": "leave blank to keep the current password",
     "assignCompanies": "Assign companies",
     "assignCompaniesHint": "Choose the companies this person can operate in.",
+    "assignedCompanies": "Assigned companies",
     "companiesSaved": "Companies updated",
     "noCompanies": "There are no companies in this organization.",
     "activeTitle": "Active user",
@@ -360,7 +362,8 @@
       "delete": "Error removing user from the organization",
       "permanentDelete": "Error permanently deleting user",
       "required": "Fill in first name, last name, username, email, and role",
-      "passwordRequired": "Password is required when creating a user"
+      "passwordRequired": "Password is required when creating a user",
+      "companiesRequired": "Assign at least one company"
     }
   },
   "customers": {
@@ -2859,7 +2862,8 @@
       "ACCESS_DENIED": "You do not have access to this company",
       "EXECUTIVE_ALL_COMPANIES": "Executives already have access to every company",
       "USER_ASSIGNED": "User assigned to company",
-      "USER_UNASSIGNED": "User removed from company"
+      "USER_UNASSIGNED": "User removed from company",
+      "ASSIGNMENT_REQUIRED": "Assign at least one company"
     },
     "TAX": {
       "CREATED": "Tax has been created",

@@ -6,6 +6,10 @@ import { AppException } from '../../common/errors/app-exception';
 import { PushMutationDto } from './dto/push-mutation.dto';
 import { ResolveConflictDto } from './dto/resolve-conflict.dto';
 import { CreateSaleDto } from '../sales/dto/create-sale.dto';
+import {
+  companyScopeWhere,
+  companyStockWhere,
+} from '../companies/company-scope';
 
 export interface SyncProductWithStock {
   id: string;
@@ -81,7 +85,7 @@ export class SyncService {
           idCategory: true,
           updatedAt: true,
           stocks: {
-            where: { available: true, deletedAt: null },
+            where: companyStockWhere(this.context.getCurrent()?.companyId),
             select: { existence: true },
           },
         },
@@ -165,7 +169,11 @@ export class SyncService {
         take,
       }),
       this.prisma.cashRegister.findMany({
-        where: { organizationId: orgId, updatedAt: { gt: sinceDate } },
+        where: {
+          organizationId: orgId,
+          updatedAt: { gt: sinceDate },
+          ...companyScopeWhere(this.context.getCurrent()?.companyId),
+        },
         select: {
           id: true,
           name: true,
@@ -262,8 +270,7 @@ export class SyncService {
             where: {
               idProduct: { in: relevantProductIds },
               organizationId: orgId,
-              available: true,
-              deletedAt: null,
+              ...companyStockWhere(this.context.getCurrent()?.companyId),
             },
             select: { idProduct: true, existence: true },
           })
