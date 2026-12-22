@@ -3,13 +3,11 @@
 import { useAuth } from '@/providers/auth-provider';
 import { useI18n } from '@/i18n';
 import { usePosNavLock } from '@/lib/sync/hooks/use-pos-nav-lock';
-import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@/components/ui/select';
 
 export function OrgSwitcher() {
@@ -19,42 +17,45 @@ export function OrgSwitcher() {
 
   if (!currentOrg) return null;
 
-  const planLabel = currentOrg.plan?.label;
+  const initials = currentOrg.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+  const subtitle = currentOrg.plan?.label ?? currentOrg.slug;
 
   return (
-    <div className="flex flex-col gap-1">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-semibold">
-        {t('nav.org')}
-      </p>
-      <div className="flex items-center gap-2">
-        <Select
-          value={String(currentOrg.id)}
-          onValueChange={(v) => selectOrg(v)}
-          disabled={lockNav}
-        >
-          <SelectTrigger
-            className="h-8 w-full text-sm font-medium border-0 shadow-none focus:ring-0 [&>svg]:text-muted-foreground"
-            title={lockNav ? t('sync.posNavLocked') : undefined}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {organizations.map((org) => (
-              <SelectItem key={org.id} value={String(org.id)}>
-                <div className="flex items-center gap-2">
-                  <span>{org.name}</span>
-                  <span className="text-xs text-muted-foreground">({org.slug})</span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {planLabel && (
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4">
-            {planLabel}
-          </Badge>
-        )}
-      </div>
-    </div>
+    <Select
+      value={String(currentOrg.id)}
+      onValueChange={(value) => selectOrg(value)}
+      disabled={lockNav}
+    >
+      <SelectTrigger
+        className="h-auto w-full rounded-[9px] border border-border bg-[#161b21] px-2 py-2 text-left shadow-none focus:ring-0 [&>svg]:text-muted-foreground"
+        title={lockNav ? t('sync.posNavLocked') : t('nav.org')}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-elevated text-[10px] font-bold text-primary">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <div className="truncate text-[12.5px] font-semibold leading-[1.15]">
+              {currentOrg.name}
+            </div>
+            <div className="truncate text-[10.5px] text-muted-foreground">{subtitle}</div>
+          </div>
+        </div>
+      </SelectTrigger>
+      <SelectContent>
+        {organizations.map((org) => (
+          <SelectItem key={org.id} value={String(org.id)}>
+            <div className="flex items-center gap-2">
+              <span>{org.name}</span>
+              <span className="text-xs text-muted-foreground">({org.slug})</span>
+            </div>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

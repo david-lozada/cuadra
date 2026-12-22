@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import React, { useState, createContext, useContext } from "react";
+import React, { useState, createContext, useContext, useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -45,8 +45,13 @@ export const SidebarProvider = ({
   const open = openProp !== undefined ? openProp : openState;
   const setOpen = setOpenProp !== undefined ? setOpenProp : setOpenState;
 
+  const value = useMemo(
+    () => ({ open, setOpen, animate }),
+    [open, setOpen, animate],
+  );
+
   return (
-    <SidebarContext.Provider value={{ open, setOpen, animate: animate }}>
+    <SidebarContext.Provider value={value}>
       {children}
     </SidebarContext.Provider>
   );
@@ -84,30 +89,17 @@ export const DesktopSidebar = ({
   children,
   ...props
 }: React.ComponentProps<typeof motion.div>) => {
-  const { open, setOpen, animate } = useSidebar();
   return (
-    <>
-      <motion.div
-        className={cn(
-          "h-full px-4 py-4 hidden md:flex md:flex-col bg-sidebar text-sidebar-foreground w-[300px] shrink-0 rounded-lg neo-raised",
-          className,
-        )}
-        data-sidebar="desktop"
-        animate={{
-          width: animate ? (open ? "300px" : "60px") : "300px",
-        }}
-        transition={{
-          type: "tween",
-          duration: 0.3,
-          ease: "easeInOut",
-        }}
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    </>
+    <motion.div
+      className={cn(
+        "hidden h-full w-[232px] shrink-0 flex-col border-r border-[#222a33] bg-sidebar px-3 pt-3.5 pb-3 text-sidebar-foreground md:flex",
+        className,
+      )}
+      data-sidebar="desktop"
+      {...props}
+    >
+      {children}
+    </motion.div>
   );
 };
 
@@ -121,22 +113,20 @@ export const MobileSidebar = ({
     <>
       <div
         className={cn(
-          "h-14 px-4 flex flex-row md:hidden items-center justify-between bg-sidebar text-sidebar-foreground w-full rounded-lg neo-raised",
+          "flex h-14 w-full flex-row items-center justify-between border-b border-[#222a33] bg-sidebar px-4 text-sidebar-foreground md:hidden",
         )}
         data-sidebar="mobile-bar"
         {...props}
       >
-        <span className="font-semibold">Cuadra</span>
-        <div className="flex justify-end z-20 w-full">
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground size-9"
-            aria-label="Toggle menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        </div>
+        <span className="font-heading font-semibold">Cuadra</span>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="inline-flex size-9 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+          aria-label="Toggle menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
         <AnimatePresence>
           {open && (
             <motion.div
@@ -148,20 +138,15 @@ export const MobileSidebar = ({
                 ease: "easeInOut",
               }}
               className={cn(
-                "fixed h-full w-full inset-0 bg-card p-6 z-[100] flex flex-col justify-between",
+                "fixed inset-0 z-[100] flex h-full w-full flex-col bg-sidebar p-4",
                 className,
               )}
             >
-              <div
-                role="button"
-                tabIndex={0}
-                className="absolute right-6 top-6 z-50"
-                onClick={() => setOpen(!open)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setOpen(!open); }}
-              >
+              <div className="mb-3 flex justify-end">
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground size-9"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex size-9 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
                   aria-label="Close menu"
                 >
                   <X className="h-5 w-5" />
@@ -189,27 +174,15 @@ export const SidebarLink = ({
   lockMessage?: string;
   [key: string]: unknown;
 }) => {
-  const { open, animate } = useSidebar();
   const content = (
     <>
       {link.icon}
-      <motion.span
-        animate={{
-          opacity: animate ? (open ? 1 : 0) : 1,
-        }}
-        transition={{
-          duration: 0.3,
-          ease: "easeInOut",
-        }}
-        className="text-sm group-hover/sidebar:translate-x-1 transition-transform duration-150 whitespace-nowrap inline-block !p-0 !m-0"
-      >
-        {link.label}
-      </motion.span>
+      <span className="inline-block whitespace-nowrap text-sm">{link.label}</span>
     </>
   );
 
   const classes = cn(
-    "flex items-center gap-2 group/sidebar py-2 pl-1 overflow-hidden",
+    "flex items-center gap-2 overflow-hidden py-2 pl-1",
     className,
     disabled && "cursor-not-allowed opacity-50",
   );
