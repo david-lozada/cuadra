@@ -1,6 +1,6 @@
 # UI Patterns — Catálogo Adoptado de Cuadra
 
-> **status:** `current` · Última actualización: 2026-08-30  
+> **status:** `current` · Última actualización: 2026-12-22  
 > **Propósito:** Qué patrones de UI **usamos**, cuáles **adoptamos después**, y cuáles **rechazamos**.  
 > Tokens, tipografía y grids detallados viven en [design-system.md](design-system.md). Este archivo es la lista operativa para agentes y PRs.
 
@@ -62,6 +62,7 @@ Antes de mergear un cambio de pantalla:
 | **Directorio: tabla + ficha** | `/customers`, `/suppliers`, `/companies` | KPI strip + chips + tabla densa + drawer derecho de ficha con edición en línea, WhatsApp y retención. Create sigue en `SlideForm`. Saldos CxC/CxP solo si el API responde | DataTable genérico; saldos inventados; drawer que reemplace el alta |
 | **Selector de empresa activa** | Shell tenant cuando la org tiene empresas | Pill compacta debajo del org switcher: solo el nombre activo + icono; popover con empresas asignadas. Una sola empresa = pill estática. Colapsado = botón icono + tooltip. Persiste `currentCompanyId`, envía `x-company-id` e invalida queries de ventas/caja/inventario/dashboard/POS | Select alto con subtítulo; recargar la página al cambiar; elegir una empresa no asignada |
 | **Empresas asignadas en usuarios** | Alta/edición/invitación de miembros tenant | Multi-select de chips “Empresas asignadas”; badges en la tabla | Diálogo aparte solo para ejecutivos; asignar empresas fuera del alcance del actor |
+| **Tooltip en acciones de tabla** | Botón icon-only o compacto en filas de tabla/lista (editar, eliminar, archivar, copiar, más…) | `TableActionTooltip` + `Tooltip` del design system; `aria-label` i18n; el `TooltipProvider` único vive en el layout del dashboard. Botón disabled envuelto en `<span>` para conservar hover | `title` nativo; tooltip solo en hover sin foco de teclado; provider extra por tabla |
 
 ### Forms
 

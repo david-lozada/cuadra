@@ -1,6 +1,7 @@
 import { describe, expect, vi, beforeEach, it } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import PurchaseOrdersPage from '@/features/purchase-orders/components/purchase-orders-page';
 import { PurchaseOrderStatus } from '@/features/purchase-orders/models/purchase-order.model';
 
@@ -92,7 +93,9 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <PurchaseOrdersPage />
+      <TooltipProvider>
+        <PurchaseOrdersPage />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }

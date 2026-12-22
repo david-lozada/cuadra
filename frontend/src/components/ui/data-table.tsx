@@ -19,6 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -385,14 +386,18 @@ export function DataTable<T extends { id: string | number }>({
         cell: (info: { row: { original: T } }) => (
           <div className="flex justify-end gap-1">
             {onEdit && (
-              <Button variant="ghost" size="icon" onClick={() => onEdit(info.row.original)} aria-label={t('common.edit')}>
-                <Pencil className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('common.edit')}>
+                <Button variant="ghost" size="icon" onClick={() => onEdit(info.row.original)} aria-label={t('common.edit')}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {onDelete && (
-              <Button variant="ghost" size="icon" onClick={() => onDelete(info.row.original)} aria-label={t('common.delete')}>
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              <TableActionTooltip label={t('common.delete')}>
+                <Button variant="ghost" size="icon" onClick={() => onDelete(info.row.original)} aria-label={t('common.delete')}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </TableActionTooltip>
             )}
           </div>
         ),

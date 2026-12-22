@@ -1,6 +1,7 @@
 import { describe, expect, vi, beforeEach, it } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import UsersPage from '@/features/users/components/users-page';
 
 function renderUsersPage() {
@@ -9,7 +10,9 @@ function renderUsersPage() {
   });
   return render(
     <QueryClientProvider client={client}>
-      <UsersPage />
+      <TooltipProvider>
+        <UsersPage />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }

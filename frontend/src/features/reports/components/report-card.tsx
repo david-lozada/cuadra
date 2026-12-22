@@ -2,6 +2,7 @@
 
 import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Loader2, FileText, Trash2 } from 'lucide-react';
 import type { GeneratedReport } from '../models/report.model';
 import { getReportTypeLabel } from '../lib/report-labels';
@@ -51,15 +52,17 @@ export function ReportCard({ report, selected, onView, onDelete }: ReportCardPro
             <p className="text-xs text-destructive">{t('reports.error.generate')}</p>
           )}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0 h-7 w-7"
-          aria-label={t('common.delete')}
-          onClick={(e) => { e.stopPropagation(); onDelete(report.id); }}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
+        <TableActionTooltip label={t('common.delete')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0 h-7 w-7"
+            aria-label={t('common.delete')}
+            onClick={(e) => { e.stopPropagation(); onDelete(report.id); }}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </TableActionTooltip>
       </div>
     </div>
   );

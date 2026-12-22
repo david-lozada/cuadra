@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import CategoriesPage from '@/features/categories/components/categories-page';
 
 vi.mock('next/navigation', () => ({
@@ -78,7 +79,9 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <CategoriesPage />
+      <TooltipProvider>
+        <CategoriesPage />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }
