@@ -277,6 +277,10 @@ export default function AdminStaffPage() {
       }
     >
       <div className="max-w-6xl mx-auto">
+        <div className="mb-4">
+          <p className="font-heading text-[21px] font-bold tracking-tight">{t('admin.staff.title')}</p>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t('admin.staff.subtitle')}</p>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <Select value={filterActive} onValueChange={setFilterActive}>
             <SelectTrigger className="w-36">

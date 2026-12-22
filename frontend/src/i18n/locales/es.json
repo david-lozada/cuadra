@@ -200,8 +200,8 @@
     "exchangeRates": "Tasas de Cambio",
     "roles": "Roles",
     "adminOrganizations": "Organizaciones",
-    "adminStaff": "Personal",
-    "adminUsers": "Usuarios Admin",
+    "adminStaff": "Equipo de Plataforma",
+    "adminUsers": "Usuarios de Clientes",
     "adminPlans": "Planes",
     "adminInvites": "Invitaciones",
     "adminApprovals": "Aprobaciones Pendientes",
@@ -1542,7 +1542,8 @@
       }
     },
     "staff": {
-      "title": "Personal",
+      "title": "Equipo de Plataforma",
+      "subtitle": "Administradores y personal de soporte internos de Cuadra. No pertenecen a organizaciones de clientes.",
       "new": "Nuevo personal",
       "edit": "Editar personal",
       "created": "Personal creado exitosamente",
@@ -1568,7 +1569,8 @@
       }
     },
     "users": {
-      "title": "Usuarios",
+      "title": "Usuarios de Clientes",
+      "subtitle": "Usuarios finales que pertenecen a organizaciones de clientes.",
       "new": "Nuevo Usuario",
       "edit": "Editar Usuario Admin",
       "created": "Usuario creado exitosamente",
@@ -2646,7 +2648,7 @@
       "PLAN_CREATED": "Plan creado",
       "PLAN_UPDATED": "Plan actualizado",
       "PLAN_DELETED": "Plan eliminado",
-      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Personal",
+      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Equipo de Plataforma",
       "STAFF_NOT_FOUND": "Personal de plataforma no encontrado",
       "PLATFORM_USER_ORG_FORBIDDEN": "Un usuario de plataforma no puede pertenecer a una organización",
       "STAFF_EXISTS": "Ya existe personal de plataforma con esos datos",
