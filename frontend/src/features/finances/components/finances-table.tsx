@@ -4,6 +4,7 @@ import { MessageCircle, Plus } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { formatMoney } from '@/features/dashboard/lib/format-money';
 import type { FinanceKind, FinanceRow } from '../models/finance-row.model';
 import {
@@ -141,16 +142,17 @@ export function FinancesTable({
                             {t(`${ns}.abonoTitle`)}
                           </button>
                         )}
-                        <button
-                          type="button"
-                          title={t('finances.reminder.send')}
-                          aria-label={t('finances.reminder.send')}
-                          onClick={() => onRemind(row)}
-                          disabled={bucket !== 'overdue'}
-                          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] border border-border bg-card text-foreground/80 disabled:opacity-30"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('finances.reminder.send')}>
+                          <button
+                            type="button"
+                            aria-label={t('finances.reminder.send')}
+                            onClick={() => onRemind(row)}
+                            disabled={bucket !== 'overdue'}
+                            className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] border border-border bg-card text-foreground/80 disabled:opacity-30"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       </div>
                     </td>
                   </tr>

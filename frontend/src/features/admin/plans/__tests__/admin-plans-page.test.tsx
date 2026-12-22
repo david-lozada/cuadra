@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nProvider } from '@/i18n';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import AdminPlansPage from '@/features/admin/plans/components/admin-plans-page';
 
 vi.mock('@/providers/auth-provider', () => ({
@@ -60,7 +61,9 @@ Element.prototype.scrollIntoView = () => {};
 function renderPage() {
   return render(
     <I18nProvider>
-      <AdminPlansPage />
+      <TooltipProvider>
+        <AdminPlansPage />
+      </TooltipProvider>
     </I18nProvider>,
   );
 }

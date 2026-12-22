@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Copy, Link2, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -87,33 +88,37 @@ export default function AdminInvitesPage() {
           <span className="font-mono text-xs truncate max-w-[8rem]" title={row.code}>
             {row.code.slice(0, 8)}…
           </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            aria-label={t('admin.invites.copyCode')}
-            onClick={(e) => {
-              e.stopPropagation();
-              void copyText(row.code, 'admin.invites.codeCopied');
-            }}
-          >
-            <Copy className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            aria-label={t('admin.invites.copyLink')}
-            disabled={row.used}
-            onClick={(e) => {
-              e.stopPropagation();
-              void copyText(inviteUrl(row.code), 'admin.invites.linkCopied');
-            }}
-          >
-            <Link2 className="h-3.5 w-3.5" />
-          </Button>
+          <TableActionTooltip label={t('admin.invites.copyCode')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label={t('admin.invites.copyCode')}
+              onClick={(e) => {
+                e.stopPropagation();
+                void copyText(row.code, 'admin.invites.codeCopied');
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+          </TableActionTooltip>
+          <TableActionTooltip label={t('admin.invites.copyLink')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              aria-label={t('admin.invites.copyLink')}
+              disabled={row.used}
+              onClick={(e) => {
+                e.stopPropagation();
+                void copyText(inviteUrl(row.code), 'admin.invites.linkCopied');
+              }}
+            >
+              <Link2 className="h-3.5 w-3.5" />
+            </Button>
+          </TableActionTooltip>
         </div>
       ),
     },

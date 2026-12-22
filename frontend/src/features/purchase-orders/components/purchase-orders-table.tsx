@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { formatUsd, formatVes } from '@/features/directory/lib/format';
 import { useI18n } from '@/i18n';
 import type { PurchaseOrder } from '../models/purchase-order.model';
@@ -317,26 +318,30 @@ function RowActions({
         </button>
       )}
       {canEdit && status === PurchaseOrderStatus.DRAFT && (
-        <button
-          type="button"
-          data-testid="edit-btn"
-          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-          aria-label={t('purchaseOrders.edit')}
-          onClick={() => onEdit(order)}
-        >
-          <Pencil className="h-3.5 w-3.5" />
-        </button>
-      )}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <TableActionTooltip label={t('purchaseOrders.edit')}>
           <button
             type="button"
+            data-testid="edit-btn"
             className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-            aria-label={t('common.more')}
+            aria-label={t('purchaseOrders.edit')}
+            onClick={() => onEdit(order)}
           >
-            <MoreHorizontal className="h-3.5 w-3.5" />
+            <Pencil className="h-3.5 w-3.5" />
           </button>
-        </DropdownMenuTrigger>
+        </TableActionTooltip>
+      )}
+      <DropdownMenu>
+        <TableActionTooltip label={t('common.more')}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+              aria-label={t('common.more')}
+            >
+              <MoreHorizontal className="h-3.5 w-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+        </TableActionTooltip>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => onPrint(order)}>{t('purchaseOrders.print')}</DropdownMenuItem>
           {canDelete && (

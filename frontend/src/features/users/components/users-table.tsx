@@ -3,6 +3,7 @@
 import { KeyRound, MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import type { User } from '@/features/users/models/user.model';
 import { formatLastAccess, roleLevel, userFullName, userInitials } from '@/features/users/lib/user-display';
 import { roleDisplayName } from '@/features/users/lib/role-scope';
@@ -165,56 +166,64 @@ export function UsersTable({
                   <td className="h-[46px] w-32 px-2.5">
                     <div className="flex justify-end gap-1 text-muted-foreground">
                       {canEdit && canManageRow && (
-                        <button
-                          type="button"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-                          aria-label={t('common.edit')}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onEdit(user);
-                          }}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('common.edit')}>
+                          <button
+                            type="button"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                            aria-label={t('common.edit')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEdit(user);
+                            }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                       {canEdit && canManageRow && (
-                        <button
-                          type="button"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-                          aria-label={t('users.resetPassword')}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onResetPassword(user);
-                          }}
-                        >
-                          <KeyRound className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('users.resetPassword')}>
+                          <button
+                            type="button"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                            aria-label={t('users.resetPassword')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onResetPassword(user);
+                            }}
+                          >
+                            <KeyRound className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                       {canDelete && canManageRow && !isSelf && (
-                        <button
-                          type="button"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-                          aria-label={t('users.delete')}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemove(user);
-                          }}
-                        >
-                          <MoreHorizontal className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('users.delete')}>
+                          <button
+                            type="button"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                            aria-label={t('users.delete')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRemove(user);
+                            }}
+                          >
+                            <MoreHorizontal className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                       {canPermanentDelete && user.id !== currentUserId && onPermanentDelete && (
-                        <button
-                          type="button"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-destructive"
-                          aria-label={t('users.permanentDelete')}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onPermanentDelete(user);
-                          }}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('users.permanentDelete')}>
+                          <button
+                            type="button"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-destructive"
+                            aria-label={t('users.permanentDelete')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPermanentDelete(user);
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                     </div>
                   </td>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Archive, ArchiveRestore, KeyRound, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -163,70 +164,80 @@ export default function AdminUsersPage() {
               />
             )}
             {canEdit && !isArchived && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setResetTarget(row);
-                  setResetOpen(true);
-                  setError('');
-                }}
-                aria-label={t('admin.users.resetPassword')}
-              >
-                <KeyRound className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('admin.users.resetPassword')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setResetTarget(row);
+                    setResetOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('admin.users.resetPassword')}
+                >
+                  <KeyRound className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {canEdit && !isArchived && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => openEdit(row)}
-                aria-label={t('common.edit')}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('common.edit')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => openEdit(row)}
+                  aria-label={t('common.edit')}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {canArchive && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setArchiveTarget(row);
-                  setArchiveOpen(true);
-                  setError('');
-                }}
-                aria-label={t('admin.users.archive')}
-              >
-                <Archive className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('admin.users.archive')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setArchiveTarget(row);
+                    setArchiveOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('admin.users.archive')}
+                >
+                  <Archive className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {canRestore && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setRestoreTarget(row);
-                  setRestoreOpen(true);
-                  setError('');
-                }}
-                aria-label={t('admin.users.restore')}
-              >
-                <ArchiveRestore className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('admin.users.restore')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setRestoreTarget(row);
+                    setRestoreOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('admin.users.restore')}
+                >
+                  <ArchiveRestore className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {canPermanentlyDelete && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setDeleteTarget(row);
-                  setDeleteOpen(true);
-                  setError('');
-                }}
-                aria-label={t('admin.users.permanentDelete')}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              <TableActionTooltip label={t('admin.users.permanentDelete')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setDeleteTarget(row);
+                    setDeleteOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('admin.users.permanentDelete')}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </TableActionTooltip>
             )}
           </div>
         );

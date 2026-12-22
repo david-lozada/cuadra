@@ -2,11 +2,7 @@
 
 import { Headset } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { useI18n } from '@/i18n';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { applyImpersonationSession } from '@/lib/auth/impersonation-session';
@@ -49,23 +45,18 @@ export function ImpersonateUserButton({
   };
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span>
-          <Button
-            variant="ghost"
-            size="icon"
-            disabled={!grant}
-            onClick={() => void start()}
-            aria-label={t('admin.users.impersonate')}
-          >
-            <Headset className="h-4 w-4" />
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        {grant ? t('admin.users.impersonate') : t('admin.users.impersonateDisabled')}
-      </TooltipContent>
-    </Tooltip>
+    <TableActionTooltip
+      label={grant ? t('admin.users.impersonate') : t('admin.users.impersonateDisabled')}
+    >
+      <Button
+        variant="ghost"
+        size="icon"
+        disabled={!grant}
+        onClick={() => void start()}
+        aria-label={t('admin.users.impersonate')}
+      >
+        <Headset className="h-4 w-4" />
+      </Button>
+    </TableActionTooltip>
   );
 }

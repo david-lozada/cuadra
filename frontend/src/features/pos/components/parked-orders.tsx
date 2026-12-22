@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { ChevronDown, ChevronUp, Pause, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { useI18n } from '@/i18n';
 import { localDb, type ParkedOrder } from '@/lib/sync/db';
 
@@ -100,9 +101,17 @@ export function ParkedOrders({ currentCartCount, onResume, refreshTrigger, varia
               <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => handleResume(o)}>
                 {t('pos.park.resume')}
               </Button>
-              <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => setConfirmDelete(o.id!)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('pos.park.delete')}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 text-destructive"
+                  aria-label={t('pos.park.delete')}
+                  onClick={() => setConfirmDelete(o.id!)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             </div>
           </div>
         );

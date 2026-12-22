@@ -2,6 +2,7 @@
 
 import { MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Product } from '@/features/products/models/product.model';
@@ -195,26 +196,30 @@ export function ProductsTable({
                   <td className="px-2.5" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-1 text-muted-foreground">
                       {canEdit && (
-                        <button
-                          type="button"
-                          data-testid="edit-btn"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-                          aria-label={t('products.edit')}
-                          onClick={() => onEdit(product)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('products.edit')}>
+                          <button
+                            type="button"
+                            data-testid="edit-btn"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                            aria-label={t('products.edit')}
+                            onClick={() => onEdit(product)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                       {canDelete && (
-                        <button
-                          type="button"
-                          data-testid="delete-btn"
-                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
-                          aria-label={t('common.delete')}
-                          onClick={() => onDelete(product)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <TableActionTooltip label={t('common.delete')}>
+                          <button
+                            type="button"
+                            data-testid="delete-btn"
+                            className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                            aria-label={t('common.delete')}
+                            onClick={() => onDelete(product)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </TableActionTooltip>
                       )}
                       {!canEdit && !canDelete && <MoreHorizontal className="h-3.5 w-3.5" />}
                     </div>

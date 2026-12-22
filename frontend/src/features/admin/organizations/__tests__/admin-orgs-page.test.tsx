@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AdminOrgsPage from '@/features/admin/organizations/components/admin-orgs-page';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 vi.mock('@/i18n', () => ({
   useI18n: () => ({
@@ -163,7 +164,11 @@ describe('AdminOrgsPage member management', () => {
 
   it('loads platform-admin roles so the members role dropdown is populated', async () => {
     const user = userEvent.setup();
-    render(<AdminOrgsPage />);
+    render(
+      <TooltipProvider>
+        <AdminOrgsPage />
+      </TooltipProvider>,
+    );
 
     await waitFor(() => {
       expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
@@ -193,7 +198,11 @@ describe('AdminOrgsPage member management', () => {
       .mockResolvedValueOnce(orgDetail)
       .mockResolvedValueOnce({ ...orgDetail, userMemberships: [] });
 
-    render(<AdminOrgsPage />);
+    render(
+      <TooltipProvider>
+        <AdminOrgsPage />
+      </TooltipProvider>,
+    );
     await openMembersModal(user);
     expect(await screen.findByText(/Ana\s+Pérez/)).toBeInTheDocument();
 
@@ -226,7 +235,11 @@ describe('AdminOrgsPage archive lifecycle', () => {
   });
 
   it('shows archive and hides permanent delete for an active organization', async () => {
-    render(<AdminOrgsPage />);
+    render(
+      <TooltipProvider>
+        <AdminOrgsPage />
+      </TooltipProvider>,
+    );
 
     expect(
       (await screen.findAllByRole('button', { name: 'admin.organizations.archive' }))
@@ -247,7 +260,11 @@ describe('AdminOrgsPage archive lifecycle', () => {
       remove: { mutate: removeMutate, isPending: false },
     } as unknown as ReturnType<typeof useAdminOrgs>);
 
-    render(<AdminOrgsPage />);
+    render(
+      <TooltipProvider>
+        <AdminOrgsPage />
+      </TooltipProvider>,
+    );
     await waitFor(() => {
       expect(mockApiGet).toHaveBeenCalledWith('/admin/plans');
       expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');

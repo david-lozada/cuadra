@@ -2,6 +2,7 @@
 
 import { ArrowRight, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { initials } from '@/features/reference-crud/lib/initials';
 import type { Brand } from '@/features/brands/models/brand.model';
 import type { Tax } from '@/features/taxes/models/tax.model';
@@ -57,14 +58,16 @@ export function ReferenceSidePanels({
                 {tp('brands.productCount', { count: String(brand.productCount ?? 0) })}
               </span>
               {canEditBrands && (
-                <button
-                  type="button"
-                  className="text-muted-foreground hover:text-foreground"
-                  onClick={() => onEditBrand(brand)}
-                  aria-label={t('common.edit')}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
+                <TableActionTooltip label={t('common.edit')}>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:text-foreground"
+                    onClick={() => onEditBrand(brand)}
+                    aria-label={t('common.edit')}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                </TableActionTooltip>
               )}
             </div>
           ))

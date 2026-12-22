@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { FinancesWorkspace } from '../components/finances-workspace';
 import type { FinanceRow } from '../models/finance-row.model';
 
@@ -88,7 +89,11 @@ describe('FinancesWorkspace', () => {
   });
 
   it('renders aging buckets, cashflow, and overdue actions from live rows', () => {
-    render(<FinancesWorkspace kind="receivable" />);
+    render(
+      <TooltipProvider>
+        <FinancesWorkspace kind="receivable" />
+      </TooltipProvider>,
+    );
     expect(screen.getByText('finances.bucket.overdue')).toBeInTheDocument();
     expect(screen.getByText('finances.bucket.dueSoon')).toBeInTheDocument();
     expect(screen.getByText('finances.bucket.current')).toBeInTheDocument();

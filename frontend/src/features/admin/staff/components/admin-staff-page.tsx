@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Plus, Shield, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -100,33 +101,37 @@ export default function AdminStaffPage() {
         return (
           <div className="flex items-center justify-end gap-1">
             {canEdit && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setSelected(row);
-                  setEditData({ isActive: row.isActive, roleId: row.idRole });
-                  setFormOpen(true);
-                  setError('');
-                }}
-                aria-label={t('common.edit')}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
+              <TableActionTooltip label={t('common.edit')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setSelected(row);
+                    setEditData({ isActive: row.isActive, roleId: row.idRole });
+                    setFormOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('common.edit')}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </TableActionTooltip>
             )}
             {canPermanentlyDelete && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  setDeleteTarget(row);
-                  setDeleteOpen(true);
-                  setError('');
-                }}
-                aria-label={t('admin.staff.permanentDelete')}
-              >
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
+              <TableActionTooltip label={t('admin.staff.permanentDelete')}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setDeleteTarget(row);
+                    setDeleteOpen(true);
+                    setError('');
+                  }}
+                  aria-label={t('admin.staff.permanentDelete')}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </TableActionTooltip>
             )}
           </div>
         );

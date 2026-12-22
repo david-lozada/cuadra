@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ReportsPage } from '../reports-page';
 
 vi.mock('@/i18n', () => ({
@@ -39,7 +40,9 @@ function renderReports() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ReportsPage />
+      <TooltipProvider>
+        <ReportsPage />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }
