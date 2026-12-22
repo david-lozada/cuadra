@@ -56,6 +56,15 @@ describe('SubscriptionPaymentController RBAC', () => {
     ).toBeUndefined();
   });
 
+  test('GET /subscription-payments/admin/:id/proof stays platform admin', () => {
+    expect(
+      minLevel(SubscriptionPaymentController.prototype.serveAdminProof),
+    ).toBe(ROLE_LEVEL.admin);
+    expect(
+      minOrgLevel(SubscriptionPaymentController.prototype.serveAdminProof),
+    ).toBeUndefined();
+  });
+
   test('PATCH /subscription-payments/:id/review stays platform admin', () => {
     expect(minLevel(SubscriptionPaymentController.prototype.review)).toBe(
       ROLE_LEVEL.admin,

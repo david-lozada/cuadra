@@ -160,6 +160,16 @@
     "UNAVAILABLE": "El asistente no está disponible en este momento.",
     "THREAD_NOT_FOUND": "No encontramos esa conversación."
   },
+  "SUBSCRIPTION": {
+    "PLAN_NOT_FOUND": "Plan no encontrado",
+    "PLAN_INACTIVE": "Este plan no está activo",
+    "PAGO_MOVIL_INCOMPLETE": "Completa los datos de pago móvil",
+    "NOT_FOUND": "Pago de suscripción no encontrado",
+    "ALREADY_REVIEWED": "Este pago ya fue revisado",
+    "PENDING_EXISTS": "Ya hay un pago de suscripción pendiente de revisión",
+    "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
+    "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual"
+  },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "El cliente debe autorizar el acceso de soporte antes de impersonar.",
     "GRANTED": "Acceso de soporte autorizado.",

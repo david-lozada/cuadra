@@ -27,21 +27,16 @@ export function resolveProofFetchUrl(
   return `${apiUrl.replace(/\/$/, '')}/uploads/${filename}`;
 }
 
-export async function openProof(path: string): Promise<void> {
-  if (isDirectlyOpenableProofUrl(path)) {
-    window.open(path, '_blank', 'noopener,noreferrer');
-    return;
-  }
-
+async function openAuthenticatedUrl(url: string, includeOrgHeader: boolean): Promise<void> {
   const headers: Record<string, string> = {};
   const token = localStorage.getItem('accessToken');
   const orgId = localStorage.getItem('currentOrgId');
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (orgId) headers['x-organization-id'] = orgId;
+  if (includeOrgHeader && orgId) headers['x-organization-id'] = orgId;
   const companyId = localStorage.getItem('currentCompanyId');
-  if (companyId) headers['x-company-id'] = companyId;
+  if (includeOrgHeader && companyId) headers['x-company-id'] = companyId;
 
-  const response = await fetch(resolveProofFetchUrl(path), { headers });
+  const response = await fetch(url, { headers });
   if (!response.ok) {
     throw new Error('Failed to open proof');
   }
@@ -49,4 +44,24 @@ export async function openProof(path: string): Promise<void> {
   const blob = await response.blob();
   const blobUrl = URL.createObjectURL(blob);
   window.open(blobUrl, '_blank', 'noopener,noreferrer');
+}
+
+export async function openProof(path: string): Promise<void> {
+  if (isDirectlyOpenableProofUrl(path)) {
+    window.open(path, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  await openAuthenticatedUrl(resolveProofFetchUrl(path), true);
+}
+
+export function resolveAdminSubscriptionProofUrl(
+  paymentId: string,
+  apiUrl: string = API_URL,
+): string {
+  return `${apiUrl.replace(/\/$/, '')}/subscription-payments/admin/${paymentId}/proof`;
+}
+
+export async function openAdminSubscriptionProof(paymentId: string): Promise<void> {
+  await openAuthenticatedUrl(resolveAdminSubscriptionProofUrl(paymentId), false);
 }

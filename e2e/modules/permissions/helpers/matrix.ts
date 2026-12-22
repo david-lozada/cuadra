@@ -174,6 +174,7 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'GET', path: '/subscription-payments/plans', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
   { method: 'GET', path: '/subscription-payments', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
   { method: 'GET', path: '/subscription-payments/admin', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'] },
+  { method: 'GET', path: '/subscription-payments/admin/:id/proof', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
   { method: 'POST', path: '/subscription-payments', guardType: 'org', minLevel: 80, allowedRoles: ['executive'] },
   { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
 

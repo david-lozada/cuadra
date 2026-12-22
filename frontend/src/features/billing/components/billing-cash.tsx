@@ -15,9 +15,16 @@ interface BillingCashProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   interval?: BillingInterval;
+  onSubmitted?: () => void;
 }
 
-export function BillingCash({ plan, open, onOpenChange, interval = 'monthly' }: BillingCashProps) {
+export function BillingCash({
+  plan,
+  open,
+  onOpenChange,
+  interval = 'monthly',
+  onSubmitted,
+}: BillingCashProps) {
   const { t } = useI18n();
   const { submitting, create } = useSubscriptionPayment();
   const [error, setError] = useState('');
@@ -31,7 +38,10 @@ export function BillingCash({ plan, open, onOpenChange, interval = 'monthly' }: 
       method: 'cash_usd',
       billingInterval: interval,
     });
-    if (ok) onOpenChange(false);
+    if (ok) {
+      onSubmitted?.();
+      onOpenChange(false);
+    }
   };
 
   return (

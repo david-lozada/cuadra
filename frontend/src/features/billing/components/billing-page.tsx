@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Banknote, DollarSign } from 'lucide-react';
 import { useAuth } from '@/providers/auth-provider';
@@ -16,8 +16,12 @@ import { ROLE_LEVEL } from '@/lib/auth/roles';
 import { useBilling } from '../hooks/use-billing';
 import { BillingPagoMovil } from './billing-pago-movil';
 import { BillingCash } from './billing-cash';
+import { BillingPaymentHistory } from './billing-payment-history';
 import type { Plan } from '../models/billing.model';
+import type { SubscriptionPayment } from '../models/subscription-payment.model';
 import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
+import { subscriptionPaymentService } from '../services/subscription-payment.service';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 const FEATURE_TO_KEY: Record<string, string> = {
   suppliers: 'billing.feature.suppliers',
@@ -62,6 +66,7 @@ function BillingWorkspace() {
   const { plans, loading, error } = useBilling();
 
   const currentPlanName = currentOrg?.plan?.name;
+  const currentInterval = currentOrg?.billingInterval === 'annual' ? 'annual' : 'monthly';
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
@@ -69,15 +74,41 @@ function BillingWorkspace() {
   const [pagoMovilOpen, setPagoMovilOpen] = useState(false);
   const [cashOpen, setCashOpen] = useState(false);
   const [interval, setInterval] = useState<BillingInterval>('monthly');
+  const [payments, setPayments] = useState<SubscriptionPayment[]>([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(true);
+
+  const loadPayments = useCallback(async () => {
+    setPaymentsLoading(true);
+    try {
+      const data = await subscriptionPaymentService.findAll();
+      setPayments(data);
+    } catch (err) {
+      userFacingApiError(err, t('subscription.payment.error.loadHistory'));
+    } finally {
+      setPaymentsLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void loadPayments();
+  }, [loadPayments]);
+
+  const hasPendingPayment = payments.some((payment) => payment.status === 'pending');
 
   const handlePagoMovil = (plan: Plan) => {
+    if (hasPendingPayment) return;
     setSelectedPlan(plan);
     setPagoMovilOpen(true);
   };
 
   const handleCash = (plan: Plan) => {
+    if (hasPendingPayment) return;
     setSelectedPlan(plan);
     setCashOpen(true);
+  };
+
+  const handleSubmitted = () => {
+    void loadPayments();
   };
 
   if (loading) {
@@ -144,6 +175,12 @@ function BillingWorkspace() {
         </Alert>
       )}
 
+      {hasPendingPayment && (
+        <Alert>
+          <AlertDescription>{t('subscription.payment.pendingBlocked')}</AlertDescription>
+        </Alert>
+      )}
+
       {!loading && plans.length === 0 && !error && (
         <Alert>
           <AlertDescription>{t('billing.error.load')}</AlertDescription>
@@ -151,7 +188,7 @@ function BillingWorkspace() {
       )}
 
       {!loading && plans.length > 0 && (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto space-y-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">{t('billing.trialNote')}</p>
             <div className="inline-flex rounded-lg border p-1" role="group" aria-label={t('billing.intervalAria')}>
@@ -182,6 +219,13 @@ function BillingWorkspace() {
                     .filter((f) => !BASE_FEATURES.has(f) && FEATURE_TO_KEY[f])
                     .map((f) => t(FEATURE_TO_KEY[f]));
                 const price = planAmountUsd(plan, interval);
+                const isActiveCurrent = isCurrent && currentOrg?.subscriptionStatus === 'active';
+                const sameInterval = currentInterval === interval;
+                const actionHint = isActiveCurrent
+                  ? sameInterval
+                    ? t('billing.renew')
+                    : t('billing.switchInterval')
+                  : null;
 
                 return (
                   <Card key={plan.id} className={cn('flex flex-col', isCurrent ? 'ring-2 ring-primary' : '')}>
@@ -208,22 +252,28 @@ function BillingWorkspace() {
                         </ul>
                       )}
                       <div className="mt-auto space-y-1">
-                        {isCurrent && currentOrg?.subscriptionStatus === 'active' ? (
-                          <Button className="w-full" variant="outline" disabled size="sm">
-                            {t('billing.currentPlan')}
-                          </Button>
-                        ) : (
-                          <>
-                            <Button className="w-full" size="sm" onClick={() => handlePagoMovil(plan)}>
-                              <Banknote className="mr-1.5 h-3.5 w-3.5" />
-                              {t('subscription.payment.pagoMovil')}
-                            </Button>
-                            <Button className="w-full" variant="outline" size="sm" onClick={() => handleCash(plan)}>
-                              <DollarSign className="mr-1.5 h-3.5 w-3.5" />
-                              {t('subscription.payment.cashUsd')}
-                            </Button>
-                          </>
+                        {actionHint && (
+                          <p className="text-[11px] text-muted-foreground">{actionHint}</p>
                         )}
+                        <Button
+                          className="w-full"
+                          size="sm"
+                          onClick={() => handlePagoMovil(plan)}
+                          disabled={hasPendingPayment}
+                        >
+                          <Banknote className="mr-1.5 h-3.5 w-3.5" />
+                          {t('subscription.payment.pagoMovil')}
+                        </Button>
+                        <Button
+                          className="w-full"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleCash(plan)}
+                          disabled={hasPendingPayment}
+                        >
+                          <DollarSign className="mr-1.5 h-3.5 w-3.5" />
+                          {t('subscription.payment.cashUsd')}
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -233,12 +283,26 @@ function BillingWorkspace() {
         </div>
       )}
 
+      <BillingPaymentHistory payments={payments} loading={paymentsLoading} />
+
       {mounted && pagoMovilOpen && selectedPlan && createPortal(
-        <BillingPagoMovil plan={selectedPlan} open={pagoMovilOpen} onOpenChange={setPagoMovilOpen} interval={interval} />,
+        <BillingPagoMovil
+          plan={selectedPlan}
+          open={pagoMovilOpen}
+          onOpenChange={setPagoMovilOpen}
+          interval={interval}
+          onSubmitted={handleSubmitted}
+        />,
         document.body,
       )}
       {mounted && cashOpen && selectedPlan && createPortal(
-        <BillingCash plan={selectedPlan} open={cashOpen} onOpenChange={setCashOpen} interval={interval} />,
+        <BillingCash
+          plan={selectedPlan}
+          open={cashOpen}
+          onOpenChange={setCashOpen}
+          interval={interval}
+          onSubmitted={handleSubmitted}
+        />,
         document.body,
       )}
     </div>
