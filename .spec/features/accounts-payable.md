@@ -47,7 +47,7 @@ Plan: `professional` · RBAC: employee+
 
 ## 4. UI
 
-Nav Compras → CXP. DataTable + abono dialog. i18n `accountsPayable.*`.
+Nav Compras → CXP. Mismo workspace de finanzas que CXC (aging, flujo, tabla, export) + diálogo de pago. Tabs hacia `/accounts-receivable`. i18n `accountsPayable.*` y `finances.*`.
 
 ---
 

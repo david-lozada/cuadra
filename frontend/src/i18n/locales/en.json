@@ -327,6 +327,101 @@
       "exceedsBalance": "Payment exceeds balance"
     }
   },
+  "finances": {
+    "subtitle": "Receivables and payables · amounts in bolivares",
+    "subtitleWithRate": "Receivables and payables · amounts in bolivares at BCV rate Bs. {{rate}}",
+    "reports": "Reports",
+    "bucket": {
+      "overdue": "Overdue",
+      "dueSoon": "Due in 7 days",
+      "current": "Current",
+      "customers": "{{count}} customers",
+      "customerOne": "1 customer",
+      "suppliers": "{{count}} suppliers",
+      "supplierOne": "1 supplier",
+      "accounts": "{{count}} accounts",
+      "accountOne": "1 account",
+      "avgOverdue": "Average {{days}} days overdue",
+      "nextDue": "Next: {{date}}",
+      "noUpcoming": "No upcoming due dates",
+      "noRisk": "No risk"
+    },
+    "total": {
+      "receivable": "Total receivable",
+      "payable": "Total payable",
+      "openPayable": "Open AP · {{amount}}",
+      "openReceivable": "Open AR · {{amount}}"
+    },
+    "chart": {
+      "title": "Cash flow · AR vs AP",
+      "subtitle": "Collected vs. paid by issue month",
+      "collected": "Collected (AR)",
+      "paid": "Paid (AP)",
+      "empty": "No movements in the last 6 months"
+    },
+    "aging": {
+      "title": "Overdue balance aging",
+      "d1to15": "1–15 days",
+      "d16to30": "16–30 days",
+      "d30plus": "More than 30 days"
+    },
+    "filter": {
+      "overdue": "Overdue {{count}}",
+      "dueSoon": "Due in 7 days {{count}}",
+      "all": "All {{count}}"
+    },
+    "status": {
+      "overdue": "Overdue",
+      "overdueDays": "Overdue {{days}} d",
+      "dueSoon": "Due soon",
+      "current": "Current"
+    },
+    "field": {
+      "taxId": "Tax ID",
+      "invoice": "Invoice"
+    },
+    "table": {
+      "showing": "Showing {{shown}} of {{total}} accounts · sorted by days overdue",
+      "overdueBalance": "Overdue balance:",
+      "emptyHint": "Change the filter or date range to see other accounts",
+      "scrollHint": "Swipe the table to see balance and actions"
+    },
+    "statement": {
+      "accounts": "Account detail",
+      "party": "Account statement",
+      "byCustomer": "Statement by customer",
+      "bySupplier": "Statement by supplier"
+    },
+    "export": {
+      "label": "Export:",
+      "dateFrom": "Date from",
+      "dateTo": "Date to",
+      "download": "Download report",
+      "empty": "No rows to export",
+      "csvDone": "CSV downloaded",
+      "excelDone": "Excel downloaded",
+      "pdfHint": "Use the print dialog to save the PDF",
+      "excel": "Excel"
+    },
+    "weekly": {
+      "send": "Send weekly summary",
+      "copied": "Summary copied to clipboard",
+      "summary": "AR/AP summary · Overdue {{overdue}} · Due in 7 days {{dueSoon}} · Current {{current}} · Total {{total}}"
+    },
+    "reminder": {
+      "message": "Hello {{name}}, this is a reminder of the pending balance of {{balance}} ({{code}}), overdue by {{days}} days. Due date: {{due}}.",
+      "copied": "Reminder copied. WhatsApp opened.",
+      "copiedMany": "Reminders copied. WhatsApp opened.",
+      "error": "Could not copy the reminder",
+      "none": "There are no overdue accounts to remind",
+      "ready": "{{count}} reminders",
+      "readyOne": "1 reminder",
+      "whatsapp": "ready to copy and send via WhatsApp",
+      "copiedManyHint": "Reminders copied. Open WhatsApp per customer.",
+      "send": "Send",
+      "remindOverdue": "Remind overdue"
+    }
+  },
   "suppliers": {
     "title": "Suppliers",
     "new": "New Supplier",
@@ -1292,6 +1387,7 @@
     },
     "backToList": "Back to list",
     "print": "Print",
+    "excel": "Excel",
     "deleteConfirm": "Delete Report",
     "deleteConfirmDesc": "Are you sure? This action cannot be undone.",
     "noResults": "No results",

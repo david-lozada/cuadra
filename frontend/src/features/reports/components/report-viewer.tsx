@@ -12,6 +12,7 @@ import { useGenerateReport } from '../hooks/use-reports';
 import { getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
 import { sileo } from 'sileo';
 import { BarChart } from './charts/bar-chart';
+import { downloadExcel } from '@/features/finances/lib/export';
 
 interface ReportViewerProps {
   reportId: string;
@@ -609,11 +610,33 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
     }
   };
 
+  const reportRows = (): Record<string, unknown>[] => {
+    if (!report?.results) return [];
+    return ((report.results as Record<string, unknown>).rows as Record<string, unknown>[] | undefined) ?? [];
+  };
+
   const handleCSV = () => {
-    if (!report?.results) return;
-    const rows = (report.results as Record<string, unknown>).rows as Record<string, unknown>[] | undefined;
-    if (!rows || rows.length === 0) return;
+    const rows = reportRows();
+    if (!report || rows.length === 0) return;
     downloadCSV(rows, `${report.type}-${new Date().toISOString().substring(0, 10)}.csv`);
+  };
+
+  const handleExcel = () => {
+    const rows = reportRows();
+    if (!report || rows.length === 0) return;
+    const columns = Object.keys(rows[0] ?? {}).map((key) => ({ key, label: key }));
+    downloadExcel(
+      columns,
+      rows.map((row) => {
+        const next: Record<string, string | number | null> = {};
+        for (const [key, value] of Object.entries(row)) {
+          next[key] = typeof value === 'number' ? value : value == null ? '' : String(value);
+        }
+        return next;
+      }),
+      `${report.type}-${new Date().toISOString().substring(0, 10)}.xls`,
+      report.type,
+    );
   };
 
   if (isLoading) {
@@ -692,6 +715,10 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
           <Button variant="outline" size="sm" onClick={handleCSV}>
             <Download className="h-4 w-4 mr-1.5" />
             CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExcel}>
+            <Download className="h-4 w-4 mr-1.5" />
+            {t('reports.excel')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4 mr-1.5" />

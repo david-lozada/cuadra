@@ -47,7 +47,7 @@ Plan: `professional` · RBAC: employee+
 
 ## 4. UI
 
-Nav Ventas → CXC. DataTable + abono dialog. i18n `accountsReceivable.*`.
+Nav Ventas → CXC. Workspace de finanzas (aging, flujo CxC vs CxP, tabla accionable, export PDF/Excel/CSV) + diálogo de abono. Tabs hacia `/accounts-payable`. i18n `accountsReceivable.*` y `finances.*`.
 
 ---
 

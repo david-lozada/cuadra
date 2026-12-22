@@ -139,6 +139,16 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 [ Payment / park — keyboard complete ]
 ```
 
+### C2 — Finanzas CxC / CxP
+
+```
+[ Tabs CxC | CxP · barra Reportes PDF/Excel/CSV ]
+[ Vencidas | Vence en 7 días | Al día | Total ]
+[ Flujo mensual CxC vs CxP | Antigüedad 1-15 / 16-30 / +30 ]
+[ Tabla: Registrar abono + recordatorio WhatsApp ]
+```
+Montos con `tabular-nums`. Buckets y aging salen de saldos abiertos reales. Recordatorio copia el mensaje y abre WhatsApp. Export cliente: CSV, Excel XML, `window.print()`.
+
 ### C — Dashboard / KPIs
 ```
 [ Bento 4 tiles: hero ventas | CXC/CXP ]

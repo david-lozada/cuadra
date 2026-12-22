@@ -60,7 +60,7 @@ Raw SQL en registry es excepción documentada (analytics); siempre parametrizado
 - `sales_summary`, `sales_by_customer` y `sales_by_product` incluyen `DRAFT` e `ISSUED` (y filas legacy con `status` nulo). Excluyen `ANNULLED`. El POS sigue cobrando en borrador, así que el resumen del día no se vacía hasta que alguien emite.
 - `fiscal_iva` cuenta solo `ISSUED`. `DRAFT` y `ANNULLED` quedan fuera.
 - Categorías UI: sales, inventory, fiscal, financial.
-- CSV export ya disponible en el viewer.
+- CSV, Excel y PDF (`window.print()`) disponibles en el viewer. La página de reportes incluye una barra de exportación CxC/CxP.
 
 ---
 
