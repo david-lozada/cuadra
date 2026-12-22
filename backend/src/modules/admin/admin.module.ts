@@ -9,6 +9,8 @@ import { AdminApprovalsController } from './admin-approvals.controller';
 import { AdminRolesController } from './admin-roles.controller';
 import { AdminApprovalsService } from './admin-approvals.service';
 import { PrismaModule } from '../../shared/prisma/prisma.module';
+import { AuthFactory } from '../auth/auth.factory';
+import { PasswordResetService } from '../auth/password-reset.service';
 
 @Module({
   imports: [PrismaModule],
@@ -21,7 +23,12 @@ import { PrismaModule } from '../../shared/prisma/prisma.module';
     AdminApprovalsController,
     AdminRolesController,
   ],
-  providers: [AdminService, AdminApprovalsService],
+  providers: [
+    AdminService,
+    AdminApprovalsService,
+    PasswordResetService,
+    AuthFactory,
+  ],
   exports: [AdminService],
 })
 export class AdminModule {}

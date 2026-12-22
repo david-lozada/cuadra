@@ -99,6 +99,34 @@ export class MailService {
 
     return this.send({ to: params.to, subject, text, html });
   }
+
+  async sendPasswordResetEmail(params: {
+    to: string;
+    resetUrl: string;
+    expiresAt: Date;
+  }): Promise<boolean> {
+    const expires = params.expiresAt.toLocaleString('es-VE');
+    const subject = 'Restablece tu contraseña — Cuadra';
+    const text = [
+      'Recibimos una solicitud para restablecer tu contraseña de Cuadra.',
+      '',
+      'Abre este enlace para elegir una nueva contraseña:',
+      params.resetUrl,
+      '',
+      `El enlace vence el ${expires} y solo se puede usar una vez.`,
+      '',
+      'Si no pediste este cambio, ignora este correo.',
+    ].join('\n');
+
+    const html = `
+      <p>Recibimos una solicitud para restablecer tu contraseña de Cuadra.</p>
+      <p><a href="${escapeHtml(params.resetUrl)}">Elegir una nueva contraseña</a></p>
+      <p style="color:#666;font-size:14px">El enlace vence el ${escapeHtml(expires)} y solo se puede usar una vez.</p>
+      <p style="color:#666;font-size:14px">Si no pediste este cambio, ignora este correo.</p>
+    `.trim();
+
+    return this.send({ to: params.to, subject, text, html });
+  }
 }
 
 function escapeHtml(value: string): string {

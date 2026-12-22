@@ -52,6 +52,10 @@ export const authService = {
     await apiClient.post('/auth/logout');
   },
 
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await apiClient.post('/auth/reset-password', { token, newPassword });
+  },
+
   async selectOrg(organizationId: string): Promise<SelectOrgResponse> {
     const response = await apiClient.post('/auth/select-org', { organizationId });
     return response.data.data;

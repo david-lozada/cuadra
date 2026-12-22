@@ -32,4 +32,8 @@ export const adminUsersService = {
   async permanentDelete(id: string): Promise<void> {
     await apiClient.delete(`/admin/users/${id}/permanent`);
   },
+
+  async resetPassword(id: string): Promise<void> {
+    await apiClient.post(`/admin/users/${id}/reset-password`);
+  },
 };

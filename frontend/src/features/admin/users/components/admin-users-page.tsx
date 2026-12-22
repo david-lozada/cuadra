@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Shield, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,6 +30,7 @@ import { canAssignRole, canManageAdminUser, isMasterRole } from '@/lib/auth/role
 import { supportAccessService } from '@/features/support-access/services/support-access.service';
 import { ActiveSupportGrant } from '@/features/support-access/models/support-access.model';
 import { ImpersonateUserButton } from './impersonate-user-button';
+import { adminUsersService } from '@/features/admin/users/services/admin-users.service';
 
 export default function AdminUsersPage() {
   const [filterActive, setFilterActive] = useState('true');
@@ -45,6 +46,9 @@ export default function AdminUsersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetTarget, setResetTarget] = useState<AdminUser | null>(null);
+  const [resetLoading, setResetLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
   const [orgs, setOrgs] = useState<{ id: string; name: string }[]>([]);
@@ -146,6 +150,20 @@ export default function AdminUsersPage() {
               <Button
                 variant="ghost"
                 size="icon"
+                onClick={() => {
+                  setResetTarget(row);
+                  setResetOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.users.resetPassword')}
+              >
+                <KeyRound className="h-4 w-4" />
+              </Button>
+            )}
+            {canEdit && (
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => openEdit(row)}
                 aria-label={t('common.edit')}
               >
@@ -184,6 +202,24 @@ export default function AdminUsersPage() {
     setError('');
     setEditData({ isActive: user.isActive, roleId: user.idRole });
     setFormOpen(true);
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetTarget) return;
+    setError('');
+    setResetLoading(true);
+    try {
+      await adminUsersService.resetPassword(resetTarget.id);
+      setResetOpen(false);
+      setResetTarget(null);
+      sileo.success({ description: t('admin.users.resetPasswordSent') });
+    } catch (err) {
+      setError(userFacingApiError(err, t('admin.users.error.resetPassword')));
+      setResetOpen(false);
+      setResetTarget(null);
+    } finally {
+      setResetLoading(false);
+    }
   };
 
   const handlePermanentDelete = () => {
@@ -397,6 +433,26 @@ export default function AdminUsersPage() {
           setDeleteTarget(null);
         }}
         loading={remove.isPending}
+      />
+      <ConfirmDialog
+        open={resetOpen}
+        title={t('admin.users.resetPassword')}
+        message={tp('admin.users.resetPasswordConfirm', {
+          name: resetTarget
+            ? `${resetTarget.firstName} ${resetTarget.lastName}`.trim()
+            : '',
+          email: resetTarget?.email ?? '',
+        })}
+        confirmLabel={t('admin.users.resetPassword')}
+        onConfirm={() => {
+          void handleResetPassword();
+        }}
+        onCancel={() => {
+          if (resetLoading) return;
+          setResetOpen(false);
+          setResetTarget(null);
+        }}
+        loading={resetLoading}
       />
     </SlideForm>
   );

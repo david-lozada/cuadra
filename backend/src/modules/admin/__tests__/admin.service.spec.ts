@@ -5,6 +5,7 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
 import { MailService } from '../../../shared/mail/mail.service';
 import { OrgPlanCache } from '../../../shared/cache/org-plan-cache.service';
+import { PasswordResetService } from '../../auth/password-reset.service';
 import { setRoleLevels } from '../../../common/auth/role-hierarchy';
 import * as bcrypt from 'bcrypt';
 
@@ -39,6 +40,7 @@ describe('AdminService invites', () => {
       deleteMany: jest.fn(),
     },
     refreshToken: { deleteMany: jest.fn() },
+    passwordResetToken: { deleteMany: jest.fn() },
     assistantThread: { deleteMany: jest.fn() },
     generatedReport: { deleteMany: jest.fn() },
     registerSession: { count: jest.fn() },
@@ -57,6 +59,7 @@ describe('AdminService invites', () => {
     get: jest.fn(),
     set: jest.fn(),
   };
+  const mockPasswordReset = { issueForUser: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -66,6 +69,7 @@ describe('AdminService invites', () => {
         { provide: ContextService, useValue: mockContext },
         { provide: MailService, useValue: mockMail },
         { provide: OrgPlanCache, useValue: mockOrgPlanCache },
+        { provide: PasswordResetService, useValue: mockPasswordReset },
       ],
     }).compile();
 
@@ -878,6 +882,7 @@ describe('AdminService invites', () => {
           fn(mockPrisma),
       );
       mockPrisma.refreshToken.deleteMany.mockResolvedValue({ count: 1 });
+      mockPrisma.passwordResetToken.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.userOrganization.deleteMany.mockResolvedValue({ count: 1 });
       mockPrisma.invite.deleteMany.mockResolvedValue({ count: 0 });
       mockPrisma.assistantThread.deleteMany.mockResolvedValue({ count: 0 });
@@ -1011,6 +1016,97 @@ describe('AdminService invites', () => {
 
       expect(result.message).toBe('ADMIN.ORG_UPDATED');
       expect(mockPrisma.organization.update).toHaveBeenCalled();
+    });
+  });
+
+  describe('requestUserPasswordReset()', () => {
+    const tenantUser = {
+      id: '22222222-2222-4222-8222-222222222222',
+      email: 'ana@x.com',
+      userName: 'anap',
+      password: 'hashed',
+      firstName: 'Ana',
+      lastName: 'Perez',
+      idRole: 'role-employee',
+      isActive: true,
+      kind: 'tenant',
+      role: { slug: 'employee' },
+      organizations: [],
+    };
+    const masterUser = {
+      ...tenantUser,
+      id: '11111111-1111-4111-8111-111111111111',
+      email: 'master@x.com',
+      userName: 'master',
+      kind: 'platform',
+      role: { slug: 'master' },
+    };
+
+    beforeEach(() => {
+      setRoleLevels({
+        master: 100,
+        admin: 90,
+        support: 70,
+        executive: 80,
+        manager: 60,
+        employee: 40,
+      });
+    });
+
+    test('envia el enlace de restablecimiento para un usuario tenant', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(tenantUser);
+      mockPasswordReset.issueForUser.mockResolvedValue({ emailSent: true });
+
+      const result = await service.requestUserPasswordReset(
+        tenantUser.id,
+        'admin',
+      );
+
+      expect(mockPasswordReset.issueForUser).toHaveBeenCalledWith({
+        id: tenantUser.id,
+        email: tenantUser.email,
+        isActive: true,
+      });
+      expect(result.message).toBe('ADMIN.PASSWORD_RESET_SENT');
+      expect(result.data).toEqual({
+        id: tenantUser.id,
+        userName: tenantUser.userName,
+        email: tenantUser.email,
+      });
+      expect(result.data).not.toHaveProperty('password');
+    });
+
+    test('bloquea que un admin restablezca la contraseña de un master', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(masterUser);
+
+      await expect(
+        service.requestUserPasswordReset(masterUser.id, 'admin'),
+      ).rejects.toMatchObject({ message: 'USER.ROLE_HIERARCHY' });
+      expect(mockPasswordReset.issueForUser).not.toHaveBeenCalled();
+    });
+
+    test('permite que un master restablezca la contraseña de un usuario tenant', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(tenantUser);
+      mockPasswordReset.issueForUser.mockResolvedValue({ emailSent: true });
+
+      const result = await service.requestUserPasswordReset(
+        tenantUser.id,
+        'master',
+      );
+
+      expect(result.message).toBe('ADMIN.PASSWORD_RESET_SENT');
+      expect(mockPasswordReset.issueForUser).toHaveBeenCalled();
+    });
+
+    test('falla si el correo de restablecimiento no se pudo enviar', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(tenantUser);
+      mockPasswordReset.issueForUser.mockResolvedValue({ emailSent: false });
+
+      await expect(
+        service.requestUserPasswordReset(tenantUser.id, 'admin'),
+      ).rejects.toMatchObject({
+        message: 'ADMIN.PASSWORD_RESET_EMAIL_FAILED',
+      });
     });
   });
 });

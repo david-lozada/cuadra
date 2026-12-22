@@ -68,6 +68,37 @@ export class AdminUsersController {
     return this.adminService.findOneUser(id);
   }
 
+  @Post(':id/reset-password')
+  @MinLevel(ROLE_LEVEL.admin)
+  async resetPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('role') actorRole: string,
+    @CurrentUser('impersonationSessionId') impersonationSessionId?: string,
+  ) {
+    if (impersonationSessionId) {
+      throw new ForbiddenException(
+        'SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED',
+      );
+    }
+    const result = await this.adminService.requestUserPasswordReset(
+      id,
+      actorRole,
+    );
+    await this.approvalsService.log({
+      action: 'RESET_USER_PASSWORD',
+      entity: 'User',
+      entityId: id,
+      description: `Sent password reset link to "${result.data.userName}" (${result.data.email})`,
+      performedById: userId,
+      metadata: {
+        userName: result.data.userName,
+        email: result.data.email,
+      },
+    });
+    return result;
+  }
+
   @Patch(':id')
   @MinLevel(ROLE_LEVEL.admin)
   async update(

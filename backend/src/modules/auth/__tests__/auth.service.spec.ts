@@ -11,6 +11,7 @@ import { AuthFactory } from '../auth.factory';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditLogService } from '../../audit-log/audit-log.service';
 import { SubscriptionLifecycleService } from '../../subscriptions/subscription-lifecycle.service';
+import { PasswordResetService } from '../password-reset.service';
 import {
   createTestUserEntity,
   createTestLoginDto,
@@ -78,6 +79,10 @@ describe('AuthService', () => {
     evaluateSubscription: jest.fn(),
   };
 
+  const mockPasswordReset = {
+    consume: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -90,6 +95,7 @@ describe('AuthService', () => {
           provide: SubscriptionLifecycleService,
           useValue: mockSubscriptionLifecycle,
         },
+        { provide: PasswordResetService, useValue: mockPasswordReset },
       ],
     }).compile();
 

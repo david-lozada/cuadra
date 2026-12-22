@@ -13,7 +13,9 @@ import { AuthFactory } from './auth.factory';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RegisterWithInviteDto } from './dto/register-with-invite.dto';
+import { PasswordResetService } from './password-reset.service';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { SubscriptionLifecycleService } from '../subscriptions/subscription-lifecycle.service';
 import { accessTokenExpiresInSeconds } from '../../core/config/jwt.config';
@@ -54,6 +56,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
     private readonly subscriptionLifecycle: SubscriptionLifecycleService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   async getInvitePreview(code: string) {
@@ -600,6 +603,10 @@ export class AuthService {
     await this.prisma.refreshToken.deleteMany({ where: { userId } });
 
     return { data: null, message: 'AUTH.PASSWORD_CHANGED' };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    return this.passwordReset.consume(dto.token, dto.newPassword);
   }
 
   private async getUserOrgs(userId: string) {

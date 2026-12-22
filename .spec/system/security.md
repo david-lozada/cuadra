@@ -27,9 +27,12 @@
 POST /api/auth/login          → { email, password }              → { accessToken, refreshToken, ... }
 POST /api/auth/refresh        → { refreshToken }                 → { accessToken, refreshToken, ... }
 POST /api/auth/logout         → invalida refresh token
+POST /api/auth/reset-password → { token, newPassword }           → consume un token de un solo uso y guarda la nueva contraseña
 GET  /api/auth/invites/:code  → preview público (email, org, rol, accountExists) si invite válido
 POST /api/auth/register       → { code, firstName, lastName, userName, password } → crea user + membership + sesión
 POST /api/auth/invites/:code/accept → usuario tenant autenticado cuyo email coincide acepta unirse (consentimiento)
+
+Restablecimiento de contraseña: el token es opaco (`tokenId.secret`), se guarda hasheado (bcrypt) en `password_reset_tokens`, vence en 1 hora y se invalida al usarse o al emitir uno nuevo. `POST /api/admin/users/:id/reset-password` (`@MinLevel(admin)`) dispara el mismo helper, envía el enlace a `FRONTEND_URL/reset-password/?token=…` y nunca devuelve el token ni una contraseña. Un `admin` no puede restablecer a un usuario de igual o mayor privilegio (`assertCanAssignRole`). Bloqueado durante impersonación.
 ```
 
 Claims JWT: plataforma `{ sub, kind: 'platform', role }` sin `orgId`; tenant `{ sub, kind: 'tenant', orgId, orgRole }`. `POST /auth/select-org` es solo tenant.
@@ -51,6 +54,7 @@ Invites de organización: `POST/GET /api/users/invites`, `POST /api/users/invite
 | `/api/auth/refresh` | 30 intentos | 1 minuto |
 | `/api/auth/invites/:code` | 10 intentos | 1 minuto |
 | `/api/auth/register` | 3 intentos | 1 hora por IP |
+| `/api/auth/reset-password` | 3 intentos | 1 hora por IP |
 
 ---
 
@@ -195,7 +199,7 @@ Los módulos del panel de administración operan bajo un modelo **"execute then 
 
 **Acciones que generan approval:**
 - Organizaciones: `CREATE_ORG`, `UPDATE_ORG` (sin toggle de `isActive`; suspender/reactivar es master-only)
-- Usuarios admin: `CREATE_ADMIN_USER`, `UPDATE_ADMIN_USER`. `GET /api/admin/users` acepta `organizationId` (UUID) para listar solo miembros de esa org; sin el param lista todos (orden `updatedAt desc`). La UI de admin arranca en “todas las organizaciones”; tras un alta sin org cambia a ese filtro para que el usuario reutilizado no desaparezca.
+- Usuarios admin: `CREATE_ADMIN_USER`, `UPDATE_ADMIN_USER`, `RESET_USER_PASSWORD`. `GET /api/admin/users` acepta `organizationId` (UUID) para listar solo miembros de esa org; sin el param lista todos (orden `updatedAt desc`). La UI de admin arranca en “todas las organizaciones”; tras un alta sin org cambia a ese filtro para que el usuario reutilizado no desaparezca. `POST /api/admin/users/:id/reset-password` envía un enlace de un solo uso; el `entityId` del audit log es el UUID del usuario.
 
 **Alta reutiliza identidad global.** `POST /api/users` y `POST /api/admin/users` no crean un segundo `User` si `email` o `userName` ya existen: reactivan (`isActive: true`, `deletedAt: null`) cuando la cuenta está inactiva; reasignan membresía si falta en la org; y `POST /api/admin/users` sin `organizationId` actualiza nombre/contraseña/rol de sistema de la cuenta existente. `409` solo si ya es miembro activo de esa org, o si email y username apuntan a dos cuentas distintas. No hard-delete: ventas, cajas y audit apuntan al mismo id. Antes de reescribir nombre, contraseña o rol de una cuenta existente, `POST /api/admin/users` compara el rol de sistema del actor con el rol de sistema actual del target: un `admin` no puede restaurar ni sobrescribir un `master` u otro usuario de nivel igual o superior.
 - Asignaciones: `ASSIGN_USER_ORG`, `REMOVE_USER_ORG`, `CHANGE_USER_ROLE`

@@ -27,6 +27,7 @@ import {
 } from '../../common/auth/user-kind';
 import { MailService } from '../../shared/mail/mail.service';
 import { OrgPlanCache } from '../../shared/cache/org-plan-cache.service';
+import { PasswordResetService } from '../auth/password-reset.service';
 import * as bcrypt from 'bcrypt';
 import { PLAN_NAMES } from '../../common/plans/plan-catalog';
 import { SUBSCRIPTION_STATUS, trialExpiry } from '../subscriptions/constants';
@@ -98,6 +99,7 @@ export class AdminService {
     private readonly context: ContextService,
     private readonly mail: MailService,
     private readonly orgPlanCache: OrgPlanCache,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   // ─── Organizations ───────────────────────────
@@ -637,6 +639,31 @@ export class AdminService {
     return { data: stripPassword(user), message: 'ADMIN.USER_UPDATED' };
   }
 
+  async requestUserPasswordReset(id: string, actorSlug: string) {
+    const user = await this.findOneUser(id);
+    if (user.role?.slug) {
+      assertCanAssignRole(actorSlug, user.role.slug);
+    }
+
+    const { emailSent } = await this.passwordReset.issueForUser({
+      id: user.id,
+      email: user.email,
+      isActive: user.isActive,
+    });
+    if (!emailSent) {
+      throw new BadRequestException('ADMIN.PASSWORD_RESET_EMAIL_FAILED');
+    }
+
+    return {
+      data: {
+        id: user.id,
+        userName: user.userName,
+        email: user.email,
+      },
+      message: 'ADMIN.PASSWORD_RESET_SENT',
+    };
+  }
+
   async deactivateUser(id: string, actorId: string, actorSlug: string) {
     const user = await this.findOneUser(id);
     if (isPlatformKind(user.kind) || isPlatformRoleSlug(user.role?.slug)) {
@@ -672,6 +699,7 @@ export class AdminService {
     try {
       await this.prisma.$transaction(async (tx) => {
         await tx.refreshToken.deleteMany({ where: { userId: id } });
+        await tx.passwordResetToken.deleteMany({ where: { userId: id } });
         await tx.userOrganization.deleteMany({ where: { userId: id } });
         await tx.invite.deleteMany({ where: { invitedById: id } });
         await tx.assistantThread.deleteMany({ where: { userId: id } });
