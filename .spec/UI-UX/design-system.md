@@ -797,36 +797,23 @@ function CrudPage() {
 **Usar en:** página principal de dashboard.
 
 ```
-┌──────────────┬──────────────┬──────────────┬──────────────┐
-│  Ventas Hoy  │  Clientes    │  Productos   │  Órdenes     │  ← KPI row: 4 cards, grid-cols-4
-│  Bs. 15,000  │  142 activos │  350 en inv. │  12 pend.    │
-├──────────────────────────────┬──────────────┤
-│                              │  Stock Alerts │              │  ← 2/3 + 1/3 split
-│  Ventas (gráfica)            │  ⚠ Bajo      │              │
-│                              │  ⚠ Agotado   │              │
-├──────────────────────────────┴──────────────┤
-│  Órdenes Recientes (tabla completa)         │              │  ← Full-width section
-└─────────────────────────────────────────────┘
+┌────────────────────────────────┬──────────────────┐
+│  Ingresos hoy + ventas + Δ     │  CXC vencido     │  ← hero 2/3 + cashflow 1/3
+│  Tendencia mensual (barras)    │  CXP vence 7d    │
+├────────────────────────────────┼──────────────────┤
+│  Ventas en vivo     [Abrir POS]│  Alertas  [n]    │  ← feed 2/3 + stock 1/3
+│  código · cliente · Bs. · hace │  agotados primero│
+└────────────────────────────────┴──────────────────┘
 ```
 
 ```tsx
 function DashboardPage() {
   return (
-    <div className="space-y-6">
-      {/* KPI Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <KpiCard title="Ventas Hoy" value="Bs. 15,000" />
-        <KpiCard title="Clientes" value="142" />
-        <KpiCard title="Productos" value="350" />
-        <KpiCard title="Órdenes" value="12" />
-      </div>
-      {/* Chart + Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2"><SalesChart /></div>
-        <div className="lg:col-span-1"><StockAlerts /></div>
-      </div>
-      {/* Full-width table */}
-      <RecentOrders />
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="lg:col-span-2"><SalesHero /></div>
+      <CashflowTile />
+      <div className="lg:col-span-2"><LiveSalesFeed /></div>
+      <StockAlertsTile />
     </div>
   );
 }

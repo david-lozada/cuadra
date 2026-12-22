@@ -7,7 +7,7 @@
 
 Contrato del **dashboard en vivo** (role-aware). Sustituye los contadores totales (clientes/proveedores/productos/órdenes) por KPIs del día, feed de ventas, alertas de stock y resumen CXC/CXP.
 
-Diseño validado 2026-08-08: persona mixto · push SSE+Redis · widgets A/B/C/E · layout KPI strip + feed + stock + AR/AP.
+Diseño validado 2026-12-22: persona mixto · push SSE+Redis · Bento 4 tiles (hero ventas, CXC/CXP, feed, stock).
 
 ### Auth SSE (shipped)
 
@@ -109,11 +109,18 @@ Fallback si Redis caído: bus in-process (single node). Overview siempre funcion
 
 ### Layout (Adopted pattern: Dashboard / KPIs — `.spec/UI-UX/patterns.md` §C)
 
+Bento asimétrico de 4 tiles (desktop `lg:grid-cols-3`; stack en móvil):
+
 ```
-[ KPI ×4 + live indicator ]
-[ Feed | Stock | CXC/CXP (manager+) ]   ← una sola fila
+[ Hero ventas + tendencia mensual     | CXC/CXP urgente (manager+) ]
+[ Feed de ventas en vivo + Abrir POS  | Alertas de stock + badge   ]
 ```
 
+- Hero: ingresos del día (`Bs.`), conteo de ventas, % vs ayer, gráfica `monthlySales` de `GET /dashboard/sales-analytics`.
+- CXC/CXP: lidera con vencido y CXP a 7d; totales como subtexto. Si `arAp` falta (employee), se omite el tile y stock sube a la fila superior.
+- Feed: código, cliente, monto `Bs.`, tiempo relativo; **Abrir POS** siempre en el header.
+- Stock: badge de `lowStockCount` en el header; lista ordenada con existencia 0 primero.
+- Sin cards sueltas de ticket promedio ni stock bajo. El indicador de stream solo aparece si está reconectando.
 - Sin `<h1>` propio (layout dashboard).
 - Skeletons en carga inicial; empty states con CTA (POS / productos).
 - Al **reconnect** SSE: refetch `overview` para cerrar huecos. Un deploy tira el stream; el cliente reintenta solo ([deployment.md](../DevOps/deployment.md) §7). El dashboard **sí** se interrumpe; el POS no.
@@ -123,8 +130,8 @@ Fallback si Redis caído: bus in-process (single node). Overview siempre funcion
 
 | Rol | Ve |
 |---|---|
-| `employee` | KPIs + feed + stock |
-| `manager` / `executive` | + tarjeta CXC/CXP |
+| `employee` | Hero + feed + stock |
+| `manager` / `executive` | + tile CXC/CXP |
 
 ---
 

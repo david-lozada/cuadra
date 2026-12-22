@@ -141,10 +141,10 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 
 ### C — Dashboard / KPIs
 ```
-[ Grid 12-col o bento ]
-[ Card primaria KPI ]
-[ Opcional: tabla secundaria full-width ]
+[ Bento 4 tiles: hero ventas | CXC/CXP ]
+[ Feed en vivo + Abrir POS   | stock   ]
 ```
+Stack en móvil. Employee omite CXC/CXP. Sin KPI strip de 4 cards ni indicador “en vivo” permanente.
 
 ### E — Marketing landing (Soft Tech)
 ```

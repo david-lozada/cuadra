@@ -10,22 +10,20 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useDashboardOverview, type StreamStatus } from '../hooks/use-dashboard-overview';
+import { useDashboardSalesAnalytics } from '../hooks/use-dashboard-analytics';
+import { formatMoney } from '../lib/format-money';
 import type {
   DashboardArAp,
   DashboardKpis,
   DashboardSaleFeedItem,
   DashboardStockAlert,
 } from '../models/dashboard-overview.model';
-
-function formatMoney(amount: number): string {
-  return `Bs. ${amount.toLocaleString('es-VE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
+import { SalesTrendsPanel } from './sales-trends-panel';
 
 function formatPct(pct: number | null): { text: string; tone: 'up' | 'down' | 'flat' } {
   if (pct === null || Number.isNaN(pct)) return { text: '—', tone: 'flat' };
@@ -44,28 +42,19 @@ function relativeTime(
   const mins = Math.floor(diff / 60_000);
   if (mins < 1) return t('dashboard.live.justNow');
   if (mins < 60) return tp('dashboard.live.minutesAgo', { n: String(mins) });
-  return tp('dashboard.live.hoursAgo', { n: String(Math.floor(mins / 60)) });
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return tp('dashboard.live.hoursAgo', { n: String(hours) });
+  return tp('dashboard.live.daysAgo', { n: String(Math.floor(hours / 24)) });
 }
 
-function LiveDot({ status }: { status: StreamStatus }) {
+function StreamHint({ status }: { status: StreamStatus }) {
   const { t } = useI18n();
-  const label =
-    status === 'live'
-      ? t('dashboard.live.connected')
-      : status === 'reconnecting' || status === 'connecting'
-        ? t('dashboard.live.reconnecting')
-        : t('dashboard.live.idle');
-  const color =
-    status === 'live'
-      ? 'bg-success'
-      : status === 'idle'
-        ? 'bg-muted-foreground'
-        : 'bg-warning animate-pulse';
+  if (status !== 'reconnecting') return null;
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span className={`h-2 w-2 rounded-full ${color}`} />
-      {label}
+      <span className="h-2 w-2 rounded-full bg-warning animate-pulse" />
+      {t('dashboard.live.reconnecting')}
     </span>
   );
 }
@@ -89,35 +78,109 @@ function Delta({ pct }: { pct: number | null }) {
   );
 }
 
-function KpiCell({
-  label,
-  value,
-  delta,
-  hint,
-  warn,
+function TileShell({
+  testId,
+  className,
+  children,
 }: {
-  label: string;
-  value: string;
-  delta?: number | null;
-  hint?: string;
-  warn?: boolean;
+  testId: string;
+  className?: string;
+  children: React.ReactNode;
 }) {
   return (
-    <Card className="neo-raised min-w-0 border-0 shadow-none">
-      <CardContent className="p-4">
-        <p className="text-xs text-muted-foreground truncate">{label}</p>
-        <p className={`text-2xl font-bold mt-1 tracking-tight tabular-nums ${warn ? 'text-destructive' : 'text-foreground'}`}>
-          {value}
-        </p>
-        {hint !== undefined ? (
-          <p className="text-xs text-muted-foreground mt-1">{hint}</p>
-        ) : (
-          <div className="mt-1">
-            <Delta pct={delta ?? null} />
-          </div>
-        )}
-      </CardContent>
+    <Card
+      data-testid={testId}
+      className={`neo-raised min-h-0 min-w-0 border-0 shadow-none ${className ?? ''}`}
+    >
+      <CardContent className="flex h-full flex-col p-4">{children}</CardContent>
     </Card>
+  );
+}
+
+function SalesHeroTile({
+  kpis,
+  monthlySales,
+  chartLoading,
+}: {
+  kpis: DashboardKpis;
+  monthlySales: { month: string; count: number }[];
+  chartLoading: boolean;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <TileShell testId="tile-sales-hero" className="lg:col-span-2">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs text-muted-foreground">{t('dashboard.kpi.revenueToday')}</p>
+          <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums text-foreground">
+            {formatMoney(kpis.todayRevenue)}
+          </p>
+        </div>
+        <Delta pct={kpis.vsYesterday.revenue} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <p className="text-sm text-muted-foreground">
+          {t('dashboard.kpi.salesToday')}
+          <span className="ml-2 text-lg font-semibold tabular-nums text-foreground">
+            {kpis.todaySalesCount.toLocaleString('es-VE')}
+          </span>
+        </p>
+        <Delta pct={kpis.vsYesterday.salesCount} />
+      </div>
+      <div className="mt-4 min-h-0 flex-1">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">
+          {t('dashboard.analytics.salesTrends')}
+        </p>
+        {chartLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (
+          <SalesTrendsPanel data={monthlySales} compact />
+        )}
+      </div>
+    </TileShell>
+  );
+}
+
+function CashflowTile({ arAp }: { arAp: DashboardArAp }) {
+  const { t } = useI18n();
+  const overdue = arAp.receivableOverdue > 0;
+
+  return (
+    <TileShell testId="tile-cashflow">
+      <div className="mb-3 flex items-center gap-2">
+        <Wallet className="h-4 w-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">{t('dashboard.arap.title')}</h3>
+      </div>
+      <div className="space-y-4">
+        <div>
+          <p className={`text-xs ${overdue ? 'text-destructive' : 'text-muted-foreground'}`}>
+            {t('dashboard.arap.receivableOverdue')}
+          </p>
+          <p
+            className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${
+              overdue ? 'text-destructive' : 'text-foreground'
+            }`}
+          >
+            {formatMoney(arAp.receivableOverdue)}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('dashboard.arap.receivable')}
+            <span className="ml-1.5 tabular-nums">{formatMoney(arAp.receivableTotal)}</span>
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">{t('dashboard.arap.payableDue7d')}</p>
+          <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-foreground">
+            {formatMoney(arAp.payableDue7d)}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t('dashboard.arap.payable')}
+            <span className="ml-1.5 tabular-nums">{formatMoney(arAp.payableTotal)}</span>
+          </p>
+        </div>
+      </div>
+    </TileShell>
   );
 }
 
@@ -125,26 +188,23 @@ function SalesFeed({ sales }: { sales: DashboardSaleFeedItem[] }) {
   const { t, tp } = useI18n();
   if (sales.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 text-center gap-2">
+      <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
         <ShoppingCart className="h-8 w-8 text-muted-foreground" />
         <p className="text-sm font-medium">{t('dashboard.live.emptySales')}</p>
-        <Link href="/pos" className="text-xs text-primary hover:underline">
-          {t('dashboard.live.goPos')}
-        </Link>
       </div>
     );
   }
   return (
-    <ul className="divide-y divide-border overflow-y-auto max-h-[320px]">
+    <ul className="max-h-[320px] divide-y divide-border overflow-y-auto">
       {sales.map((s, i) => (
         <li key={s.id} className="flex items-center gap-3 py-2.5 text-sm">
           <span
-            className={`h-2 w-2 rounded-full shrink-0 ${i === 0 ? 'bg-success' : 'bg-muted-foreground/30'}`}
+            className={`h-2 w-2 shrink-0 rounded-full ${i === 0 ? 'bg-success' : 'bg-muted-foreground/30'}`}
           />
-          <span className="font-medium truncate w-20">{s.code ?? '—'}</span>
-          <span className="truncate flex-1 text-muted-foreground">{s.customerName}</span>
+          <span className="w-20 truncate font-medium">{s.code ?? '—'}</span>
+          <span className="flex-1 truncate text-muted-foreground">{s.customerName}</span>
           <span className="font-semibold tabular-nums">{formatMoney(s.amount)}</span>
-          <span className="text-xs text-muted-foreground w-14 text-right shrink-0">
+          <span className="w-16 shrink-0 whitespace-nowrap text-right text-xs text-muted-foreground">
             {relativeTime(s.createdAt, tp, t)}
           </span>
         </li>
@@ -153,165 +213,127 @@ function SalesFeed({ sales }: { sales: DashboardSaleFeedItem[] }) {
   );
 }
 
-function StockPanel({ alerts }: { alerts: DashboardStockAlert[] }) {
-  const { t } = useI18n();
-  if (alerts.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground py-4">{t('dashboard.analytics.stockAlertNone')}</p>
-    );
-  }
-  return (
-    <ul className="space-y-2 overflow-y-auto max-h-[280px]">
-      {alerts.map((a) => (
-        <li key={a.id} className="flex items-center gap-2 text-sm">
-          <AlertTriangle
-            className={`h-4 w-4 shrink-0 ${a.totalExistence <= 0 ? 'text-destructive' : 'text-warning'}`}
-          />
-          <span className="truncate flex-1">{a.name}</span>
-          <span
-            className={`font-medium tabular-nums ${a.totalExistence <= 0 ? 'text-destructive' : ''}`}
-          >
-            {a.totalExistence}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ArApPanel({ arAp }: { arAp: DashboardArAp }) {
-  const { t } = useI18n();
-  const rows = [
-    { label: t('dashboard.arap.receivable'), value: formatMoney(arAp.receivableTotal) },
-    {
-      label: t('dashboard.arap.receivableOverdue'),
-      value: formatMoney(arAp.receivableOverdue),
-      danger: arAp.receivableOverdue > 0,
-    },
-    { label: t('dashboard.arap.payable'), value: formatMoney(arAp.payableTotal) },
-    { label: t('dashboard.arap.payableDue7d'), value: formatMoney(arAp.payableDue7d) },
-  ];
-  return (
-    <ul className="space-y-2.5">
-      {rows.map((r) => (
-        <li key={r.label} className="flex justify-between text-sm gap-3">
-          <span className={r.danger ? 'text-destructive' : 'text-muted-foreground'}>{r.label}</span>
-          <span className={`font-medium tabular-nums ${r.danger ? 'text-destructive' : ''}`}>
-            {r.value}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Row1Kpis({ kpis, streamStatus }: { kpis: DashboardKpis; streamStatus: StreamStatus }) {
-  const { t } = useI18n();
-  return (
-    <section className="space-y-2">
-      <div className="flex items-center justify-end">
-        <LiveDot status={streamStatus} />
-      </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCell
-          label={t('dashboard.kpi.salesToday')}
-          value={kpis.todaySalesCount.toLocaleString('es-VE')}
-          delta={kpis.vsYesterday.salesCount}
-        />
-        <KpiCell
-          label={t('dashboard.kpi.revenueToday')}
-          value={formatMoney(kpis.todayRevenue)}
-          delta={kpis.vsYesterday.revenue}
-        />
-        <KpiCell
-          label={t('dashboard.kpi.avgTicket')}
-          value={formatMoney(kpis.avgTicket)}
-          delta={kpis.vsYesterday.avgTicket}
-        />
-        <KpiCell
-          label={t('dashboard.kpi.lowStock')}
-          value={String(kpis.lowStockCount)}
-          hint={t('dashboard.kpi.products')}
-          warn={kpis.lowStockCount > 0}
-        />
-      </div>
-    </section>
-  );
-}
-
-function Row2Panels({
+function SalesFeedTile({
   sales,
-  alerts,
-  arAp,
+  wide,
 }: {
   sales: DashboardSaleFeedItem[];
-  alerts: DashboardStockAlert[];
-  arAp?: DashboardArAp;
+  wide?: boolean;
 }) {
   const { t } = useI18n();
-  const cols = arAp ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
 
   return (
-    <section className={`grid grid-cols-1 ${cols} gap-4 min-h-0`}>
-      <Card className="neo-raised min-h-0 border-0 shadow-none">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <ShoppingCart className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-semibold text-foreground">{t('dashboard.live.salesFeed')}</h3>
-          </div>
-          <SalesFeed sales={sales} />
-        </CardContent>
-      </Card>
+    <TileShell testId="tile-sales-feed" className={wide ? 'lg:col-span-3' : 'lg:col-span-2'}>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <ShoppingCart className="h-4 w-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">{t('dashboard.live.salesFeed')}</h3>
+        </div>
+        <Button asChild size="sm" variant="outline">
+          <Link href="/pos">{t('dashboard.live.openPos')}</Link>
+        </Button>
+      </div>
+      <SalesFeed sales={sales} />
+    </TileShell>
+  );
+}
 
-      <Card className="neo-raised min-h-0 border-0 shadow-none">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-semibold text-foreground">{t('dashboard.analytics.stockAlerts')}</h3>
-          </div>
-          <StockPanel alerts={alerts} />
-        </CardContent>
-      </Card>
+function StockAlertsTile({
+  alerts,
+  lowStockCount,
+}: {
+  alerts: DashboardStockAlert[];
+  lowStockCount: number;
+}) {
+  const { t } = useI18n();
+  const sorted = [...alerts].sort((a, b) => a.totalExistence - b.totalExistence);
 
-      {arAp && (
-        <Card className="neo-raised min-h-0 border-0 shadow-none">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Wallet className="h-4 w-4 text-primary" />
-              <h3 className="text-sm font-semibold text-foreground">{t('dashboard.arap.title')}</h3>
-            </div>
-            <ArApPanel arAp={arAp} />
-          </CardContent>
-        </Card>
+  return (
+    <TileShell testId="tile-stock-alerts">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">
+            {t('dashboard.analytics.stockAlerts')}
+          </h3>
+        </div>
+        <Badge
+          data-testid="low-stock-badge"
+          variant={lowStockCount > 0 ? 'warning' : 'secondary'}
+        >
+          {lowStockCount}
+        </Badge>
+      </div>
+      {sorted.length === 0 ? (
+        <p className="py-4 text-sm text-muted-foreground">{t('dashboard.analytics.stockAlertNone')}</p>
+      ) : (
+        <ul className="max-h-[280px] space-y-2 overflow-y-auto">
+          {sorted.map((a) => (
+            <li key={a.id} className="flex items-center gap-2 text-sm">
+              <AlertTriangle
+                className={`h-4 w-4 shrink-0 ${a.totalExistence <= 0 ? 'text-destructive' : 'text-warning'}`}
+              />
+              <span className="flex-1 truncate">{a.name}</span>
+              <span
+                className={`font-medium tabular-nums ${a.totalExistence <= 0 ? 'text-destructive' : ''}`}
+              >
+                {a.totalExistence}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+    </TileShell>
+  );
+}
+
+function BentoSkeleton({ withCashflow }: { withCashflow: boolean }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Skeleton className="h-64 lg:col-span-2" />
+      {withCashflow ? <Skeleton className="h-64" /> : <Skeleton className="hidden h-64 lg:block" />}
+      <Skeleton className="h-64 lg:col-span-2" />
+      <Skeleton className="h-64" />
+    </div>
   );
 }
 
 export function LiveDashboard() {
   const { data, isLoading, streamStatus } = useDashboardOverview();
+  const salesAnalytics = useDashboardSalesAnalytics();
 
   if (isLoading || !data) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Skeleton className="h-64" />
-          <Skeleton className="h-64" />
-          <Skeleton className="h-64" />
-        </div>
-      </div>
-    );
+    return <BentoSkeleton withCashflow />;
   }
 
+  const monthlySales = salesAnalytics.data?.monthlySales ?? [];
+
   return (
-    <div className="flex flex-col gap-4 pb-2">
-      <Row1Kpis kpis={data.kpis} streamStatus={streamStatus} />
-      <Row2Panels sales={data.recentSales} alerts={data.stockAlerts} arAp={data.arAp} />
+    <div className="flex flex-col gap-3 pb-2">
+      {streamStatus === 'reconnecting' ? (
+        <div className="flex justify-end">
+          <StreamHint status={streamStatus} />
+        </div>
+      ) : null}
+      <div
+        data-testid="dashboard-bento"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-3"
+      >
+        <SalesHeroTile
+          kpis={data.kpis}
+          monthlySales={monthlySales}
+          chartLoading={salesAnalytics.isLoading}
+        />
+        {data.arAp ? (
+          <CashflowTile arAp={data.arAp} />
+        ) : (
+          <StockAlertsTile alerts={data.stockAlerts} lowStockCount={data.kpis.lowStockCount} />
+        )}
+        <SalesFeedTile sales={data.recentSales} wide={!data.arAp} />
+        {data.arAp ? (
+          <StockAlertsTile alerts={data.stockAlerts} lowStockCount={data.kpis.lowStockCount} />
+        ) : null}
+      </div>
     </div>
   );
 }

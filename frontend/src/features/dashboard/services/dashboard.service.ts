@@ -1,5 +1,6 @@
 import apiClient from '@/lib/api/api-client';
 import { env } from '@/config/env';
+import type { SalesAnalytics } from '../models/dashboard-analytics.model';
 import type {
   DashboardOverview,
   DashboardStreamEnvelope,
@@ -9,6 +10,11 @@ export const dashboardService = {
   async getOverview(): Promise<DashboardOverview> {
     const response = await apiClient.get('/dashboard/overview');
     return response.data.data as DashboardOverview;
+  },
+
+  async getSalesAnalytics(): Promise<SalesAnalytics> {
+    const response = await apiClient.get('/dashboard/sales-analytics');
+    return response.data.data as SalesAnalytics;
   },
 
   /**
