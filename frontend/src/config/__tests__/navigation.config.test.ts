@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { navigationConfig, navigationGroups } from '../navigation.config';
+
+const EXISTING_PATHS = [
+  '/dashboard',
+  '/assistant',
+  '/suppliers',
+  '/purchase-orders',
+  '/accounts-payable',
+  '/exchange-rates',
+  '/products',
+  '/categories',
+  '/taxes',
+  '/batches',
+  '/stocks',
+  '/customers',
+  '/pos',
+  '/accounts-receivable',
+  '/cash-registers',
+  '/reports',
+  '/users',
+  '/companies',
+  '/roles',
+  '/admin/organizations',
+  '/admin/users',
+  '/admin/plans',
+  '/admin/invites',
+  '/admin/approvals',
+  '/admin/subscription-payments',
+  '/settings',
+  '/settings/shortcuts',
+  '/settings/payments',
+  '/settings/payments/transactions',
+  '/billing',
+  '/settings/sync/conflicts',
+];
+
+describe('navigationGroups', () => {
+  it('keeps every existing route', () => {
+    const paths = navigationConfig.map((item) => item.path);
+    expect(paths).toEqual(expect.arrayContaining(EXISTING_PATHS));
+    expect(new Set(paths).size).toBe(EXISTING_PATHS.length);
+  });
+
+  it('places Dashboard and Preguntar above the four mockup sections', () => {
+    expect(navigationGroups[0]?.key).toBe('main');
+    expect(navigationGroups[0]?.label).toBeUndefined();
+    expect(navigationGroups[0]?.items.map((item) => item.key)).toEqual([
+      'dashboard',
+      'assistant',
+    ]);
+  });
+
+  it('uses the four mockup section labels in order', () => {
+    const labeled = navigationGroups.filter((group) => group.label);
+    expect(labeled.map((group) => group.key)).toEqual([
+      'operaciones',
+      'catalogo',
+      'finanzas',
+      'sistema',
+    ]);
+    expect(labeled.map((group) => group.label)).toEqual([
+      'nav.group.operaciones',
+      'nav.group.catalogo',
+      'nav.group.finanzas',
+      'nav.group.sistema',
+    ]);
+  });
+
+  it('groups operations, catalog, finance, and system routes as in the mockup', () => {
+    const byKey = Object.fromEntries(
+      navigationGroups.map((group) => [group.key, group.items.map((item) => item.key)]),
+    );
+
+    expect(byKey.operaciones).toEqual(['pos', 'cashRegisters', 'customers']);
+    expect(byKey.catalogo).toEqual([
+      'products',
+      'stocks',
+      'categories',
+      'batches',
+      'taxes',
+    ]);
+    expect(byKey.finanzas).toEqual([
+      'accountsReceivable',
+      'accountsPayable',
+      'suppliers',
+      'purchaseOrders',
+      'exchangeRates',
+      'reports',
+    ]);
+    expect(byKey.sistema).toEqual(
+      expect.arrayContaining(['users', 'settings']),
+    );
+  });
+
+  it('preserves role levels and plan feature gates', () => {
+    const pos = navigationConfig.find((item) => item.key === 'pos');
+    const products = navigationConfig.find((item) => item.key === 'products');
+    const users = navigationConfig.find((item) => item.key === 'users');
+    const adminOrgs = navigationConfig.find((item) => item.key === 'adminOrganizations');
+
+    expect(pos?.minLevel).toBe(40);
+    expect(products?.requiredFeature).toBe('products');
+    expect(users?.minLevel).toBe(60);
+    expect(adminOrgs?.minLevel).toBe(90);
+  });
+});

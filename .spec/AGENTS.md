@@ -145,12 +145,11 @@ const columns: Column<Entity>[] = [
 
 ## Sidebar
 
-- Aceternity `Sidebar` component with animated expand/collapse.
-- Desktop: `onMouseEnter`/`onMouseLeave` hover-to-expand.
+- Desktop: always-expanded 232px sidebar (`#10141a`) with grouped sections Operaciones, Catálogo, Finanzas, Sistema.
 - Mobile: hamburger button in top bar + animated fullscreen overlay.
-- Navigation items use lucide icons via `iconMap` in layout.
-- Logout is a `SidebarLink` at the end of the nav section.
-- User avatar + name at the bottom of the sidebar.
+- Organization switcher sits under the Cuadra mark; user identity and logout sit in the sidebar footer.
+- Global header holds breadcrumbs, ⌘K/Ctrl+K command search, live BCV pill, sync status, and Abrir POS.
+- Navigation items use lucide icons from `navigation.config`.
 
 ---
 

@@ -22,6 +22,7 @@ import {
   Banknote,
   HandCoins,
   Sparkles,
+  Layers,
 } from 'lucide-react';
 import type { FeatureFlag } from '@/lib/feature-flags';
 
@@ -51,46 +52,40 @@ export const navigationGroups: NavGroup[] = [
     ],
   },
   {
-    key: 'compras',
-    label: 'nav.group.compras',
+    key: 'operaciones',
+    label: 'nav.group.operaciones',
     items: [
-      { key: 'suppliers', label: 'nav.suppliers', icon: Truck, path: '/suppliers', minLevel: 60 },
-      { key: 'purchaseOrders', label: 'nav.purchaseOrders', icon: ShoppingCart, path: '/purchase-orders', minLevel: 60 },
-      { key: 'accountsPayable', label: 'nav.accountsPayable', icon: Wallet, path: '/accounts-payable', minLevel: 40, requiredFeature: 'purchase_orders' },
-      { key: 'exchangeRates', label: 'nav.exchangeRates', icon: DollarSign, path: '/exchange-rates', minLevel: 40 },
+      { key: 'pos', label: 'nav.pos', icon: ShoppingCart, path: '/pos', minLevel: 40 },
+      { key: 'cashRegisters', label: 'nav.cashRegisters', icon: Banknote, path: '/cash-registers', minLevel: 60 },
+      { key: 'customers', label: 'nav.customers', icon: UserCog, path: '/customers', minLevel: 40 },
     ],
   },
   {
-    key: 'inventario',
-    label: 'nav.group.inventario',
+    key: 'catalogo',
+    label: 'nav.group.catalogo',
     items: [
       { key: 'products', label: 'nav.products', icon: Package, path: '/products', minLevel: 40, requiredFeature: 'products' },
-      { key: 'categories', label: 'nav.categories', icon: Tags, path: '/categories', minLevel: 40, requiredFeature: 'products' },
-      { key: 'taxes', label: 'nav.taxes', icon: Receipt, path: '/taxes', minLevel: 60, requiredFeature: 'products' },
-      { key: 'batches', label: 'nav.batches', icon: Tags, path: '/batches', minLevel: 40, requiredFeature: 'inventory' },
       { key: 'stocks', label: 'nav.stocks', icon: Store, path: '/stocks', minLevel: 40, requiredFeature: 'inventory' },
+      { key: 'categories', label: 'nav.categories', icon: Tags, path: '/categories', minLevel: 40, requiredFeature: 'products' },
+      { key: 'batches', label: 'nav.batches', icon: Layers, path: '/batches', minLevel: 40, requiredFeature: 'inventory' },
+      { key: 'taxes', label: 'nav.taxes', icon: Receipt, path: '/taxes', minLevel: 60, requiredFeature: 'products' },
     ],
   },
   {
-    key: 'ventas',
-    label: 'nav.group.ventas',
+    key: 'finanzas',
+    label: 'nav.group.finanzas',
     items: [
-      { key: 'customers', label: 'nav.customers', icon: UserCog, path: '/customers', minLevel: 40 },
-      { key: 'pos', label: 'nav.pos', icon: ShoppingCart, path: '/pos', minLevel: 40 },
       { key: 'accountsReceivable', label: 'nav.accountsReceivable', icon: HandCoins, path: '/accounts-receivable', minLevel: 40, requiredFeature: 'sales' },
-      { key: 'cashRegisters', label: 'nav.cashRegisters', icon: Banknote, path: '/cash-registers', minLevel: 60 },
-    ],
-  },
-  {
-    key: 'reports',
-    label: 'nav.group.reports',
-    items: [
+      { key: 'accountsPayable', label: 'nav.accountsPayable', icon: Wallet, path: '/accounts-payable', minLevel: 40, requiredFeature: 'purchase_orders' },
+      { key: 'suppliers', label: 'nav.suppliers', icon: Truck, path: '/suppliers', minLevel: 60 },
+      { key: 'purchaseOrders', label: 'nav.purchaseOrders', icon: ShoppingCart, path: '/purchase-orders', minLevel: 60 },
+      { key: 'exchangeRates', label: 'nav.exchangeRates', icon: DollarSign, path: '/exchange-rates', minLevel: 40 },
       { key: 'reports', label: 'nav.reports', icon: BarChart3, path: '/reports', minLevel: 40 },
     ],
   },
   {
-    key: 'admin',
-    label: 'nav.group.admin',
+    key: 'sistema',
+    label: 'nav.group.sistema',
     items: [
       { key: 'users', label: 'nav.users', icon: Users, path: '/users', minLevel: 60 },
       { key: 'companies', label: 'nav.companies', icon: Building2, path: '/companies', minLevel: 100 },
@@ -101,12 +96,6 @@ export const navigationGroups: NavGroup[] = [
       { key: 'adminInvites', label: 'nav.adminInvites', icon: Mail, path: '/admin/invites', minLevel: 90 },
       { key: 'adminApprovals', label: 'nav.adminApprovals', icon: AlertCircle, path: '/admin/approvals', minLevel: 100 },
       { key: 'adminSubscriptionPayments', label: 'nav.adminSubscriptionPayments', icon: CreditCard, path: '/admin/subscription-payments', minLevel: 90 },
-    ],
-  },
-  {
-    key: 'config',
-    label: 'nav.group.config',
-    items: [
       { key: 'settings', label: 'nav.settings', icon: Settings, path: '/settings', minLevel: 60 },
       { key: 'shortcuts', label: 'nav.shortcuts', icon: Keyboard, path: '/settings/shortcuts', minLevel: 40 },
       { key: 'payments', label: 'nav.payments', icon: Wallet, path: '/settings/payments', minLevel: 60 },

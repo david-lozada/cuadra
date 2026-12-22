@@ -14,7 +14,7 @@ test.describe('User Registration', () => {
 
     // Verificar: solo ve POS, no ve Admin
     const sidebar = new SidebarComponent(page);
-    expect(await sidebar.isModuleVisible('POS')).toBeTruthy();
+    expect(await sidebar.isModuleVisible('Punto de Venta')).toBeTruthy();
     expect(await sidebar.isModuleVisible('Admin')).toBeFalsy();
   });
 });

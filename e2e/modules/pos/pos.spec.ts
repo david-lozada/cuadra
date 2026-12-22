@@ -6,7 +6,7 @@ import { CheckoutTask } from './checkout.task';
 test.describe('POS', () => {
   test('debe cargar la página de POS', async ({ authenticatedPage: page }) => {
     const sidebar = new SidebarComponent(page);
-    await sidebar.navigateTo('POS');
+    await sidebar.navigateTo('Punto de Venta');
 
     const posPage = new PosPage(page);
     await posPage.waitForLoad();
@@ -15,7 +15,7 @@ test.describe('POS', () => {
 
   test('debe buscar producto y completar checkout', async ({ authenticatedPage: page }) => {
     const sidebar = new SidebarComponent(page);
-    await sidebar.navigateTo('POS');
+    await sidebar.navigateTo('Punto de Venta');
 
     const posPage = new PosPage(page);
     await posPage.waitForLoad();
