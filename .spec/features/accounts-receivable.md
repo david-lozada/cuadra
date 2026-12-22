@@ -47,7 +47,7 @@ Plan: `professional` · RBAC: employee+
 
 ## 4. UI
 
-Nav Ventas → CXC. Workspace de finanzas (aging, flujo CxC vs CxP, tabla accionable, export PDF/Excel/CSV) + diálogo de abono. Tabs hacia `/accounts-payable`. i18n `accountsReceivable.*` y `finances.*`.
+Nav Ventas → CXC. Workspace de finanzas (aging, flujo CxC vs CxP, tabla accionable, export PDF/Excel/CSV) + diálogo de abono. El abono CxC muestra las cuentas de cobro activas de la organización. Tabs hacia `/accounts-payable`. i18n `accountsReceivable.*` y `finances.*`.
 
 ---
 

@@ -22,6 +22,7 @@ import { useI18n } from '@/i18n';
 import { PaymentMethod, type SalePayment } from '../models/pos.model';
 import { usePosStore } from '@/stores/pos-store';
 import { Banknote, Smartphone, ArrowRightLeft, CreditCard, HandCoins, Plus, X } from 'lucide-react';
+import { CollectionAccountInstructions } from '@/features/settings/payments/components/collection-account-instructions';
 
 interface PaymentModalProps {
   open: boolean;
@@ -289,6 +290,16 @@ export function PaymentModal({
                   </Select>
                 </div>
               </div>
+              {(editMethod === PaymentMethod.PagoMovil ||
+                editMethod === PaymentMethod.Transfer) && (
+                <CollectionAccountInstructions
+                  method={
+                    editMethod === PaymentMethod.PagoMovil
+                      ? 'pagoMovil'
+                      : 'transfer'
+                  }
+                />
+              )}
               <div className="flex items-end gap-2">
                 <div className="space-y-1.5 flex-1">
                   <Label className="text-xs">{editCurrency === 'USD' ? t('pos.payment.amountUsd') : t('pos.payment.amountVes')}</Label>

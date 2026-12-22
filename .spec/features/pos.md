@@ -119,6 +119,7 @@ Documentar atajos en UI (tooltip/badge). No capturar hotkeys modales mientras el
 | products / customers / taxes / exchange-rates | Datos locales |
 | cash-register | `registerSessionId` cuando hay sesión |
 | pago-movil | Método de pago 2 (flujo settings/payments) |
+| collection methods | Cuentas activas (`GET /payment-accounts?active=true`) para instrucciones de cobro; si el API falla, la caja sigue |
 
 ---
 

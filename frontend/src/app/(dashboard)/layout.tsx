@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { useUiStore } from '@/stores/ui-store';
 import { useTabsStore } from '@/stores/tabs-store';
-import { navigationConfig } from '@/config/navigation.config';
+import { findNavItemForPath } from '@/config/navigation.config';
 import { parsePlanFeatures } from '@/lib/parse-features';
 import { filterVisibleGroups, type AppShellKind } from '@/lib/nav/visible-navigation';
 import { isAdminPath, isPlatformUser, platformHomePath } from '@/lib/auth/post-login-path';
@@ -135,7 +135,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isAuthenticated || !pathname) return;
     if (pathname === '/dashboard') return;
-    const navItem = navigationConfig.find((item) => pathname.startsWith(item.path));
+    const navItem = findNavItemForPath(pathname);
     if (navItem) {
       addTab({ path: navItem.path, key: navItem.key });
     }
@@ -193,7 +193,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   if (platformSession && !isAdminPath(pathname)) return null;
   if (!platformSession && isAdminPath(pathname)) return null;
 
-  const currentPage = navigationConfig.find((item) => pathname.startsWith(item.path));
+  const currentPage = findNavItemForPath(pathname);
   const pageTitle = currentPage ? t(currentPage.label) : '';
 
   const accessiblePaths = new Set<string>();

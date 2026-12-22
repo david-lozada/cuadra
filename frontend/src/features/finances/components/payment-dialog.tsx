@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useI18n } from '@/i18n';
 import { formatMoney } from '@/features/dashboard/lib/format-money';
+import { CollectionAccountInstructions } from '@/features/settings/payments/components/collection-account-instructions';
 
 interface PaymentDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ interface PaymentDialogProps {
   notePlaceholder: string;
   amountId: string;
   noteId: string;
+  showCollectionAccounts?: boolean;
   onOpenChange: (open: boolean) => void;
   onAmountChange: (value: string) => void;
   onNoteChange: (value: string) => void;
@@ -44,6 +46,7 @@ export function PaymentDialog({
   notePlaceholder,
   amountId,
   noteId,
+  showCollectionAccounts = false,
   onOpenChange,
   onAmountChange,
   onNoteChange,
@@ -78,6 +81,9 @@ export function PaymentDialog({
               onChange={(e) => onAmountChange(e.target.value)}
             />
           </div>
+          {showCollectionAccounts && (
+            <CollectionAccountInstructions method="all" />
+          )}
           <div className="space-y-2">
             <Label htmlFor={noteId}>{noteLabel}</Label>
             <Input

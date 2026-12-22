@@ -34,6 +34,7 @@
 | Accounts payable (CXP) | [accounts-payable.md](accounts-payable.md) | `current` |
 | Ask AI (assistant) | [assistant.md](assistant.md) | `current` |
 | Support access | [support-access.md](support-access.md) | `current` |
+| Collection methods | [collection-methods.md](collection-methods.md) | `current` |
 
 ## Plantilla mínima
 

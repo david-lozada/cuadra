@@ -30,7 +30,7 @@ Reemplaza referencias rotas a `specs/2026-06-20-plan-gating.md`. Nombres canóni
 | `free` | customers, currencies, dashboard, exchange-rates, reports. **Lecturas GET** de products, brands, categories, taxes, suppliers, stocks y batches (`/products` y `/stocks` las necesitan; `/sync/pull` ya entrega el mismo catálogo sin `@PlanLevel`) |
 | `starter` | cash-register; **escrituras** de products, brands, categories, taxes, suppliers |
 | `professional` | **sales**, purchase-orders, **escrituras** de stocks y batches, pago-movil transactions, **assistant** (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel`: responde `enabled: false` si el plan no alcanza o el provider no está configurado |
-| *(none)* | sync, auth, users, companies, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config |
+| *(none)* | sync, auth, users, companies, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
 

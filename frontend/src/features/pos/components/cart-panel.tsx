@@ -26,6 +26,7 @@ import {
   type FastPayMethod,
 } from '../lib/pos-checkout';
 import { formatBs, formatUsd } from '../lib/pos-pricing';
+import { CollectionAccountInstructions } from '@/features/settings/payments/components/collection-account-instructions';
 
 interface CartPanelProps {
   items: CartItem[];
@@ -265,6 +266,10 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
             </button>
           ))}
         </div>
+
+        {method === 'pagoMovil' && (
+          <CollectionAccountInstructions method="pagoMovil" compact />
+        )}
 
         {isCashMethod(method) && (
           <div className="mt-2.5 grid grid-cols-2 gap-2">
