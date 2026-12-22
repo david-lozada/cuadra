@@ -18,7 +18,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 const PAGE_SIZE = 12;
 const EMPTY_FORM: BrandFormState = { name: '', description: '', available: true };
@@ -37,8 +38,9 @@ export function BrandsWorkspace({
   const { items: brands, isLoading, create, update, remove } = useBrands(true);
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteByPlan = usePlanLevel('starter');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'inactive'>('all');
   const [page, setPage] = useState(1);
@@ -106,7 +108,7 @@ export function BrandsWorkspace({
             setFormOpen(false);
             onEditConsumed?.();
           },
-          onError: (err) => setError(extractApiError(err) ?? t('brands.error.save')),
+          onError: (err) => setError(userFacingApiError(err, t('brands.error.save'))),
         },
       );
       return;
@@ -118,7 +120,7 @@ export function BrandsWorkspace({
           sileo.success({ description: t('brands.created') });
           setFormOpen(false);
         },
-        onError: (err) => setError(extractApiError(err) ?? t('brands.error.save')),
+        onError: (err) => setError(userFacingApiError(err, t('brands.error.save'))),
       },
     );
   };
@@ -132,7 +134,7 @@ export function BrandsWorkspace({
         setFormOpen(false);
         onEditConsumed?.();
       },
-      onError: (err) => setError(extractApiError(err) ?? t('brands.error.delete')),
+      onError: (err) => setError(userFacingApiError(err, t('brands.error.delete'))),
     });
   };
 

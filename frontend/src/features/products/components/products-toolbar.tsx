@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { RoleGuard } from '@/components/ui/role-guard';
 import type { ProductStatusFilter } from '@/features/products/lib/product-catalog';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useI18n } from '@/i18n';
 import type { ReactNode } from 'react';
 
@@ -45,6 +46,7 @@ export function ProductsToolbar({
   children,
 }: ProductsToolbarProps) {
   const { t, tp, locale } = useI18n();
+  const canWriteByPlan = usePlanLevel('starter');
   const rateLabel =
     bcvRate > 0
       ? bcvRate.toLocaleString(locale === 'en' ? 'en-US' : 'es-VE', {
@@ -62,12 +64,14 @@ export function ProductsToolbar({
             <Download className="h-3.5 w-3.5" />
             {t('products.export')}
           </Button>
-          <RoleGuard minLevel={60}>
-            <Button onClick={onCreate} data-testid="create-btn">
-              <Plus className="h-3.5 w-3.5" />
-              {t('products.new')}
-            </Button>
-          </RoleGuard>
+          {canWriteByPlan && (
+            <RoleGuard minLevel={60}>
+              <Button onClick={onCreate} data-testid="create-btn">
+                <Plus className="h-3.5 w-3.5" />
+                {t('products.new')}
+              </Button>
+            </RoleGuard>
+          )}
         </div>
       </div>
 

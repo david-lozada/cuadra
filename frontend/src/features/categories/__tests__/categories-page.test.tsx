@@ -17,7 +17,7 @@ vi.mock('@/i18n', () => ({
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
-  useAuth: () => ({ effectiveRoleSlug: 'master' }),
+  useAuth: () => ({ effectiveRoleSlug: 'master', systemRoleSlug: 'master', currentOrg: null }),
 }));
 
 vi.mock('sileo', () => ({

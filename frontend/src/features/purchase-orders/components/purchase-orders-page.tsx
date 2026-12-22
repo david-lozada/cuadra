@@ -24,15 +24,17 @@ import { usePurchaseOrderWorkspace } from '../hooks/use-purchase-order-workspace
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { sileo } from 'sileo';
 
 export default function PurchaseOrdersPage() {
   const { items: orders, isLoading, create, update, remove } = usePurchaseOrders();
   const { t, tp, locale } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteByPlan = usePlanLevel('professional');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<PurchaseOrderStatusFilter>('all');
@@ -84,7 +86,7 @@ export default function PurchaseOrdersPage() {
       if (workspace.state.selected?.id === id) workspace.close();
       await workspace.invalidate();
     } catch (err) {
-      setError(extractApiError(err) ?? t('purchaseOrders.error.delete'));
+      setError(userFacingApiError(err, t('purchaseOrders.error.delete')));
     }
   };
 

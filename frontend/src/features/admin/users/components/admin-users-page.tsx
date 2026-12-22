@@ -24,7 +24,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { Role } from '@/features/roles/models/role.model';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { canAssignRole, canManageAdminUser, isMasterRole } from '@/lib/auth/roles';
 import { supportAccessService } from '@/features/support-access/services/support-access.service';
@@ -72,15 +72,15 @@ export default function AdminUsersPage() {
     apiClient
       .get('/admin/roles')
       .then((r) => setRoles(r.data.data || []))
-      .catch((err) => { setError(extractApiError(err) ?? t('admin.users.error.load')); });
+      .catch((err) => { setError(userFacingApiError(err, t('admin.users.error.load'))); });
     apiClient
       .get('/admin/orgs?isActive=all')
       .then((r) => setOrgs(r.data.data || []))
-      .catch((err) => { setError(extractApiError(err) ?? t('admin.users.error.load')); });
+      .catch((err) => { setError(userFacingApiError(err, t('admin.users.error.load'))); });
     supportAccessService
       .listActiveGrants()
       .then(setGrants)
-      .catch((err) => { setError(extractApiError(err) ?? t('admin.users.error.load')); });
+      .catch((err) => { setError(userFacingApiError(err, t('admin.users.error.load'))); });
   }, [t]);
 
   const grantForUser = (userId: string) =>
@@ -197,7 +197,7 @@ export default function AdminUsersPage() {
         sileo.success({ description: t('admin.users.permanentlyDeleted') });
       },
       onError: (err) => {
-        setError(extractApiError(err) ?? t('admin.users.error.permanentDelete'));
+        setError(userFacingApiError(err, t('admin.users.error.permanentDelete')));
         setDeleteOpen(false);
         setDeleteTarget(null);
       },
@@ -212,7 +212,7 @@ export default function AdminUsersPage() {
         { id: selectedUser.id, data: editData },
         {
           onSuccess: () => sileo.success({ description: t('admin.users.updated') }),
-          onError: (err) => { setError(extractApiError(err) ?? t('admin.users.error.save')); setFormOpen(true); },
+          onError: (err) => { setError(userFacingApiError(err, t('admin.users.error.save'))); setFormOpen(true); },
         },
       );
     } else {
@@ -227,7 +227,7 @@ export default function AdminUsersPage() {
             setFilterActive(createData.isActive === false ? 'false' : 'true');
             sileo.success({ description: t('admin.users.created') });
           },
-          onError: (err) => { setError(extractApiError(err) ?? t('admin.users.error.save')); setFormOpen(true); },
+          onError: (err) => { setError(userFacingApiError(err, t('admin.users.error.save'))); setFormOpen(true); },
         },
       );
     }

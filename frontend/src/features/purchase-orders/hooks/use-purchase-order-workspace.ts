@@ -13,7 +13,7 @@ import {
 } from '../lib/purchase-order-draft';
 import { receptionProgress } from '../lib/purchase-order-view';
 import type { PurchaseOrderProductOption, PurchaseOrderRateOption } from './use-purchase-order-lookups';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { uploadFile } from '@/lib/api/upload';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
@@ -134,7 +134,7 @@ export function usePurchaseOrderWorkspace(options: {
       const full = await loadOrder(order);
       dispatch({ type: 'loaded', order: full, mode, receiveQty: mode === 'receive' ? pendingQty(full) : {} });
     } catch (err) {
-      options.onPageError(extractApiError(err) ?? t('purchaseOrders.error.load'));
+      options.onPageError(userFacingApiError(err, t('purchaseOrders.error.load')));
     }
   };
 
@@ -169,7 +169,7 @@ export function usePurchaseOrderWorkspace(options: {
         dispatch({ type: 'loaded', order: created, mode: 'view' });
       }
     } catch (err) {
-      dispatch({ type: 'error', error: extractApiError(err) ?? t('purchaseOrders.error.save') });
+      dispatch({ type: 'error', error: userFacingApiError(err, t('purchaseOrders.error.save')) });
     } finally {
       dispatch({ type: 'saving', saving: false });
     }
@@ -184,7 +184,7 @@ export function usePurchaseOrderWorkspace(options: {
       sileo.success({ description: t('purchaseOrders.updated') });
       await refreshSelected(state.selected.id);
     } catch (err) {
-      dispatch({ type: 'error', error: extractApiError(err) ?? t('purchaseOrders.error.save') });
+      dispatch({ type: 'error', error: userFacingApiError(err, t('purchaseOrders.error.save')) });
     } finally {
       dispatch({ type: 'saving', saving: false });
     }
@@ -213,7 +213,7 @@ export function usePurchaseOrderWorkspace(options: {
       const full = await refreshSelected(state.selected.id);
       if (receptionProgress(full).pending === 0) options.onReceivedAll?.();
     } catch (err) {
-      dispatch({ type: 'error', error: extractApiError(err) ?? t('purchaseOrders.error.save') });
+      dispatch({ type: 'error', error: userFacingApiError(err, t('purchaseOrders.error.save')) });
     } finally {
       dispatch({ type: 'saving', saving: false });
     }
@@ -227,7 +227,7 @@ export function usePurchaseOrderWorkspace(options: {
       const path = await uploadFile(file);
       dispatch({ type: 'proof', path });
     } catch (err) {
-      dispatch({ type: 'error', error: extractApiError(err) ?? t('purchaseOrders.error.upload') });
+      dispatch({ type: 'error', error: userFacingApiError(err, t('purchaseOrders.error.upload')) });
     } finally {
       dispatch({ type: 'uploading', uploading: false });
     }
@@ -239,7 +239,7 @@ export function usePurchaseOrderWorkspace(options: {
         const full = await loadOrder(order);
         dispatch({ type: 'loaded', order: full, mode: 'view' });
       } catch (err) {
-        options.onPageError(extractApiError(err) ?? t('purchaseOrders.error.load'));
+        options.onPageError(userFacingApiError(err, t('purchaseOrders.error.load')));
         return;
       }
     }

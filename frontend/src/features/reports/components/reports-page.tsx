@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { SlideForm } from '@/components/ui/slide-form';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 import { downloadCsv, printPdf } from '@/features/finances/lib/export';
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 import {
@@ -170,7 +170,7 @@ export function ReportsPage() {
       setSavedSnapshot(draft);
       sileo.success({ description: t('reports.builder.savedToast') });
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('reports.error.save') });
+      toastUserFacingApiError(err, t('reports.error.save'));
     }
   };
 
@@ -208,7 +208,7 @@ export function ReportsPage() {
       await deleteMutation.mutateAsync(reportToDelete);
       sileo.success({ description: t('reports.deleted') });
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('reports.error.delete') });
+      toastUserFacingApiError(err, t('reports.error.delete'));
     }
     setReportToDelete(null);
     if (selectedTemplateId === reportToDelete) setSelectedTemplateId(null);

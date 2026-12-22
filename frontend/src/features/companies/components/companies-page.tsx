@@ -29,7 +29,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 type CompanyFilter = 'all' | 'withholding' | 'website';
 type CompanySort = 'name' | 'id';
@@ -91,7 +91,7 @@ export default function CompaniesPage() {
     create.mutate(formData, {
       onSuccess: () => sileo.success({ description: t('companies.created') }),
       onError: (err) => {
-        setError(extractApiError(err) ?? t('companies.error.save'));
+        setError(userFacingApiError(err, t('companies.error.save')));
         setFormOpen(true);
       },
     });
@@ -104,7 +104,7 @@ export default function CompaniesPage() {
       { id: selectedLive.id, data: toCompanyUpdate(draft) },
       {
         onSuccess: () => sileo.success({ description: t('companies.updated') }),
-        onError: (err) => setDrawerError(extractApiError(err) ?? t('companies.error.save')),
+        onError: (err) => setDrawerError(userFacingApiError(err, t('companies.error.save'))),
       },
     );
   };
@@ -118,7 +118,7 @@ export default function CompaniesPage() {
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('companies.deleted') }),
       onError: (err) => {
-        setError(extractApiError(err) ?? t('companies.error.delete'));
+        setError(userFacingApiError(err, t('companies.error.delete')));
         setDeleteOpen(true);
       },
     });

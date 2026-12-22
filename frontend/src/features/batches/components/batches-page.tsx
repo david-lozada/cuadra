@@ -20,8 +20,9 @@ import type { Batch } from '@/features/batches/models/batch.model';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { hasMinLevel } from '@/lib/auth/roles';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 
 const PAGE_SIZE = 12;
 
@@ -29,8 +30,9 @@ export default function BatchesPage() {
   const { items: batches, isLoading, create, update, remove } = useBatches();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteByPlan = usePlanLevel('professional');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
@@ -82,7 +84,7 @@ export default function BatchesPage() {
             sileo.success({ description: t('batches.updated') });
             setFormOpen(false);
           },
-          onError: (err) => setError(extractApiError(err) ?? t('batches.error.save')),
+          onError: (err) => setError(userFacingApiError(err, t('batches.error.save'))),
         },
       );
       return;
@@ -94,7 +96,7 @@ export default function BatchesPage() {
           sileo.success({ description: t('batches.created') });
           setFormOpen(false);
         },
-        onError: (err) => setError(extractApiError(err) ?? t('batches.error.save')),
+        onError: (err) => setError(userFacingApiError(err, t('batches.error.save'))),
       },
     );
   };
@@ -107,7 +109,7 @@ export default function BatchesPage() {
         setDeleteTarget(null);
         setFormOpen(false);
       },
-      onError: (err) => setError(extractApiError(err) ?? t('batches.error.delete')),
+      onError: (err) => setError(userFacingApiError(err, t('batches.error.delete'))),
     });
   };
 
@@ -115,12 +117,14 @@ export default function BatchesPage() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <p className="text-[12.5px] text-muted-foreground">{t('batches.subtitle')}</p>
-        <RoleGuard minLevel={60}>
-          <Button className="h-8 rounded-lg" onClick={openCreate}>
-            <Plus className="h-3.5 w-3.5" />
-            {t('batches.new')}
-          </Button>
-        </RoleGuard>
+        {canWriteByPlan && (
+          <RoleGuard minLevel={60}>
+            <Button className="h-8 rounded-lg" onClick={openCreate}>
+              <Plus className="h-3.5 w-3.5" />
+              {t('batches.new')}
+            </Button>
+          </RoleGuard>
+        )}
       </div>
 
       <SummaryStrip

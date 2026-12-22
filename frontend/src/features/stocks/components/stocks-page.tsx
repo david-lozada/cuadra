@@ -25,7 +25,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 export default function StocksPage() {
   const catalog = useInventoryCatalog();
@@ -34,8 +35,9 @@ export default function StocksPage() {
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteStockByPlan = usePlanLevel('professional');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteStockByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteStockByPlan;
 
   const [formOpen, setFormOpen] = useState(false);
   const [productFormOpen, setProductFormOpen] = useState(false);
@@ -83,7 +85,7 @@ export default function StocksPage() {
         void queryClient.invalidateQueries({ queryKey: ['products'] });
       },
       onError: (err: unknown) => {
-        setError(extractApiError(err) ?? t('stocks.error.save'));
+        setError(userFacingApiError(err, t('stocks.error.save')));
         setFormOpen(true);
       },
     };
@@ -117,7 +119,7 @@ export default function StocksPage() {
         void queryClient.invalidateQueries({ queryKey: ['products'] });
       },
       onError: (err) => {
-        setError(extractApiError(err) ?? t('stocks.error.delete'));
+        setError(userFacingApiError(err, t('stocks.error.delete')));
         setDeleteOpen(true);
       },
     });
@@ -137,7 +139,7 @@ export default function StocksPage() {
       {
         onSuccess: () => sileo.success({ description: t('products.created') }),
         onError: (err) => {
-          setError(extractApiError(err) ?? t('products.error.save'));
+          setError(userFacingApiError(err, t('products.error.save')));
           setProductFormOpen(true);
         },
       },
@@ -171,7 +173,7 @@ export default function StocksPage() {
       sileo.success({ description: t('products.updated') });
       setSelectedProduct(null);
     } catch (err) {
-      setDrawerError(extractApiError(err) ?? t('products.error.save'));
+      setDrawerError(userFacingApiError(err, t('products.error.save')));
     } finally {
       setSavingDrawer(false);
     }

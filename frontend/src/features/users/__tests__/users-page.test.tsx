@@ -37,7 +37,7 @@ vi.mock('@/providers/auth-provider', () => ({
 }));
 
 vi.mock('sileo', () => ({
-  sileo: { success: vi.fn() },
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
 vi.mock('@/features/users/hooks/use-users', () => ({

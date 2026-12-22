@@ -20,6 +20,12 @@ vi.mock('@/features/auth/services/auth.service', () => ({
   authService: { login: vi.fn() },
 }));
 
+vi.mock('sileo', () => ({
+  sileo: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
+}));
+
+import { sileo } from 'sileo';
+
 describe('LoginForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -66,8 +72,13 @@ describe('LoginForm', () => {
     });
   });
 
-  it('shows error message on API failure', async () => {
-    mockLogin.mockRejectedValueOnce(new Error('Invalid credentials'));
+  it('shows a toast on API failure instead of a raw error banner', async () => {
+    mockLogin.mockRejectedValueOnce({
+      response: {
+        status: 401,
+        data: { error: { code: 'HTTP_401', message: 'AUTH.INVALID_CREDENTIALS' } },
+      },
+    });
     render(<LoginForm />);
 
     fireEvent.change(screen.getByLabelText('auth.email'), {
@@ -79,8 +90,12 @@ describe('LoginForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'auth.loginButton' }));
 
     await waitFor(() => {
-      expect(screen.getByText('auth.error')).toBeInTheDocument();
+      expect(sileo.error).toHaveBeenCalledWith({
+        description: 'Usuario o contraseña incorrecta',
+      });
     });
+    expect(screen.queryByText('AUTH.INVALID_CREDENTIALS')).not.toBeInTheDocument();
+    expect(screen.queryByText('auth.error')).not.toBeInTheDocument();
   });
 
   it('redirects on successful login', async () => {

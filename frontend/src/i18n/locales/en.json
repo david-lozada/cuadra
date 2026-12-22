@@ -50,6 +50,14 @@
     },
     "upgrade_required": "This feature requires a higher plan. Upgrade your plan to access."
   },
+  "plan": {
+    "upgradeRequired": "This action requires a higher plan. Upgrade your plan to continue.",
+    "upgradeRequiredNamed": "This action requires the {{plan}} plan or higher. Upgrade your plan to continue.",
+    "noPlan": "Your organization does not have an active plan. Choose a plan to continue.",
+    "limitReached": "You reached the limit of your current plan. Upgrade your plan to continue.",
+    "limitReachedNamed": "You reached the {{limit}} limit of your current plan. Upgrade your plan to continue.",
+    "generic": "This action is not available on your current plan. Upgrade your plan to continue."
+  },
   "auth": {
     "title": "Cuadra",
     "tagline": "Full control. Zero stress. Everything Cuadra.",
@@ -2303,6 +2311,338 @@
     "tab": {
       "data": "Details",
       "activity": "Activity"
+    }
+  },
+  "apiError": {
+    "generic": "The action could not be completed. Please try again.",
+    "AUTH": {
+      "LOGIN_SUCCESS": "Login successful",
+      "LOGOUT_SUCCESS": "Logout successful",
+      "INVALID_CREDENTIALS": "Invalid username or password",
+      "MISSING_CREDENTIALS": "Request missing username or password",
+      "USER_FOUND": "User found",
+      "USER_NOT_FOUND": "User not found",
+      "TOKEN_MISSING": "Missing auth token",
+      "TOKEN_INVALID": "Invalid or expired token",
+      "ORG_SELECTED": "Organization selected",
+      "NO_ORGANIZATIONS": "User does not belong to any organization",
+      "NOT_ORG_MEMBER": "You are not a member of this organization",
+      "PLATFORM_SELECT_ORG_FORBIDDEN": "Platform accounts cannot select an organization",
+      "EMAIL_EXISTS": "Email already registered",
+      "INVITE_VALID": "Valid invitation",
+      "INVITE_INVALID": "This invitation is invalid or has expired",
+      "INVITE_ROLE_INVALID": "Invitation has an invalid role",
+      "INVITE_ALREADY_USED": "This invitation has already been used",
+      "EMAIL_ALREADY_EXISTS": "Email already registered",
+      "USERNAME_ALREADY_EXISTS": "Username already taken",
+      "INVALID_OLD_PASSWORD": "The current password is incorrect",
+      "INVALID_REFRESH_TOKEN": "Your session expired. Please sign in again.",
+      "USER_INACTIVE": "This account is deactivated",
+      "PASSWORD_CHANGED": "Password updated",
+      "TOKEN_REFRESHED": "Session refreshed"
+    },
+    "ADMIN": {
+      "MAX_USERS_REACHED": "User limit reached. Upgrade your plan to add more users.",
+      "ROLE_NOT_FOUND": "Role not found",
+      "USER_ALREADY_IN_ORG": "The user already belongs to this organization",
+      "INVITE_ORG_ROLE_REQUIRED": "Only organization roles can be used for invitations",
+      "INVITE_CREATED": "Invitation created. Copy the link to share it",
+      "INVITE_CREATED_EMAILED": "Invitation created and emailed",
+      "INVITE_DELETED": "Invitation deleted",
+      "INVITE_NOT_FOUND": "Invitation not found",
+      "LAST_MASTER": "The last active master account cannot be demoted, deactivated, or deleted",
+      "SELF_LOCKOUT": "You cannot demote or deactivate your own account",
+      "SELF_PERMANENT_DELETE": "You cannot permanently delete your own account",
+      "PERMANENT_DELETE_MASTER_ONLY": "Only a master can permanently delete a user",
+      "USER_HAS_HISTORY": "This user has historical records (sales, cash register, or other activity) and cannot be deleted. Deactivate the account instead.",
+      "USER_PERMANENTLY_DELETED": "User permanently deleted",
+      "ORG_SUSPEND_MASTER_ONLY": "Only a master can suspend or reactivate an organization",
+      "ORG_NOT_FOUND": "Organization not found",
+      "ORG_SLUG_EXISTS": "An organization with that identifier already exists",
+      "ORG_CREATED": "Organization created",
+      "ORG_UPDATED": "Organization updated",
+      "ORG_DELETED": "Organization deleted",
+      "USER_NOT_FOUND": "User not found",
+      "USER_CREATED": "User created",
+      "USER_UPDATED": "User updated",
+      "USER_DELETED": "User deleted",
+      "USER_ASSIGNED": "User assigned to the organization",
+      "USER_REMOVED": "User removed from the organization",
+      "MEMBERSHIP_NOT_FOUND": "Membership not found",
+      "ROLE_CHANGED": "Role updated",
+      "PLAN_NOT_FOUND": "Plan not found",
+      "PLAN_CREATED": "Plan created",
+      "PLAN_UPDATED": "Plan updated",
+      "PLAN_DELETED": "Plan deleted",
+      "USE_STAFF_ENDPOINT": "Platform staff is managed from Staff",
+      "STAFF_NOT_FOUND": "Platform staff member not found",
+      "PLATFORM_USER_ORG_FORBIDDEN": "A platform user cannot belong to an organization",
+      "STAFF_EXISTS": "Platform staff with those details already exists",
+      "STAFF_ROLE_REQUIRED": "Platform staff requires a platform role"
+    },
+    "USER": {
+      "CREATED": "User has been created",
+      "UPDATED": "User has been updated",
+      "DELETED": "User was removed from the organization",
+      "ALREADY_EXISTS": "User already exists",
+      "ALREADY_IN_ORG": "The user already belongs to this organization",
+      "IDENTITY_CONFLICT": "Email and username belong to different accounts",
+      "NOT_FOUND": "User not found",
+      "ROLE_NOT_FOUND": "Role not found",
+      "ROLE_HIERARCHY": "You cannot assign or manage this role",
+      "PLATFORM_ROLE_FORBIDDEN": "This platform role cannot be assigned to an organization user"
+    },
+    "CUSTOMER": {
+      "CREATED": "Customer has been created",
+      "UPDATED": "Customer has been updated",
+      "DELETED": "Customer has been deleted",
+      "NOT_FOUND": "Customer not found"
+    },
+    "SUPPLIER": {
+      "CREATED": "Supplier has been created",
+      "UPDATED": "Supplier has been updated",
+      "DELETED": "Supplier has been deleted",
+      "NOT_FOUND": "Supplier not found"
+    },
+    "COMPANY": {
+      "CREATED": "Company has been created",
+      "UPDATED": "Company has been updated",
+      "DELETED": "Company has been deleted",
+      "NOT_FOUND": "Company not found"
+    },
+    "TAX": {
+      "CREATED": "Tax has been created",
+      "UPDATED": "Tax has been updated",
+      "DELETED": "Tax has been deleted",
+      "NOT_FOUND": "Tax not found"
+    },
+    "BATCH": {
+      "CREATED": "Batch has been created",
+      "UPDATED": "Batch has been updated",
+      "DELETED": "Batch has been deleted",
+      "NOT_FOUND": "Batch not found"
+    },
+    "PRODUCT": {
+      "CREATED": "Product has been created",
+      "UPDATED": "Product has been updated",
+      "DELETED": "Product has been deleted",
+      "NOT_FOUND": "Product not found"
+    },
+    "STOCK": {
+      "CREATED": "Stock entry has been created",
+      "UPDATED": "Stock entry has been updated",
+      "DELETED": "Stock entry has been deleted",
+      "NOT_FOUND": "Stock entry not found",
+      "DETAIL_ADDED": "Stock detail has been added"
+    },
+    "PURCHASE_ORDER": {
+      "CREATED": "Purchase order has been created",
+      "UPDATED": "Purchase order has been updated",
+      "DELETED": "Purchase order has been deleted",
+      "NOT_FOUND": "Purchase order not found"
+    },
+    "BRAND": {
+      "CREATED": "Brand created",
+      "UPDATED": "Brand updated",
+      "DELETED": "Brand deleted",
+      "NOT_FOUND": "Brand not found"
+    },
+    "CATEGORY": {
+      "CREATED": "Category created",
+      "UPDATED": "Category updated",
+      "DELETED": "Category deleted",
+      "NOT_FOUND": "Category not found",
+      "PARENT_NOT_FOUND": "The parent category does not exist",
+      "CANNOT_BE_OWN_PARENT": "A category cannot be its own parent"
+    },
+    "CASH_REGISTER": {
+      "CREATED": "Cash register created",
+      "UPDATED": "Cash register updated",
+      "DELETED": "Cash register deleted",
+      "NOT_FOUND": "Cash register not found",
+      "INACTIVE": "The cash register is inactive",
+      "ALREADY_OPEN": "The cash register is already open",
+      "ALREADY_CLOSED": "The cash register is already closed",
+      "SESSION_NOT_FOUND": "Cash register session not found"
+    },
+    "EXCHANGE_RATE": {
+      "CREATED": "Exchange rate created",
+      "UPDATED": "Exchange rate updated",
+      "DELETED": "Exchange rate deleted",
+      "NOT_FOUND": "Exchange rate not found",
+      "SYNCED": "Exchange rate synced"
+    },
+    "FOREIGN_EXCHANGE": {
+      "CREATED": "Exchange rate has been created",
+      "NOT_FOUND": "Exchange rate not found"
+    },
+    "ROLE": {
+      "NOT_FOUND": "Role not found"
+    },
+    "BOOTSTRAP": {
+      "ALREADY_SETUP": "The application is already set up",
+      "SETUP_SUCCESS": "Initial setup completed",
+      "SLUG_TAKEN": "Slug is already in use"
+    },
+    "BILLING": {
+      "STRIPE_NOT_CONFIGURED": "Card payments are not configured",
+      "CHECKOUT_ERROR": "Could not start checkout"
+    },
+    "SUBSCRIPTION": {
+      "PLAN_NOT_FOUND": "Plan not found",
+      "PLAN_INACTIVE": "This plan is not active",
+      "PAGO_MOVIL_INCOMPLETE": "Complete the Pago Móvil payment details",
+      "NOT_FOUND": "Subscription payment not found",
+      "ALREADY_REVIEWED": "This payment has already been reviewed"
+    },
+    "ASSISTANT": {
+      "DAILY_LIMIT": "You reached today's question limit.",
+      "UNAVAILABLE": "The assistant is not available right now.",
+      "THREAD_NOT_FOUND": "We could not find that conversation."
+    },
+    "SUPPORT_ACCESS": {
+      "CONSENT_REQUIRED": "The customer must authorize support access before impersonation.",
+      "GRANTED": "Support access granted.",
+      "REVOKED": "Support access revoked.",
+      "IMPERSONATION_STARTED": "Support session started.",
+      "IMPERSONATION_STOPPED": "Support session ended.",
+      "IMPERSONATION_MUTATION_BLOCKED": "This action is not allowed during a support session.",
+      "CANNOT_IMPERSONATE_SELF": "You cannot impersonate yourself.",
+      "HIERARCHY": "You cannot impersonate a user with equal or higher privilege.",
+      "FORBIDDEN": "Only a platform administrator can start support.",
+      "ORG_REQUIRED": "Select an organization to manage support access.",
+      "INVALID_DURATION": "The support access duration is invalid.",
+      "NOT_IMPERSONATING": "There is no active support session.",
+      "SESSION_INVALID": "The support session is no longer valid."
+    },
+    "COMMON": {
+      "RECORD_NOT_FOUND": "Record not found",
+      "VALIDATION_ERROR": "Validation error",
+      "INTERNAL_ERROR": "Internal server error",
+      "UNAUTHORIZED": "Unauthorized",
+      "FORBIDDEN": "Forbidden"
+    },
+    "PLAN": {
+      "NO_PLAN": "Your organization does not have an active plan. Choose a plan to continue.",
+      "UPGRADE_REQUIRED": "This action requires a higher plan. Upgrade your plan to continue.",
+      "LIMIT_REACHED": "You reached the limit of your current plan. Upgrade your plan to continue."
+    },
+    "SALE_001": "This sale cannot be changed in its current status",
+    "SALE_002": "Sale not found",
+    "SALE_003": "The sale has no items",
+    "SALE_004": "A credit sale needs a customer",
+    "SALE_005": "Not enough stock for this sale",
+    "SALE_006": "Annulment requires a reason",
+    "PO_001": "A received purchase order cannot be changed this way",
+    "PO_002": "Purchase order not found",
+    "PO_003": "The purchase order has already been received",
+    "PO_004": "The company is not a withholding agent",
+    "PO_005": "Withholding percentage is required",
+    "PO_006": "Withholding proof is required",
+    "PO_007": "Purchase order detail not found",
+    "PO_008": "Received quantity exceeds the ordered quantity",
+    "SYNC_001": "Select an organization before syncing",
+    "AUTH_001": "Invalid username or password",
+    "AUTH_002": "Your session expired. Please sign in again.",
+    "AUTH_003": "This account is locked",
+    "USER_001": "Email already registered",
+    "USER_002": "The user does not belong to this organization",
+    "PRODUCT_001": "A product with that code already exists",
+    "PRODUCT_002": "A product with sales cannot be deleted",
+    "CUSTOMER_001": "A customer with that RIF already exists",
+    "TAX_001": "Withholding has already been applied",
+    "TAX_002": "Withholding exceeds the allowed limit",
+    "ACCT_001": "The accounting entry is unbalanced",
+    "ACCT_002": "The accounting period is closed",
+    "REPORT_001": "Unknown report type",
+    "REPORT_003": "The report could not be generated",
+    "REPORT_DYN_001": "The report date is invalid",
+    "REPORT_DYN_002": "The dynamic report is invalid",
+    "REPORT_DYN_003": "A required report field is missing",
+    "REPORT_DYN_004": "The report type is not supported",
+    "REPORT_DYN_005": "The report filter is invalid",
+    "REPORT_DYN_006": "The report grouping is invalid",
+    "REPORT_DYN_007": "The report metric is invalid",
+    "REPORT_DYN_008": "The dynamic report could not be built",
+    "HEALTH": {
+      "DB_ERROR": "Could not connect to the database"
+    },
+    "UPLOAD": {
+      "SUCCESS": "File uploaded"
+    },
+    "INTERNAL_ERROR": "Internal server error",
+    "HTTP_400": "The request is invalid",
+    "HTTP_401": "You need to sign in to continue",
+    "HTTP_403": "You do not have permission to perform this action",
+    "HTTP_404": "The requested resource was not found",
+    "HTTP_409": "The operation conflicts with the current state",
+    "HTTP_422": "The submitted data is invalid",
+    "HTTP_429": "Too many requests. Wait a moment and try again",
+    "HTTP_500": "Internal server error",
+    "ADMIN_APPROVAL_NOT_FOUND": "Approval not found",
+    "ADMIN_APPROVAL_ALREADY_REVIEWED": "This approval has already been reviewed",
+    "auth": {
+      "error": {
+        "invalidCredentials": "Invalid username or password",
+        "tokenExpired": "Your session expired. Please sign in again.",
+        "accountLocked": "This account is locked"
+      }
+    },
+    "users": {
+      "error": {
+        "emailExists": "Email already registered",
+        "notInOrganization": "The user does not belong to this organization"
+      }
+    },
+    "products": {
+      "error": {
+        "codeDuplicate": "A product with that code already exists",
+        "hasSales": "A product with sales cannot be deleted"
+      }
+    },
+    "customers": {
+      "error": {
+        "rifExists": "A customer with that RIF already exists"
+      }
+    },
+    "sync": {
+      "error": {
+        "noOrganization": "Select an organization before syncing"
+      }
+    },
+    "sales": {
+      "error": {
+        "issuedImmutable": "This sale cannot be changed in its current status",
+        "notFound": "Sale not found",
+        "noItems": "The sale has no items",
+        "creditNeedsCustomer": "A credit sale needs a customer",
+        "insufficientStock": "Not enough stock for this sale",
+        "annulmentReasonRequired": "Annulment requires a reason"
+      }
+    },
+    "purchaseOrders": {
+      "error": {
+        "receivedImmutable": "A received purchase order cannot be changed this way",
+        "notFound": "Purchase order not found",
+        "alreadyReceived": "The purchase order has already been received",
+        "notWithholdingAgent": "The company is not a withholding agent",
+        "missingWithholdingPct": "Withholding percentage is required",
+        "missingWithholdingProof": "Withholding proof is required",
+        "detailNotFound": "Purchase order detail not found",
+        "quantityExceeded": "Received quantity exceeds the ordered quantity"
+      }
+    },
+    "taxes": {
+      "error": {
+        "withholdingAlreadyApplied": "Withholding has already been applied",
+        "withholdingExceedsLimit": "Withholding exceeds the allowed limit"
+      }
+    },
+    "accounting": {
+      "error": {
+        "unbalanced": "The accounting entry is unbalanced",
+        "periodClosed": "The accounting period is closed"
+      }
     }
   }
 }

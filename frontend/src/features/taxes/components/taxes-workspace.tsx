@@ -19,7 +19,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 const PAGE_SIZE = 12;
 const EMPTY_FORM: TaxFormState = { name: '', percentage: '0', formula: '' };
@@ -32,8 +33,9 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
   const { items: taxes, isLoading, create, update, remove } = useTaxes();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteByPlan = usePlanLevel('starter');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'taxed' | 'exempt'>('all');
   const [page, setPage] = useState(1);
@@ -96,7 +98,7 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
             sileo.success({ description: t('taxes.updated') });
             setFormOpen(false);
           },
-          onError: (err) => setError(extractApiError(err) ?? t('taxes.error.save')),
+          onError: (err) => setError(userFacingApiError(err, t('taxes.error.save'))),
         },
       );
       return;
@@ -106,7 +108,7 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
         sileo.success({ description: t('taxes.created') });
         setFormOpen(false);
       },
-      onError: (err) => setError(extractApiError(err) ?? t('taxes.error.save')),
+      onError: (err) => setError(userFacingApiError(err, t('taxes.error.save'))),
     });
   };
 
@@ -118,7 +120,7 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
         setDeleteTarget(null);
         setFormOpen(false);
       },
-      onError: (err) => setError(extractApiError(err) ?? t('taxes.error.delete')),
+      onError: (err) => setError(userFacingApiError(err, t('taxes.error.delete'))),
     });
   };
 
@@ -127,12 +129,14 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
       {showHeader && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <p className="text-[12.5px] text-muted-foreground">{t('taxes.subtitle')}</p>
-          <RoleGuard minLevel={60}>
-            <Button className="h-8 rounded-lg" onClick={openCreate}>
-              <Plus className="h-3.5 w-3.5" />
-              {t('taxes.new')}
-            </Button>
-          </RoleGuard>
+          {canWriteByPlan && (
+            <RoleGuard minLevel={60}>
+              <Button className="h-8 rounded-lg" onClick={openCreate}>
+                <Plus className="h-3.5 w-3.5" />
+                {t('taxes.new')}
+              </Button>
+            </RoleGuard>
+          )}
         </div>
       )}
       <SummaryStrip
@@ -154,7 +158,7 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
         <FilterChip active={filter === 'all'} label={t('referenceCrud.all')} count={taxes.length} onClick={() => { setFilter('all'); setPage(1); }} />
         <FilterChip active={filter === 'taxed'} label={t('taxes.filterTaxed')} count={taxedCount} onClick={() => { setFilter('taxed'); setPage(1); }} />
         <FilterChip active={filter === 'exempt'} label={t('taxes.filterExempt')} count={exemptCount} onClick={() => { setFilter('exempt'); setPage(1); }} />
-        {!showHeader && (
+        {!showHeader && canWriteByPlan && (
           <RoleGuard minLevel={60}>
             <Button className="ml-auto h-8 rounded-lg" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" />

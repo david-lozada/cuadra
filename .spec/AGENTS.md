@@ -84,9 +84,9 @@ sileo.success({ description: t('module.deleted') });
 
 **Error handling (catch block):**
 ```tsx
-catch { setError(t('module.error.save')); }
+catch (err) { userFacingApiError(err, t('module.error.save')); }
 ```
-Errors are displayed via inline `<Alert variant="destructive">` in the form, NOT via sileo.
+Local field validation stays inline via `<Alert variant="destructive">`. Server/API errors go through `userFacingApiError` / `notifyApiError`: `PLAN.*` → `sileo.warning`, other codes → `sileo.error`, never a raw key in a red banner.
 
 ---
 

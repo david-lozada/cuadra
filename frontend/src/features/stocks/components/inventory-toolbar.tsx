@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { RoleGuard } from '@/components/ui/role-guard';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import type { InventoryFilter, InventorySort } from '@/features/stocks/lib/inventory-status';
 import { useI18n } from '@/i18n';
 import type { ReactNode } from 'react';
@@ -51,6 +52,8 @@ export function InventoryToolbar({
   children,
 }: InventoryToolbarProps) {
   const { t } = useI18n();
+  const canWriteProducts = usePlanLevel('starter');
+  const canWriteStock = usePlanLevel('professional');
 
   return (
     <>
@@ -62,14 +65,18 @@ export function InventoryToolbar({
             {t('stocks.export')}
           </Button>
           <RoleGuard minLevel={60}>
-            <Button variant="outline" onClick={onAdjust}>
-              <Layers className="h-3.5 w-3.5" />
-              {t('stocks.adjust')}
-            </Button>
-            <Button onClick={onCreateProduct}>
-              <Plus className="h-3.5 w-3.5" />
-              {t('products.new')}
-            </Button>
+            {canWriteStock && (
+              <Button variant="outline" onClick={onAdjust}>
+                <Layers className="h-3.5 w-3.5" />
+                {t('stocks.adjust')}
+              </Button>
+            )}
+            {canWriteProducts && (
+              <Button onClick={onCreateProduct}>
+                <Plus className="h-3.5 w-3.5" />
+                {t('products.new')}
+              </Button>
+            )}
           </RoleGuard>
         </div>
       </div>

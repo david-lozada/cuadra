@@ -42,7 +42,7 @@ vi.mock('@/features/purchase-orders/services/purchase-order.service', () => ({
 }));
 
 vi.mock('sileo', () => ({
-  sileo: { success: vi.fn() },
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
 vi.mock('@/features/purchase-orders/hooks/use-purchase-orders', () => ({
@@ -102,6 +102,8 @@ describe('PurchaseOrdersPage', () => {
     vi.clearAllMocks();
     (mockUseAuth as unknown as { mockReturnValue: (value: unknown) => void }).mockReturnValue({
       effectiveRoleSlug: 'master',
+      systemRoleSlug: 'master',
+      currentOrg: null,
     });
     (mockUsePurchaseOrders as unknown as { mockReturnValue: (value: unknown) => void }).mockReturnValue({
       items: sampleOrders,

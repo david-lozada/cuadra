@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useI18n } from '@/i18n';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import {
   applyImpersonationSession,
   openImpersonatedDashboard,
@@ -25,7 +25,7 @@ export default function AdminSupportPage() {
     supportAccessService
       .listActiveGrants()
       .then(setGrants)
-      .catch((err) => setError(extractApiError(err) ?? t('admin.support.error.load')))
+      .catch((err) => setError(userFacingApiError(err, t('admin.support.error.load'))))
       .finally(() => setLoading(false));
   }, [t]);
 
@@ -47,7 +47,7 @@ export default function AdminSupportPage() {
       });
       openImpersonatedDashboard();
     } catch (err) {
-      setError(extractApiError(err) ?? t('admin.users.impersonateError'));
+      setError(userFacingApiError(err, t('admin.users.impersonateError')));
       setStartingId(null);
     }
   };

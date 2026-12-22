@@ -31,7 +31,8 @@ import { exchangeRateService } from '@/features/exchange-rates/services/exchange
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import { sileo } from 'sileo';
 
 export default function ProductsPage() {
@@ -39,8 +40,9 @@ export default function ProductsPage() {
   const queryClient = useQueryClient();
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
-  const canEdit = hasMinLevel(effectiveRoleSlug, 60);
-  const canDelete = hasMinLevel(effectiveRoleSlug, 80);
+  const canWriteByPlan = usePlanLevel('starter');
+  const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
+  const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
 
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('all');
@@ -150,7 +152,7 @@ export default function ProductsPage() {
       await invalidate();
       closeDrawer();
     } catch (err) {
-      setDrawerError(extractApiError(err) ?? t('products.error.save'));
+      setDrawerError(userFacingApiError(err, t('products.error.save')));
     } finally {
       setSaving(false);
     }
@@ -171,7 +173,7 @@ export default function ProductsPage() {
       if (selected?.id === targetId) closeDrawer();
       await invalidate();
     } catch (err) {
-      setError(extractApiError(err) ?? t('products.error.delete'));
+      setError(userFacingApiError(err, t('products.error.delete')));
     }
   };
 
@@ -183,7 +185,7 @@ export default function ProductsPage() {
       setCheckedIds(new Set());
       await invalidate();
     } catch (err) {
-      setError(extractApiError(err) ?? t('products.error.delete'));
+      setError(userFacingApiError(err, t('products.error.delete')));
     }
   };
 
@@ -197,7 +199,7 @@ export default function ProductsPage() {
       setCheckedIds(new Set());
       await invalidate();
     } catch (err) {
-      setError(extractApiError(err) ?? t('products.error.save'));
+      setError(userFacingApiError(err, t('products.error.save')));
     }
   };
 
@@ -220,7 +222,7 @@ export default function ProductsPage() {
       setCheckedIds(new Set());
       await invalidate();
     } catch (err) {
-      setError(extractApiError(err) ?? t('products.error.save'));
+      setError(userFacingApiError(err, t('products.error.save')));
     }
   };
 

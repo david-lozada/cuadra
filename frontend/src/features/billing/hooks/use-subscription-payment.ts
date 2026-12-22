@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { sileo } from 'sileo';
 import { useI18n } from '@/i18n';
 import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError, toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 import { subscriptionPaymentService } from '../services/subscription-payment.service';
 import type {
   SystemPagoMovilConfig,
@@ -32,7 +33,7 @@ export function useSubscriptionPayment() {
       sileo.success({ description: t('subscription.payment.submitted') });
       return true;
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('subscription.payment.error.create') });
+      toastUserFacingApiError(err, t('subscription.payment.error.create'));
       return false;
     } finally {
       setSubmitting(false);
@@ -55,7 +56,7 @@ export function useAdminSubscriptionPayments() {
       const data = await subscriptionPaymentService.findAllAdmin(status);
       setPayments(data);
     } catch (err) {
-      setError(extractApiError(err) ?? t('subscription.admin.error.load'));
+      setError(userFacingApiError(err, t('subscription.admin.error.load')));
     } finally {
       setLoading(false);
     }
@@ -69,7 +70,7 @@ export function useAdminSubscriptionPayments() {
       await load();
       return true;
     } catch (err) {
-      sileo.error({ description: extractApiError(err) ?? t('subscription.admin.error.review') });
+      toastUserFacingApiError(err, t('subscription.admin.error.review'));
       return false;
     }
   }, [t, load]);

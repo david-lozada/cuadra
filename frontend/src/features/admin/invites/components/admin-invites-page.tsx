@@ -21,7 +21,7 @@ import { AdminInvite, CreateAdminInviteRequest } from '@/features/admin/invites/
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import apiClient from '@/lib/api/api-client';
-import { extractApiError } from '@/lib/api/extract-api-error';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { isMasterRole } from '@/lib/auth/roles';
 
@@ -56,14 +56,14 @@ export default function AdminInvitesPage() {
     apiClient
       .get('/admin/orgs')
       .then((r) => setOrganizations(r.data.data || []))
-      .catch((err) => { setError(extractApiError(err) ?? t('admin.invites.error.load')); });
+      .catch((err) => { setError(userFacingApiError(err, t('admin.invites.error.load'))); });
     apiClient
       .get('/admin/roles')
       .then((r) => {
         const all = (r.data.data || []) as { id: string; name: string; type?: string }[];
         setRoles(all.filter((role) => role.type === 'org'));
       })
-      .catch((err) => { setError(extractApiError(err) ?? t('admin.invites.error.load')); });
+      .catch((err) => { setError(userFacingApiError(err, t('admin.invites.error.load'))); });
   }, [t]);
 
   const copyText = async (text: string, successKey: string) => {
@@ -153,7 +153,7 @@ export default function AdminInvitesPage() {
           sileo.success({ description: t('admin.invites.createdWithLink') });
         }
       },
-      onError: (err) => { setError(extractApiError(err) ?? t('admin.invites.error.save')); setFormOpen(true); },
+      onError: (err) => { setError(userFacingApiError(err, t('admin.invites.error.save'))); setFormOpen(true); },
     });
   };
 
@@ -164,7 +164,7 @@ export default function AdminInvitesPage() {
     setDeleteTarget(null);
     remove.mutate(targetId, {
       onSuccess: () => sileo.success({ description: t('admin.invites.deleted') }),
-      onError: (err) => { setError(extractApiError(err) ?? t('admin.invites.error.delete')); setDeleteOpen(true); },
+      onError: (err) => { setError(userFacingApiError(err, t('admin.invites.error.delete'))); setDeleteOpen(true); },
     });
   };
 

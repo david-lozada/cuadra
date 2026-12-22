@@ -50,6 +50,14 @@
     },
     "upgrade_required": "Esta función requiere un plan superior. Actualiza tu plan para acceder."
   },
+  "plan": {
+    "upgradeRequired": "Esta acción requiere un plan superior. Actualiza tu plan para continuar.",
+    "upgradeRequiredNamed": "Esta acción requiere el plan {{plan}} o superior. Actualiza tu plan para continuar.",
+    "noPlan": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
+    "limitReached": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.",
+    "limitReachedNamed": "Alcanzaste el límite de {{limit}} de tu plan actual. Actualiza tu plan para continuar.",
+    "generic": "Esta acción no está disponible en tu plan actual. Actualiza tu plan para continuar."
+  },
   "auth": {
     "title": "Cuadra",
     "tagline": "Control total. Cero estrés. Todo Cuadra.",
@@ -2303,6 +2311,338 @@
     "tab": {
       "data": "Datos",
       "activity": "Actividad"
+    }
+  },
+  "apiError": {
+    "generic": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "AUTH": {
+      "LOGIN_SUCCESS": "Inicio de sesión exitoso",
+      "LOGOUT_SUCCESS": "Sesión cerrada exitosamente",
+      "INVALID_CREDENTIALS": "Usuario o contraseña incorrecta",
+      "MISSING_CREDENTIALS": "Petición no cuenta con usuario o contraseña",
+      "USER_FOUND": "Usuario encontrado",
+      "USER_NOT_FOUND": "El usuario no existe",
+      "TOKEN_MISSING": "Token de autenticación no encontrado",
+      "TOKEN_INVALID": "Token inválido o expirado",
+      "ORG_SELECTED": "Organización seleccionada",
+      "NO_ORGANIZATIONS": "El usuario no pertenece a ninguna organización",
+      "NOT_ORG_MEMBER": "No eres miembro de esta organización",
+      "PLATFORM_SELECT_ORG_FORBIDDEN": "Las cuentas de plataforma no pueden seleccionar una organización",
+      "EMAIL_EXISTS": "El correo ya está registrado",
+      "INVITE_VALID": "Invitación válida",
+      "INVITE_INVALID": "Esta invitación no es válida o ya expiró",
+      "INVITE_ROLE_INVALID": "La invitación tiene un rol inválido",
+      "INVITE_ALREADY_USED": "Esta invitación ya fue utilizada",
+      "EMAIL_ALREADY_EXISTS": "El correo ya está registrado",
+      "USERNAME_ALREADY_EXISTS": "El nombre de usuario ya está en uso",
+      "INVALID_OLD_PASSWORD": "La contraseña actual no es correcta",
+      "INVALID_REFRESH_TOKEN": "La sesión expiró. Vuelve a iniciar sesión.",
+      "USER_INACTIVE": "Esta cuenta está desactivada",
+      "PASSWORD_CHANGED": "Contraseña actualizada",
+      "TOKEN_REFRESHED": "Sesión renovada"
+    },
+    "ADMIN": {
+      "MAX_USERS_REACHED": "Límite de usuarios alcanzado. Actualiza tu plan para añadir más usuarios.",
+      "ROLE_NOT_FOUND": "Rol no encontrado",
+      "USER_ALREADY_IN_ORG": "El usuario ya pertenece a esta organización",
+      "INVITE_ORG_ROLE_REQUIRED": "Solo se pueden invitar con roles de organización",
+      "INVITE_CREATED": "Invitación creada. Copia el link para compartirla",
+      "INVITE_CREATED_EMAILED": "Invitación creada y enviada por correo",
+      "INVITE_DELETED": "Invitación eliminada",
+      "INVITE_NOT_FOUND": "Invitación no encontrada",
+      "LAST_MASTER": "No se puede degradar, desactivar ni eliminar la última cuenta master activa",
+      "SELF_LOCKOUT": "No puedes degradar ni desactivar tu propia cuenta",
+      "SELF_PERMANENT_DELETE": "No puedes eliminar permanentemente tu propia cuenta",
+      "PERMANENT_DELETE_MASTER_ONLY": "Solo un master puede eliminar un usuario permanentemente",
+      "USER_HAS_HISTORY": "Este usuario tiene registros históricos (ventas, caja u otros movimientos) y no se puede eliminar. Desactívalo en su lugar.",
+      "USER_PERMANENTLY_DELETED": "Usuario eliminado permanentemente",
+      "ORG_SUSPEND_MASTER_ONLY": "Solo un master puede suspender o reactivar una organización",
+      "ORG_NOT_FOUND": "Organización no encontrada",
+      "ORG_SLUG_EXISTS": "Ya existe una organización con ese identificador",
+      "ORG_CREATED": "Organización creada",
+      "ORG_UPDATED": "Organización actualizada",
+      "ORG_DELETED": "Organización eliminada",
+      "USER_NOT_FOUND": "Usuario no encontrado",
+      "USER_CREATED": "Usuario creado",
+      "USER_UPDATED": "Usuario actualizado",
+      "USER_DELETED": "Usuario eliminado",
+      "USER_ASSIGNED": "Usuario asignado a la organización",
+      "USER_REMOVED": "Usuario quitado de la organización",
+      "MEMBERSHIP_NOT_FOUND": "Membresía no encontrada",
+      "ROLE_CHANGED": "Rol actualizado",
+      "PLAN_NOT_FOUND": "Plan no encontrado",
+      "PLAN_CREATED": "Plan creado",
+      "PLAN_UPDATED": "Plan actualizado",
+      "PLAN_DELETED": "Plan eliminado",
+      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Personal",
+      "STAFF_NOT_FOUND": "Personal de plataforma no encontrado",
+      "PLATFORM_USER_ORG_FORBIDDEN": "Un usuario de plataforma no puede pertenecer a una organización",
+      "STAFF_EXISTS": "Ya existe personal de plataforma con esos datos",
+      "STAFF_ROLE_REQUIRED": "El personal de plataforma requiere un rol de plataforma"
+    },
+    "USER": {
+      "CREATED": "Usuario creado exitosamente",
+      "UPDATED": "Usuario actualizado exitosamente",
+      "DELETED": "El usuario fue quitado de la organización",
+      "ALREADY_EXISTS": "El usuario ya existe",
+      "ALREADY_IN_ORG": "El usuario ya pertenece a esta organización",
+      "IDENTITY_CONFLICT": "El correo y el nombre de usuario pertenecen a cuentas distintas",
+      "NOT_FOUND": "Usuario no encontrado",
+      "ROLE_NOT_FOUND": "Rol no encontrado",
+      "ROLE_HIERARCHY": "No puedes asignar o gestionar este rol",
+      "PLATFORM_ROLE_FORBIDDEN": "Este rol de plataforma no se puede asignar a un usuario de organización"
+    },
+    "CUSTOMER": {
+      "CREATED": "Cliente creado exitosamente",
+      "UPDATED": "Cliente actualizado exitosamente",
+      "DELETED": "El cliente fue eliminado",
+      "NOT_FOUND": "Cliente no encontrado"
+    },
+    "SUPPLIER": {
+      "CREATED": "Proveedor creado exitosamente",
+      "UPDATED": "Proveedor actualizado exitosamente",
+      "DELETED": "El proveedor fue eliminado",
+      "NOT_FOUND": "Proveedor no encontrado"
+    },
+    "COMPANY": {
+      "CREATED": "Empresa creada exitosamente",
+      "UPDATED": "Empresa actualizada exitosamente",
+      "DELETED": "La empresa fue eliminada",
+      "NOT_FOUND": "Empresa no encontrada"
+    },
+    "TAX": {
+      "CREATED": "Impuesto creado exitosamente",
+      "UPDATED": "Impuesto actualizado exitosamente",
+      "DELETED": "El impuesto fue eliminado",
+      "NOT_FOUND": "Impuesto no encontrado"
+    },
+    "BATCH": {
+      "CREATED": "Lote creado exitosamente",
+      "UPDATED": "Lote actualizado exitosamente",
+      "DELETED": "El lote fue eliminado",
+      "NOT_FOUND": "Lote no encontrado"
+    },
+    "PRODUCT": {
+      "CREATED": "Producto creado exitosamente",
+      "UPDATED": "Producto actualizado exitosamente",
+      "DELETED": "El producto fue eliminado",
+      "NOT_FOUND": "Producto no encontrado"
+    },
+    "STOCK": {
+      "CREATED": "Entrada de inventario creada exitosamente",
+      "UPDATED": "Entrada de inventario actualizada exitosamente",
+      "DELETED": "Entrada de inventario eliminada",
+      "NOT_FOUND": "Entrada de inventario no encontrada",
+      "DETAIL_ADDED": "Detalle de inventario agregado"
+    },
+    "PURCHASE_ORDER": {
+      "CREATED": "Pedido a proveedor creado exitosamente",
+      "UPDATED": "Pedido a proveedor actualizado exitosamente",
+      "DELETED": "El pedido a proveedor fue eliminado",
+      "NOT_FOUND": "Pedido a proveedor no encontrado"
+    },
+    "BRAND": {
+      "CREATED": "Marca creada exitosamente",
+      "UPDATED": "Marca actualizada exitosamente",
+      "DELETED": "La marca fue eliminada",
+      "NOT_FOUND": "Marca no encontrada"
+    },
+    "CATEGORY": {
+      "CREATED": "Categoría creada exitosamente",
+      "UPDATED": "Categoría actualizada exitosamente",
+      "DELETED": "La categoría fue eliminada",
+      "NOT_FOUND": "Categoría no encontrada",
+      "PARENT_NOT_FOUND": "La categoría padre no existe",
+      "CANNOT_BE_OWN_PARENT": "Una categoría no puede ser su propio padre"
+    },
+    "CASH_REGISTER": {
+      "CREATED": "Caja creada exitosamente",
+      "UPDATED": "Caja actualizada exitosamente",
+      "DELETED": "La caja fue eliminada",
+      "NOT_FOUND": "Caja no encontrada",
+      "INACTIVE": "La caja está inactiva",
+      "ALREADY_OPEN": "La caja ya está abierta",
+      "ALREADY_CLOSED": "La caja ya está cerrada",
+      "SESSION_NOT_FOUND": "Sesión de caja no encontrada"
+    },
+    "EXCHANGE_RATE": {
+      "CREATED": "Tasa de cambio creada exitosamente",
+      "UPDATED": "Tasa de cambio actualizada",
+      "DELETED": "Tasa de cambio eliminada",
+      "NOT_FOUND": "Tasa de cambio no encontrada",
+      "SYNCED": "Tasa de cambio sincronizada"
+    },
+    "FOREIGN_EXCHANGE": {
+      "CREATED": "Tasa de cambio creada exitosamente",
+      "NOT_FOUND": "Tasa de cambio no encontrada"
+    },
+    "ROLE": {
+      "NOT_FOUND": "Rol no encontrado"
+    },
+    "BOOTSTRAP": {
+      "ALREADY_SETUP": "La aplicación ya fue configurada",
+      "SETUP_SUCCESS": "Configuración inicial completada",
+      "SLUG_TAKEN": "El slug ya está en uso"
+    },
+    "BILLING": {
+      "STRIPE_NOT_CONFIGURED": "Los pagos con tarjeta no están configurados",
+      "CHECKOUT_ERROR": "No se pudo iniciar el pago"
+    },
+    "SUBSCRIPTION": {
+      "PLAN_NOT_FOUND": "Plan no encontrado",
+      "PLAN_INACTIVE": "Este plan no está activo",
+      "PAGO_MOVIL_INCOMPLETE": "Completa los datos de pago móvil",
+      "NOT_FOUND": "Pago de suscripción no encontrado",
+      "ALREADY_REVIEWED": "Este pago ya fue revisado"
+    },
+    "ASSISTANT": {
+      "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",
+      "UNAVAILABLE": "El asistente no está disponible en este momento.",
+      "THREAD_NOT_FOUND": "No encontramos esa conversación."
+    },
+    "SUPPORT_ACCESS": {
+      "CONSENT_REQUIRED": "El cliente debe autorizar el acceso de soporte antes de impersonar.",
+      "GRANTED": "Acceso de soporte autorizado.",
+      "REVOKED": "Acceso de soporte revocado.",
+      "IMPERSONATION_STARTED": "Sesión de soporte iniciada.",
+      "IMPERSONATION_STOPPED": "Sesión de soporte finalizada.",
+      "IMPERSONATION_MUTATION_BLOCKED": "Esta acción no está permitida durante una sesión de soporte.",
+      "CANNOT_IMPERSONATE_SELF": "No puedes impersonarte a ti mismo.",
+      "HIERARCHY": "No puedes impersonar a un usuario de igual o mayor privilegio.",
+      "FORBIDDEN": "Solo un administrador de plataforma puede iniciar soporte.",
+      "ORG_REQUIRED": "Selecciona una organización para gestionar el acceso de soporte.",
+      "INVALID_DURATION": "La duración del acceso de soporte no es válida.",
+      "NOT_IMPERSONATING": "No hay una sesión de soporte activa.",
+      "SESSION_INVALID": "La sesión de soporte ya no es válida."
+    },
+    "COMMON": {
+      "RECORD_NOT_FOUND": "Registro no encontrado",
+      "VALIDATION_ERROR": "Error de validación",
+      "INTERNAL_ERROR": "Error interno del servidor",
+      "UNAUTHORIZED": "No autorizado",
+      "FORBIDDEN": "Acceso denegado"
+    },
+    "PLAN": {
+      "NO_PLAN": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
+      "UPGRADE_REQUIRED": "Esta acción requiere un plan superior. Actualiza tu plan para continuar.",
+      "LIMIT_REACHED": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar."
+    },
+    "SALE_001": "La venta no admite esta operación en su estado actual",
+    "SALE_002": "Venta no encontrada",
+    "SALE_003": "La venta no tiene ítems",
+    "SALE_004": "Una venta a crédito necesita un cliente",
+    "SALE_005": "No hay existencia suficiente para esta venta",
+    "SALE_006": "La anulación requiere un motivo",
+    "PO_001": "El pedido recibido no admite esta operación",
+    "PO_002": "Pedido a proveedor no encontrado",
+    "PO_003": "El pedido ya fue recibido",
+    "PO_004": "La empresa no es agente de retención",
+    "PO_005": "Falta el porcentaje de retención",
+    "PO_006": "Falta el comprobante de retención",
+    "PO_007": "Detalle de pedido no encontrado",
+    "PO_008": "La cantidad recibida supera la pedida",
+    "SYNC_001": "Selecciona una organización antes de sincronizar",
+    "AUTH_001": "Usuario o contraseña incorrecta",
+    "AUTH_002": "La sesión expiró. Vuelve a iniciar sesión.",
+    "AUTH_003": "La cuenta está bloqueada",
+    "USER_001": "El correo ya está registrado",
+    "USER_002": "El usuario no pertenece a esta organización",
+    "PRODUCT_001": "Ya existe un producto con ese código",
+    "PRODUCT_002": "No se puede eliminar un producto con ventas",
+    "CUSTOMER_001": "Ya existe un cliente con ese RIF",
+    "TAX_001": "La retención ya fue aplicada",
+    "TAX_002": "La retención supera el límite permitido",
+    "ACCT_001": "El asiento contable no está balanceado",
+    "ACCT_002": "El período contable está cerrado",
+    "REPORT_001": "Tipo de reporte desconocido",
+    "REPORT_003": "No se pudo generar el reporte",
+    "REPORT_DYN_001": "La fecha del reporte no es válida",
+    "REPORT_DYN_002": "El reporte dinámico no es válido",
+    "REPORT_DYN_003": "Falta un campo obligatorio del reporte",
+    "REPORT_DYN_004": "El tipo de reporte no es compatible",
+    "REPORT_DYN_005": "El filtro del reporte no es válido",
+    "REPORT_DYN_006": "La agrupación del reporte no es válida",
+    "REPORT_DYN_007": "La métrica del reporte no es válida",
+    "REPORT_DYN_008": "No se pudo construir el reporte dinámico",
+    "HEALTH": {
+      "DB_ERROR": "No se pudo conectar con la base de datos"
+    },
+    "UPLOAD": {
+      "SUCCESS": "Archivo subido"
+    },
+    "INTERNAL_ERROR": "Error interno del servidor",
+    "HTTP_400": "La solicitud no es válida",
+    "HTTP_401": "Debes iniciar sesión para continuar",
+    "HTTP_403": "No tienes permiso para realizar esta acción",
+    "HTTP_404": "No encontramos el recurso solicitado",
+    "HTTP_409": "La operación entra en conflicto con el estado actual",
+    "HTTP_422": "Los datos enviados no son válidos",
+    "HTTP_429": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo",
+    "HTTP_500": "Error interno del servidor",
+    "ADMIN_APPROVAL_NOT_FOUND": "Aprobación no encontrada",
+    "ADMIN_APPROVAL_ALREADY_REVIEWED": "Esta aprobación ya fue revisada",
+    "auth": {
+      "error": {
+        "invalidCredentials": "Usuario o contraseña incorrecta",
+        "tokenExpired": "La sesión expiró. Vuelve a iniciar sesión.",
+        "accountLocked": "La cuenta está bloqueada"
+      }
+    },
+    "users": {
+      "error": {
+        "emailExists": "El correo ya está registrado",
+        "notInOrganization": "El usuario no pertenece a esta organización"
+      }
+    },
+    "products": {
+      "error": {
+        "codeDuplicate": "Ya existe un producto con ese código",
+        "hasSales": "No se puede eliminar un producto con ventas"
+      }
+    },
+    "customers": {
+      "error": {
+        "rifExists": "Ya existe un cliente con ese RIF"
+      }
+    },
+    "sync": {
+      "error": {
+        "noOrganization": "Selecciona una organización antes de sincronizar"
+      }
+    },
+    "sales": {
+      "error": {
+        "issuedImmutable": "La venta no admite esta operación en su estado actual",
+        "notFound": "Venta no encontrada",
+        "noItems": "La venta no tiene ítems",
+        "creditNeedsCustomer": "Una venta a crédito necesita un cliente",
+        "insufficientStock": "No hay existencia suficiente para esta venta",
+        "annulmentReasonRequired": "La anulación requiere un motivo"
+      }
+    },
+    "purchaseOrders": {
+      "error": {
+        "receivedImmutable": "El pedido recibido no admite esta operación",
+        "notFound": "Pedido a proveedor no encontrado",
+        "alreadyReceived": "El pedido ya fue recibido",
+        "notWithholdingAgent": "La empresa no es agente de retención",
+        "missingWithholdingPct": "Falta el porcentaje de retención",
+        "missingWithholdingProof": "Falta el comprobante de retención",
+        "detailNotFound": "Detalle de pedido no encontrado",
+        "quantityExceeded": "La cantidad recibida supera la pedida"
+      }
+    },
+    "taxes": {
+      "error": {
+        "withholdingAlreadyApplied": "La retención ya fue aplicada",
+        "withholdingExceedsLimit": "La retención supera el límite permitido"
+      }
+    },
+    "accounting": {
+      "error": {
+        "unbalanced": "El asiento contable no está balanceado",
+        "periodClosed": "El período contable está cerrado"
+      }
     }
   }
 }
