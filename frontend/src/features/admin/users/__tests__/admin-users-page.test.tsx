@@ -34,6 +34,8 @@ vi.mock('@/features/admin/users/hooks/use-admin-users', () => ({
 vi.mock('@/features/admin/users/services/admin-users.service', () => ({
   adminUsersService: {
     resetPassword: vi.fn(),
+    archive: vi.fn(),
+    restore: vi.fn(),
   },
 }));
 
@@ -79,7 +81,8 @@ const USER_A = {
   userName: 'aperez',
   email: 'ana@example.com',
   idRole: 'role-employee',
-  isActive: true,
+  isActive: false,
+  archivedAt: '2026-01-01T00:00:00.000Z',
   mustChangePassword: false,
   role: { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
 };
@@ -91,7 +94,21 @@ const USER_B = {
   userName: 'lgomez',
   email: 'luis@example.com',
   idRole: 'role-employee',
+  isActive: false,
+  archivedAt: '2026-01-02T00:00:00.000Z',
+  mustChangePassword: false,
+  role: { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
+};
+
+const USER_ACTIVE = {
+  id: 'user-a',
+  firstName: 'Ana',
+  lastName: 'Pérez',
+  userName: 'aperez',
+  email: 'ana@example.com',
+  idRole: 'role-employee',
   isActive: true,
+  archivedAt: null,
   mustChangePassword: false,
   role: { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
 };
@@ -175,6 +192,14 @@ describe('AdminUsersPage permanent delete confirmation', () => {
     } as unknown as ReturnType<typeof useAdminUsers>);
   });
 
+  it('shows the customer users heading and subtitle', async () => {
+    renderAdminUsersPage();
+    await waitForPageReady();
+
+    expect(screen.getByText('admin.users.title')).toBeInTheDocument();
+    expect(screen.getByText('admin.users.subtitle')).toBeInTheDocument();
+  });
+
   it('keeps the permanent delete confirm button disabled until cuadra is typed', async () => {
     const user = userEvent.setup();
     renderAdminUsersPage();
@@ -240,6 +265,13 @@ describe('AdminUsersPage permanent delete confirmation', () => {
   });
 
   it('still saves a non-permanent deactivation from the edit form', async () => {
+    mockUseAdminUsers.mockReturnValue({
+      items: [USER_ACTIVE],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: updateMutate, isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminUsers>);
     const user = userEvent.setup();
     renderAdminUsersPage();
 
@@ -264,7 +296,7 @@ describe('AdminUsersPage reset password', () => {
     mockCatalogGets();
     mockListActiveGrants.mockResolvedValue([]);
     mockUseAdminUsers.mockReturnValue({
-      items: [USER_A],
+      items: [USER_ACTIVE],
       isLoading: false,
       create: { mutate: vi.fn(), isPending: false },
       update: { mutate: vi.fn(), isPending: false },
@@ -308,5 +340,49 @@ describe('AdminUsersPage reset password', () => {
       expect(mockResetPassword).toHaveBeenCalledWith('user-a');
     });
     expect(sileo.success).not.toHaveBeenCalled();
+  });
+});
+
+describe('AdminUsersPage archive lifecycle', () => {
+  const mockArchive = vi.mocked(adminUsersService.archive);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockCatalogGets();
+    mockListActiveGrants.mockResolvedValue([]);
+    mockUseAdminUsers.mockReturnValue({
+      items: [USER_ACTIVE],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    } as unknown as ReturnType<typeof useAdminUsers>);
+  });
+
+  it('shows archive as the primary action and hides permanent delete for active users', async () => {
+    renderAdminUsersPage();
+    await waitForPageReady();
+
+    expect(
+      within(getDesktopRow('Ana Pérez')).getByRole('button', { name: 'admin.users.archive' }),
+    ).toBeInTheDocument();
+    expect(
+      within(getDesktopRow('Ana Pérez')).queryByRole('button', {
+        name: 'admin.users.permanentDelete',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('archives a user after confirmation', async () => {
+    mockArchive.mockResolvedValue(USER_ACTIVE);
+    renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'admin.users.archive');
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.users.archive' }));
+
+    await waitFor(() => {
+      expect(mockArchive).toHaveBeenCalledWith('user-a');
+    });
   });
 });

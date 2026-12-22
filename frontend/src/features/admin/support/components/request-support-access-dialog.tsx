@@ -55,7 +55,7 @@ export function RequestSupportAccessDialog({
     setLoadingUsers(true);
     setError('');
     adminUsersService
-      .getAll('true', undefined, 100)
+      .getAll('active', undefined, 100)
       .then(setUsers)
       .catch((err) => setError(userFacingApiError(err, t('admin.support.error.request'))))
       .finally(() => setLoadingUsers(false));

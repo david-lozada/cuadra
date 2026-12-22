@@ -51,6 +51,8 @@ model User {
   mustChangePassword Boolean   @default(false) @map("must_change_password")
   lastLogin          DateTime? @map("last_login")
   isActive           Boolean   @default(true) @map("is_active")
+  archivedAt         DateTime? @map("archived_at")
+  archivedById       String?   @map("archived_by_id") @db.Uuid
   version            Int       @default(0) @map("version")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
@@ -85,6 +87,7 @@ model User {
   @@index([kind])
   @@index([currentOrganizationId])
   @@index([deletedAt])
+  @@index([archivedAt])
 }
 
 // ────────────────────────────────────────────
@@ -147,6 +150,8 @@ model Organization {
   slug      String    @unique @map("slug")
   version   Int       @default(0) @map("version")
   isActive  Boolean   @default(true) @map("is_active")
+  archivedAt DateTime? @map("archived_at")
+  archivedById String? @map("archived_by_id") @db.Uuid
   settings  String?   @map("settings")
   planId                String? @db.Uuid @map("plan_id")
   subscriptionStatus    String     @default("inactive") @map("subscription_status")
@@ -198,6 +203,7 @@ model Organization {
   @@map("organizations")
   @@index([planId])
   @@index([deletedAt])
+  @@index([archivedAt])
 }
 
 // ────────────────────────────────────────────

@@ -3,12 +3,12 @@ import { AdminUser, CreateAdminUserRequest, UpdateAdminUserRequest } from '../mo
 
 export const adminUsersService = {
   async getAll(
-    isActive?: string,
+    status?: string,
     organizationId?: string,
     limit?: number,
   ): Promise<AdminUser[]> {
     const params: Record<string, string> = {};
-    if (isActive) params.isActive = isActive;
+    if (status) params.status = status;
     if (organizationId) params.organizationId = organizationId;
     if (limit) params.limit = String(limit);
     const response = await apiClient.get('/admin/users', { params });
@@ -36,6 +36,16 @@ export const adminUsersService = {
 
   async permanentDelete(id: string): Promise<void> {
     await apiClient.delete(`/admin/users/${id}/permanent`);
+  },
+
+  async archive(id: string): Promise<AdminUser> {
+    const response = await apiClient.post(`/admin/users/${id}/archive`);
+    return response.data.data;
+  },
+
+  async restore(id: string): Promise<AdminUser> {
+    const response = await apiClient.post(`/admin/users/${id}/restore`);
+    return response.data.data;
   },
 
   async resetPassword(id: string): Promise<void> {

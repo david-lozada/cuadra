@@ -95,7 +95,7 @@ export const tenantNavigationGroups: NavGroup[] = [
       { key: 'shortcuts', label: 'nav.shortcuts', icon: Keyboard, path: '/settings/shortcuts', minLevel: 40 },
       { key: 'payments', label: 'nav.payments', icon: Wallet, path: '/settings/payments', minLevel: 60 },
       { key: 'transactions', label: 'nav.transactions', icon: ArrowLeftRight, path: '/settings/payments/transactions', minLevel: 40 },
-      { key: 'billing', label: 'nav.billing', icon: CreditCard, path: '/billing', minLevel: 40 },
+      { key: 'billing', label: 'nav.billing', icon: CreditCard, path: '/billing', minLevel: 80 },
       { key: 'syncConflicts', label: 'nav.syncConflicts', icon: AlertCircle, path: '/settings/sync/conflicts', minLevel: 60 },
     ],
   },

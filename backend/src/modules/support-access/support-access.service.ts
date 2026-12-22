@@ -162,7 +162,7 @@ export class SupportAccessService {
       where: { id: dto.targetUserId },
       include: { role: true },
     });
-    if (!target || !target.isActive || target.deletedAt) {
+    if (!target || !target.isActive || target.deletedAt || target.archivedAt) {
       throw new NotFoundException('USER.NOT_FOUND');
     }
     if (target.kind !== 'tenant') {

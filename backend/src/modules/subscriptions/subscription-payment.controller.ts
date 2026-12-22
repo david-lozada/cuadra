@@ -25,13 +25,19 @@ export class SubscriptionPaymentController {
   constructor(private readonly service: SubscriptionPaymentService) {}
 
   @Get('config')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   getConfig() {
     return this.service.getSystemConfig();
   }
 
+  @Get('plans')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  getPlans() {
+    return this.service.getActivePlans();
+  }
+
   @Get()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   findAll(@Query('status') status?: string) {
     return this.service.findAll(status);
   }
@@ -44,7 +50,7 @@ export class SubscriptionPaymentController {
   }
 
   @Post()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.executive)
   create(
     @Body() dto: CreateSubscriptionPaymentDto,
     @CurrentUser('id') userId: string,

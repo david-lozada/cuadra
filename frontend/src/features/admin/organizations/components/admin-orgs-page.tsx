@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Users, X } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DataTable, Column } from '@/components/ui/data-table';
 import { SearchableSelect } from '@/components/ui/searchable-select';
@@ -30,8 +31,8 @@ import { useAuth } from '@/providers/auth-provider';
 import { isMasterRole } from '@/lib/auth/roles';
 
 export default function AdminOrgsPage() {
-  const [filterActive, setFilterActive] = useState('true');
-  const { items: orgsData, isLoading: loading, create, update, remove } = useAdminOrgs(filterActive);
+  const [filterStatus, setFilterStatus] = useState('active');
+  const { items: orgsData, isLoading: loading, create, update, remove } = useAdminOrgs(filterStatus);
   const { t, tp } = useI18n();
   const { systemRoleSlug } = useAuth();
   const isMaster = isMasterRole(systemRoleSlug);
@@ -39,9 +40,14 @@ export default function AdminOrgsPage() {
   const [membersOpen, setMembersOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
   const [membersOrg, setMembersOrg] = useState<AdminOrg | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminOrg | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<AdminOrg | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<AdminOrg | null>(null);
   const [plans, setPlans] = useState<{ id: string; name: string; label: string }[]>([]);
   const [roles, setRoles] = useState<{ id: string; name: string; slug: string; type?: string }[]>([]);
   const [users, setUsers] = useState<{ id: string; firstName: string; lastName: string; email: string }[]>([]);
@@ -84,8 +90,15 @@ export default function AdminOrgsPage() {
     { field: 'userCount', render: (row) => String(row._count?.userMemberships ?? 0), headerName: t('admin.organizations.field.userCount') },
     {
       field: 'isActive',
-      render: (row) => (row.isActive ? t('common.yes') : t('common.no')),
-      headerName: t('admin.organizations.field.isActive'),
+      render: (row) =>
+        row.archivedAt ? (
+          <Badge variant="outline">{t('admin.organizations.badge.archived')}</Badge>
+        ) : row.isActive ? (
+          t('common.yes')
+        ) : (
+          t('common.no')
+        ),
+      headerName: t('admin.organizations.field.status'),
     },
     {
       field: 'members',
@@ -96,6 +109,70 @@ export default function AdminOrgsPage() {
           {t('admin.organizations.members.title')}
         </Button>
       ),
+    },
+    {
+      field: 'rowActions',
+      headerName: '',
+      mobile: 'action',
+      render: (row) => {
+        const isArchived = Boolean(row.archivedAt);
+        return (
+          <div className="flex items-center justify-end gap-1">
+            {!isArchived && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => openEdit(row)}
+                aria-label={t('common.edit')}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            {!isArchived && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setArchiveTarget(row);
+                  setArchiveOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.organizations.archive')}
+              >
+                <Archive className="h-4 w-4" />
+              </Button>
+            )}
+            {isArchived && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setRestoreTarget(row);
+                  setRestoreOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.organizations.restore')}
+              >
+                <ArchiveRestore className="h-4 w-4" />
+              </Button>
+            )}
+            {isMaster && isArchived && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setDeleteTarget(row);
+                  setDeleteOpen(true);
+                  setError('');
+                }}
+                aria-label={t('admin.organizations.permanentDelete')}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -154,14 +231,59 @@ export default function AdminOrgsPage() {
     }
   };
 
+  const handleArchive = async () => {
+    if (!archiveTarget) return;
+    setError('');
+    setLifecycleLoading(true);
+    try {
+      await adminOrgsService.archive(archiveTarget.id);
+      setArchiveOpen(false);
+      setArchiveTarget(null);
+      setFilterStatus('archived');
+      sileo.success({ description: t('admin.organizations.archived') });
+    } catch (err) {
+      setError(userFacingApiError(err, t('admin.organizations.error.archive')));
+      setArchiveOpen(false);
+      setArchiveTarget(null);
+    } finally {
+      setLifecycleLoading(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!restoreTarget) return;
+    setError('');
+    setLifecycleLoading(true);
+    try {
+      await adminOrgsService.restore(restoreTarget.id);
+      setRestoreOpen(false);
+      setRestoreTarget(null);
+      setFilterStatus('active');
+      sileo.success({ description: t('admin.organizations.restored') });
+    } catch (err) {
+      setError(userFacingApiError(err, t('admin.organizations.error.restore')));
+      setRestoreOpen(false);
+      setRestoreTarget(null);
+    } finally {
+      setLifecycleLoading(false);
+    }
+  };
+
   const handleDelete = () => {
     if (!deleteTarget) return;
     const targetId = deleteTarget.id;
-    setDeleteOpen(false);
-    setDeleteTarget(null);
+    setError('');
     remove.mutate(targetId, {
-      onSuccess: () => sileo.success({ description: t('admin.organizations.deleted') }),
-      onError: (err) => { setError(userFacingApiError(err, t('admin.organizations.error.delete'))); setDeleteOpen(true); },
+      onSuccess: () => {
+        setDeleteOpen(false);
+        setDeleteTarget(null);
+        sileo.success({ description: t('admin.organizations.permanentlyDeleted') });
+      },
+      onError: (err) => {
+        setError(userFacingApiError(err, t('admin.organizations.error.permanentDelete')));
+        setDeleteOpen(false);
+        setDeleteTarget(null);
+      },
     });
   };
 
@@ -263,11 +385,14 @@ export default function AdminOrgsPage() {
     >
       <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
-        <Select value={filterActive} onValueChange={setFilterActive}>
-          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+        <Select value={filterStatus} onValueChange={setFilterStatus}>
+          <SelectTrigger className="w-40" aria-label={t('admin.organizations.filter.status')}>
+            <SelectValue />
+          </SelectTrigger>
           <SelectContent>
-            <SelectItem value="true">{t('admin.organizations.filter.active')}</SelectItem>
-            <SelectItem value="false">{t('admin.organizations.filter.inactive')}</SelectItem>
+            <SelectItem value="active">{t('admin.organizations.filter.active')}</SelectItem>
+            <SelectItem value="inactive">{t('admin.organizations.filter.inactive')}</SelectItem>
+            <SelectItem value="archived">{t('admin.organizations.filter.archived')}</SelectItem>
             <SelectItem value="all">{t('admin.organizations.filter.all')}</SelectItem>
           </SelectContent>
         </Select>
@@ -283,23 +408,48 @@ export default function AdminOrgsPage() {
         columns={columns}
         rows={orgsData}
         loading={loading}
-        onEdit={openEdit}
-        onDelete={
-          isMaster
-            ? (org) => {
-                setDeleteTarget(org);
-                setDeleteOpen(true);
-              }
-            : undefined
-        }
         emptyMessage={t('admin.organizations.empty')}
       />
 
       <ConfirmDialog
+        open={archiveOpen}
+        title={t('admin.organizations.archive')}
+        message={tp('admin.organizations.archiveConfirm', { name: archiveTarget?.name ?? '' })}
+        confirmLabel={t('admin.organizations.archive')}
+        onConfirm={() => {
+          void handleArchive();
+        }}
+        onCancel={() => {
+          if (lifecycleLoading) return;
+          setArchiveOpen(false);
+          setArchiveTarget(null);
+        }}
+        loading={lifecycleLoading}
+      />
+      <ConfirmDialog
+        open={restoreOpen}
+        title={t('admin.organizations.restore')}
+        message={tp('admin.organizations.restoreConfirm', { name: restoreTarget?.name ?? '' })}
+        confirmLabel={t('admin.organizations.restore')}
+        onConfirm={() => {
+          void handleRestore();
+        }}
+        onCancel={() => {
+          if (lifecycleLoading) return;
+          setRestoreOpen(false);
+          setRestoreTarget(null);
+        }}
+        loading={lifecycleLoading}
+      />
+      <ConfirmDialog
         open={deleteOpen}
-        title={t('admin.organizations.delete')}
-        message={tp('admin.organizations.deleteConfirm', { name: deleteTarget?.name ?? '' })}
-        confirmLabel={t('common.delete')}
+        title={t('admin.organizations.permanentDelete')}
+        message={tp('admin.organizations.permanentDeleteConfirm', { name: deleteTarget?.name ?? '' })}
+        confirmLabel={t('admin.organizations.permanentDelete')}
+        confirmationPhrase="cuadra"
+        confirmationPrompt={t('admin.organizations.permanentDeleteTypeConfirm')}
+        confirmationPlaceholder="cuadra"
+        confirmationResetKey={deleteTarget?.id ?? null}
         onConfirm={handleDelete}
         onCancel={() => { setDeleteOpen(false); setDeleteTarget(null); }}
         loading={remove.isPending}

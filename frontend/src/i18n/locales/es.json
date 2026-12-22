@@ -200,8 +200,8 @@
     "exchangeRates": "Tasas de Cambio",
     "roles": "Roles",
     "adminOrganizations": "Organizaciones",
-    "adminStaff": "Personal",
-    "adminUsers": "Usuarios Admin",
+    "adminStaff": "Equipo de Plataforma",
+    "adminUsers": "Usuarios de Clientes",
     "adminPlans": "Planes",
     "adminInvites": "Invitaciones",
     "adminApprovals": "Aprobaciones Pendientes",
@@ -1502,26 +1502,45 @@
       "edit": "Editar Organización",
       "delete": "Eliminar Organización",
       "deleteConfirm": "¿Está seguro de eliminar la organización {{name}}?",
+      "archive": "Archivar",
+      "archiveConfirm": "¿Archivar {{name}}? El acceso de los miembros se revoca y los datos se conservan.",
+      "archived": "Organización archivada",
+      "restore": "Restaurar",
+      "restoreConfirm": "¿Restaurar {{name}}? La organización volverá a estar activa.",
+      "restored": "Organización restaurada",
+      "permanentDelete": "Eliminar permanentemente",
+      "permanentDeleteConfirm": "¿Eliminar permanentemente {{name}}? Esta acción no se puede deshacer.",
+      "permanentDeleteTypeConfirm": "Escribe \"cuadra\" para confirmar la eliminación permanente",
+      "permanentlyDeleted": "Organización eliminada permanentemente",
       "created": "Organización creada exitosamente",
       "updated": "Organización actualizada exitosamente",
       "deleted": "Organización eliminada exitosamente",
       "empty": "No hay organizaciones registradas",
+      "badge": {
+        "archived": "Archivado"
+      },
       "field": {
         "id": "#",
         "name": "Nombre",
         "slug": "Slug",
         "plan": "Plan",
         "userCount": "Usuarios",
-        "isActive": "Activo"
+        "isActive": "Activo",
+        "status": "Estado"
       },
       "error": {
         "save": "Error al guardar organización",
         "load": "Error al cargar organizaciones",
-        "delete": "Error al eliminar organización"
+        "delete": "Error al eliminar organización",
+        "archive": "Error al archivar la organización",
+        "restore": "Error al restaurar la organización",
+        "permanentDelete": "Error al eliminar la organización permanentemente"
       },
       "filter": {
+        "status": "Estado",
         "active": "Activas",
         "inactive": "Inactivas",
+        "archived": "Archivadas",
         "all": "Todas"
       },
       "members": {
@@ -1553,7 +1572,8 @@
       }
     },
     "staff": {
-      "title": "Personal",
+      "title": "Equipo de Plataforma",
+      "subtitle": "Administradores y personal de soporte internos de Cuadra. No pertenecen a organizaciones de clientes.",
       "new": "Nuevo personal",
       "edit": "Editar personal",
       "created": "Personal creado exitosamente",
@@ -1579,7 +1599,8 @@
       }
     },
     "users": {
-      "title": "Usuarios",
+      "title": "Usuarios de Clientes",
+      "subtitle": "Usuarios finales que pertenecen a organizaciones de clientes.",
       "new": "Nuevo Usuario",
       "edit": "Editar Usuario Admin",
       "created": "Usuario creado exitosamente",
@@ -1588,10 +1609,17 @@
       "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
       "permanentDeleteTypeConfirm": "Escribe \"cuadra\" para confirmar la eliminación permanente",
       "permanentlyDeleted": "Usuario eliminado permanentemente",
+      "archive": "Archivar",
+      "archiveConfirm": "¿Archivar a {{name}}? Se revoca el acceso y los datos se conservan.",
+      "archived": "Usuario archivado",
+      "restore": "Restaurar",
+      "restoreConfirm": "¿Restaurar a {{name}}? El usuario volverá a estar activo.",
+      "restored": "Usuario restaurado",
       "empty": "No hay usuarios registrados",
       "badge": {
         "system": "Sistema",
-        "supportAuthorized": "Soporte autorizado"
+        "supportAuthorized": "Soporte autorizado",
+        "archived": "Archivado"
       },
       "impersonate": "Entrar como soporte",
       "impersonateDisabled": "El cliente debe autorizar el acceso de soporte",
@@ -1609,6 +1637,7 @@
         "password": "Contraseña",
         "role": "Rol",
         "isActive": "Activo",
+        "status": "Estado",
         "orgCount": "Organizaciones",
         "orgsList": "Organizaciones",
         "organization": "Organización",
@@ -1618,11 +1647,18 @@
         "save": "Error al guardar usuario",
         "load": "Error al cargar usuarios",
         "permanentDelete": "Error al eliminar el usuario permanentemente",
-        "resetPassword": "Error al enviar el enlace para restablecer la contraseña"
+        "resetPassword": "Error al enviar el enlace para restablecer la contraseña",
+        "archive": "Error al archivar el usuario",
+        "restore": "Error al restaurar el usuario"
       },
       "filter": {
         "organization": "Organización",
-        "allOrgs": "Todas las organizaciones"
+        "allOrgs": "Todas las organizaciones",
+        "status": "Estado",
+        "active": "Activos",
+        "inactive": "Inactivos",
+        "archived": "Archivados",
+        "all": "Todos"
       }
     },
     "plans": {
@@ -1916,7 +1952,11 @@
     "monthly": "Mensual",
     "annual": "Anual · 2 meses gratis",
     "trialNote": "Las organizaciones nuevas empiezan con 14 días de prueba gratis.",
-    "intervalAria": "Intervalo de facturación"
+    "intervalAria": "Intervalo de facturación",
+    "accessDenied": {
+      "title": "Facturación restringida",
+      "description": "Solo el dueño o un ejecutivo de la organización puede ver y gestionar la suscripción."
+    }
   },
   "shortcuts": {
     "title": "Atajos de teclado",
@@ -2000,7 +2040,8 @@
       "renew": "Renovar",
       "renewPrompt": "Renueva para mantener tu plan actual.",
       "trialing": "Tu prueba gratis de {{plan}} termina el {{date}}. Elige un plan para conservar todas las funciones.",
-      "choosePlan": "Elegir plan"
+      "choosePlan": "Elegir plan",
+      "contactExecutive": "Contacta al dueño o ejecutivo de tu organización para elegir o renovar un plan."
     },
     "status": {
       "inactive": "Tu prueba o suscripción está inactiva. Elige un plan de pago para continuar.",
@@ -2606,6 +2647,8 @@
       "INVALID_OLD_PASSWORD": "La contraseña actual no es correcta",
       "INVALID_REFRESH_TOKEN": "La sesión expiró. Vuelve a iniciar sesión.",
       "USER_INACTIVE": "Esta cuenta está desactivada",
+      "USER_ARCHIVED": "Esta cuenta está archivada",
+      "ORG_ARCHIVED": "Esta organización está archivada",
       "PASSWORD_CHANGED": "Contraseña actualizada",
       "PASSWORD_RESET": "Contraseña restablecida",
       "RESET_TOKEN_INVALID": "Este enlace para restablecer la contraseña no es válido o ya expiró",
@@ -2626,12 +2669,23 @@
       "PERMANENT_DELETE_MASTER_ONLY": "Solo un master puede eliminar un usuario permanentemente",
       "USER_HAS_HISTORY": "Este usuario tiene registros históricos (ventas, caja u otros movimientos) y no se puede eliminar. Desactívalo en su lugar.",
       "USER_PERMANENTLY_DELETED": "Usuario eliminado permanentemente",
+      "USER_ARCHIVED": "Este usuario está archivado. Restáuralo para volver a activarlo.",
+      "USER_ALREADY_ARCHIVED": "Este usuario ya está archivado",
+      "USER_NOT_ARCHIVED": "Archiva el usuario antes de eliminarlo permanentemente",
+      "USER_RESTORED": "Usuario restaurado",
       "ORG_SUSPEND_MASTER_ONLY": "Solo un master puede suspender o reactivar una organización",
       "ORG_NOT_FOUND": "Organización no encontrada",
       "ORG_SLUG_EXISTS": "Ya existe una organización con ese identificador",
       "ORG_CREATED": "Organización creada",
       "ORG_UPDATED": "Organización actualizada",
       "ORG_DELETED": "Organización eliminada",
+      "ORG_ARCHIVED": "Organización archivada",
+      "ORG_ALREADY_ARCHIVED": "Esta organización ya está archivada",
+      "ORG_NOT_ARCHIVED": "Archiva la organización antes de eliminarla permanentemente",
+      "ORG_RESTORED": "Organización restaurada",
+      "ORG_HAS_HISTORY": "Esta organización tiene historial de ventas, compras, pagos o caja y no se puede eliminar permanentemente.",
+      "ORG_PERMANENTLY_DELETED": "Organización eliminada permanentemente",
+      "ORG_PERMANENT_DELETE_MASTER_ONLY": "Solo un master puede eliminar una organización permanentemente",
       "USER_NOT_FOUND": "Usuario no encontrado",
       "USER_CREATED": "Usuario creado",
       "USER_UPDATED": "Usuario actualizado",
@@ -2644,7 +2698,7 @@
       "PLAN_CREATED": "Plan creado",
       "PLAN_UPDATED": "Plan actualizado",
       "PLAN_DELETED": "Plan eliminado",
-      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Personal",
+      "USE_STAFF_ENDPOINT": "El personal de plataforma se gestiona desde Equipo de Plataforma",
       "STAFF_NOT_FOUND": "Personal de plataforma no encontrado",
       "PLATFORM_USER_ORG_FORBIDDEN": "Un usuario de plataforma no puede pertenecer a una organización",
       "STAFF_EXISTS": "Ya existe personal de plataforma con esos datos",

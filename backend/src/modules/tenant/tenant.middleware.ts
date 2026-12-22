@@ -47,7 +47,11 @@ export class TenantMiddleware implements NestMiddleware {
 
     if (!cached) {
       const org = await this.prisma.organization.findUnique({
-        where: { id: resolved.organizationId, isActive: true },
+        where: {
+          id: resolved.organizationId,
+          isActive: true,
+          archivedAt: null,
+        },
         include: { plan: true },
       });
 
@@ -142,11 +146,18 @@ export class TenantMiddleware implements NestMiddleware {
       },
       include: {
         role: { select: { slug: true } },
-        user: { select: { isActive: true } },
+        user: { select: { isActive: true, archivedAt: true } },
+        organization: { select: { isActive: true, archivedAt: true } },
       },
     });
 
-    if (!membership || !membership.user.isActive) {
+    if (
+      !membership ||
+      !membership.user.isActive ||
+      membership.user.archivedAt ||
+      !membership.organization.isActive ||
+      membership.organization.archivedAt
+    ) {
       if (explicit.explicit) {
         throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
       }

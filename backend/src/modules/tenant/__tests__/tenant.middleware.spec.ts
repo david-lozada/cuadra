@@ -64,7 +64,8 @@ describe('TenantMiddleware cross-org isolation', () => {
   it('uses employee role in org B when the JWT is executive in org A (header)', async () => {
     prisma.userOrganization.findUnique.mockResolvedValue({
       role: { slug: 'employee' },
-      user: { isActive: true },
+      user: { isActive: true, archivedAt: null },
+      organization: { isActive: true, archivedAt: null },
     });
 
     const ctx = await run({
@@ -88,7 +89,8 @@ describe('TenantMiddleware cross-org isolation', () => {
   it('uses employee role in org B when switching via cookie', async () => {
     prisma.userOrganization.findUnique.mockResolvedValue({
       role: { slug: 'employee' },
-      user: { isActive: true },
+      user: { isActive: true, archivedAt: null },
+      organization: { isActive: true, archivedAt: null },
     });
 
     const ctx = await run({
@@ -122,5 +124,22 @@ describe('TenantMiddleware cross-org isolation', () => {
         cookies: { organization_id: orgC },
       }),
     ).rejects.toMatchObject({ message: 'AUTH.NOT_ORG_MEMBER' });
+  });
+
+  it('rejects access to an archived organization', async () => {
+    prisma.userOrganization.findUnique.mockResolvedValue({
+      role: { slug: 'employee' },
+      user: { isActive: true, archivedAt: null },
+      organization: { isActive: false, archivedAt: new Date() },
+    });
+
+    await expect(
+      run({
+        headers: {
+          authorization: 'Bearer token',
+          'x-organization-id': orgB,
+        },
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

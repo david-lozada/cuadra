@@ -10,15 +10,16 @@ function buildOptimistic(data: CreateAdminOrgRequest, tempId: string): AdminOrg 
     name: data.name,
     slug: data.slug ?? '',
     isActive: data.isActive ?? true,
+    archivedAt: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 }
 
-export function useAdminOrgs(isActive?: string) {
+export function useAdminOrgs(status?: string) {
   return useOptimisticCrud<AdminOrg, CreateAdminOrgRequest, UpdateAdminOrgRequest>({
-    queryKey: ['adminOrgs', isActive ?? 'true'],
-    queryFn: () => adminOrgsService.getAll(isActive),
+    queryKey: ['adminOrgs', status ?? 'active'],
+    queryFn: () => adminOrgsService.getAll(status ?? 'active'),
     createFn: (data) => adminOrgsService.create(data),
     updateFn: (id, data) => adminOrgsService.update(id, data),
     deleteFn: (id) => adminOrgsService.delete(id),

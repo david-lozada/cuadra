@@ -30,6 +30,8 @@ interface UserOrganizationWithRelations {
     id: string;
     name: string;
     slug: string;
+    isActive: boolean;
+    archivedAt: Date | null;
     plan: {
       id: string;
       name: string;
@@ -111,8 +113,10 @@ export class AuthService {
     if (!user) {
       throw new NotFoundException('AUTH.USER_NOT_FOUND');
     }
-    if (!user.isActive) {
-      throw new UnauthorizedException('AUTH.USER_INACTIVE');
+    if (!user.isActive || user.archivedAt) {
+      throw new UnauthorizedException(
+        user.archivedAt ? 'AUTH.USER_ARCHIVED' : 'AUTH.USER_INACTIVE',
+      );
     }
     assertNotPlatformUser(user);
 
@@ -281,7 +285,7 @@ export class AuthService {
       throw new UnauthorizedException('AUTH.INVALID_CREDENTIALS');
     }
 
-    if (!user.isActive) {
+    if (!user.isActive || user.archivedAt) {
       await this.auditLog
         .log({
           organizationId: '',
@@ -289,10 +293,15 @@ export class AuthService {
           action: 'LOGIN_FAILED',
           entity: 'User',
           entityId: user.id,
-          metadata: { reason: 'inactive_user', email: dto.email },
+          metadata: {
+            reason: user.archivedAt ? 'archived_user' : 'inactive_user',
+            email: dto.email,
+          },
         })
         .catch(() => {});
-      throw new UnauthorizedException('AUTH.USER_INACTIVE');
+      throw new UnauthorizedException(
+        user.archivedAt ? 'AUTH.USER_ARCHIVED' : 'AUTH.USER_INACTIVE',
+      );
     }
 
     const { raw, hash, tokenId } =
@@ -401,6 +410,13 @@ export class AuthService {
       throw new ForbiddenException('AUTH.NOT_ORG_MEMBER');
     }
 
+    if (
+      !membership.organization.isActive ||
+      membership.organization.archivedAt
+    ) {
+      throw new ForbiddenException('AUTH.ORG_ARCHIVED');
+    }
+
     this.subscriptionLifecycle
       .evaluateSubscription(organizationId)
       .catch((err) => {
@@ -499,6 +515,12 @@ export class AuthService {
     }
 
     const user = token.user;
+    if (!user.isActive || user.archivedAt) {
+      await this.prisma.refreshToken.delete({ where: { id: token.id } });
+      throw new UnauthorizedException(
+        user.archivedAt ? 'AUTH.USER_ARCHIVED' : 'AUTH.USER_INACTIVE',
+      );
+    }
 
     await this.prisma.refreshToken.delete({
       where: { id: token.id },
@@ -563,8 +585,10 @@ export class AuthService {
       throw new NotFoundException('AUTH.USER_NOT_FOUND');
     }
 
-    if (!user.isActive) {
-      throw new UnauthorizedException('AUTH.USER_INACTIVE');
+    if (!user.isActive || user.archivedAt) {
+      throw new UnauthorizedException(
+        user.archivedAt ? 'AUTH.USER_ARCHIVED' : 'AUTH.USER_INACTIVE',
+      );
     }
 
     const { password: _, ...userWithoutPassword } = user;
@@ -619,20 +643,22 @@ export class AuthService {
         },
       });
 
-    return userOrgs.map((uo) => ({
-      id: uo.organization.id,
-      name: uo.organization.name,
-      slug: uo.organization.slug,
-      plan: uo.organization.plan
-        ? {
-            name: uo.organization.plan.name,
-            label: uo.organization.plan.label,
-            features: uo.organization.plan.features,
-          }
-        : null,
-      role: uo.role.slug,
-      subscriptionStatus: uo.organization.subscriptionStatus,
-      subscriptionExpiresAt: uo.organization.subscriptionExpiresAt,
-    }));
+    return userOrgs
+      .filter((uo) => uo.organization.isActive && !uo.organization.archivedAt)
+      .map((uo) => ({
+        id: uo.organization.id,
+        name: uo.organization.name,
+        slug: uo.organization.slug,
+        plan: uo.organization.plan
+          ? {
+              name: uo.organization.plan.name,
+              label: uo.organization.plan.label,
+              features: uo.organization.plan.features,
+            }
+          : null,
+        role: uo.role.slug,
+        subscriptionStatus: uo.organization.subscriptionStatus,
+        subscriptionExpiresAt: uo.organization.subscriptionExpiresAt,
+      }));
   }
 }

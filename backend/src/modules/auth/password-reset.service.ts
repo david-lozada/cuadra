@@ -74,7 +74,8 @@ export class PasswordResetService {
       !record ||
       record.usedAt ||
       record.expiresAt <= new Date() ||
-      !record.user.isActive
+      !record.user.isActive ||
+      record.user.archivedAt
     ) {
       throw new UnauthorizedException('AUTH.RESET_TOKEN_INVALID');
     }

@@ -31,6 +31,7 @@ import { PasswordResetService } from '../auth/password-reset.service';
 import * as bcrypt from 'bcrypt';
 import { PLAN_NAMES } from '../../common/plans/plan-catalog';
 import { SUBSCRIPTION_STATUS, trialExpiry } from '../subscriptions/constants';
+import { applyLifecycleStatusFilter } from './lifecycle-status';
 
 export interface UserWithRelations {
   id: string;
@@ -43,6 +44,8 @@ export interface UserWithRelations {
   mustChangePassword: boolean;
   lastLogin: Date | null;
   isActive: boolean;
+  archivedAt?: Date | null;
+  archivedById?: string | null;
   createdAt: Date;
   updatedAt: Date;
   currentOrganizationId: string | null;
@@ -104,11 +107,10 @@ export class AdminService {
 
   // ─── Organizations ───────────────────────────
 
-  async findAllOrgs(page = 1, limit = 20, isActive?: string) {
+  async findAllOrgs(page = 1, limit = 20, isActive?: string, status?: string) {
     const skip = (page - 1) * limit;
     const where: Record<string, unknown> = {};
-    if (isActive === 'true' || isActive === undefined) where.isActive = true;
-    else if (isActive === 'false') where.isActive = false;
+    applyLifecycleStatusFilter(where, status, isActive);
     const [data, total] = await Promise.all([
       this.prisma.organization.findMany({
         skip,
@@ -170,7 +172,11 @@ export class AdminService {
   }
 
   async updateOrg(id: string, dto: UpdateOrgDto, actorSlug: string) {
-    await this.findOneOrg(id);
+    const before = await this.findOneOrg(id);
+
+    if (before.archivedAt && dto.isActive !== undefined) {
+      throw new BadRequestException('ADMIN.ORG_ARCHIVED');
+    }
 
     if (dto.isActive !== undefined && actorSlug !== 'master') {
       throw new ForbiddenException('ADMIN.ORG_SUSPEND_MASTER_ONLY');
@@ -204,14 +210,203 @@ export class AdminService {
     return { data: org, message: 'ADMIN.ORG_UPDATED' };
   }
 
-  async removeOrg(id: string) {
+  async archiveOrg(id: string, actorId: string) {
     const org = await this.findOneOrg(id);
-    await this.prisma.organization.update({
+    if (org.archivedAt) {
+      throw new ConflictException('ADMIN.ORG_ALREADY_ARCHIVED');
+    }
+
+    const updated = await this.prisma.organization.update({
       where: { id },
-      data: { isActive: false, deletedAt: new Date() },
+      data: {
+        archivedAt: new Date(),
+        archivedById: actorId,
+        isActive: false,
+      },
+      include: { plan: true },
     });
     await this.orgPlanCache.invalidate(id);
-    return { data: org, message: 'ADMIN.ORG_DELETED' };
+    return { data: updated, message: 'ADMIN.ORG_ARCHIVED' };
+  }
+
+  async restoreOrg(id: string) {
+    const org = await this.findOneOrg(id);
+    if (!org.archivedAt) {
+      throw new BadRequestException('ADMIN.ORG_NOT_ARCHIVED');
+    }
+
+    const updated = await this.prisma.organization.update({
+      where: { id },
+      data: {
+        archivedAt: null,
+        archivedById: null,
+        isActive: true,
+      },
+      include: { plan: true },
+    });
+    await this.orgPlanCache.invalidate(id);
+    return { data: updated, message: 'ADMIN.ORG_RESTORED' };
+  }
+
+  async removeOrg(id: string, actorSlug: string) {
+    if (actorSlug !== 'master') {
+      throw new ForbiddenException('ADMIN.ORG_PERMANENT_DELETE_MASTER_ONLY');
+    }
+
+    const org = await this.findOneOrg(id);
+    if (!org.archivedAt) {
+      throw new BadRequestException('ADMIN.ORG_NOT_ARCHIVED');
+    }
+
+    if (await this.orgHasFinancialHistory(id)) {
+      throw new ConflictException('ADMIN.ORG_HAS_HISTORY');
+    }
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        await this.deleteOrgDependents(tx, id);
+        await tx.organization.delete({ where: { id } });
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === 'P2003' || error.code === 'P2014')
+      ) {
+        throw new ConflictException('ADMIN.ORG_HAS_HISTORY');
+      }
+      throw error;
+    }
+
+    await this.orgPlanCache.invalidate(id);
+    return { data: org, message: 'ADMIN.ORG_PERMANENTLY_DELETED' };
+  }
+
+  private async orgHasFinancialHistory(orgId: string): Promise<boolean> {
+    const [
+      sales,
+      salesDets,
+      salePayments,
+      purchaseOrders,
+      purchaseOrderDets,
+      accountsPayable,
+      accountsReceivable,
+      registerSessions,
+      registerSettlements,
+      pagoMovilTransactions,
+      subscriptionPayments,
+      withholdingRecords,
+    ] = await Promise.all([
+      this.prisma.sale.count({ where: { organizationId: orgId } }),
+      this.prisma.salesDet.count({ where: { organizationId: orgId } }),
+      this.prisma.salePayment.count({ where: { organizationId: orgId } }),
+      this.prisma.purchaseOrder.count({ where: { organizationId: orgId } }),
+      this.prisma.purchaseOrderDet.count({ where: { organizationId: orgId } }),
+      this.prisma.accountsPayable.count({ where: { organizationId: orgId } }),
+      this.prisma.accountsReceivable.count({
+        where: { organizationId: orgId },
+      }),
+      this.prisma.registerSession.count({ where: { organizationId: orgId } }),
+      this.prisma.registerSettlement.count({
+        where: { organizationId: orgId },
+      }),
+      this.prisma.pagoMovilTransaction.count({
+        where: { organizationId: orgId },
+      }),
+      this.prisma.subscriptionPayment.count({
+        where: { organizationId: orgId },
+      }),
+      this.prisma.withholdingRecord.count({
+        where: { organizationId: orgId },
+      }),
+    ]);
+
+    return (
+      sales +
+        salesDets +
+        salePayments +
+        purchaseOrders +
+        purchaseOrderDets +
+        accountsPayable +
+        accountsReceivable +
+        registerSessions +
+        registerSettlements +
+        pagoMovilTransactions +
+        subscriptionPayments +
+        withholdingRecords >
+      0
+    );
+  }
+
+  private async deleteOrgDependents(
+    tx: Prisma.TransactionClient,
+    orgId: string,
+  ) {
+    await tx.user.updateMany({
+      where: { currentOrganizationId: orgId },
+      data: { currentOrganizationId: null },
+    });
+    await tx.supportImpersonationSession.deleteMany({
+      where: { organizationId: orgId },
+    });
+    await tx.supportAccessGrant.deleteMany({
+      where: { organizationId: orgId },
+    });
+    await tx.supportAccessRequest.deleteMany({
+      where: { organizationId: orgId },
+    });
+    await tx.assistantThread.deleteMany({ where: { organizationId: orgId } });
+    await tx.generatedReport.deleteMany({ where: { organizationId: orgId } });
+    await tx.savedReport.deleteMany({ where: { organizationId: orgId } });
+    await tx.auditLog.deleteMany({ where: { organizationId: orgId } });
+    await tx.syncConflict.deleteMany({ where: { organizationId: orgId } });
+    await tx.syncCursor.deleteMany({ where: { organizationId: orgId } });
+
+    const stocks = await tx.stock.findMany({
+      where: { organizationId: orgId },
+      select: { id: true },
+    });
+    if (stocks.length > 0) {
+      await tx.stockDet.deleteMany({
+        where: { idStock: { in: stocks.map((row) => row.id) } },
+      });
+    }
+    await tx.stock.deleteMany({ where: { organizationId: orgId } });
+
+    const products = await tx.product.findMany({
+      where: { organizationId: orgId },
+      select: { id: true },
+    });
+    if (products.length > 0) {
+      await tx.productsExchangeRates.deleteMany({
+        where: { idProduct: { in: products.map((row) => row.id) } },
+      });
+    }
+    await tx.product.deleteMany({ where: { organizationId: orgId } });
+    await tx.batch.deleteMany({ where: { organizationId: orgId } });
+    await tx.tax.deleteMany({ where: { organizationId: orgId } });
+    await tx.brand.deleteMany({ where: { organizationId: orgId } });
+    await tx.category.deleteMany({ where: { organizationId: orgId } });
+
+    const companies = await tx.company.findMany({
+      where: { organizationId: orgId },
+      select: { id: true },
+    });
+    if (companies.length > 0) {
+      await tx.license.deleteMany({
+        where: { idCompany: { in: companies.map((row) => row.id) } },
+      });
+    }
+    await tx.company.deleteMany({ where: { organizationId: orgId } });
+    await tx.customer.deleteMany({ where: { organizationId: orgId } });
+    await tx.supplier.deleteMany({ where: { organizationId: orgId } });
+    await tx.exchangeRate.deleteMany({ where: { organizationId: orgId } });
+    await tx.exchangeRateDay.deleteMany({ where: { organizationId: orgId } });
+    await tx.invite.deleteMany({ where: { organizationId: orgId } });
+    await tx.pagoMovilConfig.deleteMany({ where: { organizationId: orgId } });
+    await tx.cashRegister.deleteMany({ where: { organizationId: orgId } });
+    await tx.userOrganization.deleteMany({
+      where: { organizationId: orgId },
+    });
   }
 
   async assignUserToOrg(
@@ -223,6 +418,9 @@ export class AdminService {
       where: { id: orgId },
     });
     if (!org) throw new NotFoundException('ADMIN.ORG_NOT_FOUND');
+    if (org.archivedAt || org.isActive === false) {
+      throw new BadRequestException('ADMIN.ORG_ARCHIVED');
+    }
 
     await this.checkMaxUsers(orgId);
 
@@ -343,11 +541,11 @@ export class AdminService {
     limit = 20,
     isActive?: string,
     organizationId?: string,
+    status?: string,
   ) {
     const skip = (page - 1) * limit;
     const where: Record<string, unknown> = {};
-    if (isActive === 'true' || isActive === undefined) where.isActive = true;
-    else if (isActive === 'false') where.isActive = false;
+    applyLifecycleStatusFilter(where, status, isActive);
     where.kind = 'tenant';
     if (organizationId) {
       where.organizations = { some: { organizationId } };
@@ -548,6 +746,8 @@ export class AdminService {
           kind: 'tenant',
           isActive: dto.isActive ?? true,
           deletedAt: null,
+          archivedAt: null,
+          archivedById: null,
           ...(dto.organizationId
             ? { currentOrganizationId: dto.organizationId }
             : {}),
@@ -596,7 +796,12 @@ export class AdminService {
     }
 
     const data: Record<string, unknown> = {};
-    if (dto.isActive !== undefined) data.isActive = dto.isActive;
+    if (dto.isActive !== undefined) {
+      if (before.archivedAt) {
+        throw new BadRequestException('ADMIN.USER_ARCHIVED');
+      }
+      data.isActive = dto.isActive;
+    }
 
     let nextSystemRoleId: string | undefined;
     if (dto.roleId !== undefined) {
@@ -641,6 +846,9 @@ export class AdminService {
 
   async requestUserPasswordReset(id: string, actorSlug: string) {
     const user = await this.findOneUser(id);
+    if (user.archivedAt) {
+      throw new BadRequestException('ADMIN.USER_ARCHIVED');
+    }
     if (user.role?.slug) {
       assertCanAssignRole(actorSlug, user.role.slug);
     }
@@ -681,6 +889,68 @@ export class AdminService {
     return { data: stripPassword(user), message: 'ADMIN.USER_DELETED' };
   }
 
+  async archiveUser(id: string, actorId: string, actorSlug: string) {
+    const user = await this.findOneUser(id);
+    if (isPlatformKind(user.kind) || isPlatformRoleSlug(user.role?.slug)) {
+      throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+    }
+    if (user.archivedAt) {
+      throw new ConflictException('ADMIN.USER_ALREADY_ARCHIVED');
+    }
+    if (user.role?.slug) {
+      assertCanAssignRole(actorSlug, user.role.slug);
+    }
+    this.assertNotSelfLockout(actorId, id, false, user.idRole, user.idRole);
+    await this.assertLastMasterRemains(id, user.role?.slug, false, user.idRole);
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: {
+        archivedAt: new Date(),
+        archivedById: actorId,
+        isActive: false,
+      },
+      include: {
+        role: true,
+        organizations: {
+          include: { organization: true, role: true },
+        },
+      },
+    });
+    await this.prisma.refreshToken.deleteMany({ where: { userId: id } });
+    return { data: stripPassword(updated), message: 'ADMIN.USER_ARCHIVED' };
+  }
+
+  async restoreUser(id: string, actorId: string, actorSlug: string) {
+    const user = await this.findOneUser(id);
+    if (isPlatformKind(user.kind) || isPlatformRoleSlug(user.role?.slug)) {
+      throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
+    }
+    if (!user.archivedAt) {
+      throw new BadRequestException('ADMIN.USER_NOT_ARCHIVED');
+    }
+    if (user.role?.slug) {
+      assertCanAssignRole(actorSlug, user.role.slug);
+    }
+    this.assertNotSelfLockout(actorId, id, true, user.idRole, user.idRole);
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: {
+        archivedAt: null,
+        archivedById: null,
+        isActive: true,
+      },
+      include: {
+        role: true,
+        organizations: {
+          include: { organization: true, role: true },
+        },
+      },
+    });
+    return { data: stripPassword(updated), message: 'ADMIN.USER_RESTORED' };
+  }
+
   async permanentlyDeleteUser(id: string, actorId: string, actorSlug: string) {
     if (actorSlug !== 'master') {
       throw new ForbiddenException('ADMIN.PERMANENT_DELETE_MASTER_ONLY');
@@ -690,7 +960,11 @@ export class AdminService {
     }
 
     const user = await this.findOneUser(id);
+    if (!user.archivedAt) {
+      throw new BadRequestException('ADMIN.USER_NOT_ARCHIVED');
+    }
     await this.assertLastMasterRemains(id, user.role?.slug, false, user.idRole);
+    await this.assertMasterRemainsAfterPermanentDelete(id, user.role?.slug);
 
     if (await this.userHasTransactionalHistory(id)) {
       throw new ConflictException('ADMIN.USER_HAS_HISTORY');
@@ -704,6 +978,9 @@ export class AdminService {
         await tx.invite.deleteMany({ where: { invitedById: id } });
         await tx.assistantThread.deleteMany({ where: { userId: id } });
         await tx.generatedReport.deleteMany({ where: { userId: id } });
+        await tx.supportAccessRequest.deleteMany({
+          where: { OR: [{ requestedById: id }, { targetUserId: id }] },
+        });
         await tx.user.delete({ where: { id } });
       });
     } catch (error) {
@@ -789,6 +1066,23 @@ export class AdminService {
     });
     const targetIsActiveMaster = Boolean(target?.isActive);
     if (targetIsActiveMaster && activeMasters <= 1) {
+      throw new ForbiddenException('ADMIN.LAST_MASTER');
+    }
+  }
+
+  private async assertMasterRemainsAfterPermanentDelete(
+    targetId: string,
+    currentSlug: string | undefined,
+  ) {
+    if (currentSlug !== 'master') return;
+    const otherMasters = await this.prisma.user.count({
+      where: {
+        id: { not: targetId },
+        deletedAt: null,
+        role: { slug: 'master' },
+      },
+    });
+    if (otherMasters < 1) {
       throw new ForbiddenException('ADMIN.LAST_MASTER');
     }
   }
@@ -910,6 +1204,8 @@ export class AdminService {
         kind: 'platform',
         isActive: dto.isActive ?? true,
         deletedAt: null,
+        archivedAt: null,
+        archivedById: null,
         currentOrganizationId: null,
       },
     });
