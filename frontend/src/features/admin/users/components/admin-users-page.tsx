@@ -387,6 +387,10 @@ export default function AdminUsersPage() {
             : '',
         })}
         confirmLabel={t('admin.users.permanentDelete')}
+        confirmationPhrase="cuadra"
+        confirmationPrompt={t('admin.users.permanentDeleteTypeConfirm')}
+        confirmationPlaceholder="cuadra"
+        confirmationResetKey={deleteTarget?.id ?? null}
         onConfirm={handlePermanentDelete}
         onCancel={() => {
           setDeleteOpen(false);

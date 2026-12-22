@@ -1543,6 +1543,7 @@
       "updated": "Usuario actualizado exitosamente",
       "permanentDelete": "Eliminar permanentemente",
       "permanentDeleteConfirm": "¿Eliminar permanentemente a {{name}}? Esta acción no se puede deshacer.",
+      "permanentDeleteTypeConfirm": "Escribe \"cuadra\" para confirmar la eliminación permanente",
       "permanentlyDeleted": "Usuario eliminado permanentemente",
       "empty": "No hay usuarios registrados",
       "badge": {

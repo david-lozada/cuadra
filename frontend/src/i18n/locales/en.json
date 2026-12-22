@@ -1543,6 +1543,7 @@
       "updated": "User updated successfully",
       "permanentDelete": "Delete permanently",
       "permanentDeleteConfirm": "Permanently delete {{name}}? This action cannot be undone.",
+      "permanentDeleteTypeConfirm": "Type \"cuadra\" to confirm permanent deletion",
       "permanentlyDeleted": "User permanently deleted",
       "empty": "No users registered",
       "badge": {

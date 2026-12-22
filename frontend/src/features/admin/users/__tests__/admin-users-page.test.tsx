@@ -1,0 +1,243 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import AdminUsersPage from '@/features/admin/users/components/admin-users-page';
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+vi.mock('@/i18n', () => ({
+  useI18n: () => ({
+    t: (k: string) => k,
+    tp: (k: string) => k,
+    locale: 'es',
+  }),
+}));
+
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({
+    systemRoleSlug: 'master',
+    user: { id: 'master-1' },
+  }),
+}));
+
+vi.mock('sileo', () => ({
+  sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+}));
+
+vi.mock('@/lib/api/user-facing-api-error', () => ({
+  userFacingApiError: (_err: unknown, fallback: string) => fallback,
+}));
+
+vi.mock('@/features/admin/users/hooks/use-admin-users', () => ({
+  useAdminUsers: vi.fn(),
+}));
+
+vi.mock('@/lib/api/api-client', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
+
+vi.mock('@/features/support-access/services/support-access.service', () => ({
+  supportAccessService: {
+    listActiveGrants: vi.fn(),
+  },
+}));
+
+import { useAdminUsers } from '@/features/admin/users/hooks/use-admin-users';
+import apiClient from '@/lib/api/api-client';
+import { supportAccessService } from '@/features/support-access/services/support-access.service';
+
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+Element.prototype.scrollIntoView = () => {};
+
+const mockUseAdminUsers = vi.mocked(useAdminUsers);
+const mockApiGet = vi.mocked(apiClient.get);
+const mockListActiveGrants = vi.mocked(supportAccessService.listActiveGrants);
+
+const USER_A = {
+  id: 'user-a',
+  firstName: 'Ana',
+  lastName: 'Pérez',
+  userName: 'aperez',
+  email: 'ana@example.com',
+  idRole: 'role-employee',
+  isActive: true,
+  mustChangePassword: false,
+  role: { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
+};
+
+const USER_B = {
+  id: 'user-b',
+  firstName: 'Luis',
+  lastName: 'Gómez',
+  userName: 'lgomez',
+  email: 'luis@example.com',
+  idRole: 'role-employee',
+  isActive: true,
+  mustChangePassword: false,
+  role: { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
+};
+
+const removeMutate = vi.fn();
+const updateMutate = vi.fn();
+
+function renderAdminUsersPage() {
+  return render(
+    <TooltipProvider>
+      <AdminUsersPage />
+    </TooltipProvider>,
+  );
+}
+
+function getDesktopRow(rowName: string) {
+  const matches = screen.getAllByText(rowName);
+  const tableCell = matches.find((el) => el.closest('tr'));
+  const row = tableCell?.closest('tr');
+  if (!row) {
+    throw new Error(`Desktop row not found for ${rowName}`);
+  }
+  return row;
+}
+
+async function waitForPageReady() {
+  await waitFor(() => {
+    expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
+    expect(mockApiGet).toHaveBeenCalledWith('/admin/orgs?isActive=all');
+    expect(mockListActiveGrants).toHaveBeenCalled();
+  });
+}
+
+async function clickRowAction(rowName: string, action: string) {
+  await waitForPageReady();
+  await waitFor(() => {
+    const button = within(getDesktopRow(rowName)).getByRole('button', { name: action });
+    expect(button.isConnected).toBe(true);
+  });
+  fireEvent.click(within(getDesktopRow(rowName)).getByRole('button', { name: action }));
+}
+
+async function openPermanentDelete(rowName: string) {
+  await clickRowAction(rowName, 'admin.users.permanentDelete');
+  return screen.findByRole('dialog');
+}
+
+function getConfirmButton(dialog: HTMLElement) {
+  return within(dialog).getByRole('button', { name: 'admin.users.permanentDelete' });
+}
+
+describe('AdminUsersPage permanent delete confirmation', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockApiGet.mockImplementation(async (url: string) => {
+      if (url === '/admin/roles') {
+        return {
+          data: {
+            data: [
+              { id: 'role-employee', name: 'Empleado', slug: 'employee', type: 'org' },
+            ],
+          },
+        };
+      }
+      if (url === '/admin/orgs?isActive=all') {
+        return { data: { data: [] } };
+      }
+      return { data: { data: [] } };
+    });
+    mockListActiveGrants.mockResolvedValue([]);
+    mockUseAdminUsers.mockReturnValue({
+      items: [USER_A, USER_B],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: updateMutate, isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminUsers>);
+  });
+
+  it('keeps the permanent delete confirm button disabled until cuadra is typed', async () => {
+    const user = userEvent.setup();
+    renderAdminUsersPage();
+
+    const dialog = await openPermanentDelete('Ana Pérez');
+    const confirmButton = getConfirmButton(dialog);
+    const input = within(dialog).getByPlaceholderText('cuadra');
+
+    expect(confirmButton).toBeDisabled();
+
+    await user.type(input, 'delete');
+    expect(confirmButton).toBeDisabled();
+
+    await user.clear(input);
+    await user.type(input, '  Cuadra  ');
+    expect(confirmButton).toBeEnabled();
+  });
+
+  it('calls permanent delete only after the typed confirmation matches', async () => {
+    const user = userEvent.setup();
+    renderAdminUsersPage();
+
+    const dialog = await openPermanentDelete('Ana Pérez');
+    const confirmButton = getConfirmButton(dialog);
+
+    await user.click(confirmButton);
+    expect(removeMutate).not.toHaveBeenCalled();
+
+    await user.type(within(dialog).getByPlaceholderText('cuadra'), 'cuadra');
+    await user.click(confirmButton);
+
+    expect(removeMutate).toHaveBeenCalledTimes(1);
+    expect(removeMutate.mock.calls[0][0]).toBe('user-a');
+  });
+
+  it('resets the typed confirmation when the dialog closes and reopens', async () => {
+    const user = userEvent.setup();
+    renderAdminUsersPage();
+
+    const dialog = await openPermanentDelete('Ana Pérez');
+    await user.type(within(dialog).getByPlaceholderText('cuadra'), 'cuadra');
+    expect(getConfirmButton(dialog)).toBeEnabled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'common.cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const reopened = await openPermanentDelete('Ana Pérez');
+    expect(within(reopened).getByPlaceholderText('cuadra')).toHaveValue('');
+    expect(getConfirmButton(reopened)).toBeDisabled();
+  });
+
+  it('resets the typed confirmation when switching the target user', async () => {
+    const user = userEvent.setup();
+    renderAdminUsersPage();
+
+    const firstDialog = await openPermanentDelete('Ana Pérez');
+    await user.type(within(firstDialog).getByPlaceholderText('cuadra'), 'cuadra');
+    await user.click(within(firstDialog).getByRole('button', { name: 'common.cancel' }));
+
+    const secondDialog = await openPermanentDelete('Luis Gómez');
+    expect(within(secondDialog).getByPlaceholderText('cuadra')).toHaveValue('');
+    expect(getConfirmButton(secondDialog)).toBeDisabled();
+  });
+
+  it('still saves a non-permanent deactivation from the edit form', async () => {
+    const user = userEvent.setup();
+    renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'common.edit');
+    expect(await screen.findByText('admin.users.edit')).toBeInTheDocument();
+    await user.click(screen.getByRole('switch'));
+    await user.click(screen.getByRole('button', { name: 'common.save' }));
+
+    await waitFor(() => {
+      expect(updateMutate).toHaveBeenCalledTimes(1);
+    });
+    expect(updateMutate.mock.calls[0][0]).toMatchObject({
+      id: 'user-a',
+      data: { isActive: false },
+    });
+  });
+});
