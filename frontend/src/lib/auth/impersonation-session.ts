@@ -77,6 +77,7 @@ export function clearImpersonationState(): void {
 }
 
 export function openImpersonatedDashboard(): void {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- session switch requires a document navigation
   window.location.assign('/dashboard/');
 }
 

@@ -73,12 +73,14 @@ apiClient.interceptors.response.use(
       const clearSessionAndRedirect = (err: unknown) => {
         processQueue(err, null);
         if (isImpersonating() && restoreImpersonationBackup()) {
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- session restore requires a document navigation
           window.location.href = '/admin/users';
           return Promise.reject(err);
         }
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('user');
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- cleared session requires a document navigation
         window.location.href = '/login';
         return Promise.reject(err);
       };

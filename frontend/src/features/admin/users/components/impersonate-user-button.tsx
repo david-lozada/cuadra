@@ -40,6 +40,7 @@ export function ImpersonateUserButton({
           expiresAt: result.impersonation.expiresAt,
         },
       });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- session switch requires a document navigation
       window.location.href = '/dashboard/';
     } catch (err) {
       const message = userFacingApiError(err, t('admin.users.impersonateError'));
