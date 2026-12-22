@@ -14,6 +14,7 @@ import { SlideForm } from '@/components/ui/slide-form';
 import { extractApiError } from '@/lib/api/extract-api-error';
 import { BarChart3, ClipboardList, FileText, Landmark, Scale } from 'lucide-react';
 import { getReportTypeLabel } from '../lib/report-labels';
+import { ReportsExportBar } from './reports-export-bar';
 
 const CATEGORIES = [
   { key: 'sales', label: 'reports.categories.sales', icon: BarChart3 },
@@ -110,9 +111,10 @@ export function ReportsPage() {
         ) : null
       }
     >
-      <div className="max-w-4xl mx-auto pb-8">
+      <div className="pb-8">
+        <ReportsExportBar />
         {/* Category Tabs */}
-        <div className="flex flex-wrap gap-1 border-b border-border mb-4">
+        <div className="mb-4 flex flex-wrap gap-1 rounded-[9px] border border-border bg-card p-[3px]">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             const count = reportCounts[cat.key] ?? 0;
@@ -124,10 +126,10 @@ export function ReportsPage() {
                 onClick={() => {
                   setActiveCategory(cat.key);
                 }}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
+                className={`flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
                   active
-                    ? 'border-primary text-primary bg-primary/5'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    ? 'bg-muted font-semibold text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -146,7 +148,7 @@ export function ReportsPage() {
           })}
         </div>
 
-        <div className="rounded-xl border border-border bg-card/30 overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
           <ReportGenerator category={activeCategory} onGenerated={handleGenerated} />
 
           <div className="px-4 pb-4 pt-2">

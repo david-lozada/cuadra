@@ -359,6 +359,101 @@
       "exceedsBalance": "El pago supera el saldo"
     }
   },
+  "finances": {
+    "subtitle": "Cuentas por cobrar y por pagar · montos en bolívares",
+    "subtitleWithRate": "Cuentas por cobrar y por pagar · montos en bolívares a tasa BCV Bs. {{rate}}",
+    "reports": "Reportes",
+    "bucket": {
+      "overdue": "Vencidas",
+      "dueSoon": "Vence en 7 días",
+      "current": "Al día",
+      "customers": "{{count}} clientes",
+      "customerOne": "1 cliente",
+      "suppliers": "{{count}} proveedores",
+      "supplierOne": "1 proveedor",
+      "accounts": "{{count}} cuentas",
+      "accountOne": "1 cuenta",
+      "avgOverdue": "Promedio {{days}} días de atraso",
+      "nextDue": "Próximo: {{date}}",
+      "noUpcoming": "Sin vencimientos próximos",
+      "noRisk": "Sin riesgo"
+    },
+    "total": {
+      "receivable": "Total por cobrar",
+      "payable": "Total por pagar",
+      "openPayable": "CxP abierto · {{amount}}",
+      "openReceivable": "CxC abierto · {{amount}}"
+    },
+    "chart": {
+      "title": "Flujo de caja · CxC vs CxP",
+      "subtitle": "Abonado vs. pagado por mes de emisión",
+      "collected": "Cobrado (CxC)",
+      "paid": "Pagado (CxP)",
+      "empty": "Sin movimientos en los últimos 6 meses"
+    },
+    "aging": {
+      "title": "Antigüedad de saldos vencidos",
+      "d1to15": "1–15 días",
+      "d16to30": "16–30 días",
+      "d30plus": "Más de 30 días"
+    },
+    "filter": {
+      "overdue": "Vencidas {{count}}",
+      "dueSoon": "Vence en 7 días {{count}}",
+      "all": "Todas {{count}}"
+    },
+    "status": {
+      "overdue": "Vencida",
+      "overdueDays": "Vencida {{days}} d",
+      "dueSoon": "Vence pronto",
+      "current": "Al día"
+    },
+    "field": {
+      "taxId": "RIF / cédula",
+      "invoice": "Factura"
+    },
+    "table": {
+      "showing": "Mostrando {{shown}} de {{total}} cuentas · ordenadas por días de atraso",
+      "overdueBalance": "Saldo vencido:",
+      "emptyHint": "Cambia el filtro o el rango de fechas para ver otras cuentas",
+      "scrollHint": "Desliza la tabla para ver saldo y acciones"
+    },
+    "statement": {
+      "accounts": "Detalle por cuenta",
+      "party": "Estado de cuenta",
+      "byCustomer": "Estado de cuenta por cliente",
+      "bySupplier": "Estado de cuenta por proveedor"
+    },
+    "export": {
+      "label": "Exportar:",
+      "dateFrom": "Fecha desde",
+      "dateTo": "Fecha hasta",
+      "download": "Descargar reporte",
+      "empty": "No hay filas para exportar",
+      "csvDone": "CSV descargado",
+      "excelDone": "Excel descargado",
+      "pdfHint": "Usa el diálogo de impresión para guardar el PDF",
+      "excel": "Excel"
+    },
+    "weekly": {
+      "send": "Enviar resumen semanal",
+      "copied": "Resumen copiado al portapapeles",
+      "summary": "Resumen CxC/CxP · Vencidas {{overdue}} · Vence en 7 días {{dueSoon}} · Al día {{current}} · Total {{total}}"
+    },
+    "reminder": {
+      "message": "Hola {{name}}, te recordamos el saldo pendiente de {{balance}} ({{code}}), vencido hace {{days}} días. Fecha de vencimiento: {{due}}.",
+      "copied": "Recordatorio copiado. Se abrió WhatsApp.",
+      "copiedMany": "Recordatorios copiados. Se abrió WhatsApp.",
+      "error": "No se pudo copiar el recordatorio",
+      "none": "No hay cuentas vencidas para recordar",
+      "ready": "{{count}} recordatorios",
+      "readyOne": "1 recordatorio",
+      "whatsapp": "listos para copiar y enviar por WhatsApp",
+      "copiedManyHint": "Recordatorios copiados. Ábrelos en WhatsApp por cliente.",
+      "send": "Enviar",
+      "remindOverdue": "Recordar a vencidas"
+    }
+  },
   "suppliers": {
     "title": "Proveedores",
     "new": "Nuevo Proveedor",
@@ -1385,6 +1480,7 @@
     },
     "backToList": "Volver a la lista",
     "print": "Imprimir",
+    "excel": "Excel",
     "deleteConfirm": "Eliminar Reporte",
     "deleteConfirmDesc": "¿Estás seguro? Esta acción no se puede deshacer.",
     "noResults": "Sin resultados",
