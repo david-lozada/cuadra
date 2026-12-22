@@ -319,6 +319,7 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
         notePlaceholder={t(`${ns}.notePlaceholder`)}
         amountId={kind === 'receivable' ? 'ar-abono-amount' : 'ap-abono-amount'}
         noteId={kind === 'receivable' ? 'ar-abono-note' : 'ap-abono-note'}
+        showCollectionAccounts={kind === 'receivable'}
         onOpenChange={(open) => setPayment((prev) => ({ ...prev, open }))}
         onAmountChange={(amount) => setPayment((prev) => ({ ...prev, amount }))}
         onNoteChange={(note) => setPayment((prev) => ({ ...prev, note }))}

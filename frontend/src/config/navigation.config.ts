@@ -127,3 +127,15 @@ export const navigationConfig: NavItem[] = [
   ...tenantNavigationConfig,
   ...platformNavigationConfig,
 ];
+
+/** Longest matching nav path so `/settings/payments` is not treated as `/settings`. */
+export function findNavItemForPath(
+  pathname: string,
+  items: NavItem[] = navigationConfig,
+): NavItem | undefined {
+  return items
+    .filter(
+      (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
+    )
+    .sort((a, b) => b.path.length - a.path.length)[0];
+}

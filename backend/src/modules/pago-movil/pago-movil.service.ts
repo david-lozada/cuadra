@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
+import { PaymentAccountsService } from '../payment-accounts/payment-accounts.service';
 import {
   CreatePagoMovilConfigDto,
   UpdatePagoMovilConfigDto,
@@ -20,6 +21,7 @@ export class PagoMovilService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly context: ContextService,
+    private readonly paymentAccounts: PaymentAccountsService,
   ) {}
 
   private getOrgId(): string {
@@ -32,9 +34,11 @@ export class PagoMovilService {
 
   async getConfig() {
     const organizationId = this.getOrgId();
-    return this.prisma.pagoMovilConfig.findUnique({
+    const config = await this.prisma.pagoMovilConfig.findUnique({
       where: { organizationId },
     });
+    if (config) return config;
+    return this.paymentAccounts.getLegacyPagoMovilConfig();
   }
 
   async createConfig(dto: CreatePagoMovilConfigDto) {
@@ -45,7 +49,7 @@ export class PagoMovilService {
     if (existing) {
       throw new BadRequestException('PagoMovil config already exists');
     }
-    return this.prisma.pagoMovilConfig.create({
+    const created = await this.prisma.pagoMovilConfig.create({
       data: {
         organizationId,
         phoneNumber: dto.phoneNumber,
@@ -55,6 +59,13 @@ export class PagoMovilService {
         isActive: true,
       },
     });
+    await this.paymentAccounts.upsertFromLegacyPagoMovil({
+      phoneNumber: dto.phoneNumber,
+      bankId: dto.bankId,
+      idNumber: dto.idNumber,
+      isActive: true,
+    });
+    return created;
   }
 
   async updateConfig(dto: UpdatePagoMovilConfigDto) {
@@ -64,7 +75,7 @@ export class PagoMovilService {
     });
     if (!config) throw new NotFoundException('PagoMovil config not found');
 
-    return this.prisma.pagoMovilConfig.update({
+    const updated = await this.prisma.pagoMovilConfig.update({
       where: { organizationId },
       data: {
         ...(dto.phoneNumber !== undefined && { phoneNumber: dto.phoneNumber }),
@@ -76,6 +87,13 @@ export class PagoMovilService {
         ...(dto.isActive !== undefined && { isActive: dto.isActive }),
       },
     });
+    await this.paymentAccounts.upsertFromLegacyPagoMovil({
+      phoneNumber: updated.phoneNumber,
+      bankId: updated.bankId,
+      idNumber: updated.idNumber,
+      isActive: updated.isActive,
+    });
+    return updated;
   }
 
   async deactivateConfig() {
@@ -85,10 +103,12 @@ export class PagoMovilService {
     });
     if (!config) throw new NotFoundException('PagoMovil config not found');
 
-    return this.prisma.pagoMovilConfig.update({
+    const updated = await this.prisma.pagoMovilConfig.update({
       where: { organizationId },
       data: { isActive: false },
     });
+    await this.paymentAccounts.deactivateLegacyPagoMovil();
+    return updated;
   }
 
   // ─── Transactions ────────────────────────────
@@ -113,7 +133,8 @@ export class PagoMovilService {
     const config = await this.prisma.pagoMovilConfig.findUnique({
       where: { organizationId },
     });
-    if (!config || !config.isActive) {
+    const hasActiveAccount = await this.paymentAccounts.hasActivePagoMovil();
+    if ((!config || !config.isActive) && !hasActiveAccount) {
       throw new BadRequestException(
         'PagoMovil is not configured or is inactive',
       );

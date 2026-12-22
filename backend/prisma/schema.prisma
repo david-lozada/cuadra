@@ -176,8 +176,9 @@ model Organization {
   accountsPayable       AccountsPayable[]
   accountsReceivable    AccountsReceivable[]
   invites               Invite[]
-  pagoMovilConfigs      PagoMovilConfig[]
-  pagoMovilTransactions PagoMovilTransaction[]
+  pagoMovilConfigs           PagoMovilConfig[]
+  pagoMovilTransactions      PagoMovilTransaction[]
+  organizationPaymentAccounts OrganizationPaymentAccount[]
   syncCursors           SyncCursor[]
   syncConflicts         SyncConflict[]
   salePayments          SalePayment[]
@@ -324,6 +325,31 @@ model PagoMovilConfig {
 
   @@map("pago_movil_configs")
   @@index([organizationId])
+  @@index([deletedAt])
+}
+
+// ────────────────────────────────────────────
+// ORGANIZATION PAYMENT ACCOUNTS (collection methods)
+// ────────────────────────────────────────────
+model OrganizationPaymentAccount {
+  id             String    @id @default(uuid()) @db.Uuid @map("id")
+  organizationId String    @db.Uuid @map("organization_id")
+  alias          String    @map("alias")
+  type           String    @map("type")
+  currency       String    @map("currency")
+  details        Json      @map("details") @db.JsonB
+  isActive       Boolean   @default(true) @map("is_active")
+  isDefault      Boolean   @default(false) @map("is_default")
+  version        Int       @default(0) @map("version")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@map("organization_payment_accounts")
+  @@index([organizationId])
+  @@index([organizationId, type])
   @@index([deletedAt])
 }
 

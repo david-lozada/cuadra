@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 import { useTabsStore } from '@/stores/tabs-store';
 import { LayoutDashboard } from 'lucide-react';
 import { usePosNavLock, isPosSafePath } from '@/lib/sync/hooks/use-pos-nav-lock';
+import { findNavItemForPath } from '@/config/navigation.config';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface VisitedTabsProps {
@@ -37,7 +38,7 @@ export function VisitedTabs({ iconMap, tabs: propTabs }: VisitedTabsProps) {
       return;
     }
     removeTab(tabPath);
-    if (pathname === tabPath || pathname.startsWith(tabPath)) {
+    if (pathname === tabPath || findNavItemForPath(pathname)?.path === tabPath) {
       const remaining = useTabsStore.getState().tabs.filter((t) => t.path !== tabPath);
       if (remaining.length > 0) {
         router.push(remaining[remaining.length - 1].path);
@@ -51,7 +52,9 @@ export function VisitedTabs({ iconMap, tabs: propTabs }: VisitedTabsProps) {
     <div className="overflow-x-auto py-2 px-1 -mx-1">
       <div className="flex items-center gap-2 min-w-min">
       {tabs.map((tab) => {
-        const active = pathname === tab.path || (tab.path !== '/dashboard' && pathname.startsWith(tab.path));
+        const active =
+          pathname === tab.path ||
+          (tab.path !== '/dashboard' && findNavItemForPath(pathname)?.path === tab.path);
         const Icon = iconMap[tab.key] || LayoutDashboard;
         const tabLocked = lockNav && !isPosSafePath(tab.path);
         const tabEl = (

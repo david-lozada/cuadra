@@ -28,6 +28,10 @@ vi.mock('../hooks/use-finances-data', () => ({
   useFinancesData: vi.fn(),
 }));
 
+vi.mock('@/features/settings/payments/hooks/use-payment-accounts', () => ({
+  useActivePaymentAccounts: () => ({ data: [], isError: false }),
+}));
+
 import { useFinancesData } from '../hooks/use-finances-data';
 
 const mockData = vi.mocked(useFinancesData);

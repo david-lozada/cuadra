@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  findNavItemForPath,
   navigationConfig,
   navigationGroups,
   platformNavigationGroups,
@@ -123,5 +124,13 @@ describe('navigationGroups', () => {
     expect(products?.requiredFeature).toBe('products');
     expect(users?.minLevel).toBe(60);
     expect(adminOrgs?.minLevel).toBe(90);
+  });
+
+  it('resolves nested settings routes to the most specific nav item', () => {
+    expect(findNavItemForPath('/settings/payments')?.key).toBe('payments');
+    expect(findNavItemForPath('/settings/payments/transactions')?.key).toBe(
+      'transactions',
+    );
+    expect(findNavItemForPath('/settings')?.key).toBe('settings');
   });
 });

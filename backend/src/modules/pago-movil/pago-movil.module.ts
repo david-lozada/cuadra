@@ -3,9 +3,10 @@ import { PagoMovilService } from './pago-movil.service';
 import { PagoMovilConfigController } from './pago-movil-config.controller';
 import { PagoMovilTransactionController } from './pago-movil-transaction.controller';
 import { PrismaModule } from '../../shared/prisma/prisma.module';
+import { PaymentAccountsModule } from '../payment-accounts/payment-accounts.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, PaymentAccountsModule],
   controllers: [PagoMovilConfigController, PagoMovilTransactionController],
   providers: [PagoMovilService],
 })
