@@ -1,3 +1,5 @@
+import { getActiveCompanyId } from '@/stores/company-store';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export async function uploadFile(file: File): Promise<string> {
@@ -10,7 +12,7 @@ export async function uploadFile(file: File): Promise<string> {
   const headers: Record<string, string> = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
   if (orgId) headers['x-organization-id'] = orgId;
-  const companyId = localStorage.getItem('currentCompanyId');
+  const companyId = getActiveCompanyId();
   if (companyId) headers['x-company-id'] = companyId;
 
   const response = await fetch(`${API_URL}/uploads/proof`, {

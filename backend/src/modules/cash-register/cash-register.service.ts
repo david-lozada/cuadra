@@ -59,6 +59,14 @@ export class CashRegisterService {
     return id;
   }
 
+  private scope(): { organizationId: string; companyId?: string } {
+    const companyId = this.context.getCurrent()?.companyId;
+    return {
+      organizationId: this.orgId,
+      ...(companyId ? { companyId } : {}),
+    };
+  }
+
   async create(dto: CreateCashRegisterDto) {
     const cashRegister = await this.prisma.cashRegister.create({
       data: {
@@ -72,7 +80,7 @@ export class CashRegisterService {
 
   async findAll() {
     const data = await this.prisma.cashRegister.findMany({
-      where: { organizationId: this.orgId },
+      where: { ...this.scope() },
       orderBy: { name: 'asc' },
     });
     return { data };
@@ -80,7 +88,7 @@ export class CashRegisterService {
 
   async findOne(id: string) {
     const cashRegister = await this.prisma.cashRegister.findFirst({
-      where: { id, organizationId: this.orgId },
+      where: { id, ...this.scope() },
     });
     if (!cashRegister) throw new NotFoundException('CASH_REGISTER.NOT_FOUND');
     return cashRegister;
@@ -110,7 +118,7 @@ export class CashRegisterService {
       throw new BadRequestException('CASH_REGISTER.INACTIVE');
 
     const activeSession = await this.prisma.registerSession.findFirst({
-      where: { userId, status: 'abierta', organizationId: this.orgId },
+      where: { userId, status: 'abierta', ...this.scope() },
     });
     if (activeSession)
       throw new BadRequestException('CASH_REGISTER.ALREADY_OPEN');
@@ -131,22 +139,40 @@ export class CashRegisterService {
 
   async close(sessionId: string, dto: CloseRegisterDto, userId: string) {
     const orgId = this.orgId;
+    const companyId = this.context.getCurrent()?.companyId;
     return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<
-        Array<{
-          id: string;
-          organization_id: string;
-          status: string;
-          initial_cash: unknown;
-          initial_cash_usd: unknown;
-        }>
-      >`
-        SELECT id, organization_id, status, initial_cash, initial_cash_usd
-        FROM caja_aperturas
-        WHERE id = ${sessionId}::uuid
-          AND organization_id = ${orgId}::uuid
-        FOR UPDATE
-      `;
+      const locked = companyId
+        ? await tx.$queryRaw<
+            Array<{
+              id: string;
+              organization_id: string;
+              status: string;
+              initial_cash: unknown;
+              initial_cash_usd: unknown;
+            }>
+          >`
+            SELECT id, organization_id, status, initial_cash, initial_cash_usd
+            FROM caja_aperturas
+            WHERE id = ${sessionId}::uuid
+              AND organization_id = ${orgId}::uuid
+              AND company_id = ${companyId}::uuid
+            FOR UPDATE
+          `
+        : await tx.$queryRaw<
+            Array<{
+              id: string;
+              organization_id: string;
+              status: string;
+              initial_cash: unknown;
+              initial_cash_usd: unknown;
+            }>
+          >`
+            SELECT id, organization_id, status, initial_cash, initial_cash_usd
+            FROM caja_aperturas
+            WHERE id = ${sessionId}::uuid
+              AND organization_id = ${orgId}::uuid
+            FOR UPDATE
+          `;
       const lockedSession = locked[0];
       if (!lockedSession) {
         throw new NotFoundException('CASH_REGISTER.SESSION_NOT_FOUND');
@@ -156,7 +182,7 @@ export class CashRegisterService {
       }
 
       const session = await tx.registerSession.findFirst({
-        where: { id: sessionId, organizationId: orgId },
+        where: { id: sessionId, ...this.scope() },
         include: {
           sales: {
             include: { payments: true },
@@ -213,7 +239,7 @@ export class CashRegisterService {
   }
 
   async findSessions(status?: string) {
-    const where: Record<string, unknown> = { organizationId: this.orgId };
+    const where: Record<string, unknown> = { ...this.scope() };
     if (status) where.status = status;
     const data = await this.prisma.registerSession.findMany({
       where,
@@ -225,7 +251,7 @@ export class CashRegisterService {
 
   async findMyActiveSession(userId: string) {
     const session = await this.prisma.registerSession.findFirst({
-      where: { userId, status: 'abierta', organizationId: this.orgId },
+      where: { userId, status: 'abierta', ...this.scope() },
       include: { cashRegister: true },
     });
     return { data: session ?? null };

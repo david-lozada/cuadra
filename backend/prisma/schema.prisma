@@ -322,6 +322,7 @@ model Invite {
   expiresAt      DateTime @map("expires_at")
   version        Int      @default(0) @map("version")
   used           Boolean  @default(false) @map("used")
+  companyIds     String[] @default([]) @map("company_ids")
   createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id])

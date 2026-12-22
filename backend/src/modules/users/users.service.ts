@@ -24,7 +24,9 @@ import { AuditLogService } from '../audit-log/audit-log.service';
 import { AssignUserCompaniesDto } from '../companies/dto/assign-company-users.dto';
 import { CompaniesService } from '../companies/companies.service';
 
-type SafeUser = Omit<UserEntity, 'password'>;
+type SafeUser = Omit<UserEntity, 'password'> & {
+  companies?: Array<{ id: string; name: string }>;
+};
 
 function stripPassword(user: UserEntity | SafeUser): SafeUser {
   if ('password' in user) {
@@ -123,7 +125,12 @@ export class UsersService {
       },
     );
 
-    await this.assignDefaultCompanies(user.id, organizationId);
+    await this.syncUserCompanies(
+      user.id,
+      organizationId,
+      targetRole.slug,
+      dto.companyIds,
+    );
     await this.auditLog
       .log({
         organizationId,
@@ -218,7 +225,15 @@ export class UsersService {
       });
     });
 
-    await this.assignDefaultCompanies(existing.id, organizationId);
+    const restoredRole = await this.prisma.role.findUnique({
+      where: { id: dto.idRole },
+    });
+    await this.syncUserCompanies(
+      existing.id,
+      organizationId,
+      restoredRole?.slug ?? 'employee',
+      dto.companyIds,
+    );
 
     const restored = await this.findById(existing.id);
     await this.auditLog
@@ -252,6 +267,11 @@ export class UsersService {
       this.prisma.userOrganization.count({ where }),
     ]);
 
+    const companiesByUser = await this.loadCompaniesByUser(
+      memberships.map((m: { user: UserEntity }) => m.user.id),
+      organizationId,
+    );
+
     const data = memberships.map(
       (m: {
         user: UserEntity;
@@ -267,6 +287,7 @@ export class UsersService {
           name: m.role.name,
           slug: m.role.slug,
         },
+        companies: companiesByUser.get(m.user.id) ?? [],
       }),
     );
     return { data, total, page, limit };
@@ -289,6 +310,11 @@ export class UsersService {
       throw new NotFoundException('USER.NOT_FOUND');
     }
 
+    const companiesByUser = await this.loadCompaniesByUser(
+      [id],
+      organizationId,
+    );
+
     return {
       ...stripPassword(membership.user),
       isActive: membership.isActive,
@@ -298,6 +324,7 @@ export class UsersService {
         name: membership.role.name,
         slug: membership.role.slug,
       },
+      companies: companiesByUser.get(id) ?? [],
     };
   }
 
@@ -400,6 +427,20 @@ export class UsersService {
       email: dto.email,
       password: hashedPassword,
     });
+    if (dto.companyIds !== undefined) {
+      await this.syncUserCompanies(
+        id,
+        organizationId,
+        nextRoleSlug,
+        dto.companyIds,
+      );
+    } else if (
+      dto.idRole !== undefined &&
+      membership.role.slug !== 'executive' &&
+      nextRoleSlug === 'executive'
+    ) {
+      await this.assignDefaultCompanies(id, organizationId);
+    }
     const updated = await this.findById(id);
     await this.auditLog
       .log({
@@ -488,6 +529,41 @@ export class UsersService {
 
   setUserCompanies(userId: string, dto: AssignUserCompaniesDto) {
     return this.companies.setUserCompanies(userId, dto);
+  }
+
+  private async syncUserCompanies(
+    userId: string,
+    organizationId: string,
+    targetRoleSlug: string,
+    companyIds?: string[],
+  ) {
+    if (targetRoleSlug === 'executive') {
+      await this.assignDefaultCompanies(userId, organizationId);
+      return;
+    }
+    if (companyIds !== undefined) {
+      await this.companies.setUserCompanies(userId, { companyIds });
+      return;
+    }
+    await this.assignDefaultCompanies(userId, organizationId);
+  }
+
+  private async loadCompaniesByUser(userIds: string[], organizationId: string) {
+    const map = new Map<string, Array<{ id: string; name: string }>>();
+    if (userIds.length === 0) return map;
+    const rows = await this.prisma.userCompany.findMany({
+      where: {
+        userId: { in: userIds },
+        company: { organizationId, deletedAt: null },
+      },
+      include: { company: { select: { id: true, name: true } } },
+    });
+    for (const row of rows) {
+      const current = map.get(row.userId) ?? [];
+      current.push({ id: row.company.id, name: row.company.name });
+      map.set(row.userId, current);
+    }
+    return map;
   }
 
   private async assignDefaultCompanies(userId: string, organizationId: string) {

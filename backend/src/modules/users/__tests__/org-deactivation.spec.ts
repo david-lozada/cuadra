@@ -24,7 +24,11 @@ describe('UsersService per-organization deactivation', () => {
     },
     invite: { count: jest.fn() },
     company: { findMany: jest.fn().mockResolvedValue([]) },
-    userCompany: { upsert: jest.fn(), deleteMany: jest.fn() },
+    userCompany: {
+      upsert: jest.fn(),
+      deleteMany: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
     $transaction: jest.fn(),
     $executeRaw: jest.fn(),
   };

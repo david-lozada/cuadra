@@ -142,6 +142,8 @@ export class PrismaService
               'updateMany',
               'deleteMany',
               'count',
+              'aggregate',
+              'groupBy',
             ];
             if (actionsWithWhere.includes(operation)) {
               args.where = {

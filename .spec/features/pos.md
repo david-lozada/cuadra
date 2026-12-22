@@ -12,7 +12,7 @@
 
 ### Purpose
 
-Caja rápida offline-first: buscar producto/cliente, armar carrito, estacionar, cobrar — sin depender de internet en el momento de la venta.
+Caja rápida offline-first: buscar producto/cliente, armar carrito, estacionar, cobrar — sin depender de internet en el momento de la venta. El stock y las cajas del POS corresponden a la empresa activa (`x-company-id`).
 
 ### Non-goals
 

@@ -13,6 +13,7 @@ export interface User {
     slug: string;
     level?: number;
   };
+  companies?: Array<{ id: string; name: string }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -25,6 +26,7 @@ export interface CreateUserRequest {
   email: string;
   idRole: string;
   isActive?: boolean;
+  companyIds?: string[];
 }
 
 export interface UpdateUserRequest {
@@ -35,4 +37,5 @@ export interface UpdateUserRequest {
   email?: string;
   idRole?: string;
   isActive?: boolean;
+  companyIds?: string[];
 }

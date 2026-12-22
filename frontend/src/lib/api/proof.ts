@@ -1,4 +1,5 @@
 import { env } from '@/config/env';
+import { getActiveCompanyId } from '@/stores/company-store';
 
 const API_URL = env.NEXT_PUBLIC_API_URL;
 
@@ -33,7 +34,7 @@ async function openAuthenticatedUrl(url: string, includeOrgHeader: boolean): Pro
   const orgId = localStorage.getItem('currentOrgId');
   if (token) headers.Authorization = `Bearer ${token}`;
   if (includeOrgHeader && orgId) headers['x-organization-id'] = orgId;
-  const companyId = localStorage.getItem('currentCompanyId');
+  const companyId = getActiveCompanyId();
   if (includeOrgHeader && companyId) headers['x-company-id'] = companyId;
 
   const response = await fetch(url, { headers });

@@ -12,6 +12,7 @@ export interface CreateOrgInviteRequest {
   email: string;
   roleId?: string;
   roleSlug?: string;
+  companyIds?: string[];
 }
 
 export interface CreateOrgInviteResponse {

@@ -1,4 +1,12 @@
-import { IsEmail, IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateOrgInviteDto {
   @IsEmail({}, { message: 'Ingrese un correo electrónico válido' })
@@ -12,4 +20,10 @@ export class CreateOrgInviteDto {
   @IsString()
   @IsIn(['executive', 'manager', 'employee'])
   roleSlug?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('4', { each: true })
+  companyIds?: string[];
 }

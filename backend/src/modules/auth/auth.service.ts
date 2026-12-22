@@ -179,7 +179,11 @@ export class AuthService {
       });
     });
 
-    await this.assignInviteCompanies(user.id, invite.organizationId);
+    await this.assignInviteCompanies(
+      user.id,
+      invite.organizationId,
+      invite.companyIds,
+    );
 
     this.auditLog
       .log({
@@ -273,7 +277,11 @@ export class AuthService {
       return user.id;
     });
 
-    await this.assignInviteCompanies(userId, invite.organizationId);
+    await this.assignInviteCompanies(
+      userId,
+      invite.organizationId,
+      invite.companyIds,
+    );
 
     this.auditLog
       .log({
@@ -660,9 +668,19 @@ export class AuthService {
     return this.passwordReset.consume(dto.token, dto.newPassword);
   }
 
-  private async assignInviteCompanies(userId: string, organizationId: string) {
+  private async assignInviteCompanies(
+    userId: string,
+    organizationId: string,
+    companyIds?: string[],
+  ) {
     const companies = await this.prisma.company.findMany({
-      where: { organizationId, deletedAt: null },
+      where: {
+        organizationId,
+        deletedAt: null,
+        ...(companyIds && companyIds.length > 0
+          ? { id: { in: companyIds } }
+          : {}),
+      },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { id: true },
     });

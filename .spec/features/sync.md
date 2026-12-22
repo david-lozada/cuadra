@@ -42,7 +42,7 @@ Throttle: 120/min
 
 ### Pull entities
 
-`products` (+ stock), `customers`, `exchangeRates`, `exchangeRateDays`, `suppliers`, `companies`, `taxes`, `brands`, `categories`, `cashRegisters`.
+`products` (+ stock de la empresa activa), `customers`, `exchangeRates`, `exchangeRateDays`, `suppliers`, `companies`, `taxes`, `brands`, `categories`, `cashRegisters` (de la empresa activa). Al cambiar de empresa el cliente re-sincroniza productos y cajas.
 
 ### Push rules
 

@@ -26,6 +26,11 @@ export const companyService = {
     return fetchAllPages((page, limit) => this.getPage(page, limit));
   },
 
+  async getMine(): Promise<Array<{ id: string; name: string; taxId: string; isDefault: boolean }>> {
+    const response = await apiClient.get('/companies/my');
+    return response.data.data ?? [];
+  },
+
   async getById(id: string): Promise<Company> {
     const response = await apiClient.get(`/companies/${id}`);
     return response.data.data;

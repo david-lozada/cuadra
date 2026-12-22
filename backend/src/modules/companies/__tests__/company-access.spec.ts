@@ -43,6 +43,22 @@ describe('company access', () => {
     expect(rows.map((row) => row.id)).toEqual(['co-a', 'co-b']);
   });
 
+  it('lets a manager activate either assigned company', async () => {
+    prisma.userCompany.findMany.mockResolvedValue([
+      { companyId: 'co-a', isDefault: true },
+      { companyId: 'co-b', isDefault: false },
+    ]);
+    await expect(
+      resolveActiveCompanyId(prisma as never, {
+        userId,
+        organizationId: orgId,
+        orgRole: 'manager',
+        requestedCompanyId: 'co-b',
+        explicit: true,
+      }),
+    ).resolves.toBe('co-b');
+  });
+
   it('rejects a spoofed company the user is not assigned to', async () => {
     prisma.userCompany.findMany.mockResolvedValue([
       { companyId: 'co-a', isDefault: true },

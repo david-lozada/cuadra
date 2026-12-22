@@ -17,7 +17,7 @@
 
 1. Resuelve organización del usuario autenticado.
 2. Si hay `x-organization-id` o cookie `organization_id`, **siempre** verifica membresía activa en esa org (`UserOrganization.isActive`). Un switch no autorizado responde 403 (`AUTH.NOT_ORG_MEMBER`).
-2b. Si hay `x-company-id`, valida que la empresa pertenezca a la org y que el usuario pueda acceder (ejecutivo: todas; manager/employee: `UserCompany`, con fallback si aún no hay filas). Un spoof responde 403 (`COMPANY.ACCESS_DENIED`). El `companyId` activo queda en el contexto y filtra ventas, cajas e inventario.
+2b. Si hay `x-company-id`, valida que la empresa pertenezca a la org y que el usuario pueda acceder (ejecutivo: todas; manager/employee: `UserCompany`, con fallback si aún no hay filas). Un spoof responde 403 (`COMPANY.ACCESS_DENIED`). Un `companyId` en el body también se valida contra el acceso del actor y contra la empresa activa. El `companyId` activo queda en el contexto y filtra ventas, cajas, sesiones, stock, POS/sync e inventario visible.
 3. `orgRole` del contexto y de `request.user` sale de la membresía **viva** de la org destino — nunca del `orgRole` del JWT de otra org.
 4. Carga plan + features (cache ~600s) en el contexto.
 5. Super-admin / master puede operar sin filtro de org en algunos paths admin.

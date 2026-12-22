@@ -230,6 +230,7 @@
     "accountsPayable": "Cuentas por Pagar",
     "org": "Organización",
     "company": "Empresa",
+    "switchCompany": "Cambiar empresa",
     "logout": "Cerrar Sesión",
     "profile": "Perfil",
     "lightMode": "Modo Claro",
@@ -324,6 +325,7 @@
     "passwordKeep": "dejar vacío para mantener la actual",
     "assignCompanies": "Asignar empresas",
     "assignCompaniesHint": "Elige las empresas en las que esta persona puede operar.",
+    "assignedCompanies": "Empresas asignadas",
     "companiesSaved": "Empresas actualizadas",
     "noCompanies": "No hay empresas en esta organización.",
     "activeTitle": "Usuario activo",
@@ -360,7 +362,8 @@
       "delete": "Error al quitar usuario de la organización",
       "permanentDelete": "Error al eliminar el usuario permanentemente",
       "required": "Completa nombre, apellido, usuario, correo y rol",
-      "passwordRequired": "La contraseña es obligatoria al crear un usuario"
+      "passwordRequired": "La contraseña es obligatoria al crear un usuario",
+      "companiesRequired": "Asigna al menos una empresa"
     }
   },
   "customers": {
@@ -2859,7 +2862,8 @@
       "ACCESS_DENIED": "No tienes acceso a esta empresa",
       "EXECUTIVE_ALL_COMPANIES": "Los ejecutivos ya tienen acceso a todas las empresas",
       "USER_ASSIGNED": "Usuario asignado a la empresa",
-      "USER_UNASSIGNED": "Usuario quitado de la empresa"
+      "USER_UNASSIGNED": "Usuario quitado de la empresa",
+      "ASSIGNMENT_REQUIRED": "Asigna al menos una empresa"
     },
     "TAX": {
       "CREATED": "Impuesto creado exitosamente",

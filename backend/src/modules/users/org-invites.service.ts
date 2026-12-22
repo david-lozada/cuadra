@@ -14,6 +14,7 @@ import { assertTenantOrgRole } from '../../common/auth/user-kind';
 import { assertCanAddMember, withOrgSeatLock } from './org-seats';
 import { buildInviteUrl, inviteExpiryDate } from './invite-url';
 import { AuditLogService } from '../audit-log/audit-log.service';
+import { listAccessibleCompanies } from '../companies/company-access';
 
 @Injectable()
 export class OrgInvitesService {
@@ -72,6 +73,11 @@ export class OrgInvitesService {
       throw new ConflictException('USER.INVITE_ALREADY_PENDING');
     }
 
+    const companyIds = await this.resolveInviteCompanyIds(
+      dto.companyIds,
+      role.slug,
+    );
+
     const invite = await withOrgSeatLock(
       this.prisma,
       organizationId,
@@ -87,6 +93,7 @@ export class OrgInvitesService {
             roleId: role.id,
             invitedById,
             expiresAt: inviteExpiryDate(),
+            companyIds,
           },
           include: { organization: true, role: true },
         });
@@ -187,6 +194,31 @@ export class OrgInvitesService {
       })
       .catch(() => {});
     return { data: { id: invite.id }, message: 'USER.INVITE_REVOKED' };
+  }
+
+  private async resolveInviteCompanyIds(
+    companyIds: string[] | undefined,
+    roleSlug: string,
+  ): Promise<string[]> {
+    if (roleSlug === 'executive') return [];
+    const ctx = this.context.getCurrent();
+    if (!ctx?.organizationId || !ctx.userId) {
+      throw new ForbiddenException();
+    }
+    const accessible = await listAccessibleCompanies(this.prisma, {
+      userId: ctx.userId,
+      organizationId: ctx.organizationId,
+      orgRole: ctx.orgRole,
+    });
+    const accessibleIds = new Set(accessible.map((company) => company.id));
+    if (!companyIds || companyIds.length === 0) {
+      return [...accessibleIds];
+    }
+    const uniqueIds = [...new Set(companyIds)];
+    if (uniqueIds.some((id) => !accessibleIds.has(id))) {
+      throw new ForbiddenException('COMPANY.ACCESS_DENIED');
+    }
+    return uniqueIds;
   }
 
   private async resolveRole(dto: CreateOrgInviteDto) {

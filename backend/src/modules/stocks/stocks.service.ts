@@ -13,6 +13,10 @@ import {
   StockMovementType,
   StockReferenceType,
 } from './stock-movement';
+import {
+  companyScopeWhere,
+  companyStockWhere,
+} from '../companies/company-scope';
 
 const stockInclude = {
   product: true,
@@ -123,10 +127,19 @@ export class StocksService {
         price: true,
         totalExistence: true,
         minStock: true,
+        stocks: {
+          where: companyStockWhere(ctx?.companyId),
+          select: { existence: true },
+        },
       },
-      orderBy: { totalExistence: 'asc' },
     });
     return products
+      .map((product) => ({
+        ...product,
+        totalExistence: ctx?.companyId
+          ? product.stocks.reduce((sum, row) => sum + row.existence, 0)
+          : product.totalExistence,
+      }))
       .filter((product) => {
         const min =
           threshold != null && Number.isFinite(threshold)
@@ -134,6 +147,7 @@ export class StocksService {
             : (product.minStock ?? 5);
         return product.totalExistence <= min;
       })
+      .sort((a, b) => a.totalExistence - b.totalExistence)
       .slice(0, 10);
   }
 
@@ -187,9 +201,7 @@ export class StocksService {
         idProduct: productId,
         organizationId: orgId,
         deletedAt: null,
-        ...(this.contextService.getCurrent()?.companyId
-          ? { companyId: this.contextService.getCurrent()?.companyId }
-          : {}),
+        ...companyScopeWhere(this.contextService.getCurrent()?.companyId),
       },
     };
     const [rows, total] = await Promise.all([
@@ -229,7 +241,10 @@ export class StocksService {
     const skip = (page - 1) * limit;
     const [data, total] = await Promise.all([
       this.prisma.stock.findMany({
-        where: { available: true },
+        where: {
+          available: true,
+          ...companyScopeWhere(this.contextService.getCurrent()?.companyId),
+        },
         include: {
           product: true,
           supplier: true,
@@ -239,14 +254,22 @@ export class StocksService {
         skip,
         take: limit,
       }),
-      this.prisma.stock.count({ where: { available: true } }),
+      this.prisma.stock.count({
+        where: {
+          available: true,
+          ...companyScopeWhere(this.contextService.getCurrent()?.companyId),
+        },
+      }),
     ]);
     return { data, total, page, limit };
   }
 
   async findOne(id: string) {
-    const stock = await this.prisma.stock.findUnique({
-      where: { id },
+    const stock = await this.prisma.stock.findFirst({
+      where: {
+        id,
+        ...companyScopeWhere(this.contextService.getCurrent()?.companyId),
+      },
       include: { product: true, supplier: true, batch: true, stockDets: true },
     });
     if (!stock) throw new NotFoundException('STOCK.NOT_FOUND');
