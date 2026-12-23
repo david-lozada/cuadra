@@ -531,7 +531,9 @@
     },
     "chart": {
       "title": "Flujo de caja · CxC vs CxP",
+      "titleReceivable": "Flujo de caja · CxC",
       "subtitle": "Abonado vs. pagado por mes de emisión",
+      "subtitleReceivable": "Abonado por mes de emisión",
       "collected": "Cobrado (CxC)",
       "paid": "Pagado (CxP)",
       "empty": "Sin movimientos en los últimos 6 meses"

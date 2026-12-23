@@ -16,11 +16,19 @@ interface AgingStripProps {
   kind: FinanceKind;
   summary: AgingSummary;
   counterpartTotal: number;
+  showCounterpart: boolean;
   rateBcvUsd: number | null;
   dateLocale: string;
 }
 
-export function AgingStrip({ kind, summary, counterpartTotal, rateBcvUsd, dateLocale }: AgingStripProps) {
+export function AgingStrip({
+  kind,
+  summary,
+  counterpartTotal,
+  showCounterpart,
+  rateBcvUsd,
+  dateLocale,
+}: AgingStripProps) {
   const { t, tp } = useI18n();
   const overduePct = summary.openTotal > 0 ? (summary.overdue.total / summary.openTotal) * 100 : 0;
   const dueSoonPct = summary.openTotal > 0 ? (summary.dueSoon.total / summary.openTotal) * 100 : 0;
@@ -79,9 +87,11 @@ export function AgingStrip({ kind, summary, counterpartTotal, rateBcvUsd, dateLo
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-muted-foreground">
             {kind === 'receivable' ? t('finances.total.receivable') : t('finances.total.payable')}
           </span>
-          <span className="inline-flex h-5 items-center rounded-full bg-[#7dd3fc]/12 px-2 text-[11px] font-semibold text-[#7dd3fc]">
-            {counterpartLabel}
-          </span>
+          {showCounterpart ? (
+            <span className="inline-flex h-5 items-center rounded-full bg-[#7dd3fc]/12 px-2 text-[11px] font-semibold text-[#7dd3fc]">
+              {counterpartLabel}
+            </span>
+          ) : null}
         </div>
         <p className="mt-1.5 font-heading text-2xl font-bold tracking-tight tabular-nums">
           {formatMoney(summary.openTotal)}

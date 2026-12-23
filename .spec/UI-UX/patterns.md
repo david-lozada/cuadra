@@ -175,7 +175,7 @@ Implementar como **componentes compartidos** + actualizar esta sección a Adopte
 [ Flujo mensual CxC vs CxP | Antigüedad 1-15 / 16-30 / +30 ]
 [ Tabla: Registrar abono + recordatorio WhatsApp ]
 ```
-Montos con `tabular-nums`. Buckets y aging salen de saldos abiertos reales. Recordatorio copia el mensaje y abre WhatsApp. Export cliente: CSV, Excel XML, `window.print()`.
+Montos con `tabular-nums`. Buckets y aging salen de saldos abiertos reales. Recordatorio copia el mensaje y abre WhatsApp. Export cliente: CSV, Excel XML, `window.print()`. En Plan Básico, `/accounts-receivable` omite la comparación CxC vs CxP (chip de contraparte y serie CxP) y no consulta `/accounts-payable`.
 
 ### C — Dashboard / KPIs
 ```
