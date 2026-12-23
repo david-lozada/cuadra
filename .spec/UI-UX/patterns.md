@@ -50,6 +50,7 @@ Antes de mergear un cambio de pantalla:
 |---|---|---|---|
 | **Skeleton loading** | Fetch inicial de listas/páginas | `Skeleton` / skeleton del DataTable | Spinner a pantalla completa; blanco vacío |
 | **Empty state** | Lista con 0 ítems | `EmptyState` (`components/ui/empty-state.tsx`) + i18n | Texto suelto "No data"; icono solo |
+| **Report empty state** | Plantilla fija o tabla dinámica con 0 filas | `ReportEmptyState` + i18n; header/filtros visibles; pill del período activo | Caja “Sin resultados” sin icono ni hint de fechas |
 | **Error inline en form** | Validación local (campo vacío, formato) | `<Alert variant="destructive">` | Toast para validación local |
 | **API error via Sileo** | Cualquier error/código del servidor (`AUTH.*`, `USER.*`, `SALE_001`, …) | Copy i18n `apiError.*` + `sileo.error`; nunca el key crudo | `<Alert variant="destructive">` con `AUTH.INVALID_CREDENTIALS` u otro código |
 | **Success via Sileo** | Tras create/update/delete OK | `sileo.success({ description: t('…') })` | Toast de error; éxito solo con Alert |

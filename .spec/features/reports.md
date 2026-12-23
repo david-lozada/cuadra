@@ -118,6 +118,9 @@ Marcar estos como `aspirational` hasta existir documento fiscal real.
 - Añadir reporte = **solo** nuevo entry en `reportRegistry` + i18n `es`/`en` + renderer en frontend (no engine nuevo).
 - Misma PR: actualizar esta spec (mover fila de backlog → Shipped).
 - UI patterns: [patterns.md](../UI-UX/patterns.md) — empty/loading/error; print CSS.
+- Resultados vacíos usan `ReportEmptyState` (icono, explicación y pill del período activo) en plantillas fijas y en la tabla dinámica.
+- Fechas de filas (`stock_movements`, retenciones, CxC, CxP) se muestran como `dd/MM/yyyy`.
+- El viewer de plantillas fijas abre en `SlideForm` más ancho en desktop (`max-w-5xl` / ~1024px) y sigue a pantalla completa en móvil.
 - No hardcode strings; keys bajo `reports.*`.
 - Categorías en UI: al shippear P0, añadir `fiscal` y `financial` a `reports.categories` en locales.
 
