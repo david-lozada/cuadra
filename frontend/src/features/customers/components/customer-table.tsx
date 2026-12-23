@@ -42,7 +42,7 @@ export function CustomerTable({
   const { t, tp, locale } = useI18n();
 
   return (
-    <div className="flex min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="customers-table">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="customers-table">
       {loading ? (
         <div className="space-y-2 p-4" aria-busy="true">
           {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}

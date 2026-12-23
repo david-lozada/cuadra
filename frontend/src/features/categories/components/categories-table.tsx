@@ -59,7 +59,7 @@ export function CategoriesTable({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" aria-label={t('categories.tableLabel')}>
           <thead>

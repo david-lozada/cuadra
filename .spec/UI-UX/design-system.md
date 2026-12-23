@@ -570,7 +570,7 @@ const fadeIn = {
 **Reglas responsive:**
 1. **Mobile-first** en todos los componentes.
 2. El sidebar colapsa automáticamente en `md` hacia abajo (modo overlay con hamburger).
-3. DataTable usa `overflow-x-auto` en móvil (scroll horizontal para tablas anchas).
+3. DataTable y tablas de módulo usan `overflow-x-auto` (scroll horizontal para tablas anchas). El scroll vertical queda en la página, no dentro de la tabla.
 4. El POS usa layout de 2 columnas en `lg+` y single column en menores.
 
 ---
@@ -1071,7 +1071,7 @@ El espacio negativo es tan importante como el contenido.
 | Widget KPI grande | 10rem | `h-40` |
 | Card con gráfica | 16rem | `h-64` |
 | Card con tabla pequeña (≤ 5 filas) | 12rem | `h-48` |
-| Tabla scrollable | Altura calculada | `h-[calc(100vh-12rem)]` |
+| Tabla de módulo | Altura natural del contenido | Sin `max-h-*` ni `h-[calc(...)]`; `overflow-x-auto` |
 | Panel SlideForm | Full height | `h-full` |
 | Modal content | Auto + max | `max-h-[85vh] overflow-y-auto` |
 

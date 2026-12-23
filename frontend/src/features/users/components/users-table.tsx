@@ -71,7 +71,7 @@ export function UsersTable({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="users-table">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="users-table">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse" aria-label={t('users.tableLabel')}>
           <thead>
