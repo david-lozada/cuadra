@@ -15,6 +15,8 @@ import {
 import { printPdf } from '../lib/export';
 import { sileo } from 'sileo';
 import type { FinanceKind } from '../models/finance-row.model';
+import { useAuth } from '@/providers/auth-provider';
+import { hasMinLevel, ROLE_LEVEL } from '@/lib/auth/roles';
 
 interface FinancesExportBarProps {
   kind: FinanceKind;
@@ -44,6 +46,8 @@ export function FinancesExportBar({
   onWeekly,
 }: FinancesExportBarProps) {
   const { t, tp } = useI18n();
+  const { effectiveRoleSlug } = useAuth();
+  const canSeePayables = hasMinLevel(effectiveRoleSlug, ROLE_LEVEL.manager);
 
   return (
     <>
@@ -64,14 +68,16 @@ export function FinancesExportBar({
           >
             {t('accountsReceivable.title')}
           </Link>
-          <Link
-            href="/accounts-payable"
-            className={`rounded-[7px] px-3 py-1.5 text-[12.5px] ${
-              kind === 'payable' ? 'bg-muted font-semibold text-foreground' : 'font-medium text-muted-foreground'
-            }`}
-          >
-            {t('accountsPayable.title')}
-          </Link>
+          {canSeePayables ? (
+            <Link
+              href="/accounts-payable"
+              className={`rounded-[7px] px-3 py-1.5 text-[12.5px] ${
+                kind === 'payable' ? 'bg-muted font-semibold text-foreground' : 'font-medium text-muted-foreground'
+              }`}
+            >
+              {t('accountsPayable.title')}
+            </Link>
+          ) : null}
         </div>
       </div>
 

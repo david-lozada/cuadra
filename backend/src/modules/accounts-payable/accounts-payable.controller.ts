@@ -22,19 +22,19 @@ export class AccountsPayableController {
   constructor(private readonly service: AccountsPayableService) {}
 
   @Get()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findAll(@Query() query: ApQueryDto) {
     return this.service.findAll(query);
   }
 
   @Get(':id')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.findOne(id);
   }
 
   @Post(':id/payments')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   registerPayment(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RegisterApPaymentDto,

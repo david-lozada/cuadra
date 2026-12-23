@@ -98,8 +98,8 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'POST', path: '/cash-registers', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
   { method: 'GET', path: '/cash-registers', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
   { method: 'GET', path: '/cash-registers/my-active-session', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/cash-registers/sessions', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/cash-registers/:id', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['cashRegister'] },
+  { method: 'GET', path: '/cash-registers/sessions', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'GET', path: '/cash-registers/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['cashRegister'] },
   { method: 'PATCH', path: '/cash-registers/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['cashRegister'] },
   { method: 'DELETE', path: '/cash-registers/:id', guardType: 'org', minLevel: 100, allowedRoles: [], params: ['cashRegister'] },
   { method: 'POST', path: '/cash-registers/:id/open', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['cashRegister'] },
@@ -139,6 +139,16 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'GET', path: '/exchange-rates/:id', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['exchangeRate'] },
   { method: 'PATCH', path: '/exchange-rates/:id', guardType: 'org', minLevel: 80, allowedRoles: ['executive'], params: ['exchangeRate'] },
   { method: 'DELETE', path: '/exchange-rates/:id', guardType: 'org', minLevel: 80, allowedRoles: ['executive'], params: ['exchangeRate'] },
+
+  // ─── Accounts Payable (org-scoped) ───
+  { method: 'GET', path: '/accounts-payable', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'GET', path: '/accounts-payable/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['accountsPayable'] },
+  { method: 'POST', path: '/accounts-payable/:id/payments', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['accountsPayable'] },
+
+  // ─── Accounts Receivable (org-scoped) ───
+  { method: 'GET', path: '/accounts-receivable', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
+  { method: 'GET', path: '/accounts-receivable/:id', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['accountsReceivable'] },
+  { method: 'POST', path: '/accounts-receivable/:id/payments', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['accountsReceivable'] },
 
   // ─── Purchase Orders (org-scoped) ───
   { method: 'POST', path: '/purchase-orders', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
@@ -183,9 +193,9 @@ export const ENDPOINTS: EndpointTest[] = [
   { method: 'PATCH', path: '/subscription-payments/:id/review', guardType: 'system', minLevel: 90, allowedRoles: ['master', 'admin'], params: ['payment'] },
 
   // ─── Pago Movil Transactions (org-scoped) ───
-  { method: 'GET', path: '/pago-movil/transactions', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'POST', path: '/pago-movil/transactions', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/pago-movil/transactions/:id', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['transaction'] },
+  { method: 'GET', path: '/pago-movil/transactions', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'POST', path: '/pago-movil/transactions', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'GET', path: '/pago-movil/transactions/:id', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['transaction'] },
   { method: 'PATCH', path: '/pago-movil/transactions/:id/review', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['transaction'] },
 
   // ─── Pago Movil Config (all @MinOrgLevel(manager) = 60) ───

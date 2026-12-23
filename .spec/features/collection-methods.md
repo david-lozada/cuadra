@@ -62,6 +62,7 @@ Compat: `GET/POST/PATCH/DELETE /pago-movil/config` se mantiene y dual-write haci
 ## 4. UI
 
 - Nav Sistema → **Métodos de cobro** (`/settings/payments`), `minLevel: 60`.
+- Nav Sistema → **Transacciones** (`/settings/payments/transactions`), `minLevel: 60`. `GET/POST /pago-movil/transactions` exigen manager. El cobro POS registra Pago Móvil en la venta y no usa este libro.
 - CRUD con SlideForm, selector de bancos VE para Pago Móvil y Transferencia VES.
 - POS y abonos CxC leen `GET /payment-accounts?active=true` y muestran instrucciones. Si el API no responde, el cobro sigue.
 

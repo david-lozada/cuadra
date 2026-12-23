@@ -10,12 +10,16 @@ import { exchangeRateService } from '@/features/exchange-rates/services/exchange
 import type { RegisterArPaymentRequest } from '@/features/accounts-receivable/models/accounts-receivable.model';
 import type { RegisterApPaymentRequest } from '@/features/accounts-payable/models/accounts-payable.model';
 import { usePlanLevel } from '@/hooks/use-plan-level';
+import { useAuth } from '@/providers/auth-provider';
+import { hasMinLevel, ROLE_LEVEL } from '@/lib/auth/roles';
 import type { FinanceKind, FinanceRow } from '../models/finance-row.model';
 
 export function useFinancesData(kind: FinanceKind) {
   const queryClient = useQueryClient();
+  const { effectiveRoleSlug } = useAuth();
   const canUsePayables = usePlanLevel('negocio');
-  const loadPayables = canUsePayables || kind === 'payable';
+  const canReadPayables = hasMinLevel(effectiveRoleSlug, ROLE_LEVEL.manager);
+  const loadPayables = (canUsePayables && canReadPayables) || kind === 'payable';
 
   const receivablesQuery = useQuery({
     queryKey: ['accounts-receivable', 'all'],
@@ -132,7 +136,8 @@ export function useFinancesData(kind: FinanceKind) {
 
   const isError = kind === 'receivable' ? receivablesQuery.isError : payablesQuery.isError;
 
-  const showCounterpart = kind === 'payable' || (canUsePayables && !payablesQuery.isError);
+  const showCounterpart =
+    kind === 'payable' || (canUsePayables && canReadPayables && !payablesQuery.isError);
 
   const counterpartTotal = showCounterpart
     ? kind === 'receivable'

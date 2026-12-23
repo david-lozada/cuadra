@@ -34,7 +34,7 @@ Nombres canónicos de plan en código:
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
 
-Las lecturas GET de catálogos hermanos (brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates) usan `@PlanLevel('basico')` en el handler para sobreescribir el `@PlanLevel` del controller. Products y stocks quedan en `basico` también para escrituras. Un 403 en una query secundaria (p. ej. categorías) no debe vaciar `/products` ni `/stocks`. En `/accounts-receivable` (Plan Básico) el frontend no dispara `GET /accounts-payable`; un 403 de CXP no debe mostrar `Error al cargar CXC`.
+Las lecturas GET de catálogos hermanos (brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates) usan `@PlanLevel('basico')` en el handler para sobreescribir el `@PlanLevel` del controller. Products y stocks quedan en `basico` también para escrituras. Un 403 en una query secundaria (p. ej. categorías) no debe vaciar `/products` ni `/stocks`. En `/accounts-receivable` (Plan Básico o rol `employee`) el frontend no dispara `GET /accounts-payable`; un 403 de CXP no debe mostrar `Error al cargar CXC`.
 
 ---
 

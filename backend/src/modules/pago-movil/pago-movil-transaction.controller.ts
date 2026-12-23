@@ -26,13 +26,13 @@ export class PagoMovilTransactionController {
   constructor(private readonly pagoMovilService: PagoMovilService) {}
 
   @Get()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findAll(@Query('status') status?: string) {
     return this.pagoMovilService.getTransactions(status);
   }
 
   @Post()
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   create(
     @Body() dto: CreatePagoMovilTransactionDto,
     @CurrentUser('id') userId: string,
@@ -41,7 +41,7 @@ export class PagoMovilTransactionController {
   }
 
   @Get(':id')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.pagoMovilService.getTransaction(id);
   }

@@ -33,6 +33,10 @@ vi.mock('@/features/settings/payments/hooks/use-payment-accounts', () => ({
   useActivePaymentAccounts: () => ({ data: [], isError: false }),
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({ effectiveRoleSlug: 'manager' }),
+}));
+
 import { useFinancesData } from '../hooks/use-finances-data';
 
 const mockData = vi.mocked(useFinancesData);
