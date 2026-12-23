@@ -9,6 +9,8 @@ import {
   IsArray,
   Min,
   Max,
+  IsIn,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -113,6 +115,11 @@ export class CreateSaleDto {
   @IsNumber()
   @Min(0)
   @Max(100)
+  @ValidateIf(
+    (_dto: CreateSaleDto, value: unknown) =>
+      value != null && Number(value) !== 0,
+  )
+  @IsIn([75, 100])
   withholdingPercentage?: number;
 
   @IsOptional()

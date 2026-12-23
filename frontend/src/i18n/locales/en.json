@@ -3087,6 +3087,9 @@
     "SALE_006": "Annulment requires a reason",
     "SALE_007": "Sale totals do not match the server calculation",
     "SALE_008": "The sale needs an open cash register session for this organization, company, and cashier",
+    "SALE_009": "IVA withholding requires a customer",
+    "SALE_010": "The customer is not a withholding agent",
+    "SALE_011": "The withholding percentage does not match the customer",
     "PO_001": "A received purchase order cannot be changed this way",
     "PO_002": "Purchase order not found",
     "PO_003": "The purchase order has already been received",
@@ -3177,7 +3180,10 @@
         "insufficientStock": "Not enough stock for this sale",
         "annulmentReasonRequired": "Annulment requires a reason",
         "totalsMismatch": "Sale totals do not match the server calculation",
-        "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier"
+        "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier",
+        "withholdingNeedsCustomer": "IVA withholding requires a customer",
+        "customerNotWithholdingAgent": "The customer is not a withholding agent",
+        "withholdingPercentageMismatch": "The withholding percentage does not match the customer"
       }
     },
     "purchaseOrders": {

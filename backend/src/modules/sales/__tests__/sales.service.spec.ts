@@ -41,6 +41,9 @@ describe('SalesService', () => {
       findMany: jest.fn(),
       update: jest.fn(),
     },
+    customer: {
+      findFirst: jest.fn(),
+    },
     $transaction: jest.fn(),
   };
 
@@ -305,6 +308,132 @@ describe('SalesService', () => {
         organizationId: mockOrgId,
         userId: mockUserId,
         orgRole: 'employee',
+      });
+    });
+
+    const withholdingCustomerId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
+    function withholdingSaleDto(
+      overrides: Partial<CreateSaleDto> = {},
+    ): CreateSaleDto {
+      return {
+        ...dto,
+        idCustomer: withholdingCustomerId,
+        withholdingPercentage: 75,
+        withholdingAmount: 12,
+        withholdingAmountUsd: 0.24,
+        ...overrides,
+      };
+    }
+
+    it.each([75, 100] as const)(
+      'acepta una venta con retención IVA al %s% si el cliente es agente de retención',
+      async (withholdingPercentage) => {
+        mockCreateTx();
+        mockPrisma.customer.findFirst.mockResolvedValue({
+          id: withholdingCustomerId,
+          isWithholdingAgent: true,
+          withholdingPercentage,
+        });
+        const withholdingAmount = withholdingPercentage === 75 ? 12 : 16;
+        const withholdingAmountUsd = withholdingPercentage === 75 ? 0.24 : 0.32;
+
+        const result = await service.create(
+          withholdingSaleDto({
+            withholdingPercentage,
+            withholdingAmount,
+            withholdingAmountUsd,
+          }),
+        );
+
+        expect(result).toBeDefined();
+        expect(mockPrisma.customer.findFirst).toHaveBeenCalledWith({
+          where: {
+            id: withholdingCustomerId,
+            organizationId: mockOrgId,
+          },
+        });
+      },
+    );
+
+    it('acepta una venta de mostrador sin cliente ni retención', async () => {
+      mockCreateTx();
+
+      const result = await service.create({
+        ...dto,
+        withholdingPercentage: 0,
+        withholdingAmount: 0,
+        withholdingAmountUsd: 0,
+      });
+
+      expect(result).toBeDefined();
+      expect(mockPrisma.customer.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('acepta una venta de un cliente que no es agente de retención', async () => {
+      mockCreateTx();
+
+      const result = await service.create({
+        ...dto,
+        idCustomer: withholdingCustomerId,
+      });
+
+      expect(result).toBeDefined();
+      expect(mockPrisma.customer.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('rechaza retención IVA sin cliente', async () => {
+      mockCreateTx();
+
+      await expect(
+        service.create(
+          withholdingSaleDto({
+            idCustomer: undefined,
+          }),
+        ),
+      ).rejects.toMatchObject({
+        errorCode: 'SALE_009',
+        status: HttpStatus.BAD_REQUEST,
+      });
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('rechaza retención IVA si el cliente no es agente de retención', async () => {
+      mockCreateTx();
+      mockPrisma.customer.findFirst.mockResolvedValue({
+        id: withholdingCustomerId,
+        isWithholdingAgent: false,
+        withholdingPercentage: 75,
+      });
+
+      await expect(service.create(withholdingSaleDto())).rejects.toMatchObject({
+        errorCode: 'SALE_010',
+        status: HttpStatus.BAD_REQUEST,
+      });
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('rechaza retención IVA si el cliente no pertenece a la organización', async () => {
+      mockCreateTx();
+      mockPrisma.customer.findFirst.mockResolvedValue(null);
+
+      await expect(service.create(withholdingSaleDto())).rejects.toMatchObject({
+        errorCode: 'SALE_010',
+        status: HttpStatus.BAD_REQUEST,
+      });
+    });
+
+    it('rechaza un porcentaje de retención distinto al configurado en el cliente', async () => {
+      mockCreateTx();
+      mockPrisma.customer.findFirst.mockResolvedValue({
+        id: withholdingCustomerId,
+        isWithholdingAgent: true,
+        withholdingPercentage: 100,
+      });
+
+      await expect(service.create(withholdingSaleDto())).rejects.toMatchObject({
+        errorCode: 'SALE_011',
+        status: HttpStatus.BAD_REQUEST,
       });
     });
   });

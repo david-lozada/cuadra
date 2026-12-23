@@ -133,7 +133,10 @@
       "insufficientStock": "Not enough stock for this sale",
       "annulmentReasonRequired": "Annulment requires a reason",
       "totalsMismatch": "Sale totals do not match the server recalculation",
-      "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier"
+      "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier",
+      "withholdingNeedsCustomer": "IVA withholding requires a customer",
+      "customerNotWithholdingAgent": "The customer is not a withholding agent",
+      "withholdingPercentageMismatch": "The withholding percentage does not match the customer"
     }
   },
   "COMMON": {

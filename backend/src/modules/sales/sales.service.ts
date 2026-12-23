@@ -167,6 +167,8 @@ export class SalesService {
       throw new AppException('SALE_008', HttpStatus.CONFLICT);
     }
 
+    await this.assertSaleWithholdingCustomer(orgId, dto);
+
     try {
       let replayed = false;
       const sale = await this.prisma.$transaction(async (tx) => {
@@ -569,6 +571,40 @@ export class SalesService {
       entityId: id,
     });
     return sale;
+  }
+
+  private appliesSaleWithholding(dto: CreateSaleDto): boolean {
+    return (
+      Number(dto.withholdingPercentage ?? 0) > 0 ||
+      Number(dto.withholdingAmount ?? 0) > 0 ||
+      Number(dto.withholdingAmountUsd ?? 0) > 0
+    );
+  }
+
+  private async assertSaleWithholdingCustomer(
+    orgId: string,
+    dto: CreateSaleDto,
+  ): Promise<void> {
+    if (!this.appliesSaleWithholding(dto)) return;
+
+    if (!dto.idCustomer) {
+      throw new AppException('SALE_009', HttpStatus.BAD_REQUEST);
+    }
+
+    const customer = await this.prisma.customer.findFirst({
+      where: { id: dto.idCustomer, organizationId: orgId },
+    });
+    if (!customer || customer.isWithholdingAgent !== true) {
+      throw new AppException('SALE_010', HttpStatus.BAD_REQUEST);
+    }
+
+    if (
+      customer.withholdingPercentage != null &&
+      Number(customer.withholdingPercentage) !==
+        Number(dto.withholdingPercentage ?? 0)
+    ) {
+      throw new AppException('SALE_011', HttpStatus.BAD_REQUEST);
+    }
   }
 
   private closeReceivables(
