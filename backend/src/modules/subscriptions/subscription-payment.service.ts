@@ -16,14 +16,34 @@ import {
   CreateSubscriptionPaymentDto,
   ReviewSubscriptionPaymentDto,
 } from './subscription-payment.dto';
+import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
 import { SUBSCRIPTION_STATUS, paidPeriodDays, addDays } from './constants';
 import {
   BILLING_INTERVAL,
+  LEGACY_PLAN_ALIASES,
+  canonicalPlanName,
   planAmountCents,
   type BillingInterval,
 } from '../../common/plans/plan-catalog';
+import { dayRange, localYmd } from '../dashboard/dashboard-day.util';
+import type { Prisma } from '@prisma/client';
 
 const SAFE_FILENAME = /^[A-Za-z0-9._-]+$/;
+
+function isValidYmd(ymd: string): boolean {
+  const date = new Date(`${ymd}T12:00:00-04:00`);
+  if (Number.isNaN(date.getTime())) return false;
+  return localYmd(date) === ymd;
+}
+
+function planNamesForSlug(slug: string): string[] {
+  const canonical = canonicalPlanName(slug);
+  if (!canonical) return [slug];
+  const aliases = Object.entries(LEGACY_PLAN_ALIASES)
+    .filter(([, value]) => value === canonical)
+    .map(([alias]) => alias);
+  return [...new Set([canonical, slug, ...aliases])];
+}
 
 export function extractProofFilename(
   path: string | null | undefined,
@@ -110,27 +130,100 @@ export class SubscriptionPaymentService {
     });
   }
 
-  async findAllAdmin(status?: string) {
-    const where: Record<string, unknown> = {};
-    if (status) where.status = status;
+  async findAllAdmin(filters: AdminSubscriptionPaymentsQueryDto = {}) {
+    const where = this.buildAdminWhere(filters);
+    const include = this.adminInclude();
+    const orderBy = { createdAt: 'desc' as const };
+
+    if (filters.page != null || filters.limit != null) {
+      const page = filters.page ?? 1;
+      const limit = filters.limit ?? 20;
+      const [data, total] = await Promise.all([
+        this.prisma.subscriptionPayment.findMany({
+          where,
+          orderBy,
+          include,
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.subscriptionPayment.count({ where }),
+      ]);
+      return { data, total, page, limit };
+    }
 
     return this.prisma.subscriptionPayment.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        plan: {
-          select: {
-            id: true,
-            name: true,
-            label: true,
-            amount: true,
-            annualAmount: true,
-          },
-        },
-        organization: { select: { id: true, name: true, slug: true } },
-        reviewer: { select: { id: true, firstName: true, lastName: true } },
-      },
+      orderBy,
+      include,
     });
+  }
+
+  private adminInclude() {
+    return {
+      plan: {
+        select: {
+          id: true,
+          name: true,
+          label: true,
+          amount: true,
+          annualAmount: true,
+        },
+      },
+      organization: { select: { id: true, name: true, slug: true } },
+      reviewer: { select: { id: true, firstName: true, lastName: true } },
+    };
+  }
+
+  private buildAdminWhere(
+    filters: AdminSubscriptionPaymentsQueryDto,
+  ): Prisma.SubscriptionPaymentWhereInput {
+    const where: Prisma.SubscriptionPaymentWhereInput = {};
+
+    if (filters.status) {
+      where.status = filters.status;
+    }
+
+    if (filters.planId) {
+      where.planId = filters.planId;
+    } else if (filters.planSlug) {
+      where.plan = { name: { in: planNamesForSlug(filters.planSlug) } };
+    }
+
+    if (filters.dateFrom || filters.dateTo) {
+      if (filters.dateFrom && !isValidYmd(filters.dateFrom)) {
+        throw new BadRequestException('SUBSCRIPTION.INVALID_DATE_RANGE');
+      }
+      if (filters.dateTo && !isValidYmd(filters.dateTo)) {
+        throw new BadRequestException('SUBSCRIPTION.INVALID_DATE_RANGE');
+      }
+      if (
+        filters.dateFrom &&
+        filters.dateTo &&
+        filters.dateFrom > filters.dateTo
+      ) {
+        throw new BadRequestException('SUBSCRIPTION.INVALID_DATE_RANGE');
+      }
+
+      const createdAt: Prisma.DateTimeFilter = {};
+      if (filters.dateFrom) {
+        createdAt.gte = dayRange(filters.dateFrom).start;
+      }
+      if (filters.dateTo) {
+        createdAt.lt = dayRange(filters.dateTo).end;
+      }
+      where.createdAt = createdAt;
+    }
+
+    const search = filters.search?.trim();
+    if (search) {
+      where.OR = [
+        { reference: { contains: search, mode: 'insensitive' } },
+        { organization: { name: { contains: search, mode: 'insensitive' } } },
+        { organization: { slug: { contains: search, mode: 'insensitive' } } },
+      ];
+    }
+
+    return where;
   }
 
   async openAdminProof(id: string) {

@@ -392,3 +392,132 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
     });
   });
 });
+
+describe('SubscriptionPaymentService.findAllAdmin filters', () => {
+  const adminInclude = {
+    plan: {
+      select: {
+        id: true,
+        name: true,
+        label: true,
+        amount: true,
+        annualAmount: true,
+      },
+    },
+    organization: { select: { id: true, name: true, slug: true } },
+    reviewer: { select: { id: true, firstName: true, lastName: true } },
+  };
+
+  function createAdminService() {
+    const prisma = {
+      subscriptionPayment: {
+        findMany: jest.fn().mockResolvedValue([]),
+        count: jest.fn().mockResolvedValue(0),
+      },
+    };
+    const context = new ContextService();
+    const service = new SubscriptionPaymentService(
+      prisma as never,
+      context,
+      { invalidate: jest.fn() } as never,
+      { log: jest.fn() } as never,
+      { send: jest.fn() } as never,
+      { open: jest.fn() } as never,
+    );
+    return { service, prisma };
+  }
+
+  it('filters by status and orders newest first', async () => {
+    const { service, prisma } = createAdminService();
+
+    await service.findAllAdmin({ status: 'approved' });
+
+    expect(prisma.subscriptionPayment.findMany).toHaveBeenCalledWith({
+      where: { status: 'approved' },
+      orderBy: { createdAt: 'desc' },
+      include: adminInclude,
+    });
+  });
+
+  it('filters by plan slug including legacy aliases', async () => {
+    const { service, prisma } = createAdminService();
+
+    await service.findAllAdmin({ planSlug: 'negocio' });
+
+    expect(prisma.subscriptionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          plan: {
+            name: { in: expect.arrayContaining(['negocio', 'starter']) },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
+  });
+
+  it('filters by planId when provided', async () => {
+    const { service, prisma } = createAdminService();
+    const planId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+
+    await service.findAllAdmin({ planId, planSlug: 'basico' });
+
+    expect(prisma.subscriptionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { planId },
+      }),
+    );
+  });
+
+  it('applies an inclusive America/Caracas date range on createdAt', async () => {
+    const { service, prisma } = createAdminService();
+
+    await service.findAllAdmin({
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-01',
+    });
+
+    expect(prisma.subscriptionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          createdAt: {
+            gte: new Date('2026-12-01T00:00:00-04:00'),
+            lt: new Date('2026-12-02T00:00:00-04:00'),
+          },
+        },
+      }),
+    );
+  });
+
+  it('rejects an inverted date range', async () => {
+    const { service } = createAdminService();
+
+    await expect(
+      service.findAllAdmin({ dateFrom: '2026-12-10', dateTo: '2026-12-01' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('paginates filtered results when page or limit is provided', async () => {
+    const { service, prisma } = createAdminService();
+    prisma.subscriptionPayment.findMany.mockResolvedValue([{ id: 'pay-1' }]);
+    prisma.subscriptionPayment.count.mockResolvedValue(21);
+
+    await expect(
+      service.findAllAdmin({ status: 'pending', page: 2, limit: 20 }),
+    ).resolves.toEqual({
+      data: [{ id: 'pay-1' }],
+      total: 21,
+      page: 2,
+      limit: 20,
+    });
+
+    expect(prisma.subscriptionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { status: 'pending' },
+        skip: 20,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
+  });
+});

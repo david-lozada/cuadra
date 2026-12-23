@@ -2123,15 +2123,29 @@
         "interval": "Interval",
         "payer": "Payer",
         "proof": "Proof",
-        "notes": "Notes"
+        "notes": "Notes",
+        "reviewer": "Reviewer",
+        "reviewedAt": "Reviewed at",
+        "rejectionReason": "Rejection reason"
       },
       "approve": "Approve",
       "reject": "Reject",
       "approved": "Subscription approved",
       "rejected": "Subscription rejected",
+      "tabPending": "Pending",
+      "tabHistory": "History",
       "filterPending": "Pending",
       "filterAll": "All",
+      "filter": {
+        "status": "Status",
+        "plan": "Plan",
+        "dateFrom": "Date from",
+        "dateTo": "Date to"
+      },
+      "clearFilters": "Clear filters",
       "empty": "No subscription requests",
+      "emptyPending": "No payments pending review",
+      "emptyHistory": "No payments match the current filters",
       "viewProof": "View proof",
       "approveTitle": "Confirm approval",
       "approveMessage": "You are about to approve the payment from {{organization}} for {{plan}} ({{interval}}) of ${{amount}} USD.",
@@ -2960,7 +2974,8 @@
       "ALREADY_REVIEWED": "This payment has already been reviewed",
       "PENDING_EXISTS": "A subscription payment is already pending review",
       "PROOF_NOT_FOUND": "No proof file was found for this payment",
-      "ANNUAL_UNAVAILABLE": "This plan does not have an annual price"
+      "ANNUAL_UNAVAILABLE": "This plan does not have an annual price",
+      "INVALID_DATE_RANGE": "The date range is not valid"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "You reached today's question limit.",

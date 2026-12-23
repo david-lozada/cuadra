@@ -63,6 +63,7 @@ Antes de mergear un cambio de pantalla:
 | **Selector de empresa activa** | Shell tenant cuando la org tiene empresas | Pill compacta debajo del org switcher: solo el nombre activo + icono; popover con empresas asignadas. Una sola empresa = pill estática. Colapsado = botón icono + tooltip. Persiste `currentCompanyId`, envía `x-company-id` e invalida queries de ventas/caja/inventario/dashboard/POS | Select alto con subtítulo; recargar la página al cambiar; elegir una empresa no asignada |
 | **Empresas asignadas en usuarios** | Alta/edición/invitación de miembros tenant | Multi-select de chips “Empresas asignadas”; badges en la tabla | Diálogo aparte solo para ejecutivos; asignar empresas fuera del alcance del actor |
 | **Tooltip en acciones de tabla** | Botón icon-only o compacto en filas de tabla/lista (editar, eliminar, archivar, copiar, más…) | `TableActionTooltip` + `Tooltip` del design system; `aria-label` i18n; el `TooltipProvider` único vive en el layout del dashboard. Botón disabled envuelto en `<span>` para conservar hover | `title` nativo; tooltip solo en hover sin foco de teclado; provider extra por tabla |
+| **Suscripciones SuperAdmin: Pendientes / Historial** | `/admin/subscription-payments` | Pestañas `SegmentedTabs`: cola Pendientes con badge de conteo y acciones Aprobar/Rechazar; Historial con filtros Estado, Plan, Fecha desde/hasta y Limpiar filtros. Doble revisión → toast + recarga | Una sola tabla mezclando cola e historial; filtros nativos `<select>` |
 
 ### Forms
 

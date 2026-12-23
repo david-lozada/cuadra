@@ -2,8 +2,10 @@ import apiClient from '@/lib/api/api-client';
 import {
   SystemPagoMovilConfig,
   SubscriptionPayment,
+  SubscriptionPlan,
   CreateSubscriptionPaymentRequest,
   ReviewSubscriptionPaymentRequest,
+  AdminSubscriptionPaymentFilters,
 } from '../models/subscription-payment.model';
 
 export const subscriptionPaymentService = {
@@ -18,9 +20,23 @@ export const subscriptionPaymentService = {
     return res.data.data;
   },
 
-  async findAllAdmin(status?: string): Promise<SubscriptionPayment[]> {
-    const params = status ? { status } : {};
+  async findAllAdmin(
+    filters?: AdminSubscriptionPaymentFilters | string,
+  ): Promise<SubscriptionPayment[]> {
+    const params =
+      typeof filters === 'string'
+        ? { status: filters }
+        : Object.fromEntries(
+            Object.entries(filters ?? {}).filter(
+              ([, value]) => value !== undefined && value !== '',
+            ),
+          );
     const res = await apiClient.get('/subscription-payments/admin', { params });
+    return res.data.data;
+  },
+
+  async listAdminPlans(): Promise<SubscriptionPlan[]> {
+    const res = await apiClient.get('/admin/plans', { params: { limit: 100 } });
     return res.data.data;
   },
 

@@ -2123,15 +2123,29 @@
         "interval": "Intervalo",
         "payer": "Pagador",
         "proof": "Comprobante",
-        "notes": "Notas"
+        "notes": "Notas",
+        "reviewer": "Revisor",
+        "reviewedAt": "Fecha de revisión",
+        "rejectionReason": "Motivo del rechazo"
       },
       "approve": "Aprobar",
       "reject": "Rechazar",
       "approved": "Suscripción aprobada",
       "rejected": "Suscripción rechazada",
+      "tabPending": "Pendientes",
+      "tabHistory": "Historial",
       "filterPending": "Pendientes",
       "filterAll": "Todas",
+      "filter": {
+        "status": "Estado",
+        "plan": "Plan",
+        "dateFrom": "Fecha desde",
+        "dateTo": "Fecha hasta"
+      },
+      "clearFilters": "Limpiar filtros",
       "empty": "No hay solicitudes de suscripción",
+      "emptyPending": "No hay pagos pendientes de revisión",
+      "emptyHistory": "No hay pagos que coincidan con los filtros",
       "viewProof": "Ver comprobante",
       "approveTitle": "Confirmar aprobación",
       "approveMessage": "Vas a aprobar el pago de {{organization}} para {{plan}} ({{interval}}) por ${{amount}} USD.",
@@ -2960,7 +2974,8 @@
       "ALREADY_REVIEWED": "Este pago ya fue revisado",
       "PENDING_EXISTS": "Ya hay un pago de suscripción pendiente de revisión",
       "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
-      "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual"
+      "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual",
+      "INVALID_DATE_RANGE": "El rango de fechas no es válido"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",

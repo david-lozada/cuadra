@@ -14,6 +14,7 @@ import {
   CreateSubscriptionPaymentDto,
   ReviewSubscriptionPaymentDto,
 } from './subscription-payment.dto';
+import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
 import {
   MinLevel,
   MinOrgLevel,
@@ -46,8 +47,8 @@ export class SubscriptionPaymentController {
   /** Platform admin: cross-tenant payment queue. */
   @Get('admin')
   @MinLevel(ROLE_LEVEL.admin)
-  findAllAdmin(@Query('status') status?: string) {
-    return this.service.findAllAdmin(status);
+  findAllAdmin(@Query() query: AdminSubscriptionPaymentsQueryDto) {
+    return this.service.findAllAdmin(query);
   }
 
   /** Platform admin: view a submitted proof without tenant impersonation. */

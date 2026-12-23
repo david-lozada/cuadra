@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AdminSubscriptionPaymentsPage from '@/features/admin/subscription-payments/components/admin-subscription-payments-page';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { sileo } from 'sileo';
 
 vi.mock('@/i18n', () => ({
   useI18n: () => ({
@@ -16,11 +18,18 @@ vi.mock('sileo', () => ({
   sileo: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
+const toastUserFacingApiError = vi.fn();
+vi.mock('@/lib/api/user-facing-api-error', () => ({
+  toastUserFacingApiError: (...args: unknown[]) => toastUserFacingApiError(...args),
+}));
+
 const findAllAdmin = vi.fn();
+const listAdminPlans = vi.fn();
 const review = vi.fn();
 vi.mock('@/features/billing/services/subscription-payment.service', () => ({
   subscriptionPaymentService: {
     findAllAdmin: (...args: unknown[]) => findAllAdmin(...args),
+    listAdminPlans: (...args: unknown[]) => listAdminPlans(...args),
     review: (...args: unknown[]) => review(...args),
   },
 }));
@@ -47,13 +56,24 @@ const pendingPayment = {
   organization: { id: 'org-1', name: 'Acme', slug: 'acme' },
 };
 
+const reviewedPayment = {
+  ...pendingPayment,
+  id: 'pay-2',
+  status: 'rejected' as const,
+  notes: 'Referencia ilegible',
+  reviewedAt: '2026-12-02T00:00:00.000Z',
+  reviewer: { id: 'admin-1', firstName: 'Ada', lastName: 'Admin' },
+};
+
 function renderPage() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <AdminSubscriptionPaymentsPage />
+      <TooltipProvider>
+        <AdminSubscriptionPaymentsPage />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }
@@ -61,9 +81,18 @@ function renderPage() {
 describe('AdminSubscriptionPaymentsPage', () => {
   beforeEach(() => {
     findAllAdmin.mockReset();
+    listAdminPlans.mockReset();
     review.mockReset();
+    toastUserFacingApiError.mockReset();
     openAdminSubscriptionProof.mockClear();
-    findAllAdmin.mockResolvedValue([pendingPayment]);
+    vi.mocked(sileo.success).mockReset();
+    findAllAdmin.mockImplementation(async (filters?: { status?: string }) => {
+      if (filters?.status === 'pending') return [pendingPayment];
+      return [pendingPayment, reviewedPayment];
+    });
+    listAdminPlans.mockResolvedValue([
+      { id: 'plan-1', name: 'negocio', label: 'Negocio', amount: 2900 },
+    ]);
     review.mockResolvedValue({ ...pendingPayment, status: 'approved' });
   });
 
@@ -75,6 +104,7 @@ describe('AdminSubscriptionPaymentsPage', () => {
     expect(screen.getAllByText('subscription.payment.status.pending').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/04141234567/).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /subscription.admin.viewProof/ }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /subscription.admin.tabPending/ })).toBeInTheDocument();
   });
 
   it('reloads data when refresh is clicked even if the filter is already all', async () => {
@@ -109,6 +139,58 @@ describe('AdminSubscriptionPaymentsPage', () => {
         status: 'rejected',
         notes: 'Monto incorrecto',
       });
+    });
+  });
+
+  it('loads history with reviewer details and applies date filters', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText('Acme');
+
+    await user.click(screen.getByRole('button', { name: 'subscription.admin.tabHistory' }));
+    expect((await screen.findAllByText('Ada Admin')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Referencia ilegible').length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText('subscription.admin.filter.dateFrom'), {
+      target: { value: '2026-12-01' },
+    });
+    fireEvent.change(screen.getByLabelText('subscription.admin.filter.dateTo'), {
+      target: { value: '2026-12-31' },
+    });
+
+    await waitFor(() => {
+      expect(findAllAdmin).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dateFrom: '2026-12-01',
+          dateTo: '2026-12-31',
+        }),
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: 'subscription.admin.clearFilters' }));
+    await waitFor(() => {
+      expect(findAllAdmin).toHaveBeenCalledWith({});
+    });
+  });
+
+  it('toasts and refreshes when a payment was already reviewed', async () => {
+    const user = userEvent.setup();
+    review.mockRejectedValue({
+      response: {
+        data: { error: { code: 'SUBSCRIPTION.ALREADY_REVIEWED', message: 'SUBSCRIPTION.ALREADY_REVIEWED' } },
+      },
+    });
+    renderPage();
+    await screen.findAllByText('Acme');
+
+    await user.click(screen.getAllByRole('button', { name: 'subscription.admin.approve' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'subscription.admin.approve' }).at(-1)!);
+
+    await waitFor(() => {
+      expect(toastUserFacingApiError).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(findAllAdmin.mock.calls.length).toBeGreaterThan(1);
     });
   });
 });

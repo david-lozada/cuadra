@@ -1,27 +1,44 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DataTable, Column } from '@/components/ui/data-table';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
+import { SegmentedTabs } from '@/features/reference-crud/components/segmented-tabs';
 import { useI18n } from '@/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subscriptionPaymentService } from '@/features/billing/services/subscription-payment.service';
-import type { SubscriptionPayment } from '@/features/billing/models/subscription-payment.model';
+import type {
+  AdminSubscriptionPaymentFilters,
+  SubscriptionPayment,
+} from '@/features/billing/models/subscription-payment.model';
 import { sileo } from 'sileo';
 import { getBankName } from '@/lib/venezuela-banks';
 import { openAdminSubscriptionProof } from '@/lib/api/proof';
+import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
+import {
+  SubscriptionPaymentHistoryFilters,
+  type HistoryFilters,
+} from './subscription-payment-history-filters';
+import { SubscriptionPaymentReviewDialogs } from './subscription-payment-review-dialogs';
+
+type AdminTab = 'pending' | 'history';
+
+const EMPTY_HISTORY_FILTERS: HistoryFilters = {
+  status: 'all',
+  planSlug: 'all',
+  dateFrom: '',
+  dateTo: '',
+};
+
+const STATUS_BADGE_CLASS: Record<string, string> = {
+  pending: 'bg-warning-surface text-warning',
+  approved: 'bg-success-surface text-success',
+  rejected: 'bg-danger-surface text-destructive',
+};
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString();
@@ -29,13 +46,8 @@ function formatDate(dateStr: string) {
 
 function StatusBadge({ status }: { status: SubscriptionPayment['status'] }) {
   const { t } = useI18n();
-  const colors: Record<string, string> = {
-    pending: 'bg-warning-surface text-warning',
-    approved: 'bg-success-surface text-success',
-    rejected: 'bg-danger-surface text-destructive',
-  };
   return (
-    <Badge variant="outline" className={colors[status] ?? ''}>
+    <Badge variant="outline" className={STATUS_BADGE_CLASS[status] ?? ''}>
       {t(`subscription.payment.status.${status}`)}
     </Badge>
   );
@@ -51,19 +63,51 @@ function intervalLabel(interval: string | undefined, t: (key: string) => string)
   return interval === 'annual' ? t('billing.annualShort') : t('billing.monthly');
 }
 
+function reviewerName(row: SubscriptionPayment, noneLabel: string) {
+  if (!row.reviewer) return noneLabel;
+  return `${row.reviewer.firstName} ${row.reviewer.lastName}`.trim() || noneLabel;
+}
+
 export default function AdminSubscriptionPaymentsPage() {
-  const { t, tp } = useI18n();
+  const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<string | undefined>(undefined);
+  const [tab, setTab] = useState<AdminTab>('pending');
+  const [historyFilters, setHistoryFilters] = useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
   const [approveTarget, setApproveTarget] = useState<SubscriptionPayment | null>(null);
   const [rejectTarget, setRejectTarget] = useState<SubscriptionPayment | null>(null);
   const [rejectNotes, setRejectNotes] = useState('');
   const [proofError, setProofError] = useState<string | null>(null);
 
-  const { data: payments = [], isLoading: loading, error, refetch } = useQuery({
-    queryKey: ['adminSubscriptionPayments', filter],
-    queryFn: () => subscriptionPaymentService.findAllAdmin(filter),
+  const pendingQuery = useQuery({
+    queryKey: ['adminSubscriptionPayments', 'pending'],
+    queryFn: () => subscriptionPaymentService.findAllAdmin({ status: 'pending' }),
   });
+
+  const historyParams = useMemo<AdminSubscriptionPaymentFilters>(() => {
+    const params: AdminSubscriptionPaymentFilters = {};
+    if (historyFilters.status !== 'all') params.status = historyFilters.status;
+    if (historyFilters.planSlug !== 'all') params.planSlug = historyFilters.planSlug;
+    if (historyFilters.dateFrom) params.dateFrom = historyFilters.dateFrom;
+    if (historyFilters.dateTo) params.dateTo = historyFilters.dateTo;
+    return params;
+  }, [historyFilters]);
+
+  const historyQuery = useQuery({
+    queryKey: ['adminSubscriptionPayments', 'history', historyParams],
+    queryFn: () => subscriptionPaymentService.findAllAdmin(historyParams),
+    enabled: tab === 'history',
+  });
+
+  const plansQuery = useQuery({
+    queryKey: ['adminPlansForSubscriptionHistory'],
+    queryFn: () => subscriptionPaymentService.listAdminPlans(),
+    enabled: tab === 'history',
+  });
+
+  const payments = tab === 'pending' ? (pendingQuery.data ?? []) : (historyQuery.data ?? []);
+  const loading = tab === 'pending' ? pendingQuery.isLoading : historyQuery.isLoading;
+  const error = tab === 'pending' ? pendingQuery.error : historyQuery.error;
+  const pendingCount = pendingQuery.data?.length ?? 0;
 
   const reviewMutation = useMutation({
     mutationFn: ({
@@ -82,12 +126,23 @@ export default function AdminSubscriptionPaymentsPage() {
       setRejectTarget(null);
       setRejectNotes('');
     },
+    onError: (err) => {
+      toastUserFacingApiError(err, t('subscription.admin.error.review'));
+      setApproveTarget(null);
+      setRejectTarget(null);
+      setRejectNotes('');
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['adminSubscriptionPayments'] });
     },
   });
 
-  const columns: Column<SubscriptionPayment>[] = [
+  const refresh = () => {
+    void pendingQuery.refetch();
+    if (tab === 'history') void historyQuery.refetch();
+  };
+
+  const sharedColumns: Column<SubscriptionPayment>[] = [
     {
       field: 'organizationId',
       headerName: t('subscription.admin.field.organization'),
@@ -133,21 +188,23 @@ export default function AdminSubscriptionPaymentsPage() {
       headerName: t('subscription.admin.field.proof'),
       render: (row) =>
         row.proofImage ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-7 text-xs"
-            onClick={() => {
-              setProofError(null);
-              void openAdminSubscriptionProof(row.id).catch(() => {
-                setProofError(t('common.error.openProof'));
-              });
-            }}
-          >
-            <Eye className="mr-1 h-3.5 w-3.5" />
-            {t('subscription.admin.viewProof')}
-          </Button>
+          <TableActionTooltip label={t('subscription.admin.viewProof')}>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7"
+              aria-label={t('subscription.admin.viewProof')}
+              onClick={() => {
+                setProofError(null);
+                void openAdminSubscriptionProof(row.id).catch(() => {
+                  setProofError(t('common.error.openProof'));
+                });
+              }}
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </Button>
+          </TableActionTooltip>
         ) : (
           t('common.none')
         ),
@@ -162,11 +219,10 @@ export default function AdminSubscriptionPaymentsPage() {
       headerName: t('subscription.admin.field.createdAt'),
       render: (row) => formatDate(row.createdAt),
     },
-    {
-      field: 'notes',
-      headerName: t('subscription.admin.field.notes'),
-      render: (row) => row.notes || t('common.none'),
-    },
+  ];
+
+  const pendingColumns: Column<SubscriptionPayment>[] = [
+    ...sharedColumns,
     {
       field: 'actions',
       headerName: t('common.actions'),
@@ -197,103 +253,92 @@ export default function AdminSubscriptionPaymentsPage() {
     },
   ];
 
+  const historyColumns: Column<SubscriptionPayment>[] = [
+    ...sharedColumns,
+    {
+      field: 'reviewer',
+      headerName: t('subscription.admin.field.reviewer'),
+      render: (row) => reviewerName(row, t('common.none')),
+    },
+    {
+      field: 'reviewedAt',
+      headerName: t('subscription.admin.field.reviewedAt'),
+      render: (row) => (row.reviewedAt ? formatDate(row.reviewedAt) : t('common.none')),
+    },
+    {
+      field: 'notes',
+      headerName: t('subscription.admin.field.rejectionReason'),
+      render: (row) =>
+        row.status === 'rejected' && row.notes ? row.notes : t('common.none'),
+    },
+  ];
+
   return (
     <div className="space-y-4">
       {error && <Alert variant="destructive"><AlertDescription>{String(error)}</AlertDescription></Alert>}
       {proofError && <Alert variant="destructive"><AlertDescription>{proofError}</AlertDescription></Alert>}
 
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              void refetch();
-            }}
-          >
-            {t('common.refresh')}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setFilter('pending')}>{t('subscription.admin.filterPending')}</Button>
-          <Button size="sm" variant="outline" onClick={() => setFilter(undefined)}>{t('subscription.admin.filterAll')}</Button>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabs
+          value={tab}
+          onChange={setTab}
+          options={[
+            {
+              value: 'pending',
+              label:
+                pendingCount > 0
+                  ? `${t('subscription.admin.tabPending')} (${pendingCount})`
+                  : t('subscription.admin.tabPending'),
+            },
+            { value: 'history', label: t('subscription.admin.tabHistory') },
+          ]}
+        />
+        <Button size="sm" variant="outline" onClick={refresh}>
+          {t('common.refresh')}
+        </Button>
       </div>
 
+      {tab === 'history' && (
+        <SubscriptionPaymentHistoryFilters
+          filters={historyFilters}
+          plans={plansQuery.data ?? []}
+          onChange={setHistoryFilters}
+          onClear={() => setHistoryFilters(EMPTY_HISTORY_FILTERS)}
+        />
+      )}
+
       <DataTable
-        columns={columns}
+        columns={tab === 'pending' ? pendingColumns : historyColumns}
         rows={payments}
         loading={loading}
-        emptyMessage={t('subscription.admin.empty')}
+        emptyMessage={
+          tab === 'pending'
+            ? t('subscription.admin.emptyPending')
+            : t('subscription.admin.emptyHistory')
+        }
       />
 
-      <Dialog open={Boolean(approveTarget)} onOpenChange={(open) => !open && setApproveTarget(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('subscription.admin.approveTitle')}</DialogTitle>
-            <DialogDescription>
-              {approveTarget
-                ? tp('subscription.admin.approveMessage', {
-                    organization: approveTarget.organization?.name ?? '',
-                    plan: approveTarget.plan?.label ?? '',
-                    interval: intervalLabel(approveTarget.billingInterval, t),
-                    amount: Number(approveTarget.amountUsd).toFixed(2),
-                  })
-                : ''}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setApproveTarget(null)} disabled={reviewMutation.isPending}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              onClick={() => {
-                if (!approveTarget) return;
-                reviewMutation.mutate({ id: approveTarget.id, status: 'approved' });
-              }}
-              disabled={reviewMutation.isPending}
-            >
-              {reviewMutation.isPending ? t('common.processing') : t('subscription.admin.approve')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(rejectTarget)} onOpenChange={(open) => !open && setRejectTarget(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('subscription.admin.rejectTitle')}</DialogTitle>
-            <DialogDescription>{t('subscription.admin.rejectMessage')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="reject-notes">{t('subscription.admin.rejectReason')}</Label>
-            <textarea
-              id="reject-notes"
-              className="min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              value={rejectNotes}
-              onChange={(e) => setRejectNotes(e.target.value)}
-              placeholder={t('subscription.admin.rejectReasonPlaceholder')}
-            />
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setRejectTarget(null)} disabled={reviewMutation.isPending}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (!rejectTarget) return;
-                reviewMutation.mutate({
-                  id: rejectTarget.id,
-                  status: 'rejected',
-                  notes: rejectNotes.trim() || undefined,
-                });
-              }}
-              disabled={reviewMutation.isPending}
-            >
-              {reviewMutation.isPending ? t('common.processing') : t('subscription.admin.reject')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SubscriptionPaymentReviewDialogs
+        approveTarget={approveTarget}
+        rejectTarget={rejectTarget}
+        rejectNotes={rejectNotes}
+        pending={reviewMutation.isPending}
+        onApproveClose={() => setApproveTarget(null)}
+        onRejectClose={() => setRejectTarget(null)}
+        onRejectNotesChange={setRejectNotes}
+        onApprove={() => {
+          if (!approveTarget) return;
+          reviewMutation.mutate({ id: approveTarget.id, status: 'approved' });
+        }}
+        onReject={() => {
+          if (!rejectTarget) return;
+          reviewMutation.mutate({
+            id: rejectTarget.id,
+            status: 'rejected',
+            notes: rejectNotes.trim() || undefined,
+          });
+        }}
+      />
     </div>
   );
 }
