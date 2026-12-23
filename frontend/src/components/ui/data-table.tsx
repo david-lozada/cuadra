@@ -500,7 +500,7 @@ export function DataTable<T extends { id: string | number }>({
   }
 
   return (
-    <div data-slot="data-table" className="rounded-2xl bg-card flex flex-col overflow-hidden md:h-[calc(100dvh-14rem)] shadow-none">
+    <div data-slot="data-table" className="rounded-2xl bg-card shadow-none">
       {searchToolbar}
       {!filteredRows.length ? (
         <EmptyState
@@ -514,7 +514,7 @@ export function DataTable<T extends { id: string | number }>({
         />
       ) : (
         <>
-      <div className="flex-1 min-h-0 overflow-auto">
+      <div className="overflow-x-auto">
         <div className="hidden md:block">
         <Table>
           <TableHeader>

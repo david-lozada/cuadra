@@ -83,7 +83,7 @@ export function ProductsTable({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="products-table">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="products-table">
       <div className="hidden overflow-x-auto lg:block">
         <table className="w-full border-collapse" aria-label={t('products.tableLabel')}>
           <thead>

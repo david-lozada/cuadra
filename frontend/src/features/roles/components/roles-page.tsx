@@ -21,7 +21,7 @@ export default function RolesPage() {
   const sorted = useMemo(() => [...roles].sort((a, b) => b.level - a.level), [roles]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex flex-col">
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-heading text-[21px] font-bold tracking-tight">{t('roles.title')}</p>

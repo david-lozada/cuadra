@@ -49,50 +49,52 @@ export function OrgInvitesPanel({
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card" data-testid="org-invites-table">
-      <table className="w-full border-collapse" aria-label={t('users.invitesTab')}>
-        <thead>
-          <tr className="bg-muted/40 text-left text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-            <th className="px-2.5 py-2.5">{t('users.field.email')}</th>
-            <th className="px-2.5 py-2.5">{t('users.field.role')}</th>
-            <th className="px-2.5 py-2.5">{t('users.inviteExpires')}</th>
-            <th className="px-2.5 py-2.5" />
-          </tr>
-        </thead>
-        <tbody>
-          {invites.map((invite) => {
-            const canManage = canManageOrgMember(actorRole, invite.role.slug);
-            return (
-              <tr key={invite.id} className="border-b border-border/70 last:border-b-0">
-                <td className="h-[46px] px-2.5 text-[12.5px]">{invite.email}</td>
-                <td className="h-[46px] px-2.5 text-[12.5px]">{roleDisplayName(invite.role, t)}</td>
-                <td className="h-[46px] px-2.5 text-[12.5px] text-muted-foreground">
-                  {invite.expired
-                    ? t('users.inviteExpired')
-                    : new Date(invite.expiresAt).toLocaleDateString(locale)}
-                </td>
-                <td className="h-[46px] px-2.5">
-                  <div className="flex justify-end gap-1">
-                    <Button type="button" variant="ghost" size="sm" onClick={() => onCopy(invite)}>
-                      <Copy className="h-3.5 w-3.5" />
-                      {t('users.copyLink')}
-                    </Button>
-                    {canManage && (
-                      <>
-                        <Button type="button" variant="ghost" size="sm" onClick={() => onResend(invite)}>
-                          {t('users.resendInvite')}
-                        </Button>
-                        <Button type="button" variant="ghost" size="sm" onClick={() => onRevoke(invite)}>
-                          {t('users.revokeInvite')}
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse" aria-label={t('users.invitesTab')}>
+          <thead>
+            <tr className="bg-muted/40 text-left text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <th className="px-2.5 py-2.5">{t('users.field.email')}</th>
+              <th className="px-2.5 py-2.5">{t('users.field.role')}</th>
+              <th className="px-2.5 py-2.5">{t('users.inviteExpires')}</th>
+              <th className="px-2.5 py-2.5" />
+            </tr>
+          </thead>
+          <tbody>
+            {invites.map((invite) => {
+              const canManage = canManageOrgMember(actorRole, invite.role.slug);
+              return (
+                <tr key={invite.id} className="border-b border-border/70 last:border-b-0">
+                  <td className="h-[46px] px-2.5 text-[12.5px]">{invite.email}</td>
+                  <td className="h-[46px] px-2.5 text-[12.5px]">{roleDisplayName(invite.role, t)}</td>
+                  <td className="h-[46px] px-2.5 text-[12.5px] text-muted-foreground">
+                    {invite.expired
+                      ? t('users.inviteExpired')
+                      : new Date(invite.expiresAt).toLocaleDateString(locale)}
+                  </td>
+                  <td className="h-[46px] px-2.5">
+                    <div className="flex justify-end gap-1">
+                      <Button type="button" variant="ghost" size="sm" onClick={() => onCopy(invite)}>
+                        <Copy className="h-3.5 w-3.5" />
+                        {t('users.copyLink')}
+                      </Button>
+                      {canManage && (
+                        <>
+                          <Button type="button" variant="ghost" size="sm" onClick={() => onResend(invite)}>
+                            {t('users.resendInvite')}
+                          </Button>
+                          <Button type="button" variant="ghost" size="sm" onClick={() => onRevoke(invite)}>
+                            {t('users.revokeInvite')}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

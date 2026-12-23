@@ -292,7 +292,7 @@ export default function UsersPage() {
   const orgName = currentOrg?.name ?? t('users.orgFallback');
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex flex-col">
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-heading text-[21px] font-bold tracking-tight">{t('users.title')}</p>

@@ -1,6 +1,6 @@
 # UI Patterns — Catálogo Adoptado de Cuadra
 
-> **status:** `current` · Última actualización: 2026-12-22  
+> **status:** `current` · Última actualización: 2026-12-23  
 > **Propósito:** Qué patrones de UI **usamos**, cuáles **adoptamos después**, y cuáles **rechazamos**.  
 > Tokens, tipografía y grids detallados viven en [design-system.md](design-system.md). Este archivo es la lista operativa para agentes y PRs.
 
@@ -27,6 +27,7 @@ Antes de mergear un cambio de pantalla:
 | Patrón | Cuándo | Canónico | Anti-patrón |
 |---|---|---|---|
 | **Toolbar + DataTable** | Listados admin (productos, clientes, etc.) | `DataTable` (search integrado) + botón crear con `RoleGuard` | Tabla HTML cruda; search one-off por página |
+| **Tabla a altura natural** | Tablas de módulo (catálogo, directorio, finanzas, admin, reportes) | Altura del contenido; scroll vertical de la página; `overflow-x-auto` si la tabla es más ancha que el viewport; paginación debajo de la tabla | Scroll vertical interno (`overflow-auto` / `overflow-y-auto`), `max-h-*`, `h-[calc(...)]` o `flex-1 min-h-0` en el contenedor de la tabla |
 | **SlideForm (Sheet)** | Create / edit de catálogos largos (productos, clientes) | `SlideForm` | Modal centrado para formularios largos de CRUD |
 | **Modal centrado de referencia** | Create / edit de Categorías, Marcas, Impuestos, Lotes y Tasas | `ReferenceModal` + Danger Zone | SlideForm para estos catálogos cortos |
 | **ConfirmDialog** | Delete / acciones destructivas | `ConfirmDialog` | `window.confirm`; delete sin confirmación |
