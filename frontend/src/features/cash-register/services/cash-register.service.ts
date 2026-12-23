@@ -42,7 +42,8 @@ export const cashRegisterService = {
 
   async myActiveSession(): Promise<RegisterSession | null> {
     const response = await apiClient.get('/cash-registers/my-active-session');
-    return response.data.data;
+    const session = response.data.data as RegisterSession | null | undefined;
+    return session?.id ? session : null;
   },
 
   async getSessions(status?: string): Promise<RegisterSession[]> {

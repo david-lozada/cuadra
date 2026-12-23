@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,62 +46,75 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>{t('registerSession.selectCaja')}</Label>
-            <div className="grid gap-2">
-              {activeRegisters.map((cr) => (
-                <Button
-                  key={cr.id}
-                  variant={selectedRegisterId === cr.id ? 'default' : 'outline'}
-                  className="justify-start"
-                  disabled={Boolean(cr.occupied)}
-                  onClick={() => setSelectedRegisterId(cr.id)}
-                >
-                  <span className="flex w-full items-center justify-between gap-2">
-                    <span>
-                      {cr.name} ({cr.code})
-                    </span>
-                    {cr.occupied && (
-                      <span className="flex items-center gap-2">
-                        <Badge variant="warning">{t('registerSession.occupied')}</Badge>
-                        {cr.occupiedBy?.name ? (
-                          <span className="text-xs text-muted-foreground">
-                            {tp('registerSession.occupiedBy', { name: cr.occupiedBy.name })}
-                          </span>
-                        ) : null}
-                      </span>
-                    )}
-                  </span>
+            {activeRegisters.length === 0 ? (
+              <div className="space-y-3 rounded-md border border-dashed p-4 text-sm">
+                <p>{t('cashRegisters.empty')}</p>
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/cash-registers">{t('registerSession.configureRegisters')}</Link>
                 </Button>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                {activeRegisters.map((cr) => (
+                  <Button
+                    key={cr.id}
+                    variant={selectedRegisterId === cr.id ? 'default' : 'outline'}
+                    className="justify-start"
+                    disabled={Boolean(cr.occupied)}
+                    onClick={() => setSelectedRegisterId(cr.id)}
+                  >
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span>
+                        {cr.name} ({cr.code})
+                      </span>
+                      {cr.occupied && (
+                        <span className="flex items-center gap-2">
+                          <Badge variant="warning">{t('registerSession.occupied')}</Badge>
+                          {cr.occupiedBy?.name ? (
+                            <span className="text-xs text-muted-foreground">
+                              {tp('registerSession.occupiedBy', { name: cr.occupiedBy.name })}
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>{t('registerSession.initialCash')} (Bs.)</Label>
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={initialCashBs}
-                onChange={(e) => setInitialCashBs(e.target.value)}
-                autoFocus
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('registerSession.initialCash')} (USD)</Label>
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={initialCashUsd}
-                onChange={(e) => setInitialCashUsd(e.target.value)}
-              />
-            </div>
-          </div>
-          <Button onClick={handleOpen} disabled={!canOpen || openRegister.isPending || !isOnline} className="w-full">
-            {openRegister.isPending ? t('common.loading') : !isOnline ? t('sync.posNavLocked') : t('registerSession.abrir')}
-          </Button>
+          {activeRegisters.length > 0 && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>{t('registerSession.initialCash')} (Bs.)</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={initialCashBs}
+                    onChange={(e) => setInitialCashBs(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>{t('registerSession.initialCash')} (USD)</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={initialCashUsd}
+                    onChange={(e) => setInitialCashUsd(e.target.value)}
+                  />
+                </div>
+              </div>
+              <Button onClick={handleOpen} disabled={!canOpen || openRegister.isPending || !isOnline} className="w-full">
+                {openRegister.isPending ? t('common.loading') : !isOnline ? t('sync.posNavLocked') : t('registerSession.abrir')}
+              </Button>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

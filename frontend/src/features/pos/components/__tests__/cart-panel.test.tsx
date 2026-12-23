@@ -81,6 +81,7 @@ describe('CartPanel', () => {
 
   it('blocks checkout when there is no open cash register session', async () => {
     const onFastCheckout = vi.fn();
+    const onOpenRegister = vi.fn();
     const user = userEvent.setup();
     render(
       <CartPanel
@@ -88,10 +89,14 @@ describe('CartPanel', () => {
         onFastCheckout={onFastCheckout}
         checkoutDisabled
         checkoutDisabledReason="pos.payment.needOpenRegister"
+        onOpenRegister={onOpenRegister}
       />,
     );
 
     expect(screen.getByRole('button', { name: /pos.payment.checkout/i })).toBeDisabled();
+    expect(screen.getByText('pos.payment.needOpenRegister')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'registerSession.openCaja' }));
+    expect(onOpenRegister).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: /pos.payment.checkout/i }));
     expect(onFastCheckout).not.toHaveBeenCalled();
   });

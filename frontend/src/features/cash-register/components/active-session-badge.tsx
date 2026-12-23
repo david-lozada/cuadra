@@ -1,6 +1,7 @@
 'use client';
 
 import { useMyActiveSession } from '@/features/cash-register/hooks/use-cash-register';
+import { hasOpenRegisterSession } from '@/features/cash-register/lib/has-open-register-session';
 import { useI18n } from '@/i18n';
 import { Banknote } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -9,7 +10,7 @@ export default function ActiveSessionBadge() {
   const { data: session } = useMyActiveSession();
   const { t, tp } = useI18n();
 
-  if (!session) return null;
+  if (!hasOpenRegisterSession(session)) return null;
 
   return (
     <Tooltip>

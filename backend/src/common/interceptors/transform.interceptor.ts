@@ -71,6 +71,7 @@ export class TransformInterceptor<T> implements NestInterceptor<
         }
 
         if (typeof responseBody === 'object') {
+          const hasData = Object.hasOwn(responseBody, 'data');
           const {
             data: bodyData,
             message: bodyMsg,
@@ -80,9 +81,9 @@ export class TransformInterceptor<T> implements NestInterceptor<
             ...rest
           } = responseBody;
 
-          const converted = convertDecimals(bodyData ?? rest);
+          const converted = convertDecimals(hasData ? bodyData : rest);
 
-          if (bodyData !== undefined && total !== undefined) {
+          if (hasData && total !== undefined) {
             const totalPages = limit
               ? Math.ceil((total as number) / (limit as number))
               : 1;
@@ -92,7 +93,7 @@ export class TransformInterceptor<T> implements NestInterceptor<
             };
           }
 
-          if (bodyData !== undefined) {
+          if (hasData) {
             const meta: Record<string, unknown> = {};
             if (bodyMsg) {
               meta.message = this.i18n.translate(bodyMsg as string, lang);

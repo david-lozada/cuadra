@@ -11,12 +11,13 @@ interface PosToolbarProps {
   onUndo: () => void;
   canUndo: boolean;
   onOpenHistory: () => void;
+  onOpenRegister: () => void;
   onCloseRegister: () => void;
   activeSession: boolean;
   canCloseRegister: boolean;
 }
 
-export function PosToolbar({ exchangeRate, onUndo, canUndo, onOpenHistory, onCloseRegister, activeSession, canCloseRegister }: PosToolbarProps) {
+export function PosToolbar({ exchangeRate, onUndo, canUndo, onOpenHistory, onOpenRegister, onCloseRegister, activeSession, canCloseRegister }: PosToolbarProps) {
   const { t, tp } = useI18n();
 
   return (
@@ -41,18 +42,24 @@ export function PosToolbar({ exchangeRate, onUndo, canUndo, onOpenHistory, onClo
           </Tooltip>
         </div>
         <div className="flex items-center gap-2">
-          <ActiveSessionBadge />
-          {activeSession && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className={canCloseRegister ? undefined : 'cursor-not-allowed'}>
-                  <Button variant="ghost" size="icon-sm" onClick={onCloseRegister} disabled={!canCloseRegister} aria-label={t('registerSession.cerrar')}>
-                    <XCircle className="h-4 w-4" />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{canCloseRegister ? t('registerSession.cerrar') : t('sync.posNavLocked')}</TooltipContent>
-            </Tooltip>
+          {activeSession ? (
+            <>
+              <ActiveSessionBadge />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className={canCloseRegister ? undefined : 'cursor-not-allowed'}>
+                    <Button variant="ghost" size="icon-sm" onClick={onCloseRegister} disabled={!canCloseRegister} aria-label={t('registerSession.cerrar')}>
+                      <XCircle className="h-4 w-4" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{canCloseRegister ? t('registerSession.cerrar') : t('sync.posNavLocked')}</TooltipContent>
+              </Tooltip>
+            </>
+          ) : (
+            <Button variant="outline" size="sm" onClick={onOpenRegister}>
+              {t('registerSession.openCaja')}
+            </Button>
           )}
           {exchangeRate > 0 && (
             <span className="hidden text-xs tabular-nums text-[#93a1ae] sm:inline">
