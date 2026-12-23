@@ -44,7 +44,11 @@ export function LandingEntrarLink({
   };
 
   return (
-    <Link href={href} className={cn('landing-btn-entrar', className)} onClick={handleClick}>
+    <Link
+      href={href}
+      className={cn('landing-btn-entrar inline-flex items-center justify-center', className)}
+      onClick={handleClick}
+    >
       {children}
     </Link>
   );
