@@ -233,7 +233,7 @@ export class AdminService {
   async restoreOrg(id: string) {
     const org = await this.findOneOrg(id);
     if (!org.archivedAt) {
-      throw new BadRequestException('ADMIN.ORG_NOT_ARCHIVED');
+      throw new BadRequestException('ADMIN.ORG_NOT_ARCHIVED_FOR_RESTORE');
     }
 
     const updated = await this.prisma.organization.update({
@@ -961,7 +961,7 @@ export class AdminService {
       throw new BadRequestException('ADMIN.USE_STAFF_ENDPOINT');
     }
     if (!user.archivedAt) {
-      throw new BadRequestException('ADMIN.USER_NOT_ARCHIVED');
+      throw new BadRequestException('ADMIN.USER_NOT_ARCHIVED_FOR_RESTORE');
     }
     if (user.role?.slug) {
       assertCanAssignRole(actorSlug, user.role.slug);

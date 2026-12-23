@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
@@ -43,7 +44,6 @@ export default function AdminOrgsPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
-  const [lifecycleLoading, setLifecycleLoading] = useState(false);
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
   const [membersOrg, setMembersOrg] = useState<AdminOrg | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminOrg | null>(null);
@@ -62,6 +62,10 @@ export default function AdminOrgsPage() {
   const [error, setError] = useState('');
   const selectedUser = users.find((u) => String(u.id) === assignData.userId);
   const selectedRole = roles.find((r) => String(r.id) === assignData.roleId);
+  const queryClient = useQueryClient();
+  const invalidateAdminOrgs = () => {
+    void queryClient.invalidateQueries({ queryKey: ['adminOrgs'] });
+  };
 
   useEffect(() => {
     apiClient.get('/admin/plans').then((r) => setPlans(r.data.data || [])).catch((err) => {
@@ -240,42 +244,48 @@ export default function AdminOrgsPage() {
     }
   };
 
-  const handleArchive = async () => {
-    if (!archiveTarget) return;
-    setError('');
-    setLifecycleLoading(true);
-    try {
-      await adminOrgsService.archive(archiveTarget.id);
+  const archiveMutation = useMutation({
+    mutationFn: (id: string) => adminOrgsService.archive(id),
+    onSuccess: () => {
       setArchiveOpen(false);
       setArchiveTarget(null);
       setFilterStatus('archived');
       sileo.success({ description: t('admin.organizations.archived') });
-    } catch (err) {
+    },
+    onError: (err) => {
       setError(userFacingApiError(err, t('admin.organizations.error.archive')));
       setArchiveOpen(false);
       setArchiveTarget(null);
-    } finally {
-      setLifecycleLoading(false);
-    }
-  };
+    },
+    onSettled: invalidateAdminOrgs,
+  });
 
-  const handleRestore = async () => {
-    if (!restoreTarget) return;
-    setError('');
-    setLifecycleLoading(true);
-    try {
-      await adminOrgsService.restore(restoreTarget.id);
+  const restoreMutation = useMutation({
+    mutationFn: (id: string) => adminOrgsService.restore(id),
+    onSuccess: () => {
       setRestoreOpen(false);
       setRestoreTarget(null);
       setFilterStatus('active');
       sileo.success({ description: t('admin.organizations.restored') });
-    } catch (err) {
+    },
+    onError: (err) => {
       setError(userFacingApiError(err, t('admin.organizations.error.restore')));
       setRestoreOpen(false);
       setRestoreTarget(null);
-    } finally {
-      setLifecycleLoading(false);
-    }
+    },
+    onSettled: invalidateAdminOrgs,
+  });
+
+  const handleArchive = () => {
+    if (!archiveTarget) return;
+    setError('');
+    archiveMutation.mutate(archiveTarget.id);
+  };
+
+  const handleRestore = () => {
+    if (!restoreTarget) return;
+    setError('');
+    restoreMutation.mutate(restoreTarget.id);
   };
 
   const handleDelete = () => {
@@ -425,30 +435,26 @@ export default function AdminOrgsPage() {
         title={t('admin.organizations.archive')}
         message={tp('admin.organizations.archiveConfirm', { name: archiveTarget?.name ?? '' })}
         confirmLabel={t('admin.organizations.archive')}
-        onConfirm={() => {
-          void handleArchive();
-        }}
+        onConfirm={handleArchive}
         onCancel={() => {
-          if (lifecycleLoading) return;
+          if (archiveMutation.isPending) return;
           setArchiveOpen(false);
           setArchiveTarget(null);
         }}
-        loading={lifecycleLoading}
+        loading={archiveMutation.isPending}
       />
       <ConfirmDialog
         open={restoreOpen}
         title={t('admin.organizations.restore')}
         message={tp('admin.organizations.restoreConfirm', { name: restoreTarget?.name ?? '' })}
         confirmLabel={t('admin.organizations.restore')}
-        onConfirm={() => {
-          void handleRestore();
-        }}
+        onConfirm={handleRestore}
         onCancel={() => {
-          if (lifecycleLoading) return;
+          if (restoreMutation.isPending) return;
           setRestoreOpen(false);
           setRestoreTarget(null);
         }}
-        loading={lifecycleLoading}
+        loading={restoreMutation.isPending}
       />
       <ConfirmDialog
         open={deleteOpen}
