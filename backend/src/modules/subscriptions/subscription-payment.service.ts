@@ -22,6 +22,7 @@ import { SubscriptionInvoiceService } from './subscription-invoice.service';
 import {
   BILLING_INTERVAL,
   LEGACY_PLAN_ALIASES,
+  RETIRED_PLAN_NAMES,
   canonicalPlanName,
   planAmountCents,
   type BillingInterval,
@@ -91,7 +92,11 @@ export class SubscriptionPaymentService {
 
   async getActivePlans() {
     const plans = await this.prisma.plan.findMany({
-      where: { isActive: true, deletedAt: null },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        name: { notIn: [...RETIRED_PLAN_NAMES] },
+      },
       orderBy: { amount: 'asc' },
       select: {
         id: true,
@@ -272,8 +277,12 @@ export class SubscriptionPaymentService {
       where: { id: dto.planId },
     });
     if (!plan) throw new NotFoundException('SUBSCRIPTION.PLAN_NOT_FOUND');
-    if (!plan.isActive)
+    if (
+      !plan.isActive ||
+      (RETIRED_PLAN_NAMES as readonly string[]).includes(plan.name)
+    ) {
       throw new BadRequestException('SUBSCRIPTION.PLAN_INACTIVE');
+    }
 
     const billingInterval = (dto.billingInterval ??
       BILLING_INTERVAL.MONTHLY) as BillingInterval;

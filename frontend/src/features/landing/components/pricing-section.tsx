@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { useI18n } from '@/i18n';
@@ -70,7 +69,7 @@ export function PricingSection() {
         </div>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-3">
         {LANDING_PLANS.map((plan, index) => {
           const price = planDisplayPrice(plan, interval);
           const periodKey =
@@ -94,9 +93,6 @@ export function PricingSection() {
                 </h3>
                 <p className="mt-1 text-sm text-[#9CA3AF]">{t(`landing.pricing.${plan.id}.desc`)}</p>
                 <div className="mt-4">
-                  {plan.contactSales && (
-                    <p className="text-sm font-medium text-[#9CA3AF]">{t('landing.pricing.from')}</p>
-                  )}
                   <p className="whitespace-nowrap font-heading text-3xl font-semibold tabular-nums text-[#F5F7FA]" data-numeric>
                     ${price.toLocaleString('en-US')}
                     <span className="ml-1 text-sm font-medium text-[#9CA3AF]">{t(periodKey)}</span>
@@ -117,33 +113,23 @@ export function PricingSection() {
                     </li>
                   ))}
                 </ul>
-                {plan.contactSales ? (
-                  <Link
-                    href="/login"
-                    className="mt-6 inline-flex justify-center rounded-2xl border border-white/[0.08] bg-[#1D2128] px-4 py-3 text-sm font-semibold text-[#F5F7FA] hover:border-[#14B8A6]/40"
-                  >
-                    {t('landing.pricing.contactSales')}
-                  </Link>
-                ) : (
-                  <LandingEntrarLink
-                    className={cn(
-                      'mt-6 inline-flex justify-center rounded-2xl px-4 py-3 text-sm font-semibold',
-                      plan.highlighted
-                        ? 'landing-btn-primary bg-[#14B8A6] text-[#06201B] hover:bg-[#2dd4bf]'
-                        : 'border border-white/[0.08] bg-[#1D2128] text-[#F5F7FA] hover:border-[#14B8A6]/40',
-                    )}
-                  >
-                    <span className={plan.highlighted ? 'text-[#06201B]' : undefined}>
-                      {t('landing.pricing.cta')}
-                    </span>
-                  </LandingEntrarLink>
-                )}
+                <LandingEntrarLink
+                  className={cn(
+                    'mt-6 inline-flex justify-center rounded-2xl px-4 py-3 text-sm font-semibold',
+                    plan.highlighted
+                      ? 'landing-btn-primary bg-[#14B8A6] text-[#06201B] hover:bg-[#2dd4bf]'
+                      : 'border border-white/[0.08] bg-[#1D2128] text-[#F5F7FA] hover:border-[#14B8A6]/40',
+                  )}
+                >
+                  <span className={plan.highlighted ? 'text-[#06201B]' : undefined}>
+                    {t('landing.pricing.cta')}
+                  </span>
+                </LandingEntrarLink>
               </LandingCard>
             </motion.div>
           );
         })}
       </div>
-      <p className="mt-6 text-center text-sm text-[#9CA3AF]">{t('landing.pricing.enterpriseNote')}</p>
       <div className="mt-6 flex justify-center">
         <AccessInfoTrigger />
       </div>

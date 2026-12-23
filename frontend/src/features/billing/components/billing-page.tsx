@@ -24,6 +24,20 @@ import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
 import { subscriptionPaymentService } from '../services/subscription-payment.service';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
+const OFFERED_PLAN_NAMES = new Set([
+  'basico',
+  'negocio',
+  'profesional',
+  'free',
+  'Free',
+  'starter',
+  'professional',
+]);
+
+function isOfferedPlan(name: string): boolean {
+  return OFFERED_PLAN_NAMES.has(name);
+}
+
 function BillingAccessDenied() {
   const { t } = useI18n();
   return (
@@ -78,6 +92,7 @@ function BillingWorkspace() {
   }, [loadPayments]);
 
   const hasPendingPayment = payments.some((payment) => payment.status === 'pending');
+  const offeredPlans = plans.filter((plan) => plan.isActive && isOfferedPlan(plan.name));
 
   const handlePagoMovil = (plan: Plan) => {
     if (hasPendingPayment) return;
@@ -165,13 +180,13 @@ function BillingWorkspace() {
         </Alert>
       )}
 
-      {!loading && plans.length === 0 && !error && (
+      {!loading && offeredPlans.length === 0 && !error && (
         <Alert>
           <AlertDescription>{t('billing.error.load')}</AlertDescription>
         </Alert>
       )}
 
-      {!loading && plans.length > 0 && (
+      {!loading && offeredPlans.length > 0 && (
         <div className="flex-1 overflow-y-auto space-y-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">{t('billing.trialNote')}</p>
@@ -194,10 +209,8 @@ function BillingWorkspace() {
               </Button>
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {plans
-              .filter((p) => p.isActive)
-              .map((plan) => {
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {offeredPlans.map((plan) => {
                 const isCurrent = currentPlanName === plan.name;
                 const features = planFeatureCopyKeys(plan.name).map((key) => t(key));
                 const price = planAmountUsd(plan, interval);

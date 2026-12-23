@@ -6,12 +6,11 @@ import {
 } from '../pricing';
 
 describe('landing pricing', () => {
-  it('exposes the four paid tiers with annual prices equal to 10 months', () => {
+  it('exposes the three paid tiers with annual prices equal to 10 months', () => {
     expect(LANDING_PLANS.map((plan) => plan.id)).toEqual([
       'basico',
       'negocio',
       'profesional',
-      'empresarial',
     ]);
     for (const plan of LANDING_PLANS) {
       expect(plan.annualUsd).toBe(plan.monthlyUsd * 10);
