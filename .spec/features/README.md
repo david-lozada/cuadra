@@ -36,6 +36,7 @@
 | Support access | [support-access.md](support-access.md) | `current` |
 | Collection methods | [collection-methods.md](collection-methods.md) | `current` |
 | Subscriptions | [subscriptions.md](subscriptions.md) | `current` |
+| Subscription billing receipts | [subscription-billing.md](subscription-billing.md) | `current` |
 
 ## Plantilla mínima
 

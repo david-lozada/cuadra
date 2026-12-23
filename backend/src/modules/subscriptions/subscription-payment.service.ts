@@ -18,6 +18,7 @@ import {
 } from './subscription-payment.dto';
 import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
 import { SUBSCRIPTION_STATUS, paidPeriodDays, addDays } from './constants';
+import { SubscriptionInvoiceService } from './subscription-invoice.service';
 import {
   BILLING_INTERVAL,
   LEGACY_PLAN_ALIASES,
@@ -69,6 +70,7 @@ export class SubscriptionPaymentService {
     private readonly auditLog: AuditLogService,
     private readonly mail: EmailService,
     private readonly uploads: UploadsStorageService,
+    private readonly invoices: SubscriptionInvoiceService,
   ) {}
 
   private getOrgId(): string {
@@ -100,6 +102,7 @@ export class SubscriptionPaymentService {
         currency: true,
         interval: true,
         maxUsers: true,
+        maxCashRegisters: true,
         features: true,
         isActive: true,
       },
@@ -126,6 +129,7 @@ export class SubscriptionPaymentService {
           },
         },
         reviewer: { select: { id: true, firstName: true, lastName: true } },
+        invoice: { select: this.invoices.listSelect() },
       },
     });
   }
@@ -169,8 +173,19 @@ export class SubscriptionPaymentService {
           annualAmount: true,
         },
       },
-      organization: { select: { id: true, name: true, slug: true } },
+      organization: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          fiscalName: true,
+          taxId: true,
+          fiscalAddress: true,
+          billingEmail: true,
+        },
+      },
       reviewer: { select: { id: true, firstName: true, lastName: true } },
+      invoice: { select: this.invoices.listSelect() },
     };
   }
 
@@ -326,7 +341,9 @@ export class SubscriptionPaymentService {
       where: { id },
       include: {
         plan: { select: { id: true, label: true, name: true } },
-        organization: { select: { id: true, name: true } },
+        organization: {
+          select: { id: true, name: true, billingEmail: true },
+        },
       },
     });
     if (!payment) throw new NotFoundException('SUBSCRIPTION.NOT_FOUND');
@@ -334,19 +351,21 @@ export class SubscriptionPaymentService {
       throw new BadRequestException('SUBSCRIPTION.ALREADY_REVIEWED');
     }
 
-    const { result, newExpiresAt } = await this.prisma.$transaction(
+    const { result, newExpiresAt, invoice } = await this.prisma.$transaction(
       async (tx) => {
+        const reviewedAt = new Date();
         const updated = await tx.subscriptionPayment.update({
           where: { id },
           data: {
             status: dto.status,
             reviewedBy,
-            reviewedAt: new Date(),
+            reviewedAt,
             notes: dto.notes ?? null,
           },
         });
 
         let expiresAt: Date | null = null;
+        let issuedInvoice: { id: string; invoiceNumber: string } | null = null;
 
         if (dto.status === 'approved') {
           const org = await tx.organization.findUnique({
@@ -354,19 +373,18 @@ export class SubscriptionPaymentService {
             select: { subscriptionStatus: true, subscriptionExpiresAt: true },
           });
 
-          const now = new Date();
+          const now = reviewedAt;
           const durationDays = paidPeriodDays(payment.billingInterval);
-
-          if (
+          const extending =
             (org?.subscriptionStatus === SUBSCRIPTION_STATUS.ACTIVE ||
               org?.subscriptionStatus === SUBSCRIPTION_STATUS.TRIALING) &&
             org?.subscriptionExpiresAt &&
-            org.subscriptionExpiresAt > now
-          ) {
-            expiresAt = addDays(org.subscriptionExpiresAt, durationDays);
-          } else {
-            expiresAt = addDays(now, durationDays);
-          }
+            org.subscriptionExpiresAt > now;
+          const periodStart = extending
+            ? (org.subscriptionExpiresAt as Date)
+            : now;
+
+          expiresAt = addDays(periodStart, durationDays);
 
           await tx.organization.update({
             where: { id: payment.organizationId },
@@ -378,9 +396,28 @@ export class SubscriptionPaymentService {
                 payment.billingInterval ?? BILLING_INTERVAL.MONTHLY,
             },
           });
+
+          issuedInvoice = await this.invoices.issueForApprovedPayment(tx, {
+            payment: {
+              id: payment.id,
+              organizationId: payment.organizationId,
+              method: payment.method,
+              reference: payment.reference,
+              amountUsd: payment.amountUsd,
+              billingInterval: payment.billingInterval,
+              planId: payment.planId,
+            },
+            periodStart,
+            periodEnd: expiresAt,
+            issuedAt: reviewedAt,
+          });
         }
 
-        return { result: updated, newExpiresAt: expiresAt };
+        return {
+          result: updated,
+          newExpiresAt: expiresAt,
+          invoice: issuedInvoice,
+        };
       },
     );
 
@@ -415,10 +452,13 @@ export class SubscriptionPaymentService {
         status: dto.status,
         notes: dto.notes ?? null,
         expiresAt: newExpiresAt,
+        billingEmail: payment.organization?.billingEmail ?? null,
+        invoiceNumber: invoice?.invoiceNumber ?? null,
+        paymentId: payment.id,
       }),
     );
 
-    return result;
+    return invoice ? { ...result, invoice } : result;
   }
 
   private async notifyBestEffort(task: () => Promise<void>) {
@@ -468,6 +508,9 @@ export class SubscriptionPaymentService {
     status: string;
     notes: string | null;
     expiresAt: Date | null;
+    billingEmail: string | null;
+    invoiceNumber: string | null;
+    paymentId: string;
   }) {
     const memberships = await this.prisma.userOrganization.findMany({
       where: {
@@ -479,12 +522,34 @@ export class SubscriptionPaymentService {
     });
     const recipients = [
       ...new Set(
-        memberships
-          .map((row) => row.user.email)
-          .filter((email): email is string => Boolean(email)),
+        [
+          ...memberships.map((row) => row.user.email),
+          params.billingEmail,
+        ].filter((email): email is string => Boolean(email)),
       ),
     ];
     if (recipients.length === 0) return;
+
+    let pdfAttachment: { filename: string; content: Buffer } | null = null;
+    if (params.status === 'approved') {
+      try {
+        const rendered = await this.invoices.renderPdfForPayment(
+          params.paymentId,
+        );
+        if (rendered) {
+          pdfAttachment = {
+            filename: rendered.filename,
+            content: rendered.buffer,
+          };
+        }
+      } catch (err) {
+        this.logger.warn(
+          `Subscription receipt PDF generation failed: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
+      }
+    }
 
     await Promise.all(
       recipients.map((to) =>
@@ -494,6 +559,8 @@ export class SubscriptionPaymentService {
               organizationName: params.organizationName,
               planLabel: params.planLabel,
               expiresAt: params.expiresAt,
+              invoiceNumber: params.invoiceNumber,
+              pdfAttachment,
             })
           : this.mail.sendSubscriptionRejected({
               to,

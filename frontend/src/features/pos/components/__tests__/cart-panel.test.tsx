@@ -79,6 +79,23 @@ describe('CartPanel', () => {
     ]);
   });
 
+  it('blocks checkout when there is no open cash register session', async () => {
+    const onFastCheckout = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <CartPanel
+        {...baseProps}
+        onFastCheckout={onFastCheckout}
+        checkoutDisabled
+        checkoutDisabledReason="pos.payment.needOpenRegister"
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /pos.payment.checkout/i })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /pos.payment.checkout/i }));
+    expect(onFastCheckout).not.toHaveBeenCalled();
+  });
+
   it('opens mixed payment when the cashier needs extra methods', async () => {
     const onOpenMixedPayment = vi.fn();
     const user = userEvent.setup();

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { useCashRegisters, useOpenRegister } from '@/features/cash-register/hooks/use-cash-register';
 import { useI18n } from '@/i18n';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
@@ -17,17 +18,18 @@ interface Props {
 export default function RegisterSelector({ open, onSuccess }: Props) {
   const { items: cashRegisters } = useCashRegisters();
   const openRegister = useOpenRegister();
-  const { t } = useI18n();
+  const { t, tp } = useI18n();
   const { isOnline } = useOffline();
   const [selectedRegisterId, setSelectedRegisterId] = useState('');
   const [initialCashBs, setInitialCashBs] = useState('');
   const [initialCashUsd, setInitialCashUsd] = useState('');
 
   const activeRegisters = cashRegisters.filter((c) => c.isActive);
-  const canOpen = !!selectedRegisterId;
+  const selectedRegister = activeRegisters.find((c) => c.id === selectedRegisterId);
+  const canOpen = !!selectedRegisterId && !selectedRegister?.occupied;
 
   const handleOpen = () => {
-    if (!selectedRegisterId) return;
+    if (!canOpen) return;
     openRegister.mutate(
       { cashRegisterId: selectedRegisterId, initialCash: Number(initialCashBs) || 0, initialCashUsd: Number(initialCashUsd) || 0 },
       { onSuccess },
@@ -49,9 +51,24 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
                   key={cr.id}
                   variant={selectedRegisterId === cr.id ? 'default' : 'outline'}
                   className="justify-start"
+                  disabled={Boolean(cr.occupied)}
                   onClick={() => setSelectedRegisterId(cr.id)}
                 >
-                  {cr.name} ({cr.code})
+                  <span className="flex w-full items-center justify-between gap-2">
+                    <span>
+                      {cr.name} ({cr.code})
+                    </span>
+                    {cr.occupied && (
+                      <span className="flex items-center gap-2">
+                        <Badge variant="warning">{t('registerSession.occupied')}</Badge>
+                        {cr.occupiedBy?.name ? (
+                          <span className="text-xs text-muted-foreground">
+                            {tp('registerSession.occupiedBy', { name: cr.occupiedBy.name })}
+                          </span>
+                        ) : null}
+                      </span>
+                    )}
+                  </span>
                 </Button>
               ))}
             </div>

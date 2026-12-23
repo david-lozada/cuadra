@@ -8,6 +8,7 @@ export interface Plan {
   interval: string;
   features: string;
   maxUsers: number;
+  maxCashRegisters?: number | null;
   isActive: boolean;
 }
 

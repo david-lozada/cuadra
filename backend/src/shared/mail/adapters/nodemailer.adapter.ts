@@ -28,6 +28,15 @@ export class NodemailerAdapter implements EmailProvider {
         text: message.text,
         html: message.html ?? message.text,
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+        ...(message.attachments?.length
+          ? {
+              attachments: message.attachments.map((attachment) => ({
+                filename: attachment.filename,
+                content: attachment.content,
+                contentType: attachment.contentType,
+              })),
+            }
+          : {}),
       });
       this.logger.log(`Email sent via SMTP: ${message.subject}`);
       return true;

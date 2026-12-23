@@ -25,10 +25,18 @@ vi.mock('@/features/billing/hooks/use-billing', () => ({
 }));
 
 const findAll = vi.fn();
+const getFiscalProfile = vi.fn();
+const updateFiscalProfile = vi.fn();
 vi.mock('@/features/billing/services/subscription-payment.service', () => ({
   subscriptionPaymentService: {
     findAll: (...args: unknown[]) => findAll(...args),
+    getFiscalProfile: (...args: unknown[]) => getFiscalProfile(...args),
+    updateFiscalProfile: (...args: unknown[]) => updateFiscalProfile(...args),
   },
+}));
+
+vi.mock('@/lib/api/invoice-pdf', () => ({
+  downloadSubscriptionInvoicePdf: vi.fn(),
 }));
 
 vi.mock('@/lib/api/user-facing-api-error', () => ({
@@ -52,6 +60,15 @@ describe('BillingPage access', () => {
   beforeEach(() => {
     findAll.mockReset();
     findAll.mockResolvedValue([]);
+    getFiscalProfile.mockReset();
+    getFiscalProfile.mockResolvedValue({
+      id: 'org-1',
+      name: 'Acme',
+      fiscalName: 'Acme C.A.',
+      taxId: 'J-12345678-9',
+      fiscalAddress: 'Caracas',
+      billingEmail: 'caja@acme.test',
+    });
     mockUseBilling.mockReturnValue({
       plans: [
         {
@@ -123,6 +140,15 @@ describe('BillingPage access', () => {
 describe('BillingPage subscription payments', () => {
   beforeEach(() => {
     findAll.mockReset();
+    getFiscalProfile.mockReset();
+    getFiscalProfile.mockResolvedValue({
+      id: 'org-1',
+      name: 'Acme',
+      fiscalName: null,
+      taxId: null,
+      fiscalAddress: null,
+      billingEmail: null,
+    });
     mockUseAuth.mockReturnValue({
       effectiveRoleSlug: 'executive',
       currentOrg: executiveOrg,
@@ -174,6 +200,35 @@ describe('BillingPage subscription payments', () => {
     expect(screen.getByText(/billing.annualShort/)).toBeInTheDocument();
     expect(screen.getByText(/Referencia ilegible/)).toBeInTheDocument();
     expect(screen.getByText('billing.renew')).toBeInTheDocument();
+    expect(await screen.findByText('billing.fiscal.title')).toBeInTheDocument();
+  });
+
+  it('shows a PDF download for approved payments that already have a receipt', async () => {
+    findAll.mockResolvedValue([
+      {
+        id: 'pay-3',
+        organizationId: 'org-1',
+        planId: 'plan-1',
+        method: 'cash_usd',
+        amountUsd: 29,
+        billingInterval: 'monthly',
+        status: 'approved',
+        createdAt: '2026-12-03T00:00:00.000Z',
+        plan: { id: 'plan-1', name: 'negocio', label: 'Negocio', amount: 2900 },
+        invoice: {
+          id: 'inv-1',
+          invoiceNumber: 'CUAD-2026-000001',
+          status: 'ISSUED',
+          documentType: 'COMMERCIAL_RECEIPT',
+          issuedAt: '2026-12-03T00:00:00.000Z',
+        },
+      },
+    ]);
+
+    render(<BillingPage />);
+
+    expect(await screen.findByText(/CUAD-2026-000001/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /billing.invoice.download/ })).toBeInTheDocument();
   });
 
   it('blocks new payments while a pending request exists', async () => {

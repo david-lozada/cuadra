@@ -129,6 +129,8 @@ export class EmailService {
     organizationName: string;
     planLabel: string;
     expiresAt: Date | null;
+    invoiceNumber?: string | null;
+    pdfAttachment?: { filename: string; content: Buffer } | null;
   }): Promise<boolean> {
     const subject = `Pago de suscripción aprobado — ${params.organizationName}`;
     const text = [
@@ -137,11 +139,30 @@ export class EmailService {
       params.expiresAt
         ? `Nueva fecha de vencimiento: ${params.expiresAt.toLocaleDateString('es-VE')}`
         : '',
+      params.invoiceNumber
+        ? `Comprobante comercial: ${params.invoiceNumber}`
+        : '',
+      params.pdfAttachment
+        ? 'Adjuntamos el comprobante comercial de pago (documento no fiscal).'
+        : '',
     ]
       .filter(Boolean)
       .join('\n');
 
-    return this.send({ to: params.to, subject, text });
+    return this.send({
+      to: params.to,
+      subject,
+      text,
+      attachments: params.pdfAttachment
+        ? [
+            {
+              filename: params.pdfAttachment.filename,
+              content: params.pdfAttachment.content,
+              contentType: 'application/pdf',
+            },
+          ]
+        : undefined,
+    });
   }
 
   async sendSubscriptionRejected(params: {

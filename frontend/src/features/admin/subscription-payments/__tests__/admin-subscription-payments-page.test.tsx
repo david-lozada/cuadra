@@ -39,6 +39,11 @@ vi.mock('@/lib/api/proof', () => ({
   openAdminSubscriptionProof: (...args: unknown[]) => openAdminSubscriptionProof(...args),
 }));
 
+const downloadSubscriptionInvoicePdf = vi.fn().mockResolvedValue(undefined);
+vi.mock('@/lib/api/invoice-pdf', () => ({
+  downloadSubscriptionInvoicePdf: (...args: unknown[]) => downloadSubscriptionInvoicePdf(...args),
+}));
+
 const pendingPayment = {
   id: 'pay-1',
   organizationId: 'org-1',
@@ -105,6 +110,38 @@ describe('AdminSubscriptionPaymentsPage', () => {
     expect(screen.getAllByText(/04141234567/).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /subscription.admin.viewProof/ }).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /subscription.admin.tabPending/ })).toBeInTheDocument();
+  });
+
+  it('shows the commercial receipt number and PDF download on approved payments', async () => {
+    findAllAdmin.mockResolvedValue([
+      {
+        ...pendingPayment,
+        status: 'approved',
+        invoice: {
+          id: 'inv-1',
+          invoiceNumber: 'CUAD-2026-000001',
+          status: 'ISSUED',
+          documentType: 'COMMERCIAL_RECEIPT',
+          issuedAt: '2026-12-01T00:00:00.000Z',
+        },
+        organization: {
+          id: 'org-1',
+          name: 'Acme',
+          slug: 'acme',
+          taxId: 'J-12345678-9',
+          fiscalName: 'Acme C.A.',
+        },
+      },
+    ]);
+
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findAllByText('Acme');
+    await user.click(screen.getByRole('button', { name: 'subscription.admin.tabHistory' }));
+
+    expect((await screen.findAllByText('CUAD-2026-000001')).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'billing.invoice.download' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('J-12345678-9').length).toBeGreaterThan(0);
   });
 
   it('reloads data when refresh is clicked even if the filter is already all', async () => {

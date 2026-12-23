@@ -23,6 +23,7 @@ function planData(plan: CanonicalPlanDefinition) {
     interval: 'monthly',
     features: JSON.stringify(plan.features),
     maxUsers: plan.maxUsers,
+    maxCashRegisters: plan.maxCashRegisters,
     isActive: true,
     deletedAt: null,
   };

@@ -6,6 +6,8 @@ import {
   CreateSubscriptionPaymentRequest,
   ReviewSubscriptionPaymentRequest,
   AdminSubscriptionPaymentFilters,
+  FiscalProfile,
+  UpdateFiscalProfileRequest,
 } from '../models/subscription-payment.model';
 
 export const subscriptionPaymentService = {
@@ -47,6 +49,16 @@ export const subscriptionPaymentService = {
 
   async review(id: string, dto: ReviewSubscriptionPaymentRequest): Promise<SubscriptionPayment> {
     const res = await apiClient.patch(`/subscription-payments/${id}/review`, dto);
+    return res.data.data;
+  },
+
+  async getFiscalProfile(): Promise<FiscalProfile> {
+    const res = await apiClient.get('/subscription-payments/fiscal-profile');
+    return res.data.data;
+  },
+
+  async updateFiscalProfile(dto: UpdateFiscalProfileRequest): Promise<FiscalProfile> {
+    const res = await apiClient.patch('/subscription-payments/fiscal-profile', dto);
     return res.data.data;
   },
 };

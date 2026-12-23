@@ -26,7 +26,12 @@ export interface OrganizationInfo {
   id: string;
   name: string;
   slug: string;
-  plan: { name: string; label: string } | null;
+  plan: {
+    name: string;
+    label: string;
+    maxUsers?: number;
+    maxCashRegisters?: number | null;
+  } | null;
   role: string;
 }
 
@@ -34,7 +39,13 @@ export interface OrganizationDetail {
   id: string;
   name: string;
   slug: string;
-  plan: { name: string; label: string; features: string } | null;
+  plan: {
+    name: string;
+    label: string;
+    features: string;
+    maxUsers?: number;
+    maxCashRegisters?: number | null;
+  } | null;
   subscriptionStatus: 'inactive' | 'trialing' | 'active' | 'past_due';
   subscriptionExpiresAt: string | null;
   billingInterval?: 'monthly' | 'annual' | string | null;

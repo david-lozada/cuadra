@@ -48,10 +48,10 @@
 
 | Plan (slug) | Display | Precio | Features clave (resumen) |
 |---|---|---|---|
-| `basico` | Básico | $12/mes · $120/año · 2 usuarios | Dashboard, POS, cajas, clientes, inventario básico, CxC, pedidos/proveedores solo lectura |
-| `negocio` | Negocio | $29/mes · $290/año · 10 usuarios | Crear/editar pedidos y proveedores, lotes, tasas, reportes con plantillas fijas |
-| `profesional` | Profesional | $59/mes · $590/año · 50 usuarios | Reportes dinámicos, multiempresa, asistente IA, transacciones Pago Móvil |
-| `empresarial` | Empresarial | desde $149/mes · $1,490/año · 999 usuarios | Todo Profesional + soporte prioritario |
+| `basico` | Básico | $12/mes · $120/año · 2 usuarios · 1 caja | Dashboard, POS, cajas, clientes, inventario básico, CxC, pedidos/proveedores solo lectura |
+| `negocio` | Negocio | $29/mes · $290/año · 10 usuarios · hasta 3 cajas | Crear/editar pedidos y proveedores, lotes, tasas, reportes con plantillas fijas |
+| `profesional` | Profesional | $59/mes · $590/año · 50 usuarios · cajas ilimitadas | Reportes dinámicos, multiempresa, asistente IA, transacciones Pago Móvil |
+| `empresarial` | Empresarial | desde $149/mes · $1,490/año · 999 usuarios · cajas ilimitadas | Todo Profesional + soporte prioritario |
 
 Detalle de `@PlanLevel` por controller: [plan-gating.md](../system/plan-gating.md).
 

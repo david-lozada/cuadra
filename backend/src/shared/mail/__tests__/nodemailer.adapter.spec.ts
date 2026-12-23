@@ -65,6 +65,36 @@ describe('NodemailerAdapter', () => {
     });
   });
 
+  it('forwards PDF attachments to SMTP', async () => {
+    process.env.SMTP_HOST = 'smtp.example.com';
+    sendMail.mockResolvedValue({ messageId: 'abc' });
+    const pdf = Buffer.from('%PDF-1.4');
+
+    const adapter = new NodemailerAdapter();
+    await adapter.send({
+      ...message,
+      attachments: [
+        {
+          filename: 'CUAD-2026-000001.pdf',
+          content: pdf,
+          contentType: 'application/pdf',
+        },
+      ],
+    });
+
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        attachments: [
+          {
+            filename: 'CUAD-2026-000001.pdf',
+            content: pdf,
+            contentType: 'application/pdf',
+          },
+        ],
+      }),
+    );
+  });
+
   it('defaults SMTP_PORT to 587 and MAIL_FROM when unset', async () => {
     process.env.SMTP_HOST = 'smtp.example.com';
     sendMail.mockResolvedValue({ messageId: 'abc' });

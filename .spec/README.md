@@ -44,6 +44,7 @@ Código y feature/UI spec deben ir alineados en el **mismo PR**.
 | [features/assistant.md](features/assistant.md) | Ask AI: preguntas del negocio y reportes existentes | `current` |
 | [features/collection-methods.md](features/collection-methods.md) | Cuentas de cobro del tenant (Pago Móvil, Zelle, transferencias) | `current` |
 | [features/subscriptions.md](features/subscriptions.md) | Pagos de suscripción y cola SuperAdmin | `current` |
+| [features/subscription-billing.md](features/subscription-billing.md) | Comprobante comercial de suscripción (PDF, no SENIAT) | `current` |
 
 ### 🏗️ Sistema (Reglas de Arquitectura)
 | Archivo | Propósito | Status |

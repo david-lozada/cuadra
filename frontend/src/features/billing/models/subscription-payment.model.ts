@@ -31,8 +31,39 @@ export interface SubscriptionPayment {
   notes?: string | null;
   createdAt: string;
   plan: SubscriptionPlan;
-  organization?: { id: string; name: string; slug: string };
+  organization?: {
+    id: string;
+    name: string;
+    slug: string;
+    fiscalName?: string | null;
+    taxId?: string | null;
+    fiscalAddress?: string | null;
+    billingEmail?: string | null;
+  };
   reviewer?: { id: string; firstName: string; lastName: string } | null;
+  invoice?: {
+    id: string;
+    invoiceNumber: string;
+    status: string;
+    documentType: string;
+    issuedAt: string;
+  } | null;
+}
+
+export interface FiscalProfile {
+  id: string;
+  name: string;
+  fiscalName: string | null;
+  taxId: string | null;
+  fiscalAddress: string | null;
+  billingEmail: string | null;
+}
+
+export interface UpdateFiscalProfileRequest {
+  fiscalName?: string | null;
+  taxId?: string | null;
+  fiscalAddress?: string | null;
+  billingEmail?: string | null;
 }
 
 export interface CreateSubscriptionPaymentRequest {

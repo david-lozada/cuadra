@@ -34,6 +34,7 @@ vi.mock('@/features/admin/plans/hooks/use-admin-plans', () => ({
         interval: 'monthly',
         features: '["basic_auth","multi_currency","legacy_pos"]',
         maxUsers: 2,
+        maxCashRegisters: 1,
         isActive: true,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',

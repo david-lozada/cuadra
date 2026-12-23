@@ -19,21 +19,25 @@ describe('canonical paid plans', () => {
       amount: 1200,
       annualAmount: 12000,
       maxUsers: 2,
+      maxCashRegisters: 1,
     });
     expect(CANONICAL_PLANS[1]).toMatchObject({
       amount: 2900,
       annualAmount: 29000,
       maxUsers: 10,
+      maxCashRegisters: 3,
     });
     expect(CANONICAL_PLANS[2]).toMatchObject({
       amount: 5900,
       annualAmount: 59000,
       maxUsers: 50,
+      maxCashRegisters: null,
     });
     expect(CANONICAL_PLANS[3]).toMatchObject({
       amount: 14900,
       annualAmount: 149000,
       maxUsers: 999,
+      maxCashRegisters: null,
     });
   });
 

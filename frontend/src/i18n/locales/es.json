@@ -56,6 +56,7 @@
     "noPlan": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
     "limitReached": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.",
     "limitReachedNamed": "Alcanzaste el límite de {{limit}} de tu plan actual. Actualiza tu plan para continuar.",
+    "maxCashRegistersReached": "Alcanzaste el límite de cajas de tu plan. Actualiza tu plan para añadir más cajas.",
     "generic": "Esta acción no está disponible en tu plan actual. Actualiza tu plan para continuar.",
     "upgradeScreen": {
       "title": "Este módulo no está en tu plan",
@@ -700,8 +701,10 @@
       "id": "#",
       "name": "Nombre",
       "code": "Código",
-      "isActive": "Activa"
+      "isActive": "Activa",
+      "status": "Estado"
     },
+    "available": "Disponible",
     "created": "Caja creada exitosamente",
     "updated": "Caja actualizada exitosamente",
     "deleted": "Caja eliminada exitosamente",
@@ -724,6 +727,8 @@
     "aperturaActiva": "Caja: {{name}}",
     "selectCaja": "Seleccionar Caja",
     "noCajaActiva": "No hay caja abierta",
+    "occupied": "Ocupada",
+    "occupiedBy": "Abierta por {{name}}",
     "cashier": "Cajero",
     "openedAt": "Apertura",
     "closedAt": "Cierre",
@@ -1319,6 +1324,7 @@
       "amountReceived": "Monto recibido",
       "change": "Vuelto",
       "insufficientCash": "El monto recibido es menor al total",
+      "needOpenRegister": "Abre una caja antes de cobrar.",
       "moreMethods": "Más métodos / pago mixto",
       "customer": "Cliente",
       "searchCustomer": "Buscar cliente...",
@@ -1548,6 +1554,9 @@
         "isActive": "Activo",
         "status": "Estado"
       },
+      "fiscal": {
+        "title": "Datos fiscales"
+      },
       "error": {
         "save": "Error al guardar organización",
         "load": "Error al cargar organizaciones",
@@ -1699,9 +1708,11 @@
         "currency": "Moneda",
         "interval": "Intervalo",
         "maxUsers": "Máx. Usuarios",
+        "maxCashRegisters": "Máx. Cajas",
         "features": "Características",
         "isActive": "Activo",
-        "annualAmount": "Monto anual"
+        "annualAmount": "Monto anual",
+        "unlimited": "Ilimitadas"
       },
       "currency": {
         "usd": "USD",
@@ -2042,6 +2053,27 @@
     "accessDenied": {
       "title": "Facturación restringida",
       "description": "Solo el dueño o un ejecutivo de la organización puede ver y gestionar la suscripción."
+    },
+    "fiscal": {
+      "title": "Datos fiscales de facturación",
+      "description": "Estos datos se copian al comprobante comercial en el momento de emitir el pago. No convierten el documento en una factura fiscal SENIAT.",
+      "fiscalName": "Razón social",
+      "taxId": "RIF / documento fiscal",
+      "fiscalAddress": "Dirección fiscal",
+      "billingEmail": "Correo de facturación",
+      "save": "Guardar datos fiscales",
+      "saved": "Datos fiscales actualizados",
+      "error": {
+        "load": "Error al cargar los datos fiscales",
+        "save": "Error al guardar los datos fiscales"
+      }
+    },
+    "invoice": {
+      "number": "Comprobante",
+      "download": "Descargar comprobante (PDF)",
+      "error": {
+        "download": "Error al descargar el comprobante"
+      }
     }
   },
   "shortcuts": {
@@ -2126,7 +2158,8 @@
         "notes": "Notas",
         "reviewer": "Revisor",
         "reviewedAt": "Fecha de revisión",
-        "rejectionReason": "Motivo del rechazo"
+        "rejectionReason": "Motivo del rechazo",
+        "invoice": "Comprobante comercial"
       },
       "approve": "Aprobar",
       "reject": "Rechazar",
@@ -2616,7 +2649,7 @@
       "basico": {
         "name": "Básico",
         "desc": "POS, caja, clientes e inventario básico.",
-        "f1": "Dashboard, punto de venta y cajas",
+        "f1": "Dashboard, punto de venta y 1 caja",
         "f2": "Clientes, productos, categorías y marcas",
         "f3": "Cuentas por cobrar y pedidos/proveedores en solo lectura",
         "f4": "Hasta 2 usuarios"
@@ -2624,7 +2657,7 @@
       "negocio": {
         "name": "Negocio",
         "desc": "Compras, lotes, tasas y reportes con plantillas.",
-        "f1": "Todo lo de Básico",
+        "f1": "Todo lo de Básico y hasta 3 cajas",
         "f2": "Crear y editar pedidos y proveedores",
         "f3": "Lotes, tasas de cambio y reportes con plantillas fijas",
         "f4": "Hasta 10 usuarios"
@@ -2632,7 +2665,7 @@
       "profesional": {
         "name": "Profesional",
         "desc": "Reportes dinámicos, multiempresa, IA y Pago Móvil.",
-        "f1": "Todo lo de Negocio",
+        "f1": "Todo lo de Negocio y cajas ilimitadas",
         "f2": "Generador de reportes dinámico",
         "f3": "Empresas múltiples y asistente IA",
         "f4": "Transacciones Pago Móvil y hasta 50 usuarios"
@@ -2640,7 +2673,7 @@
       "empresarial": {
         "name": "Empresarial",
         "desc": "Todo Profesional con límites empresariales.",
-        "f1": "Todo lo de Profesional",
+        "f1": "Todo lo de Profesional, con cajas ilimitadas",
         "f2": "Hasta 999 usuarios",
         "f3": "Soporte prioritario",
         "f4": "Operación multiempresa a escala"
@@ -2941,7 +2974,9 @@
       "INACTIVE": "La caja está inactiva",
       "ALREADY_OPEN": "La caja ya está abierta",
       "ALREADY_CLOSED": "La caja ya está cerrada",
-      "SESSION_NOT_FOUND": "Sesión de caja no encontrada"
+      "SESSION_NOT_FOUND": "Sesión de caja no encontrada",
+      "OCCUPIED": "Esta caja ya está ocupada por otro cajero",
+      "CLOSE_FORBIDDEN": "Solo el cajero de la sesión o un encargado puede cerrarla"
     },
     "EXCHANGE_RATE": {
       "CREATED": "Tasa de cambio creada exitosamente",
@@ -3016,7 +3051,8 @@
     "PLAN": {
       "NO_PLAN": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
       "UPGRADE_REQUIRED": "Esta acción requiere un plan superior. Actualiza tu plan para continuar.",
-      "LIMIT_REACHED": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar."
+      "LIMIT_REACHED": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.",
+      "MAX_CASH_REGISTERS_REACHED": "Alcanzaste el límite de cajas de tu plan. Actualiza tu plan para añadir más cajas."
     },
     "SALE_001": "La venta no admite esta operación en su estado actual",
     "SALE_002": "Venta no encontrada",
@@ -3025,6 +3061,7 @@
     "SALE_005": "No hay existencia suficiente para esta venta",
     "SALE_006": "La anulación requiere un motivo",
     "SALE_007": "Los totales de la venta no coinciden con el cálculo del servidor",
+    "SALE_008": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero",
     "PO_001": "El pedido recibido no admite esta operación",
     "PO_002": "Pedido a proveedor no encontrado",
     "PO_003": "El pedido ya fue recibido",
@@ -3114,7 +3151,8 @@
         "creditNeedsCustomer": "Una venta a crédito necesita un cliente",
         "insufficientStock": "No hay existencia suficiente para esta venta",
         "annulmentReasonRequired": "La anulación requiere un motivo",
-        "totalsMismatch": "Los totales de la venta no coinciden con el cálculo del servidor"
+        "totalsMismatch": "Los totales de la venta no coinciden con el cálculo del servidor",
+        "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero"
       }
     },
     "purchaseOrders": {

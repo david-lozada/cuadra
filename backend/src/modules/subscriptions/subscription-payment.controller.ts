@@ -13,8 +13,10 @@ import { SubscriptionPaymentService } from './subscription-payment.service';
 import {
   CreateSubscriptionPaymentDto,
   ReviewSubscriptionPaymentDto,
+  UpdateFiscalProfileDto,
 } from './subscription-payment.dto';
 import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
+import { SubscriptionInvoiceService } from './subscription-invoice.service';
 import {
   MinLevel,
   MinOrgLevel,
@@ -24,7 +26,10 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @Controller('subscription-payments')
 export class SubscriptionPaymentController {
-  constructor(private readonly service: SubscriptionPaymentService) {}
+  constructor(
+    private readonly service: SubscriptionPaymentService,
+    private readonly invoices: SubscriptionInvoiceService,
+  ) {}
 
   @Get('config')
   @MinOrgLevel(ROLE_LEVEL.executive)
@@ -36,6 +41,18 @@ export class SubscriptionPaymentController {
   @MinOrgLevel(ROLE_LEVEL.executive)
   getPlans() {
     return this.service.getActivePlans();
+  }
+
+  @Get('fiscal-profile')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  getFiscalProfile() {
+    return this.invoices.getFiscalProfile();
+  }
+
+  @Patch('fiscal-profile')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  updateFiscalProfile(@Body() dto: UpdateFiscalProfileDto) {
+    return this.invoices.updateFiscalProfile(dto);
   }
 
   @Get()

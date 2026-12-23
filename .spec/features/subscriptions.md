@@ -67,7 +67,7 @@ La respuesta incluye plan, organización, revisor, `reviewedAt`, `notes` y `proo
 `/admin/subscription-payments`:
 
 - Pestaña **Pendientes**: cola de revisión con badge de conteo, Aprobar/Rechazar.
-- Pestaña **Historial**: filtros Estado, Plan, Fecha desde / Fecha hasta y Limpiar filtros. Muestra revisor, fecha de revisión y motivo de rechazo.
+- Pestaña **Historial**: filtros Estado, Plan, Fecha desde / Fecha hasta y Limpiar filtros. Muestra revisor, fecha de revisión, motivo de rechazo, datos fiscales y descarga del comprobante comercial PDF.
 - Si otro admin ya revisó el pago, toast del error de API y recarga de la lista.
 - Botones icon-only de tabla usan `TableActionTooltip`.
 

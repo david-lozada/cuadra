@@ -85,6 +85,28 @@ describe('EmailService', () => {
     expect(message.text).toMatch(/vencimiento/i);
   });
 
+  it('sendSubscriptionApproved attaches the commercial receipt PDF', async () => {
+    const pdf = Buffer.from('%PDF-1.4 receipt');
+    await service.sendSubscriptionApproved({
+      to: 'exec@example.com',
+      organizationName: 'Acme',
+      planLabel: 'Negocio',
+      expiresAt: new Date('2027-01-22T00:00:00.000Z'),
+      invoiceNumber: 'CUAD-2026-000001',
+      pdfAttachment: { filename: 'CUAD-2026-000001.pdf', content: pdf },
+    });
+
+    const message = lastMessage();
+    expect(message.text).toContain('CUAD-2026-000001');
+    expect(message.attachments).toEqual([
+      {
+        filename: 'CUAD-2026-000001.pdf',
+        content: pdf,
+        contentType: 'application/pdf',
+      },
+    ]);
+  });
+
   it('sendSubscriptionRejected includes the rejection reason', async () => {
     await service.sendSubscriptionRejected({
       to: 'exec@example.com',

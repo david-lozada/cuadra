@@ -26,6 +26,11 @@ describe('SubscriptionPaymentService', () => {
         sendSubscriptionRejected?: jest.Mock;
       };
       storage?: { open: jest.Mock };
+      invoices?: {
+        listSelect?: jest.Mock;
+        issueForApprovedPayment?: jest.Mock;
+        renderPdfForPayment?: jest.Mock;
+      };
     },
   ) {
     const context = new ContextService();
@@ -39,6 +44,23 @@ describe('SubscriptionPaymentService', () => {
       sendSubscriptionRejected: jest.fn().mockResolvedValue(true),
     };
     const storage = extras?.storage ?? { open: jest.fn() };
+    const invoices = extras?.invoices ?? {
+      listSelect: jest.fn().mockReturnValue({
+        id: true,
+        invoiceNumber: true,
+        status: true,
+        documentType: true,
+        issuedAt: true,
+      }),
+      issueForApprovedPayment: jest.fn().mockResolvedValue({
+        id: 'inv-1',
+        invoiceNumber: 'CUAD-2026-000001',
+      }),
+      renderPdfForPayment: jest.fn().mockResolvedValue({
+        buffer: Buffer.from('%PDF-test'),
+        filename: 'CUAD-2026-000001.pdf',
+      }),
+    };
     const service = new SubscriptionPaymentService(
       prisma as never,
       context,
@@ -46,8 +68,9 @@ describe('SubscriptionPaymentService', () => {
       auditLog as never,
       mail as never,
       storage as never,
+      invoices as never,
     );
-    return { service, context, cache, auditLog, mail, storage };
+    return { service, context, cache, auditLog, mail, storage, invoices };
   }
 
   function basePlan() {
@@ -188,6 +211,8 @@ describe('SubscriptionPaymentService', () => {
           planId,
           billingInterval: 'annual',
           amountUsd: 290,
+          method: 'cash_usd',
+          reference: null,
           plan: { label: 'Negocio' },
           organization: { name: 'Acme' },
         }),
@@ -197,9 +222,10 @@ describe('SubscriptionPaymentService', () => {
         async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
       ),
     };
-    const { service, cache, auditLog } = createService(prisma);
+    const { service, cache, auditLog, invoices } = createService(prisma);
 
     await service.review(paymentId, { status: 'approved' }, reviewerId);
+    expect(invoices.issueForApprovedPayment).toHaveBeenCalled();
 
     const update = tx.organization.update.mock.calls[0][0];
     const expiresAt = update.data.subscriptionExpiresAt as Date;
@@ -371,6 +397,7 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
       { log: jest.fn() } as never,
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
+      { listSelect: jest.fn() } as never,
     );
 
     await expect(service.getActivePlans()).resolves.toEqual({ data: plans });
@@ -386,6 +413,7 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
         currency: true,
         interval: true,
         maxUsers: true,
+        maxCashRegisters: true,
         features: true,
         isActive: true,
       },
@@ -404,8 +432,27 @@ describe('SubscriptionPaymentService.findAllAdmin filters', () => {
         annualAmount: true,
       },
     },
-    organization: { select: { id: true, name: true, slug: true } },
+    organization: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        fiscalName: true,
+        taxId: true,
+        fiscalAddress: true,
+        billingEmail: true,
+      },
+    },
     reviewer: { select: { id: true, firstName: true, lastName: true } },
+    invoice: {
+      select: {
+        id: true,
+        invoiceNumber: true,
+        status: true,
+        documentType: true,
+        issuedAt: true,
+      },
+    },
   };
 
   function createAdminService() {
@@ -416,6 +463,15 @@ describe('SubscriptionPaymentService.findAllAdmin filters', () => {
       },
     };
     const context = new ContextService();
+    const invoices = {
+      listSelect: jest.fn().mockReturnValue({
+        id: true,
+        invoiceNumber: true,
+        status: true,
+        documentType: true,
+        issuedAt: true,
+      }),
+    };
     const service = new SubscriptionPaymentService(
       prisma as never,
       context,
@@ -423,8 +479,9 @@ describe('SubscriptionPaymentService.findAllAdmin filters', () => {
       { log: jest.fn() } as never,
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
+      invoices as never,
     );
-    return { service, prisma };
+    return { service, prisma, invoices };
   }
 
   it('filters by status and orders newest first', async () => {

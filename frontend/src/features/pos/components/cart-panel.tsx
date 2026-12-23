@@ -47,6 +47,8 @@ interface CartPanelProps {
   onFastCheckout: (payments: SalePayment[]) => void;
   onOpenMixedPayment: () => void;
   onBackToCatalog?: () => void;
+  checkoutDisabled?: boolean;
+  checkoutDisabledReason?: string;
 }
 
 export interface CartPanelHandle {
@@ -80,6 +82,8 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
     onFastCheckout,
     onOpenMixedPayment,
     onBackToCatalog,
+    checkoutDisabled = false,
+    checkoutDisabledReason,
   },
   ref,
 ) {
@@ -110,7 +114,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
   }, [items, t, tp]);
 
   const submit = () => {
-    if (items.length === 0) return;
+    if (items.length === 0 || checkoutDisabled) return;
     if (isCashMethod(method)) {
       const tendered = receivedValue ?? due;
       if (cashChange(tendered, due) == null) {
@@ -299,11 +303,14 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
         )}
 
         {error && <p className="mt-2 text-xs text-[#fca5a5]">{error}</p>}
+        {checkoutDisabled && checkoutDisabledReason && (
+          <p className="mt-2 text-xs text-[#fca5a5]">{t(checkoutDisabledReason)}</p>
+        )}
 
         <button
           type="button"
           onClick={submit}
-          disabled={items.length === 0}
+          disabled={items.length === 0 || checkoutDisabled}
           className="mt-2 flex h-11 w-full items-center justify-between rounded-[11px] bg-[#5eead4] px-4 font-heading text-base font-extrabold text-[#0b1f1c] shadow-[0_6px_22px_rgba(94,234,212,.18)] disabled:opacity-40 lg:mt-2.5 lg:h-[50px]"
         >
           <span className="flex items-center gap-2">
@@ -317,7 +324,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
         <button
           type="button"
           onClick={onOpenMixedPayment}
-          disabled={items.length === 0}
+          disabled={items.length === 0 || checkoutDisabled}
           className="mt-2 w-full text-center text-[11.5px] font-medium text-[#93a1ae] hover:text-[#e6edf3] disabled:opacity-40"
         >
           {t('pos.payment.moreMethods')}

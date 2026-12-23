@@ -91,7 +91,14 @@ export interface TestOrgOverrides {
   id?: string;
   name?: string;
   slug?: string;
-  plan?: { id: string; name: string; label: string; features: string } | null;
+  plan?: {
+    id: string;
+    name: string;
+    label: string;
+    features: string;
+    maxUsers?: number;
+    maxCashRegisters?: number | null;
+  } | null;
   role?: string;
   subscriptionStatus?: string;
   subscriptionExpiresAt?: Date | null;

@@ -470,6 +470,23 @@ export default function AdminOrgsPage() {
             <DialogTitle>{membersOrg ? `${t('admin.organizations.members.title')} — ${membersOrg.name}` : ''}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 max-h-96 overflow-y-auto">
+            {membersOrg && (
+              <div className="rounded-lg border p-3 space-y-1 text-sm">
+                <p className="font-medium">{t('admin.organizations.fiscal.title')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t('billing.fiscal.fiscalName')}: {membersOrg.fiscalName || t('common.none')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('billing.fiscal.taxId')}: {membersOrg.taxId || t('common.none')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('billing.fiscal.fiscalAddress')}: {membersOrg.fiscalAddress || t('common.none')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('billing.fiscal.billingEmail')}: {membersOrg.billingEmail || t('common.none')}
+                </p>
+              </div>
+            )}
             {membersOrg?.userMemberships && membersOrg.userMemberships.length > 0
               ? membersOrg.userMemberships.map((m) => (
                   <div key={`${m.userId}-${m.organizationId}`} className="flex items-center justify-between gap-2 border rounded-lg p-3">

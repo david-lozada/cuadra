@@ -48,6 +48,7 @@ export function useOpenRegister() {
       cashRegisterService.open(cashRegisterId, { initialCash, initialCashUsd, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-active-session'] });
+      queryClient.invalidateQueries({ queryKey: ['cashRegisters'] });
     },
   });
 }
@@ -59,6 +60,7 @@ export function useCloseRegister() {
       cashRegisterService.close(sessionId, { countedCash, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-active-session'] });
+      queryClient.invalidateQueries({ queryKey: ['cashRegisters'] });
     },
   });
 }

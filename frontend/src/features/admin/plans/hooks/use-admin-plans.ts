@@ -15,6 +15,7 @@ function buildOptimistic(data: CreateAdminPlanRequest, tempId: string): AdminPla
     interval: data.interval,
     features: data.features ?? '',
     maxUsers: data.maxUsers ?? 5,
+    maxCashRegisters: data.maxCashRegisters === undefined ? 1 : data.maxCashRegisters,
     isActive: data.isActive ?? true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
