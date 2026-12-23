@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins } from 'lucide-react';
+import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins, Layers } from 'lucide-react';
 import { useReportTypes, useGenerateReport } from '../hooks/use-reports';
 import type { ParamField } from '../models/report.model';
 import { getReportTypeDescription, getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
@@ -25,6 +25,7 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   sales_by_product: Package,
   inventory_status: ClipboardList,
   stock_movements: ArrowLeftRight,
+  purchases_by_batch: Layers,
   fiscal_iva: Receipt,
   fiscal_withholding: HandCoins,
   financial_ar: Wallet,
@@ -172,6 +173,19 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
                   <Label className="text-xs font-semibold">{resolveReportLabel(field.label, t)}</Label>
                   <Input
                     type="date"
+                    value={params[field.key] || ''}
+                    onChange={(e) => setParams({ ...params, [field.key]: e.target.value })}
+                    className="h-9"
+                  />
+                </div>
+              );
+            }
+            if (field.type === 'text') {
+              return (
+                <div key={field.key} className="space-y-1.5">
+                  <Label className="text-xs font-semibold">{resolveReportLabel(field.label, t)}</Label>
+                  <Input
+                    type="text"
                     value={params[field.key] || ''}
                     onChange={(e) => setParams({ ...params, [field.key]: e.target.value })}
                     className="h-9"

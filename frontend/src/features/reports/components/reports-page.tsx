@@ -365,6 +365,7 @@ function DynamicReportsPage() {
                   'sales_by_product',
                   'inventory_status',
                   'stock_movements',
+                  'purchases_by_batch',
                   'fiscal_iva',
                   'fiscal_withholding',
                   'financial_ar',

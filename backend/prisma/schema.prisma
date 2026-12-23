@@ -479,6 +479,7 @@ model Supplier {
 
   organization      Organization          @relation(fields: [organizationId], references: [id])
   stocks            Stock[]
+  batches           Batch[]
   purchaseOrders    PurchaseOrder[]
   withholdingRecords WithholdingRecord[]
 
@@ -743,21 +744,28 @@ model Product {
 // BATCH
 // ────────────────────────────────────────────
 model Batch {
-  id             String       @id @default(uuid()) @db.Uuid @map("id")
-  code           String    @map("code")
-  description    String?   @map("description")
-  version        Int       @default(0) @map("version")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-  deletedAt      DateTime? @map("deleted_at")
-  organizationId String @db.Uuid @map("organization_id")
+  id                    String       @id @default(uuid()) @db.Uuid @map("id")
+  code                  String    @map("code")
+  description           String?   @map("description")
+  invoiceNumber         String?   @map("invoice_number") @db.VarChar(80)
+  invoiceControlNumber  String?   @map("invoice_control_number") @db.VarChar(80)
+  invoiceDate           DateTime? @map("invoice_date") @db.Date
+  supplierId            String?   @db.Uuid @map("supplier_id")
+  version               Int       @default(0) @map("version")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  deletedAt             DateTime? @map("deleted_at")
+  organizationId        String @db.Uuid @map("organization_id")
 
   organization Organization @relation(fields: [organizationId], references: [id])
+  supplier     Supplier?    @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   stocks       Stock[]
 
   @@map("batches")
   @@index([organizationId])
   @@index([code])
+  @@index([supplierId])
+  @@index([invoiceNumber])
   @@index([deletedAt])
 }
 

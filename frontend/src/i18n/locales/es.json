@@ -986,12 +986,13 @@
     "delete": "Eliminar Lote",
     "deleteConfirm": "¿Está seguro de eliminar el lote {{name}}?",
     "empty": "No hay lotes registrados",
-    "subtitle": "Identifica lotes de inventario por código y descripción",
-    "search": "Buscar lote…",
+    "subtitle": "Identifica lotes de inventario por código, proveedor y factura de compra",
+    "search": "Buscar lote, factura o proveedor…",
     "showing": "Mostrando {{shown}} de {{total}} lotes",
     "tableLabel": "Lotes",
-    "createSubtitle": "Registra un lote con código y descripción",
+    "createSubtitle": "Registra un lote con código, proveedor y datos de factura",
     "deleteSafe": "El lote se eliminará del catálogo de inventario.",
+    "noSupplier": "Sin proveedor",
     "kpi": {
       "total": "Lotes",
       "described": "Con descripción"
@@ -999,7 +1000,12 @@
     "field": {
       "id": "#",
       "code": "Código",
-      "description": "Descripción"
+      "description": "Descripción",
+      "supplier": "Proveedor",
+      "invoice": "Factura",
+      "invoiceNumber": "Número de factura",
+      "invoiceControlNumber": "Número de control",
+      "invoiceDate": "Fecha de factura"
     },
     "created": "Lote creado exitosamente",
     "updated": "Lote actualizado exitosamente",
@@ -1007,7 +1013,8 @@
     "error": {
       "save": "Error al guardar lote",
       "load": "Error al cargar lotes",
-      "delete": "Error al eliminar lote"
+      "delete": "Error al eliminar lote",
+      "invalidSupplier": "El proveedor no existe o no pertenece a esta organización"
     }
   },
   "stocks": {
@@ -2270,6 +2277,8 @@
       "inventoryStatusDesc": "Niveles de stock, valor en precio y productos con stock bajo",
       "stockMovements": "Movimientos de Inventario",
       "stockMovementsDesc": "Detalle de entradas y salidas de inventario por producto y lote",
+      "purchasesByBatch": "Compras por Lote",
+      "purchasesByBatchDesc": "Compras e ingresos agrupados por lote, con factura, proveedor, productos y costos",
       "fiscalIva": "IVA del período",
       "fiscalIvaDesc": "Base imponible e impuesto por alícuota (gestión; no es libro SENIAT)",
       "fiscalWithholding": "Retenciones",
@@ -2285,7 +2294,10 @@
       "lowStockThreshold": "Umbral Stock Bajo",
       "onlyLowStock": "Filtro Stock Bajo",
       "allProducts": "Todos los productos",
-      "lowStockOnly": "Solo stock bajo"
+      "lowStockOnly": "Solo stock bajo",
+      "search": "Buscar lote, factura o producto",
+      "supplierId": "ID de proveedor",
+      "companyId": "ID de empresa"
     },
     "fields": {
       "month": "Mes",
@@ -2340,7 +2352,12 @@
       "aging": "Antigüedad",
       "agingOpen": "Abierto",
       "agingCurrent": "Al día",
-      "agingOverdue": "Vencido"
+      "agingOverdue": "Vencido",
+      "invoiceNumber": "Nº factura",
+      "invoiceControlNumber": "Nº control",
+      "totalCost": "Costo total",
+      "totalBatches": "Lotes",
+      "batchSubtotal": "Subtotal del lote"
     },
     "charts": {
       "monthlySales": "Ventas por Mes"
@@ -2372,7 +2389,7 @@
       "savedList": "Guardados",
       "newReport": "Nuevo reporte",
       "templates": "Plantillas",
-      "templatesCount": "Plantillas · 9",
+      "templatesCount": "Plantillas · 10",
       "openTemplates": "Abrir plantillas fijas",
       "shareAction": "Compartir",
       "csv": "CSV",
@@ -2937,6 +2954,7 @@
       "DELETED": "El lote fue eliminado",
       "NOT_FOUND": "Lote no encontrado"
     },
+    "BATCH_001": "El proveedor no existe o no pertenece a esta organización",
     "PRODUCT": {
       "CREATED": "Producto creado exitosamente",
       "UPDATED": "Producto actualizado exitosamente",

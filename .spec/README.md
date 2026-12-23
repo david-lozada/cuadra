@@ -34,6 +34,7 @@ Código y feature/UI spec deben ir alineados en el **mismo PR**.
 |---|---|---|
 | [features/README.md](features/README.md) | Índice + plantilla de feature specs | `current` |
 | [features/products.md](features/products.md) | Catálogo: pricing, API, RBAC, UI | `current` |
+| [features/batches.md](features/batches.md) | Lotes, factura de compra y proveedor | `current` |
 | [features/pos.md](features/pos.md) | Caja offline-first, hotkeys, cobro vía sync | `current` |
 | [features/sales.md](features/sales.md) | Documento de venta, inmutabilidad, API | `current` |
 | [features/sync.md](features/sync.md) | Dexie pull/push, conflictos oversold | `current` |

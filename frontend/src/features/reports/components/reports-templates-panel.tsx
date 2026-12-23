@@ -26,7 +26,7 @@ export function ReportsTemplatesPanel({
 }: ReportsTemplatesPanelProps) {
   const { t } = useI18n();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>(() => {
-    if (initialType === 'inventory_status' || initialType === 'stock_movements') return 'inventory';
+    if (initialType === 'inventory_status' || initialType === 'stock_movements' || initialType === 'purchases_by_batch') return 'inventory';
     if (initialType === 'fiscal_iva' || initialType === 'fiscal_withholding') return 'fiscal';
     if (initialType === 'financial_ar' || initialType === 'financial_ap') return 'financial';
     return 'sales';

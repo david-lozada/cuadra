@@ -986,12 +986,13 @@
     "delete": "Delete Batch",
     "deleteConfirm": "Are you sure you want to delete batch {{name}}?",
     "empty": "No batches registered",
-    "subtitle": "Identify inventory batches by code and description",
-    "search": "Search batch…",
+    "subtitle": "Identify inventory batches by code, supplier, and purchase invoice",
+    "search": "Search batch, invoice, or supplier…",
     "showing": "Showing {{shown}} of {{total}} batches",
     "tableLabel": "Batches",
-    "createSubtitle": "Register a batch with code and description",
+    "createSubtitle": "Register a batch with code, supplier, and invoice details",
     "deleteSafe": "The batch will be removed from the inventory catalog.",
+    "noSupplier": "No supplier",
     "kpi": {
       "total": "Batches",
       "described": "With description"
@@ -999,7 +1000,12 @@
     "field": {
       "id": "#",
       "code": "Code",
-      "description": "Description"
+      "description": "Description",
+      "supplier": "Supplier",
+      "invoice": "Invoice",
+      "invoiceNumber": "Invoice number",
+      "invoiceControlNumber": "Control number",
+      "invoiceDate": "Invoice date"
     },
     "created": "Batch created successfully",
     "updated": "Batch updated successfully",
@@ -1007,7 +1013,8 @@
     "error": {
       "save": "Error saving batch",
       "load": "Error loading batches",
-      "delete": "Error deleting batch"
+      "delete": "Error deleting batch",
+      "invalidSupplier": "The supplier does not exist or does not belong to this organization"
     }
   },
   "stocks": {
@@ -2270,6 +2277,8 @@
       "inventoryStatusDesc": "Stock levels, value at price, and low-stock products",
       "stockMovements": "Stock Movements",
       "stockMovementsDesc": "Detail of inventory entries and exits by product and batch",
+      "purchasesByBatch": "Purchases by Batch",
+      "purchasesByBatchDesc": "Purchases and receipts grouped by batch, with invoice, supplier, products, and costs",
       "fiscalIva": "Period VAT (IVA)",
       "fiscalIvaDesc": "Taxable base and tax by rate (management; not a SENIAT sales book)",
       "fiscalWithholding": "Withholdings",
@@ -2285,7 +2294,10 @@
       "lowStockThreshold": "Low Stock Threshold",
       "onlyLowStock": "Low Stock Filter",
       "allProducts": "All products",
-      "lowStockOnly": "Low stock only"
+      "lowStockOnly": "Low stock only",
+      "search": "Search batch, invoice, or product",
+      "supplierId": "Supplier ID",
+      "companyId": "Company ID"
     },
     "fields": {
       "month": "Month",
@@ -2340,7 +2352,12 @@
       "aging": "Aging",
       "agingOpen": "Open",
       "agingCurrent": "Current",
-      "agingOverdue": "Overdue"
+      "agingOverdue": "Overdue",
+      "invoiceNumber": "Invoice no.",
+      "invoiceControlNumber": "Control no.",
+      "totalCost": "Total cost",
+      "totalBatches": "Batches",
+      "batchSubtotal": "Batch subtotal"
     },
     "charts": {
       "monthlySales": "Monthly Sales"
@@ -2372,7 +2389,7 @@
       "savedList": "Saved",
       "newReport": "New report",
       "templates": "Templates",
-      "templatesCount": "Templates · 9",
+      "templatesCount": "Templates · 10",
       "openTemplates": "Open fixed templates",
       "shareAction": "Share",
       "csv": "CSV",
@@ -2937,6 +2954,7 @@
       "DELETED": "Batch has been deleted",
       "NOT_FOUND": "Batch not found"
     },
+    "BATCH_001": "The supplier does not exist or does not belong to this organization",
     "PRODUCT": {
       "CREATED": "Product has been created",
       "UPDATED": "Product has been updated",

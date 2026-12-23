@@ -142,10 +142,11 @@ export function SearchableSelect<T>({
       >
         <span className="flex-1 truncate text-left">{triggerText}</span>
         <span className="flex items-center gap-1 shrink-0">
-          {allowClear && selectedItem && !disabled && (
+          {allowClear && value && !disabled && (
             <span
               role="button"
               tabIndex={-1}
+              aria-label={t('common.none')}
               onClick={handleClear}
               className="flex items-center justify-center rounded-sm opacity-50 hover:opacity-100 transition-opacity"
             >

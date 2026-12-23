@@ -4,7 +4,7 @@ import type { PrismaService } from '../../shared/prisma/prisma.service';
 export interface ParamField {
   key: string;
   label: string;
-  type: 'date' | 'dateRange' | 'select' | 'multiSelect' | 'number';
+  type: 'date' | 'dateRange' | 'select' | 'multiSelect' | 'number' | 'text';
   required: boolean;
   options?: { value: string; label: string }[];
   defaultValue?: unknown;
@@ -356,6 +356,106 @@ function financialApQuery(
   `;
 }
 
+/**
+ * Compras agrupadas por lote.
+ * Cantidad: entradas de kardex (type=1) de filas de stock con lote; si no hay kardex, existencia.
+ * Costo: precio unitario VES del pedido si la fila está ligada a un PO; si no, costo base del producto.
+ */
+function purchasesByBatchQuery(
+  orgId: string,
+  params: Record<string, unknown>,
+  prisma: PrismaService,
+) {
+  const dateFrom = params.dateFrom as string | undefined;
+  const dateTo = params.dateTo as string | undefined;
+  const search = typeof params.search === 'string' ? params.search.trim() : '';
+  const supplierId =
+    typeof params.supplierId === 'string' ? params.supplierId.trim() : '';
+  const companyId =
+    typeof params.companyId === 'string' ? params.companyId.trim() : '';
+
+  const dateFilter =
+    dateFrom && dateTo
+      ? Prisma.sql`AND COALESCE(b.invoice_date, (s.created_at AT TIME ZONE 'America/Caracas')::date) >= ${dateFrom}::date AND COALESCE(b.invoice_date, (s.created_at AT TIME ZONE 'America/Caracas')::date) <= ${dateTo}::date`
+      : dateFrom
+        ? Prisma.sql`AND COALESCE(b.invoice_date, (s.created_at AT TIME ZONE 'America/Caracas')::date) >= ${dateFrom}::date`
+        : dateTo
+          ? Prisma.sql`AND COALESCE(b.invoice_date, (s.created_at AT TIME ZONE 'America/Caracas')::date) <= ${dateTo}::date`
+          : Prisma.sql``;
+
+  const searchFilter = search
+    ? Prisma.sql`AND (
+        b.code ILIKE ${'%' + search + '%'}
+        OR COALESCE(b.invoice_number, '') ILIKE ${'%' + search + '%'}
+        OR COALESCE(b.invoice_control_number, '') ILIKE ${'%' + search + '%'}
+        OR COALESCE(sup.company_name, stock_sup.company_name, '') ILIKE ${'%' + search + '%'}
+        OR p.name ILIKE ${'%' + search + '%'}
+        OR p.code ILIKE ${'%' + search + '%'}
+      )`
+    : Prisma.sql``;
+
+  const supplierFilter = supplierId
+    ? Prisma.sql`AND (b.supplier_id = ${supplierId}::uuid OR s.id_supplier = ${supplierId}::uuid)`
+    : Prisma.sql``;
+
+  const companyFilter = companyId
+    ? Prisma.sql`AND s.company_id = ${companyId}::uuid`
+    : Prisma.sql``;
+
+  return prisma.$queryRaw`
+    SELECT
+      b.id AS batch_id,
+      b.code AS batch_code,
+      COALESCE(b.description, '') AS batch_description,
+      COALESCE(b.invoice_number, '') AS invoice_number,
+      COALESCE(b.invoice_control_number, '') AS invoice_control_number,
+      COALESCE(to_char(b.invoice_date, 'YYYY-MM-DD'), '') AS invoice_date,
+      COALESCE(sup.company_name, stock_sup.company_name, '') AS supplier_name,
+      p.code AS product_code,
+      p.name AS product_name,
+      CASE
+        WHEN COALESCE(inbound.inbound_qty, 0) > 0 THEN inbound.inbound_qty
+        ELSE s.existence
+      END AS quantity,
+      ROUND(
+        (
+          CASE
+            WHEN COALESCE(inbound.inbound_qty, 0) > 0 THEN inbound.inbound_qty
+            ELSE s.existence
+          END
+        ) * COALESCE(pod.unit_price, p.base_cost, 0)
+      , 4) AS total_cost
+    FROM stocks s
+    JOIN batches b ON b.id = s.id_batch
+    JOIN products p ON p.id = s.id_product
+    LEFT JOIN suppliers sup ON sup.id = b.supplier_id
+    LEFT JOIN suppliers stock_sup ON stock_sup.id = s.id_supplier
+    LEFT JOIN purchase_order_details pod
+      ON pod.id_purchase_order = s.id_purchase_order
+     AND pod.id_product = s.id_product
+    LEFT JOIN (
+      SELECT
+        sd.id_stock,
+        COALESCE(SUM(CASE WHEN sd.type = 1 THEN sd.quantity ELSE 0 END), 0)::int AS inbound_qty
+      FROM stock_details sd
+      WHERE sd.balance_after IS NOT NULL
+      GROUP BY sd.id_stock
+    ) inbound ON inbound.id_stock = s.id
+    WHERE s.organization_id = ${orgId}::uuid
+      AND b.organization_id = ${orgId}::uuid
+      AND s.deleted_at IS NULL
+      AND b.deleted_at IS NULL
+      AND p.deleted_at IS NULL
+      AND s.id_batch IS NOT NULL
+      ${dateFilter}
+      ${searchFilter}
+      ${supplierFilter}
+      ${companyFilter}
+    ORDER BY b.code ASC, p.name ASC
+    LIMIT 500
+  `;
+}
+
 /** Borrador (el POS aún no emite) y emitida. Anuladas quedan fuera. */
 const OPERATIONAL_SALE_STATUS = Prisma.sql`AND (s.status IS NULL OR s.status IN ('DRAFT', 'ISSUED'))`;
 
@@ -487,6 +587,34 @@ export const reportRegistry: ReportDefinition[] = [
       },
     ],
     query: stockMovementsQuery,
+  },
+  {
+    type: 'purchases_by_batch',
+    category: 'inventory',
+    name: 'reports.types.purchasesByBatch',
+    description: 'reports.types.purchasesByBatchDesc',
+    parameters: [
+      ...DATE_PARAMS,
+      {
+        key: 'search',
+        label: 'reports.params.search',
+        type: 'text',
+        required: false,
+      },
+      {
+        key: 'supplierId',
+        label: 'reports.params.supplierId',
+        type: 'text',
+        required: false,
+      },
+      {
+        key: 'companyId',
+        label: 'reports.params.companyId',
+        type: 'text',
+        required: false,
+      },
+    ],
+    query: purchasesByBatchQuery,
   },
   {
     type: 'fiscal_iva',

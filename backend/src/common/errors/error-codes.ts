@@ -9,6 +9,7 @@ export const ErrorCodes = {
   PRODUCT_002: 'products.error.hasSales',
   PRODUCT_003: 'products.error.bcvRateRequired',
   STOCK_001: 'stocks.error.negativeExistence',
+  BATCH_001: 'batches.error.invalidSupplier',
   CUSTOMER_001: 'customers.error.rifExists',
   SYNC_001: 'sync.error.noOrganization',
   SALE_001: 'sales.error.issuedImmutable',
