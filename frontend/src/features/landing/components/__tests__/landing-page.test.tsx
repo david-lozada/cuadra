@@ -76,6 +76,9 @@ describe('LandingPage redesign', () => {
     expect(animatedEntrar.length).toBeGreaterThan(0);
     animatedEntrar.forEach((link) => {
       expect(link.className).toContain('landing-btn-entrar');
+      expect(link.className).toContain('inline-flex');
+      expect(link.className).toContain('items-center');
+      expect(link.className).toContain('justify-center');
     });
     expect(screen.queryByRole('link', { name: 'Probar 14 días gratis' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Probar 14 días gratis' })).not.toBeInTheDocument();

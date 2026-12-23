@@ -48,7 +48,7 @@ export function LandingNav() {
           ))}
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          <LandingEntrarLink className="landing-btn-primary rounded-xl bg-[#14B8A6] px-4 py-2 text-sm font-semibold text-[#06201B] hover:bg-[#2dd4bf]">
+          <LandingEntrarLink className="landing-btn-primary inline-flex items-center justify-center rounded-xl bg-[#14B8A6] px-4 py-2 text-sm font-semibold text-[#06201B] hover:bg-[#2dd4bf]">
             <span className="text-[#06201B]">{t('landing.nav.login')}</span>
           </LandingEntrarLink>
         </div>
@@ -72,7 +72,7 @@ export function LandingNav() {
               </a>
             ))}
             <LandingEntrarLink
-              className="landing-btn-primary mt-1 rounded-xl bg-[#14B8A6] px-4 py-3 text-center font-semibold text-[#06201B]"
+              className="landing-btn-primary mt-1 inline-flex items-center justify-center rounded-xl bg-[#14B8A6] px-4 py-3 text-center font-semibold text-[#06201B]"
               onClick={() => setOpen(false)}
             >
               <span className="text-[#06201B]">{t('landing.nav.login')}</span>

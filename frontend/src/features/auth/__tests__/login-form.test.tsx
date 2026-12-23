@@ -32,6 +32,46 @@ describe('LoginForm', () => {
     vi.clearAllMocks();
   });
 
+  it('applies the entrar hover animation class to the submit button', () => {
+    render(<LoginForm />);
+
+    const submitButton = screen.getByRole('button', { name: 'auth.loginButton' });
+    expect(submitButton).toHaveClass('landing-btn-entrar');
+    expect(submitButton).toHaveClass('neo-cta');
+    expect(submitButton).toHaveClass('h-11');
+    expect(submitButton).toHaveClass('w-full');
+    expect(submitButton).toHaveClass('rounded-2xl');
+    expect(submitButton).toBeEnabled();
+  });
+
+  it('disables the animated submit button while login is in progress', async () => {
+    let resolveLogin: (value: { organizations: unknown[] }) => void = () => undefined;
+    mockLogin.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLogin = resolve;
+        }),
+    );
+    render(<LoginForm />);
+
+    fireEvent.change(screen.getByLabelText('auth.email'), {
+      target: { value: 'test@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('auth.password'), {
+      target: { value: 'password123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'auth.loginButton' }));
+
+    const loadingButton = await screen.findByRole('button', { name: 'auth.loggingIn' });
+    expect(loadingButton).toBeDisabled();
+    expect(loadingButton).toHaveClass('landing-btn-entrar');
+
+    resolveLogin({ organizations: [] });
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalled();
+    });
+  });
+
   it('renders email and password inputs', () => {
     render(<LoginForm />);
 
