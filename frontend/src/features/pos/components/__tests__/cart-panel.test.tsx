@@ -109,4 +109,79 @@ describe('CartPanel', () => {
     await user.click(screen.getByRole('button', { name: 'pos.payment.moreMethods' }));
     expect(onOpenMixedPayment).toHaveBeenCalledTimes(1);
   });
+
+  async function submitInsufficientCash(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: /pos.payment.cashVes/i }));
+    const received = screen.getByLabelText('pos.payment.amountReceived');
+    await user.clear(received);
+    await user.type(received, '100');
+    await user.click(screen.getByRole('button', { name: /pos.payment.checkout/i }));
+    expect(screen.getByText('pos.payment.insufficientCash')).toBeInTheDocument();
+  }
+
+  it('shows insufficient cash on submit and hides it when switching to Pago Móvil', async () => {
+    const onFastCheckout = vi.fn();
+    const user = userEvent.setup();
+    render(<CartPanel {...baseProps} onFastCheckout={onFastCheckout} />);
+
+    await submitInsufficientCash(user);
+    expect(onFastCheckout).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /pos.payment.pagoMovil/i }));
+    expect(screen.queryByText('pos.payment.insufficientCash')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('pos.payment.amountReceived')).not.toBeInTheDocument();
+  });
+
+  it('hides insufficient cash immediately when switching to card', async () => {
+    const user = userEvent.setup();
+    render(<CartPanel {...baseProps} />);
+
+    await submitInsufficientCash(user);
+
+    await user.click(screen.getByRole('button', { name: /pos.payment.cardPoint/i }));
+    expect(screen.queryByText('pos.payment.insufficientCash')).not.toBeInTheDocument();
+  });
+
+  it('hides insufficient cash when the amount received is edited', async () => {
+    const user = userEvent.setup();
+    render(<CartPanel {...baseProps} />);
+
+    await submitInsufficientCash(user);
+
+    const received = screen.getByLabelText('pos.payment.amountReceived');
+    await user.type(received, '0');
+    expect(screen.queryByText('pos.payment.insufficientCash')).not.toBeInTheDocument();
+  });
+
+  it('hides insufficient cash when cart items or the total change', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<CartPanel {...baseProps} />);
+
+    await submitInsufficientCash(user);
+
+    const updatedItems: CartItem[] = [
+      {
+        ...items[0],
+        quantity: 2,
+        subtotal: 337,
+        subtotalUsd: 3,
+        taxAmount: 53.92,
+        taxAmountUsd: 0.48,
+      },
+    ];
+    rerender(
+      <CartPanel
+        {...baseProps}
+        items={updatedItems}
+        total={337}
+        totalUsd={3}
+        totalTax={53.92}
+        totalTaxUsd={0.48}
+        netToCollect={390.92}
+        netToCollectUsd={3.48}
+      />,
+    );
+
+    expect(screen.queryByText('pos.payment.insufficientCash')).not.toBeInTheDocument();
+  });
 });

@@ -95,7 +95,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
   const collectTotalUsd = hasWithholding ? netToCollectUsd : totalUsd + totalTaxUsd;
   const [method, setMethod] = useState<FastPayMethod>('cashVes');
   const [tender, setTender] = useState({ key: '', value: '' });
-  const [error, setError] = useState('');
+  const [error, setError] = useState({ key: '', message: '' });
 
   const due = method === 'cashUsd' ? collectTotalUsd : collectTotal;
   const dueLabel = method === 'cashUsd' ? formatUsd(collectTotalUsd) : formatBs(collectTotal);
@@ -105,6 +105,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
     : items.length > 0 && due > 0
       ? due.toFixed(2)
       : '';
+  const visibleError = error.key === dueKey ? error.message : '';
 
   const receivedValue = parseAmount(received);
   const change = isCashMethod(method) && receivedValue != null ? cashChange(receivedValue, due) : isCashMethod(method) ? 0 : null;
@@ -120,11 +121,11 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
     if (isCashMethod(method)) {
       const tendered = receivedValue ?? due;
       if (cashChange(tendered, due) == null) {
-        setError(t('pos.payment.insufficientCash'));
+        setError({ key: dueKey, message: t('pos.payment.insufficientCash') });
         return;
       }
     }
-    setError('');
+    setError({ key: '', message: '' });
     onFastCheckout(buildFastCheckoutPayments(method, collectTotal, collectTotalUsd));
   };
 
@@ -287,7 +288,10 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
                 aria-label={t('pos.payment.amountReceived')}
                 inputMode="decimal"
                 value={received}
-                onChange={(e) => setTender({ key: dueKey, value: e.target.value })}
+                onChange={(e) => {
+                  setTender({ key: dueKey, value: e.target.value });
+                  setError({ key: '', message: '' });
+                }}
                 className="mt-0.5 h-7 border-0 bg-transparent px-0 font-heading text-base font-bold tabular-nums text-[#e6edf3] shadow-none focus-visible:ring-0"
               />
             </label>
@@ -304,7 +308,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
           </div>
         )}
 
-        {error && <p className="mt-2 text-xs text-[#fca5a5]">{error}</p>}
+        {visibleError && <p className="mt-2 text-xs text-[#fca5a5]">{visibleError}</p>}
         {checkoutDisabled && checkoutDisabledReason && (
           <div className="mt-2 flex items-center justify-between gap-2">
             <p className="text-xs text-[#fca5a5]">{t(checkoutDisabledReason)}</p>
