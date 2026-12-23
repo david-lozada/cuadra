@@ -3087,6 +3087,9 @@
     "SALE_006": "La anulación requiere un motivo",
     "SALE_007": "Los totales de la venta no coinciden con el cálculo del servidor",
     "SALE_008": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero",
+    "SALE_009": "La retención de IVA requiere un cliente",
+    "SALE_010": "El cliente no es agente de retención",
+    "SALE_011": "El porcentaje de retención no coincide con el del cliente",
     "PO_001": "El pedido recibido no admite esta operación",
     "PO_002": "Pedido a proveedor no encontrado",
     "PO_003": "El pedido ya fue recibido",
@@ -3177,7 +3180,10 @@
         "insufficientStock": "No hay existencia suficiente para esta venta",
         "annulmentReasonRequired": "La anulación requiere un motivo",
         "totalsMismatch": "Los totales de la venta no coinciden con el cálculo del servidor",
-        "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero"
+        "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero",
+        "withholdingNeedsCustomer": "La retención de IVA requiere un cliente",
+        "customerNotWithholdingAgent": "El cliente no es agente de retención",
+        "withholdingPercentageMismatch": "El porcentaje de retención no coincide con el del cliente"
       }
     },
     "purchaseOrders": {

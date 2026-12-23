@@ -133,7 +133,10 @@
       "insufficientStock": "No hay existencia suficiente para esta venta",
       "annulmentReasonRequired": "La anulación requiere un motivo",
       "totalsMismatch": "Los totales de la venta no coinciden con el recálculo del servidor",
-      "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero"
+      "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero",
+      "withholdingNeedsCustomer": "La retención de IVA requiere un cliente",
+      "customerNotWithholdingAgent": "El cliente no es agente de retención",
+      "withholdingPercentageMismatch": "El porcentaje de retención no coincide con el del cliente"
     }
   },
   "COMMON": {
