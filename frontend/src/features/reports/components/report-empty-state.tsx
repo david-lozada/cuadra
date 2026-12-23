@@ -1,19 +1,9 @@
 'use client';
 
-import { createContext, useContext } from 'react';
 import { BarChart3, Calendar } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
-
-interface ReportViewContextValue {
-  period?: string;
-}
-
-export const ReportViewContext = createContext<ReportViewContextValue>({});
-
-export function useReportView() {
-  return useContext(ReportViewContext);
-}
+import { useReportView } from '../lib/report-view-context';
 
 interface ReportEmptyStateProps {
   period?: string;

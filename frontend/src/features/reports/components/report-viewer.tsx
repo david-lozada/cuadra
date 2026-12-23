@@ -18,7 +18,8 @@ import { BarChart } from './charts/bar-chart';
 import { downloadExcel } from '@/features/finances/lib/export';
 import { CuadraLogo } from '@/components/brand/cuadra-logo';
 import { groupPurchasesByBatch } from '../lib/purchases-by-batch';
-import { ReportEmptyState, ReportViewContext } from './report-empty-state';
+import { ReportEmptyState } from './report-empty-state';
+import { ReportViewContext } from '../lib/report-view-context';
 
 interface ReportViewerProps {
   reportId: string;
