@@ -34,6 +34,7 @@ export const DYNAMIC_METRICS = [
   'avg_ticket',
   'tax',
   'discounts',
+  'withholding',
   'balance',
   'inventory_value',
 ] as const;

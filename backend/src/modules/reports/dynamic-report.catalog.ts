@@ -34,6 +34,7 @@ export const DYNAMIC_METRICS = [
   'avg_ticket',
   'tax',
   'discounts',
+  'withholding',
   'balance',
   'inventory_value',
 ] as const;
@@ -118,6 +119,7 @@ export const SOURCE_CATALOG: Record<DynamicSource, SourceCatalog> = {
       'avg_ticket',
       'tax',
       'discounts',
+      'withholding',
     ],
     filters: [
       { key: 'status', valueType: 'enum', operators: ENUM_OPS },

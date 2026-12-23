@@ -283,6 +283,41 @@ function fiscalWithholdingQuery(
   `;
 }
 
+/** Retenciones de IVA practicadas por clientes sobre ventas. */
+function fiscalSalesWithholdingQuery(
+  orgId: string,
+  params: Record<string, unknown>,
+  prisma: PrismaService,
+) {
+  const dateFrom = params.dateFrom as string | undefined;
+  const dateTo = params.dateTo as string | undefined;
+  const dateFilter = caracasDateFilter('s.date', dateFrom, dateTo);
+
+  return prisma.$queryRaw`
+    SELECT
+      s.id,
+      COALESCE(s.code, '') AS sale_code,
+      COALESCE(c.first_name || ' ' || c.last_name, '') AS customer_name,
+      COALESCE(c.id_card_number, '') AS customer_rif,
+      COALESCE(s.withholding_percentage, 0) AS percentage,
+      COALESCE(s.amount, 0) AS base_amount,
+      COALESCE(s.total_tax, 0) AS tax_amount,
+      COALESCE(s.withholding_amount, 0) AS withheld_amount,
+      COALESCE(s.amount, 0) + COALESCE(s.total_tax, 0) - COALESCE(s.withholding_amount, 0) AS net_amount,
+      to_char(s.date AT TIME ZONE 'America/Caracas', 'YYYY-MM') AS period,
+      (s.date AT TIME ZONE 'America/Caracas')::date AS date
+    FROM sales s
+    LEFT JOIN customers c ON c.id = s.id_customer
+    WHERE s.organization_id = ${orgId}::uuid
+      AND s.deleted_at IS NULL
+      ${OPERATIONAL_SALE_STATUS}
+      AND (COALESCE(s.withholding_amount, 0) > 0 OR COALESCE(s.withholding_percentage, 0) > 0)
+      ${dateFilter}
+    ORDER BY s.date DESC
+    LIMIT 200
+  `;
+}
+
 function financialArQuery(
   orgId: string,
   params: Record<string, unknown>,
@@ -631,6 +666,14 @@ export const reportRegistry: ReportDefinition[] = [
     description: 'reports.types.fiscalWithholdingDesc',
     parameters: DATE_PARAMS,
     query: fiscalWithholdingQuery,
+  },
+  {
+    type: 'fiscal_sales_withholding',
+    category: 'fiscal',
+    name: 'reports.types.fiscalSalesWithholding',
+    description: 'reports.types.fiscalSalesWithholdingDesc',
+    parameters: DATE_PARAMS,
+    query: fiscalSalesWithholdingQuery,
   },
   {
     type: 'financial_ar',

@@ -2286,6 +2286,8 @@
       "fiscalIvaDesc": "Base imponible e impuesto por alícuota (gestión; no es libro SENIAT)",
       "fiscalWithholding": "Retenciones",
       "fiscalWithholdingDesc": "Retenciones registradas por proveedor y período",
+      "fiscalSalesWithholding": "Retenciones de IVA en Ventas",
+      "fiscalSalesWithholdingDesc": "Retenciones de IVA practicadas por clientes sobre ventas, con base, impuesto, monto retenido y neto",
       "financialAr": "Cuentas por cobrar",
       "financialArDesc": "Saldos por cobrar con vencimiento y antigüedad",
       "financialAp": "Cuentas por pagar",
@@ -2360,7 +2362,8 @@
       "invoiceControlNumber": "Nº control",
       "totalCost": "Costo total",
       "totalBatches": "Lotes",
-      "batchSubtotal": "Subtotal del lote"
+      "batchSubtotal": "Subtotal del lote",
+      "netAmount": "Monto neto"
     },
     "charts": {
       "monthlySales": "Ventas por Mes"
@@ -2392,7 +2395,7 @@
       "savedList": "Guardados",
       "newReport": "Nuevo reporte",
       "templates": "Plantillas",
-      "templatesCount": "Plantillas · 10",
+      "templatesCount": "Plantillas · 11",
       "openTemplates": "Abrir plantillas fijas",
       "shareAction": "Compartir",
       "csv": "CSV",
@@ -2440,6 +2443,7 @@
         "avg_ticket": "Ticket promedio",
         "tax": "Impuestos (IVA)",
         "discounts": "Descuentos",
+        "withholding": "Retención de IVA",
         "balance": "Saldo",
         "inventory_value": "Valor inventario",
         "profit": "Ganancia"

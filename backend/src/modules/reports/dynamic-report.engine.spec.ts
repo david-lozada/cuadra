@@ -72,6 +72,21 @@ describe('validateDynamicQuery allowlists', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('accepts withholding for sales and rejects it for inventory', () => {
+    expect(() =>
+      validateDynamicQuery(baseDto({ metrics: ['withholding'] })),
+    ).not.toThrow();
+    expect(() =>
+      validateDynamicQuery(
+        baseDto({
+          source: 'inventory',
+          groupBy: 'category',
+          metrics: ['withholding'],
+        }),
+      ),
+    ).toThrow(BadRequestException);
+  });
+
   it('rejects unknown filter fields', () => {
     expect(() =>
       validateDynamicQuery(
@@ -168,6 +183,25 @@ describe('dynamic SQL org scoping and parameterization', () => {
     const { text } = sqlFingerprint(sql);
     expect(text).toContain("s.status IN ('DRAFT', 'ISSUED')");
     expect(text).not.toContain('ANNULLED');
+  });
+
+  it('aggregates sales withholding_amount in grouped header and line-level queries', () => {
+    const headerSql = buildDynamicQuery(
+      ORG,
+      baseDto({ groupBy: 'day', metrics: ['withholding'] }),
+    );
+    const lineSql = buildDynamicQuery(
+      ORG,
+      baseDto({ groupBy: 'category', metrics: ['withholding'] }),
+    );
+    const header = sqlFingerprint(headerSql).text;
+    const line = sqlFingerprint(lineSql).text;
+
+    expect(SOURCE_CATALOG.sales.metrics).toContain('withholding');
+    expect(header).toContain('withholding_amount');
+    expect(header).toContain('COALESCE(SUM(');
+    expect(line).toContain('withholding_amount');
+    expect(line).toContain('COALESCE(SUM(');
   });
 
   it('C1: lines CTE does not force SUM(tax_amount) to 0', () => {

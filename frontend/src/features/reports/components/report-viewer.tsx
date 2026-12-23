@@ -496,6 +496,42 @@ function FiscalIvaRenderer({ results }: { results: Record<string, unknown> }) {
   );
 }
 
+function FiscalSalesWithholdingRenderer({ results }: { results: Record<string, unknown> }) {
+  const { t } = useI18n();
+  const rows = (results.rows as Record<string, unknown>[]) || [];
+  const totalWithheld = rows.reduce((sum, r) => sum + (Number(r.withheld_amount) || 0), 0);
+  const totalBase = rows.reduce((sum, r) => sum + (Number(r.base_amount) || 0), 0);
+  const totalNet = rows.reduce((sum, r) => sum + (Number(r.net_amount) || 0), 0);
+
+  return (
+    <>
+      <KpiGrid
+        cards={[
+          { label: t('reports.fields.records'), value: String(rows.length) },
+          { label: t('reports.fields.taxableBase'), value: formatCurrency(totalBase) },
+          { label: t('reports.fields.withheldAmount'), value: formatCurrency(totalWithheld) },
+          { label: t('reports.fields.netAmount'), value: formatCurrency(totalNet) },
+        ]}
+      />
+      <ReportTable
+        rows={rows}
+        columns={[
+          { key: 'date', label: t('reports.fields.date'), format: (v) => v ? String(v).substring(0, 10) : '—' },
+          { key: 'sale_code', label: t('reports.fields.saleCode') },
+          { key: 'customer_name', label: t('reports.fields.customer') },
+          { key: 'customer_rif', label: t('reports.fields.rif') },
+          { key: 'percentage', label: t('reports.fields.taxRate'), align: 'right', format: (v) => `${Number(v)}%` },
+          { key: 'base_amount', label: t('reports.fields.taxableBase'), align: 'right', format: (v) => formatCurrency(Number(v)) },
+          { key: 'tax_amount', label: t('reports.fields.totalTax'), align: 'right', format: (v) => formatCurrency(Number(v)) },
+          { key: 'withheld_amount', label: t('reports.fields.withheldAmount'), align: 'right', format: (v) => formatCurrency(Number(v)) },
+          { key: 'net_amount', label: t('reports.fields.netAmount'), align: 'right', format: (v) => formatCurrency(Number(v)) },
+          { key: 'period', label: t('reports.fields.period') },
+        ]}
+      />
+    </>
+  );
+}
+
 function FiscalWithholdingRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
@@ -620,6 +656,8 @@ function renderReport(type: string, results: Record<string, unknown>) {
       return <FiscalIvaRenderer results={results} />;
     case 'fiscal_withholding':
       return <FiscalWithholdingRenderer results={results} />;
+    case 'fiscal_sales_withholding':
+      return <FiscalSalesWithholdingRenderer results={results} />;
     case 'financial_ar':
       return <FinancialArRenderer results={results} />;
     case 'financial_ap':
