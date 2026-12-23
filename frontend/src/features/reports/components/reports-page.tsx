@@ -389,6 +389,7 @@ function DynamicReportsPage() {
                   'purchases_by_batch',
                   'fiscal_iva',
                   'fiscal_withholding',
+                  'fiscal_sales_withholding',
                   'financial_ar',
                   'financial_ap',
                 ].map((type) => (

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins, Layers } from 'lucide-react';
+import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins, Layers, Percent } from 'lucide-react';
 import { useReportTypes, useGenerateReport } from '../hooks/use-reports';
 import type { ParamField } from '../models/report.model';
 import { getReportTypeDescription, getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
@@ -28,6 +28,7 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   purchases_by_batch: Layers,
   fiscal_iva: Receipt,
   fiscal_withholding: HandCoins,
+  fiscal_sales_withholding: Percent,
   financial_ar: Wallet,
   financial_ap: Landmark,
 };

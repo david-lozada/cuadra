@@ -2290,6 +2290,8 @@
       "fiscalIvaDesc": "Taxable base and tax by rate (management; not a SENIAT sales book)",
       "fiscalWithholding": "Withholdings",
       "fiscalWithholdingDesc": "Withholding records by supplier and period",
+      "fiscalSalesWithholding": "VAT withholdings on sales",
+      "fiscalSalesWithholdingDesc": "Customer VAT withholdings on sales, with base, tax, withheld amount, and net",
       "financialAr": "Accounts receivable",
       "financialArDesc": "Receivable balances with due dates and aging",
       "financialAp": "Accounts payable",
@@ -2368,7 +2370,8 @@
       "invoiceControlNumber": "Control no.",
       "totalCost": "Total cost",
       "totalBatches": "Batches",
-      "batchSubtotal": "Batch subtotal"
+      "batchSubtotal": "Batch subtotal",
+      "netAmount": "Net amount"
     },
     "charts": {
       "monthlySales": "Monthly Sales",
@@ -2403,7 +2406,7 @@
       "savedList": "Saved",
       "newReport": "New report",
       "templates": "Templates",
-      "templatesCount": "Templates · 10",
+      "templatesCount": "Templates · 11",
       "openTemplates": "Open fixed templates",
       "shareAction": "Share",
       "csv": "CSV",
@@ -2451,6 +2454,7 @@
         "avg_ticket": "Avg ticket",
         "tax": "Tax (VAT)",
         "discounts": "Discounts",
+        "withholding": "VAT withholding",
         "balance": "Balance",
         "inventory_value": "Inventory value",
         "profit": "Profit"

@@ -9,6 +9,7 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
   purchases_by_batch: 'reports.types.purchasesByBatch',
   fiscal_iva: 'reports.types.fiscalIva',
   fiscal_withholding: 'reports.types.fiscalWithholding',
+  fiscal_sales_withholding: 'reports.types.fiscalSalesWithholding',
   financial_ar: 'reports.types.financialAr',
   financial_ap: 'reports.types.financialAp',
 };
@@ -22,6 +23,7 @@ const TYPE_DESC_KEYS: Record<string, string> = {
   purchases_by_batch: 'reports.types.purchasesByBatchDesc',
   fiscal_iva: 'reports.types.fiscalIvaDesc',
   fiscal_withholding: 'reports.types.fiscalWithholdingDesc',
+  fiscal_sales_withholding: 'reports.types.fiscalSalesWithholdingDesc',
   financial_ar: 'reports.types.financialArDesc',
   financial_ap: 'reports.types.financialApDesc',
 };

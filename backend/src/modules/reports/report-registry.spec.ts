@@ -124,3 +124,65 @@ describe('purchases_by_batch', () => {
     expect(text).toContain('s.company_id =');
   });
 });
+
+describe('fiscal_sales_withholding', () => {
+  it('está registrado como plantilla fiscal junto a fiscal_withholding', () => {
+    const types = reportRegistry.map((entry) => entry.type);
+    const withholdingIndex = types.indexOf('fiscal_withholding');
+    const salesWithholdingIndex = types.indexOf('fiscal_sales_withholding');
+    const definition = reportRegistry.find(
+      (entry) => entry.type === 'fiscal_sales_withholding',
+    );
+
+    expect(withholdingIndex).toBeGreaterThanOrEqual(0);
+    expect(salesWithholdingIndex).toBe(withholdingIndex + 1);
+    expect(definition?.category).toBe('fiscal');
+    expect(definition?.name).toBe('reports.types.fiscalSalesWithholding');
+    expect(definition?.description).toBe(
+      'reports.types.fiscalSalesWithholdingDesc',
+    );
+    expect(definition?.parameters.map((field) => field.key)).toEqual([
+      'dateFrom',
+      'dateTo',
+    ]);
+  });
+
+  it('lista ventas con retención de IVA del cliente y columnas de gestión', async () => {
+    const text = await queryText('fiscal_sales_withholding');
+    expect(text).toContain('FROM sales s');
+    expect(text).toContain('LEFT JOIN customers c ON c.id = s.id_customer');
+    expect(text).toContain('s.organization_id =');
+    expect(text).toContain('s.deleted_at IS NULL');
+    expect(text).toContain("s.status IN ('DRAFT', 'ISSUED')");
+    expect(text).toContain('COALESCE(s.withholding_amount, 0) > 0');
+    expect(text).toContain('COALESCE(s.withholding_percentage, 0) > 0');
+    expect(text).toContain('s.id');
+    expect(text).toContain("COALESCE(s.code, '')");
+    expect(text).toContain('customer_name');
+    expect(text).toContain('customer_rif');
+    expect(text).toContain('c.id_card_number');
+    expect(text).toContain('COALESCE(s.withholding_percentage, 0)');
+    expect(text).toContain('COALESCE(s.amount, 0)');
+    expect(text).toContain('COALESCE(s.total_tax, 0)');
+    expect(text).toContain('COALESCE(s.withholding_amount, 0)');
+    expect(text).toContain(
+      'COALESCE(s.amount, 0) + COALESCE(s.total_tax, 0) - COALESCE(s.withholding_amount, 0)',
+    );
+    expect(text).toContain(
+      "to_char(s.date AT TIME ZONE 'America/Caracas', 'YYYY-MM')",
+    );
+    expect(text).toContain("(s.date AT TIME ZONE 'America/Caracas')::date");
+    expect(text).toContain('ORDER BY s.date DESC');
+    expect(text).toContain('LIMIT 200');
+  });
+
+  it('aplica el rango America/Caracas sobre s.date', async () => {
+    const text = await queryText('fiscal_sales_withholding', {
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-22',
+    });
+    expect(text).toContain("AT TIME ZONE 'America/Caracas'");
+    expect(text).toContain("INTERVAL '1 day'");
+    expect(text).toContain('s.date');
+  });
+});

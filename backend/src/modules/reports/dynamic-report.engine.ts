@@ -69,6 +69,8 @@ interface RawRow {
   tax_ves?: unknown;
   discounts_usd?: unknown;
   discounts_ves?: unknown;
+  withholding_usd?: unknown;
+  withholding_ves?: unknown;
   balance_usd?: unknown;
   balance_ves?: unknown;
   inventory_value_usd?: unknown;
@@ -113,6 +115,7 @@ function isMoneyMetric(metric: DynamicMetric): boolean {
     metric === 'cost' ||
     metric === 'tax' ||
     metric === 'discounts' ||
+    metric === 'withholding' ||
     metric === 'balance' ||
     metric === 'inventory_value' ||
     metric === 'avg_ticket'
@@ -574,7 +577,19 @@ export function buildSalesQuery(
         SUM(sd.tax_amount_usd) AS tax_usd,
         SUM(sd.tax_amount) AS tax_ves,
         0::numeric AS discounts_usd,
-        0::numeric AS discounts_ves
+        0::numeric AS discounts_ves,
+        COALESCE(SUM(
+          CASE
+            WHEN COALESCE(s.amount_usd, 0) = 0 THEN 0
+            ELSE COALESCE(s.withholding_amount_usd, 0) * COALESCE(sd.subtotal_usd, 0) / s.amount_usd
+          END
+        ), 0) AS withholding_usd,
+        COALESCE(SUM(
+          CASE
+            WHEN COALESCE(s.amount, 0) = 0 THEN 0
+            ELSE COALESCE(s.withholding_amount, 0) * COALESCE(sd.subtotal, 0) / s.amount
+          END
+        ), 0) AS withholding_ves
       FROM sale_details sd
       JOIN sales s ON s.id = sd.id_sale
       JOIN products p ON p.id = sd.id_product
@@ -636,7 +651,9 @@ export function buildSalesQuery(
       COALESCE(SUM(COALESCE(lines.tax_usd, s.total_tax_usd)), 0) AS tax_usd,
       COALESCE(SUM(COALESCE(lines.tax_ves, s.total_tax)), 0) AS tax_ves,
       0::numeric AS discounts_usd,
-      0::numeric AS discounts_ves
+      0::numeric AS discounts_ves,
+      COALESCE(SUM(s.withholding_amount_usd), 0) AS withholding_usd,
+      COALESCE(SUM(s.withholding_amount), 0) AS withholding_ves
     FROM scoped s
     LEFT JOIN lines ON lines.id_sale = s.id
     LEFT JOIN customers c ON c.id = s.id_customer
@@ -1173,6 +1190,8 @@ function rowMetric(row: RawRow, metric: DynamicMetric): number | MoneyValue {
       return money(row.tax_usd, row.tax_ves);
     case 'discounts':
       return money(row.discounts_usd, row.discounts_ves);
+    case 'withholding':
+      return money(row.withholding_usd, row.withholding_ves);
     case 'balance':
       return money(row.balance_usd, row.balance_ves);
     case 'inventory_value':
@@ -1270,6 +1289,8 @@ function materialize(
       'margin',
       'avg_ticket',
       'tax',
+      'discounts',
+      'withholding',
       'balance',
       'inventory_value',
     ]),

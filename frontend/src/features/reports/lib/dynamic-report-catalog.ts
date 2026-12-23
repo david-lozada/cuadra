@@ -23,7 +23,7 @@ export const SOURCE_UI_CATALOG: Record<DynamicSource, SourceUiCatalog> = {
   sales: {
     source: 'sales',
     groupBy: ['day', 'week', 'month', 'category', 'payment_method', 'customer', 'cashier', 'product', 'status'],
-    metrics: ['revenue', 'units', 'count', 'cost', 'margin', 'avg_ticket', 'tax', 'discounts'],
+    metrics: ['revenue', 'units', 'count', 'cost', 'margin', 'avg_ticket', 'tax', 'discounts', 'withholding'],
     filters: [
       { key: 'status', operators: ENUM_OPS },
       { key: 'category', operators: TEXT_OPS },
@@ -179,6 +179,7 @@ export function isMoneyMetric(metric: DynamicMetric | string): boolean {
     'cost',
     'tax',
     'discounts',
+    'withholding',
     'balance',
     'inventory_value',
     'avg_ticket',
