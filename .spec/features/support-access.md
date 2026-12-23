@@ -5,7 +5,7 @@
 > **last-verified:** 2026-12-22  
 > **code:** `backend/src/modules/support-access/` · `frontend/src/features/support-access/`
 
-Un `master` o `admin` puede entrar a la cuenta de un cliente para dar soporte **solo** si ese cliente autorizó el acceso. El cliente puede autorizar por su cuenta o aceptar una solicitud iniciada por un administrador. El cliente elige o confirma la duración, ve el historial y puede revocar en cualquier momento.
+Un `master`, `admin` o `support` puede entrar a la cuenta de un cliente para dar soporte **solo** si ese cliente autorizó el acceso. El cliente puede autorizar por su cuenta o aceptar una solicitud iniciada por un administrador. El cliente elige o confirma la duración, ve el historial y puede revocar en cualquier momento.
 
 ---
 
@@ -42,10 +42,10 @@ Estados de solicitud: `pending` | `approved` | `rejected` | `cancelled` | `expir
 ## 3. Business rules
 
 1. El cliente autenticado con organización activa otorga o revoca **su** acceso.
-2. Un `admin`/`master` puede crear una solicitud hacia un usuario `tenant` activo. No puede haber dos solicitudes `pending` vigentes para el mismo destinatario.
+2. Un `support`/`admin`/`master` puede crear una solicitud hacia un usuario `tenant` activo. No puede haber dos solicitudes `pending` vigentes para el mismo destinatario.
 3. El destinatario acepta o rechaza **su** solicitud. Aceptar crea el grant estándar y deja el acceso visible en `/admin/support`.
 4. Revocar cierra grants activos y termina sesiones de impersonación ligadas.
-5. `POST /admin/impersonation/start` exige rol de sistema `master` o `admin` y un grant activo; si no, `403` `SUPPORT_ACCESS.CONSENT_REQUIRED`.
+5. `POST /admin/impersonation/start` exige rol de sistema `master`, `admin` o `support` y un grant activo; si no, `403` `SUPPORT_ACCESS.CONSENT_REQUIRED`.
 6. El JWT de impersonación dura `min(1h, grant.expiresAt)` y lleva `kind: 'tenant'`, `impersonatedBy` + `impersonationSessionId`.
 7. Cada request con `impersonationSessionId` revalida sesión y grant; si caducó o se revocó → `401`.
 8. Durante impersonación se bloquean cambio de contraseña, logout que invalidaría tokens del cliente, borrado del usuario, `select-org`, y cualquier mutación de grants o solicitudes (`SUPPORT_ACCESS.IMPERSONATION_MUTATION_BLOCKED`).
@@ -61,11 +61,11 @@ Estados de solicitud: `pending` | `approved` | `rejected` | `cancelled` | `expir
 | `POST` | `/support-access/revoke` | Usuario autenticado con org |
 | `POST` | `/support-access/requests/:id/approve` | Destinatario autenticado |
 | `POST` | `/support-access/requests/:id/reject` | Destinatario autenticado |
-| `GET` | `/admin/impersonation/grants` | `admin`/`master` |
-| `POST` | `/admin/impersonation/requests` | `admin`/`master` |
-| `GET` | `/admin/impersonation/requests` | `admin`/`master` |
-| `POST` | `/admin/impersonation/requests/:id/cancel` | `admin`/`master` |
-| `POST` | `/admin/impersonation/start` | `admin`/`master` |
+| `GET` | `/admin/impersonation/grants` | `support`/`admin`/`master` |
+| `POST` | `/admin/impersonation/requests` | `support`/`admin`/`master` |
+| `GET` | `/admin/impersonation/requests` | `support`/`admin`/`master` |
+| `POST` | `/admin/impersonation/requests/:id/cancel` | `support`/`admin`/`master` |
+| `POST` | `/admin/impersonation/start` | `support`/`admin`/`master` |
 | `POST` | `/admin/impersonation/stop` | Sesión de impersonación activa |
 
 ---

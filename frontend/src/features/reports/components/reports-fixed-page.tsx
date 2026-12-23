@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useI18n } from '@/i18n';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PlanBillingCta } from '@/components/plan/plan-billing-cta';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { sileo } from 'sileo';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
@@ -38,9 +37,7 @@ export function ReportsFixedPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">{t('reports.dynamic.upgradeHint')}</p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/billing">{t('plan.upgradeScreen.cta')}</Link>
-          </Button>
+          <PlanBillingCta variant="outline" size="sm" />
         </CardContent>
       </Card>
 

@@ -88,9 +88,9 @@ Preguntas y filas salen del VPS hacia ese host. Las filas siguen sin teléfono, 
 
 | Método | Ruta | Plan | Rol |
 |---|---|---|---|
-| `GET` | `/assistant/status` | ninguno (responde `enabled`) | employee+ |
-| `GET` | `/assistant/thread` | `professional` | employee+ |
-| `POST` | `/assistant/messages` | `professional` | employee+ |
+| `GET` | `/assistant/status` | ninguno (responde `enabled`) | manager+ |
+| `GET` | `/assistant/thread` | `professional` | manager+ |
+| `POST` | `/assistant/messages` | `professional` | manager+ |
 
 `status.enabled` es true solo si el provider está configurado y el plan de la org es `professional` o superior (`master` de sistema pasa, igual que el guard). La página `/assistant` usa ese flag.
 
@@ -102,7 +102,7 @@ El permiso manager+ de reportes y CxC/CxP se aplica dentro de la herramienta, no
 
 ## 6. UI
 
-Ítem de menú justo debajo de Dashboard: `nav.assistant` → `/assistant`. El layout pone el título. La página no renderiza `<h1>`. Copy en `assistant.*` (`es` y `en`).
+Ítem de menú justo debajo de Dashboard: `nav.assistant` → `/assistant`, visible para manager+ en plan Profesional. El atajo ⌘K "Preguntar" reutiliza esa misma visibilidad. El layout pone el título. La página no renderiza `<h1>`. Copy en `assistant.*` (`es` y `en`).
 
 Estado vacío con cuatro preguntas sugeridas. Mientras corre, loading. El error va en un `Alert` en la página. Si el provider no está configurado o el plan no alcanza, la página muestra `assistant.unavailable` y no llama al modelo. Si la respuesta trae `reportId`, un enlace abre `/reports?report=<id>`. El visor de reportes lee ese query param.
 

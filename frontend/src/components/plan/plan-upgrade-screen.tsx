@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PlanBillingCta } from '@/components/plan/plan-billing-cta';
 import { useI18n } from '@/i18n';
 import { planDisplayName } from '@/lib/plan/plan-routes';
 import type { PlanTier } from '@/lib/plan/plan-level';
@@ -32,9 +31,7 @@ export function PlanUpgradeScreen({ requiredPlan, moduleTitle }: PlanUpgradeScre
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
-            <Link href="/billing">{t('plan.upgradeScreen.cta')}</Link>
-          </Button>
+          <PlanBillingCta />
         </CardContent>
       </Card>
     </div>

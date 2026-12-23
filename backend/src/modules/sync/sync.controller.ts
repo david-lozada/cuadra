@@ -37,6 +37,7 @@ export class SyncController {
   }
 
   @Get('conflicts')
+  @MinOrgLevel(ROLE_LEVEL.manager)
   async getConflicts(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -48,6 +49,7 @@ export class SyncController {
   }
 
   @Patch('conflicts/:id/resolve')
+  @MinOrgLevel(ROLE_LEVEL.manager)
   async resolveConflict(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ResolveConflictDto,

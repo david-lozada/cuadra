@@ -136,6 +136,11 @@ describe('navigationGroups', () => {
     expect(navigationConfig.find((item) => item.key === 'companies')?.minLevel).toBe(60);
     expect(navigationConfig.find((item) => item.key === 'payments')?.path).toBe('/settings/payments');
     expect(navigationConfig.find((item) => item.key === 'assistant')?.requiredPlan).toBe('profesional');
+    expect(navigationConfig.find((item) => item.key === 'assistant')?.minLevel).toBe(60);
+    expect(navigationConfig.find((item) => item.key === 'exchangeRates')?.minLevel).toBe(60);
+    expect(navigationConfig.find((item) => item.key === 'exchangeRates')?.requiredPlan).toBe('negocio');
+    expect(navigationConfig.find((item) => item.key === 'syncConflicts')?.minLevel).toBe(60);
+    expect(navigationConfig.find((item) => item.key === 'adminSupport')?.minLevel).toBe(70);
     expect(users?.minLevel).toBe(60);
     expect(billing?.minLevel).toBe(80);
     expect(adminOrgs?.minLevel).toBe(90);

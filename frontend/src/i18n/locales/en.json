@@ -63,7 +63,8 @@
       "title": "This module is not included in your plan",
       "description": "Available from the {{plan}} plan.",
       "descriptionNamed": "{{module}} is available from the {{plan}} plan.",
-      "cta": "View plans"
+      "cta": "View plans",
+      "contactExecutive": "Ask your organization executive or owner to upgrade the plan."
     },
     "readonly": {
       "purchaseOrders": "Creating and editing purchase orders is available from the Negocio plan",
@@ -735,6 +736,7 @@
     "aperturaActiva": "Register: {{name}}",
     "selectCaja": "Select Register",
     "configureRegisters": "Go to cash registers",
+    "askManagerConfigure": "Ask a manager to configure a cash register so you can open the point of sale.",
     "noCajaActiva": "No open register",
     "occupied": "Occupied",
     "occupiedBy": "Opened by {{name}}",

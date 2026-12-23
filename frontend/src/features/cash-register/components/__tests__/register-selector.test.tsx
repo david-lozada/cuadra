@@ -39,6 +39,14 @@ vi.mock('@/lib/sync/hooks/use-offline', () => ({
   useOffline: () => ({ isOnline: true }),
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: vi.fn(),
+}));
+
+import { useAuth } from '@/providers/auth-provider';
+
+const mockUseAuth = vi.mocked(useAuth);
+
 vi.mock('next/link', () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
@@ -47,6 +55,9 @@ vi.mock('next/link', () => ({
 
 describe('RegisterSelector occupancy', () => {
   beforeEach(() => {
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'manager',
+    } as ReturnType<typeof useAuth>);
     cashRegisterState.items = [
       {
         id: 'reg-free',
@@ -98,5 +109,23 @@ describe('RegisterSelector occupancy', () => {
 
     expect(screen.getByText('No hay cajas registradas')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /cajas/i })).toHaveAttribute('href', '/cash-registers');
+  });
+
+  it('asks an employee to contact a manager instead of linking to cash registers', () => {
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'employee',
+    } as ReturnType<typeof useAuth>);
+    cashRegisterState.items = [];
+    render(
+      <I18nProvider>
+        <RegisterSelector open onSuccess={vi.fn()} />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText('No hay cajas registradas')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /cajas/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Pide a un gerente que configure una caja para poder abrir el punto de venta.'),
+    ).toBeInTheDocument();
   });
 });

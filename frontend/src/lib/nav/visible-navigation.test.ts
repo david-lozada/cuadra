@@ -39,6 +39,17 @@ describe('filterVisibleGroups', () => {
     expect(paths).not.toContain('/dashboard');
   });
 
+  it('shows the support inbox to platform support staff', () => {
+    const groups = filterVisibleGroups({
+      effectiveRoleSlug: 'support',
+      systemRoleSlug: 'support',
+      userFeatures: [],
+      shell: 'platform',
+    });
+    const paths = groups.flatMap((group) => group.items.map((item) => item.path));
+    expect(paths).toEqual(['/admin/support']);
+  });
+
   it('keeps admin routes off the tenant shell even for platform role slugs', () => {
     const groups = filterVisibleGroups({
       effectiveRoleSlug: 'master',
@@ -80,6 +91,16 @@ describe('filterVisibleGroups', () => {
     expect(paths).not.toContain('/batches');
     expect(paths).not.toContain('/cash-registers');
     expect(paths).not.toContain('/settings/payments/transactions');
+    expect(paths).not.toContain('/assistant');
+    expect(paths).not.toContain('/exchange-rates');
+    expect(paths).not.toContain('/settings/sync/conflicts');
+  });
+
+  it('shows Preguntar, Tasas and Conflictos to a manager on Profesional', () => {
+    const paths = tenantPaths('profesional', PROFESIONAL_FEATURES, 'manager');
+    expect(paths).toContain('/assistant');
+    expect(paths).toContain('/exchange-rates');
+    expect(paths).toContain('/settings/sync/conflicts');
   });
 
   it('shows Facturación only to executives on the tenant shell', () => {

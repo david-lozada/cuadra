@@ -16,7 +16,9 @@ import { printPdf } from '../lib/export';
 import { sileo } from 'sileo';
 import type { FinanceKind } from '../models/finance-row.model';
 import { useAuth } from '@/providers/auth-provider';
-import { hasMinLevel, ROLE_LEVEL } from '@/lib/auth/roles';
+import { tenantNavigationConfig } from '@/config/navigation.config';
+import { canAccessNavItem } from '@/lib/nav/visible-navigation';
+import { parsePlanFeatures } from '@/lib/parse-features';
 
 interface FinancesExportBarProps {
   kind: FinanceKind;
@@ -46,8 +48,18 @@ export function FinancesExportBar({
   onWeekly,
 }: FinancesExportBarProps) {
   const { t, tp } = useI18n();
-  const { effectiveRoleSlug } = useAuth();
-  const canSeePayables = hasMinLevel(effectiveRoleSlug, ROLE_LEVEL.manager);
+  const { effectiveRoleSlug, systemRoleSlug, currentOrg } = useAuth();
+  const payablesNavItem = tenantNavigationConfig.find((item) => item.key === 'accountsPayable');
+  const canSeePayables = Boolean(
+    payablesNavItem &&
+      canAccessNavItem(payablesNavItem, {
+        effectiveRoleSlug,
+        systemRoleSlug,
+        userFeatures: parsePlanFeatures(currentOrg?.plan?.features),
+        shell: 'tenant',
+        planName: currentOrg?.plan?.name,
+      }),
+  );
 
   return (
     <>

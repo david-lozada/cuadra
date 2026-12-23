@@ -51,7 +51,7 @@ export const tenantNavigationGroups: NavGroup[] = [
     key: 'main',
     items: [
       { key: 'dashboard', label: 'nav.dashboard', icon: LayoutDashboard, path: '/dashboard', minLevel: 40 },
-      { key: 'assistant', label: 'nav.assistant', icon: Sparkles, path: '/assistant', minLevel: 40, requiredPlan: 'profesional' },
+      { key: 'assistant', label: 'nav.assistant', icon: Sparkles, path: '/assistant', minLevel: 60, requiredPlan: 'profesional' },
     ],
   },
   {
@@ -82,7 +82,7 @@ export const tenantNavigationGroups: NavGroup[] = [
       { key: 'accountsPayable', label: 'nav.accountsPayable', icon: Wallet, path: '/accounts-payable', minLevel: 60, requiredFeature: 'purchase_orders', requiredPlan: 'negocio' },
       { key: 'suppliers', label: 'nav.suppliers', icon: Truck, path: '/suppliers', minLevel: 60, requiredPlan: 'basico' },
       { key: 'purchaseOrders', label: 'nav.purchaseOrders', icon: ShoppingCart, path: '/purchase-orders', minLevel: 60, requiredPlan: 'basico' },
-      { key: 'exchangeRates', label: 'nav.exchangeRates', icon: DollarSign, path: '/exchange-rates', minLevel: 40, requiredPlan: 'negocio' },
+      { key: 'exchangeRates', label: 'nav.exchangeRates', icon: DollarSign, path: '/exchange-rates', minLevel: 60, requiredPlan: 'negocio' },
       { key: 'reports', label: 'nav.reports', icon: BarChart3, path: '/reports', minLevel: 60, requiredPlan: 'negocio' },
     ],
   },
@@ -115,7 +115,7 @@ export const platformNavigationGroups: NavGroup[] = [
       { key: 'adminInvites', label: 'nav.adminInvites', icon: Mail, path: '/admin/invites', minLevel: 90 },
       { key: 'adminApprovals', label: 'nav.adminApprovals', icon: AlertCircle, path: '/admin/approvals', minLevel: 100 },
       { key: 'adminSubscriptionPayments', label: 'nav.adminSubscriptionPayments', icon: CreditCard, path: '/admin/subscription-payments', minLevel: 90 },
-      { key: 'adminSupport', label: 'nav.adminSupport', icon: Headset, path: '/admin/support', minLevel: 90 },
+      { key: 'adminSupport', label: 'nav.adminSupport', icon: Headset, path: '/admin/support', minLevel: 70 },
     ],
   },
 ];

@@ -20,13 +20,13 @@ export class AdminImpersonationController {
   constructor(private readonly supportAccess: SupportAccessService) {}
 
   @Get('grants')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   listGrants() {
     return this.supportAccess.listActiveGrants();
   }
 
   @Post('requests')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   createRequest(
     @CurrentUser() user: Record<string, unknown>,
     @Body() dto: CreateSupportAccessRequestDto,
@@ -35,13 +35,13 @@ export class AdminImpersonationController {
   }
 
   @Get('requests')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   listRequests() {
     return this.supportAccess.listRequests();
   }
 
   @Post('requests/:id/cancel')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   cancelRequest(
     @CurrentUser() user: Record<string, unknown>,
     @Param('id', ParseUUIDPipe) id: string,
@@ -50,7 +50,7 @@ export class AdminImpersonationController {
   }
 
   @Post('start')
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   start(
     @CurrentUser() user: Record<string, unknown>,
     @Body() dto: StartImpersonationDto,

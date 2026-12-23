@@ -52,7 +52,7 @@ export class AdminUsersController {
   }
 
   @Get()
-  @MinLevel(ROLE_LEVEL.admin)
+  @MinLevel(ROLE_LEVEL.support)
   findAll(@Query() query: FindAdminUsersQueryDto) {
     return this.adminService.findAllUsers(
       query.page,

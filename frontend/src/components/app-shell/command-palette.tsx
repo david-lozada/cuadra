@@ -59,15 +59,20 @@ export function CommandPalette({
     [groups, t],
   );
 
+  const canAskAssistant = groups.some((group) =>
+    group.items.some((item) => item.key === 'assistant'),
+  );
+
   const actionItems = useMemo<CommandItem[]>(() => {
-    const actions: CommandItem[] = [
-      {
+    const actions: CommandItem[] = [];
+    if (canAskAssistant) {
+      actions.push({
         id: 'ask',
         label: t('nav.assistant'),
         href: '/assistant',
         group: 'actions',
-      },
-    ];
+      });
+    }
     if (canOpenPos) {
       actions.unshift({
         id: 'open-pos',
@@ -78,7 +83,7 @@ export function CommandPalette({
       });
     }
     return enableTenantSearch ? actions : [];
-  }, [canOpenPos, enableTenantSearch, t]);
+  }, [canAskAssistant, canOpenPos, enableTenantSearch, t]);
 
   useEffect(() => {
     const needle = query.trim();
