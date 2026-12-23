@@ -80,3 +80,14 @@ export interface ReviewSubscriptionPaymentRequest {
   status: 'approved' | 'rejected';
   notes?: string;
 }
+
+export interface AdminSubscriptionPaymentFilters {
+  status?: 'pending' | 'approved' | 'rejected';
+  planId?: string;
+  planSlug?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}

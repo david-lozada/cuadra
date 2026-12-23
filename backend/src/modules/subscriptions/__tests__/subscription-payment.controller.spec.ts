@@ -121,3 +121,24 @@ describe('SubscriptionPaymentController.getPlans', () => {
     expect(service.getActivePlans).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('SubscriptionPaymentController.findAllAdmin', () => {
+  test('forwards status, plan, and date filters to the service', async () => {
+    const service = {
+      findAllAdmin: jest.fn().mockResolvedValue([]),
+    };
+    const controller = new SubscriptionPaymentController(
+      service as unknown as SubscriptionPaymentService,
+      {} as never,
+    );
+    const query = {
+      status: 'rejected' as const,
+      planSlug: 'profesional' as const,
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-31',
+    };
+
+    await expect(controller.findAllAdmin(query)).resolves.toEqual([]);
+    expect(service.findAllAdmin).toHaveBeenCalledWith(query);
+  });
+});

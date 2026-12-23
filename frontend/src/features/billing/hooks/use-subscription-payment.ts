@@ -10,6 +10,7 @@ import type {
   SystemPagoMovilConfig,
   SubscriptionPayment,
   CreateSubscriptionPaymentRequest,
+  AdminSubscriptionPaymentFilters,
 } from '../models/subscription-payment.model';
 
 export function useSubscriptionPayment() {
@@ -49,11 +50,11 @@ export function useAdminSubscriptionPayments() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (status?: string) => {
+  const load = useCallback(async (filters?: AdminSubscriptionPaymentFilters | string) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await subscriptionPaymentService.findAllAdmin(status);
+      const data = await subscriptionPaymentService.findAllAdmin(filters);
       setPayments(data);
     } catch (err) {
       setError(userFacingApiError(err, t('subscription.admin.error.load')));
