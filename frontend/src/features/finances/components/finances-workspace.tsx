@@ -77,8 +77,13 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
   );
   const breakdown = useMemo(() => overdueBreakdown(data.rows, today), [data.rows, today]);
   const cashflow = useMemo(
-    () => monthlyCashflow(data.receivables, data.payables, today),
-    [data.receivables, data.payables, today],
+    () =>
+      monthlyCashflow(
+        data.showCounterpart || kind === 'receivable' ? data.receivables : [],
+        data.showCounterpart || kind === 'payable' ? data.payables : [],
+        today,
+      ),
+    [data.receivables, data.payables, data.showCounterpart, kind, today],
   );
   const tableRows = useMemo(
     () => sortByUrgency(data.rows.filter((row) => matchesTableFilter(row, tableFilter, today)), today),
@@ -273,6 +278,7 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
         kind={kind}
         summary={summary}
         counterpartTotal={data.counterpartTotal}
+        showCounterpart={data.showCounterpart}
         rateBcvUsd={data.rateBcvUsd}
         dateLocale={dateLocale}
       />
@@ -282,6 +288,7 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
         overdueTotal={summary.overdue.total}
         overdueCount={overdueRows.length}
         dateLocale={dateLocale}
+        showCounterpart={data.showCounterpart}
         onRemindOverdue={() => void remindOverdue()}
       />
       <FinancesTable

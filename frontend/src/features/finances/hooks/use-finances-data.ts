@@ -9,10 +9,13 @@ import { supplierService } from '@/features/suppliers/services/supplier.service'
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 import type { RegisterArPaymentRequest } from '@/features/accounts-receivable/models/accounts-receivable.model';
 import type { RegisterApPaymentRequest } from '@/features/accounts-payable/models/accounts-payable.model';
+import { usePlanLevel } from '@/hooks/use-plan-level';
 import type { FinanceKind, FinanceRow } from '../models/finance-row.model';
 
 export function useFinancesData(kind: FinanceKind) {
   const queryClient = useQueryClient();
+  const canUsePayables = usePlanLevel('negocio');
+  const loadPayables = canUsePayables || kind === 'payable';
 
   const receivablesQuery = useQuery({
     queryKey: ['accounts-receivable', 'all'],
@@ -21,15 +24,20 @@ export function useFinancesData(kind: FinanceKind) {
   const payablesQuery = useQuery({
     queryKey: ['accounts-payable', 'all'],
     queryFn: () => accountsPayableService.getAll('all'),
+    enabled: loadPayables,
+    retry: false,
   });
   const customersQuery = useQuery({
     queryKey: ['customers'],
     queryFn: () => customerService.getAll(true),
+    enabled: kind === 'receivable',
   });
   const suppliersQuery = useQuery({
     queryKey: ['suppliers'],
     queryFn: () => supplierService.getAll(true),
+    enabled: loadPayables,
   });
+  // GET /exchange-rates/latest is @PlanLevel('basico'); a miss only hides USD labels.
   const rateQuery = useQuery({
     queryKey: ['exchange-rates', 'latest'],
     queryFn: () => exchangeRateService.getLatest(),
@@ -118,22 +126,27 @@ export function useFinancesData(kind: FinanceKind) {
   });
 
   const isLoading =
-    receivablesQuery.isLoading ||
-    payablesQuery.isLoading ||
-    customersQuery.isLoading ||
-    suppliersQuery.isLoading;
+    kind === 'receivable'
+      ? receivablesQuery.isLoading || customersQuery.isLoading
+      : payablesQuery.isLoading || suppliersQuery.isLoading;
 
-  const isError = receivablesQuery.isError || payablesQuery.isError;
+  const isError = kind === 'receivable' ? receivablesQuery.isError : payablesQuery.isError;
+
+  const showCounterpart = kind === 'payable' || (canUsePayables && !payablesQuery.isError);
+
+  const counterpartTotal = showCounterpart
+    ? kind === 'receivable'
+      ? payables.filter((row) => row.status === 0 && row.balance > 0.01).reduce((sum, row) => sum + row.balance, 0)
+      : receivables.filter((row) => row.status === 0 && row.balance > 0.01).reduce((sum, row) => sum + row.balance, 0)
+    : 0;
 
   return {
     kind,
     receivables,
     payables,
     rows: kind === 'receivable' ? receivables : payables,
-    counterpartTotal:
-      kind === 'receivable'
-        ? payables.filter((row) => row.status === 0 && row.balance > 0.01).reduce((sum, row) => sum + row.balance, 0)
-        : receivables.filter((row) => row.status === 0 && row.balance > 0.01).reduce((sum, row) => sum + row.balance, 0),
+    counterpartTotal,
+    showCounterpart,
     rateBcvUsd: rateQuery.data?.rateBcvUsd ?? null,
     isLoading,
     isError,

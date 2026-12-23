@@ -35,7 +35,7 @@ Creación idempotente en `PurchaseOrdersService.receive` al set `RECEIVED`. El m
 ## 3. API
 
 Base: `/api/accounts-payable`  
-Plan: `professional` · RBAC: employee+
+Plan: `negocio` · RBAC: employee+
 
 | Method | Path | Notes |
 |---|---|---|

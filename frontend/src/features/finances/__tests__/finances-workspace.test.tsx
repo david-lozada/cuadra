@@ -81,6 +81,7 @@ describe('FinancesWorkspace', () => {
       payables: [],
       rows: [overdue, dueSoon],
       counterpartTotal: 22610.9,
+      showCounterpart: true,
       rateBcvUsd: 112.45,
       isLoading: false,
       isError: false,

@@ -531,7 +531,9 @@
     },
     "chart": {
       "title": "Cash flow · AR vs AP",
+      "titleReceivable": "Cash flow · AR",
       "subtitle": "Collected vs. paid by issue month",
+      "subtitleReceivable": "Collected by issue month",
       "collected": "Collected (AR)",
       "paid": "Paid (AP)",
       "empty": "No movements in the last 6 months"

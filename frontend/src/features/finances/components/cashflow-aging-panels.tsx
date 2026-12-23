@@ -12,6 +12,7 @@ interface CashflowAgingPanelsProps {
   overdueTotal: number;
   overdueCount: number;
   dateLocale: string;
+  showCounterpart: boolean;
   onRemindOverdue: () => void;
 }
 
@@ -21,6 +22,7 @@ export function CashflowAgingPanels({
   overdueTotal,
   overdueCount,
   dateLocale,
+  showCounterpart,
   onRemindOverdue,
 }: CashflowAgingPanelsProps) {
   const { t, tp } = useI18n();
@@ -30,21 +32,32 @@ export function CashflowAgingPanels({
       <div className="flex flex-col rounded-xl border border-border bg-card p-4">
         <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="font-heading text-sm font-bold">{t('finances.chart.title')}</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t('finances.chart.subtitle')}</p>
+            <h2 className="font-heading text-sm font-bold">
+              {t(showCounterpart ? 'finances.chart.title' : 'finances.chart.titleReceivable')}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {t(showCounterpart ? 'finances.chart.subtitle' : 'finances.chart.subtitleReceivable')}
+            </p>
           </div>
           <div className="flex gap-3 text-xs text-foreground/70">
             <span className="inline-flex items-center gap-1.5">
               <i className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#5eead4]" />
               {t('finances.chart.collected')}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <i className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#7dd3fc]" />
-              {t('finances.chart.paid')}
-            </span>
+            {showCounterpart ? (
+              <span className="inline-flex items-center gap-1.5">
+                <i className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#7dd3fc]" />
+                {t('finances.chart.paid')}
+              </span>
+            ) : null}
           </div>
         </div>
-        <CashflowChart months={cashflow} locale={dateLocale} emptyLabel={t('finances.chart.empty')} />
+        <CashflowChart
+          months={cashflow}
+          locale={dateLocale}
+          emptyLabel={t('finances.chart.empty')}
+          showPaid={showCounterpart}
+        />
       </div>
       <div className="flex flex-col rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-2">

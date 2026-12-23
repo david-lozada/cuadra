@@ -6,11 +6,15 @@ interface CashflowChartProps {
   months: CashflowMonth[];
   locale: string;
   emptyLabel: string;
+  showPaid?: boolean;
 }
 
-export function CashflowChart({ months, locale, emptyLabel }: CashflowChartProps) {
-  const maxValue = Math.max(1, ...months.flatMap((month) => [month.collected, month.paid]));
-  const hasValues = months.some((month) => month.collected > 0 || month.paid > 0);
+export function CashflowChart({ months, locale, emptyLabel, showPaid = true }: CashflowChartProps) {
+  const maxValue = Math.max(
+    1,
+    ...months.flatMap((month) => (showPaid ? [month.collected, month.paid] : [month.collected])),
+  );
+  const hasValues = months.some((month) => month.collected > 0 || (showPaid && month.paid > 0));
   const width = 560;
   const height = 150;
   const baseline = 128;
@@ -56,7 +60,7 @@ export function CashflowChart({ months, locale, emptyLabel }: CashflowChartProps
         const collectedH = (month.collected / maxValue) * plotHeight;
         const paidH = (month.paid / maxValue) * plotHeight;
         const barW = 18;
-        const collectedX = groupX + groupWidth / 2 - barW - 3;
+        const collectedX = showPaid ? groupX + groupWidth / 2 - barW - 3 : groupX + groupWidth / 2 - barW / 2;
         const paidX = groupX + groupWidth / 2 + 3;
         const isLast = index === months.length - 1;
         return (
@@ -70,15 +74,17 @@ export function CashflowChart({ months, locale, emptyLabel }: CashflowChartProps
               fill="#5eead4"
               opacity={isLast ? 1 : 0.78}
             />
-            <rect
-              x={paidX}
-              y={baseline - paidH}
-              width={barW}
-              height={Math.max(paidH, month.paid > 0 ? 2 : 0)}
-              rx="4"
-              fill="#7dd3fc"
-              opacity={isLast ? 0.85 : 0.55}
-            />
+            {showPaid ? (
+              <rect
+                x={paidX}
+                y={baseline - paidH}
+                width={barW}
+                height={Math.max(paidH, month.paid > 0 ? 2 : 0)}
+                rx="4"
+                fill="#7dd3fc"
+                opacity={isLast ? 0.85 : 0.55}
+              />
+            ) : null}
             <text
               x={groupX + groupWidth / 2}
               y="144"
