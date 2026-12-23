@@ -97,4 +97,16 @@ describe('sale math', () => {
     const computed = recalculateSaleMath(sale, products());
     expect(() => assertClientSaleMath(sale, computed)).not.toThrow();
   });
+
+  it('treats a Cashea financed line as covered at checkout', () => {
+    const sale = dto({
+      paymentMethod: 5,
+      payments: [
+        { method: 1, amount: 69.6, currency: 'VES' },
+        { method: 7, amount: 46.4, currency: 'VES', reference: 'CSH-1001' },
+      ],
+    });
+    const computed = recalculateSaleMath(sale, products());
+    expect(() => assertClientSaleMath(sale, computed)).not.toThrow();
+  });
 });

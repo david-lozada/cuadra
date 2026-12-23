@@ -72,4 +72,57 @@ describe('useOfflineSale', () => {
       }),
     );
   });
+
+  it('preserves Cashea reference and meta on queued payment lines', async () => {
+    const { result } = renderHook(() => useOfflineSale());
+    await result.current.createSale(
+      [
+        {
+          productId: 'p1',
+          name: 'Item',
+          quantity: 1,
+          unitPrice: 10,
+          unitPriceUsd: 1,
+          subtotal: 10,
+          subtotalUsd: 1,
+        },
+      ],
+      10,
+      1,
+      10,
+      PaymentMethod.Mixed,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'session-1',
+      [
+        { method: PaymentMethod.Cash, amount: 6, currency: 'VES' },
+        {
+          method: PaymentMethod.Cashea,
+          amount: 4,
+          currency: 'VES',
+          reference: 'CSH-1001',
+          meta: { casheaLevel: 1, downPaymentPercent: 60, casheaLine: 'principal' },
+        },
+      ],
+    );
+
+    expect(mockEnqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          payments: [
+            { method: PaymentMethod.Cash, amount: 6, currency: 'VES' },
+            {
+              method: PaymentMethod.Cashea,
+              amount: 4,
+              currency: 'VES',
+              reference: 'CSH-1001',
+              meta: { casheaLevel: 1, downPaymentPercent: 60, casheaLine: 'principal' },
+            },
+          ],
+        }),
+      }),
+    );
+  });
 });

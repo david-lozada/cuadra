@@ -11,8 +11,10 @@ import {
   Max,
   IsIn,
   ValidateIf,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { PaymentMethod } from '../../../common/types/payment-method';
 
 export class CreateSaleItemDto {
   @IsUUID()
@@ -58,8 +60,35 @@ export class CreateSaleItemDto {
   observation?: string;
 }
 
+export class CasheaPaymentMetaDto {
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(6)
+  casheaLevel?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  downPaymentPercent?: number;
+
+  @IsOptional()
+  @IsIn(['principal', 'cotidiana'])
+  casheaLine?: 'principal' | 'cotidiana';
+}
+
 export class CreateSalePaymentDto {
   @IsInt()
+  @IsIn([
+    PaymentMethod.Cash,
+    PaymentMethod.PagoMovil,
+    PaymentMethod.Transfer,
+    PaymentMethod.Card,
+    PaymentMethod.Mixed,
+    PaymentMethod.Credit,
+    PaymentMethod.Cashea,
+  ])
   method: number;
 
   @IsNumber()
@@ -67,6 +96,16 @@ export class CreateSalePaymentDto {
 
   @IsString()
   currency: string;
+
+  @IsOptional()
+  @IsString()
+  reference?: string;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CasheaPaymentMetaDto)
+  meta?: CasheaPaymentMetaDto;
 }
 
 export class CreateSaleDto {

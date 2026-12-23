@@ -468,6 +468,10 @@
       "payment": "Error al registrar abono",
       "invalidAmount": "Monto inválido",
       "exceedsBalance": "El abono supera el saldo"
+    },
+    "tab": {
+      "customers": "Clientes",
+      "cashea": "Por liquidar Cashea"
     }
   },
   "accountsPayable": {
@@ -746,7 +750,10 @@
       "close": "Error al cerrar caja",
       "alreadyOpen": "Ya tienes una caja abierta",
       "inactive": "La caja no está activa"
-    }
+    },
+    "casheaPending": "Por liquidar Cashea",
+    "casheaPendingUsd": "Por liquidar Cashea USD",
+    "casheaOrders": "Órdenes Cashea del turno"
   },
   "products": {
     "title": "Productos",
@@ -1362,7 +1369,20 @@
       "quickSplit": "Mitad y mitad",
       "quickCredit": "Todo a crédito",
       "creditNeedsCustomer": "Selecciona un cliente para vender a crédito",
-      "amountMismatch": "El total pagado no coincide con el total a cobrar"
+      "amountMismatch": "El total pagado no coincide con el total a cobrar",
+      "cashea": "Cashea",
+      "casheaHelp": "Cobra la inicial con el método real y agrega Cashea por el saldo financiado.",
+      "casheaLevel": "Nivel",
+      "casheaLine": "Línea",
+      "casheaLinePrincipal": "Línea Principal",
+      "casheaLineCotidiana": "Línea Cotidiana",
+      "casheaDownPaymentPercent": "Inicial %",
+      "casheaCustomDownPayment": "Inicial personalizada",
+      "casheaOrderCode": "Código de orden Cashea",
+      "casheaDownPayment": "Inicial a cobrar",
+      "casheaFinanced": "Saldo financiado",
+      "casheaOrderCodeRequired": "Ingresa el código de orden Cashea",
+      "casheaFinancedRequired": "El saldo financiado debe ser mayor a cero"
     },
     "receipt": {
       "title": "Venta completada",
@@ -3225,6 +3245,47 @@
         "unbalanced": "El asiento contable no está balanceado",
         "periodClosed": "El período contable está cerrado"
       }
+    },
+    "SALE_012": "Una línea Cashea requiere el código de orden",
+    "CASHEA_001": "Orden Cashea no encontrada",
+    "CASHEA_002": "Solo se pueden liquidar órdenes Cashea pendientes"
+  },
+  "casheaReceivables": {
+    "subtitle": "Órdenes Cashea por liquidar, separadas de la CXC de clientes",
+    "pendingTotal": "Por liquidar Cashea",
+    "empty": "No hay órdenes Cashea",
+    "emptyHint": "Las ventas con Cashea aparecen aquí para conciliar contra el Portal de Aliados.",
+    "settle": "Liquidar",
+    "settleTitle": "Liquidar orden Cashea",
+    "settled": "Orden Cashea liquidada",
+    "filter": {
+      "pending": "Pendientes",
+      "settled": "Liquidadas",
+      "creditNote": "Nota de crédito",
+      "all": "Todas"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "settled": "Liquidada",
+      "creditNote": "Nota de crédito"
+    },
+    "field": {
+      "orderCode": "Código de orden",
+      "sale": "Venta",
+      "amount": "Financiado",
+      "level": "Nivel",
+      "status": "Estado",
+      "actions": "Acciones",
+      "net": "Neto recibido",
+      "commission": "Comisión",
+      "notes": "Notas",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "error": {
+      "load": "Error al cargar órdenes Cashea",
+      "settle": "Error al liquidar la orden Cashea",
+      "invalidAmount": "Monto inválido"
     }
   }
 }

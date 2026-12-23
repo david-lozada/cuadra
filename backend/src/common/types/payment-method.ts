@@ -6,6 +6,7 @@ export const PaymentMethod = {
   Card: 4,
   Mixed: 5,
   Credit: 6,
+  Cashea: 7,
 } as const;
 
 export type PaymentMethodValue =

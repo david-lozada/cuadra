@@ -32,6 +32,7 @@
 | Reports | [reports.md](reports.md) | `current` |
 | Dashboard (live) | [dashboard.md](dashboard.md) | `current` |
 | Accounts receivable (CXC) | [accounts-receivable.md](accounts-receivable.md) | `current` |
+| Cashea receivables | [cashea-receivables.md](cashea-receivables.md) | `current` |
 | Accounts payable (CXP) | [accounts-payable.md](accounts-payable.md) | `current` |
 | Ask AI (assistant) | [assistant.md](assistant.md) | `current` |
 | Support access | [support-access.md](support-access.md) | `current` |

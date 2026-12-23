@@ -468,6 +468,10 @@
       "payment": "Error registering payment",
       "invalidAmount": "Invalid amount",
       "exceedsBalance": "Payment exceeds balance"
+    },
+    "tab": {
+      "customers": "Customers",
+      "cashea": "Cashea pending settlement"
     }
   },
   "accountsPayable": {
@@ -746,7 +750,10 @@
       "close": "Error closing register",
       "alreadyOpen": "You already have an open register",
       "inactive": "Register is not active"
-    }
+    },
+    "casheaPending": "Cashea pending settlement",
+    "casheaPendingUsd": "Cashea pending settlement USD",
+    "casheaOrders": "Cashea orders this shift"
   },
   "products": {
     "title": "Products",
@@ -1362,7 +1369,20 @@
       "quickSplit": "50/50 split",
       "quickCredit": "All on credit",
       "creditNeedsCustomer": "Select a customer to sell on credit",
-      "amountMismatch": "Paid total does not match amount due"
+      "amountMismatch": "Paid total does not match amount due",
+      "cashea": "Cashea",
+      "casheaHelp": "Collect the down payment with the actual method and add Cashea for the financed balance.",
+      "casheaLevel": "Level",
+      "casheaLine": "Line",
+      "casheaLinePrincipal": "Main line",
+      "casheaLineCotidiana": "Everyday line",
+      "casheaDownPaymentPercent": "Down payment %",
+      "casheaCustomDownPayment": "Custom down payment",
+      "casheaOrderCode": "Cashea order code",
+      "casheaDownPayment": "Down payment to collect",
+      "casheaFinanced": "Financed balance",
+      "casheaOrderCodeRequired": "Enter the Cashea order code",
+      "casheaFinancedRequired": "The financed balance must be greater than zero"
     },
     "receipt": {
       "title": "Sale completed",
@@ -3225,6 +3245,47 @@
         "unbalanced": "The accounting entry is unbalanced",
         "periodClosed": "The accounting period is closed"
       }
+    },
+    "SALE_012": "A Cashea payment line requires the order code",
+    "CASHEA_001": "Cashea order not found",
+    "CASHEA_002": "Only pending Cashea orders can be settled"
+  },
+  "casheaReceivables": {
+    "subtitle": "Cashea orders pending settlement, separate from customer receivables",
+    "pendingTotal": "Cashea pending settlement",
+    "empty": "No Cashea orders",
+    "emptyHint": "Sales paid with Cashea appear here to reconcile against the partner portal.",
+    "settle": "Settle",
+    "settleTitle": "Settle Cashea order",
+    "settled": "Cashea order settled",
+    "filter": {
+      "pending": "Pending",
+      "settled": "Settled",
+      "creditNote": "Credit note",
+      "all": "All"
+    },
+    "status": {
+      "pending": "Pending",
+      "settled": "Settled",
+      "creditNote": "Credit note"
+    },
+    "field": {
+      "orderCode": "Order code",
+      "sale": "Sale",
+      "amount": "Financed",
+      "level": "Level",
+      "status": "Status",
+      "actions": "Actions",
+      "net": "Net received",
+      "commission": "Commission",
+      "notes": "Notes",
+      "from": "From",
+      "to": "To"
+    },
+    "error": {
+      "load": "Could not load Cashea orders",
+      "settle": "Could not settle the Cashea order",
+      "invalidAmount": "Invalid amount"
     }
   }
 }

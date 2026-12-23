@@ -9,6 +9,7 @@ import { useMyActiveSession, useCloseRegister } from '@/features/cash-register/h
 import { useI18n } from '@/i18n';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
 import SettlementView from './settlement-view';
+import type { CasheaSummary } from '../models/cash-register.model';
 
 interface Props {
   open: boolean;
@@ -24,6 +25,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
   const [countedCash, setCountedCash] = useState('');
   const [notes, setNotes] = useState('');
   const [settlement, setSettlement] = useState<{ expectedCash: number; countedCash: number; difference: number } | null>(null);
+  const [casheaSummary, setCasheaSummary] = useState<CasheaSummary | null>(null);
 
   const handleClose = () => {
     if (!session?.id || !countedCash) return;
@@ -32,6 +34,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
       {
         onSuccess: (result) => {
           setSettlement(result.settlement);
+          setCasheaSummary(result.casheaSummary ?? null);
         },
       },
     );
@@ -41,7 +44,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
     return (
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent>
-          <SettlementView settlement={settlement} session={session!} />
+          <SettlementView settlement={settlement} session={session!} casheaSummary={casheaSummary} />
           <Button onClick={onSuccess} className="w-full mt-2">{t('common.close')}</Button>
         </DialogContent>
       </Dialog>

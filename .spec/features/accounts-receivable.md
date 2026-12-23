@@ -47,7 +47,7 @@ Plan: `basico` · RBAC: employee+
 
 ## 4. UI
 
-Nav Ventas → CXC. Workspace de finanzas (aging, flujo, tabla accionable, export PDF/Excel/CSV) + diálogo de abono. El abono CxC muestra las cuentas de cobro activas de la organización. Tabs hacia `/accounts-payable`. i18n `accountsReceivable.*` y `finances.*`.
+Nav Ventas → CXC. Workspace de finanzas (aging, flujo, tabla accionable, export PDF/Excel/CSV) + diálogo de abono. El abono CxC muestra las cuentas de cobro activas de la organización. Tabs hacia `/accounts-payable`. Manager 60+ ve la pestaña **Por liquidar Cashea** (órdenes Cashea, no CXC de cliente). i18n `accountsReceivable.*`, `finances.*` y `casheaReceivables.*`.
 
 En Plan Básico el workspace **no** llama `GET /accounts-payable` (`@PlanLevel('negocio')`). El error de esa query secundaria no debe pintar `Error al cargar CXC`. Sin CXP en el plan se ocultan el chip de contraparte y la serie CxP del flujo; la tabla, aging y totales de CXC siguen visibles. `GET /exchange-rates/latest` y `GET /suppliers` son lecturas `basico` y no bloquean CXC.
 

@@ -32,6 +32,7 @@ const METHOD_LABELS: Record<number, string> = {
   [PaymentMethod.Card]: 'card',
   [PaymentMethod.Mixed]: 'mixed',
   [PaymentMethod.Credit]: 'credit',
+  [PaymentMethod.Cashea]: 'cashea',
 };
 
 export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, withholdingAmount = 0, withholdingAmountUsd = 0, customerName, customerTaxId, payments, exchangeRate }: ReceiptDialogProps) {

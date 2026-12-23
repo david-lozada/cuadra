@@ -448,11 +448,19 @@ export class SyncService {
                     method: number;
                     amount: number;
                     currency: string;
+                    reference?: string;
+                    meta?: {
+                      casheaLevel?: number;
+                      downPaymentPercent?: number;
+                      casheaLine?: 'principal' | 'cotidiana';
+                    };
                   }>
                 ).map((p) => ({
                   method: p.method,
                   amount: p.amount,
                   currency: p.currency,
+                  reference: p.reference,
+                  meta: p.meta,
                 }))
               : undefined,
           };
