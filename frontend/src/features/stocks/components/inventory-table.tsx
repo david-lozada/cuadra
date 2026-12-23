@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { MoreHorizontal, Package, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -29,6 +30,7 @@ interface InventoryTableProps {
   onSelect: (product: Product) => void;
   onToggleCheck: (id: string) => void;
   onToggleCheckAll: () => void;
+  catalogEmpty?: boolean;
 }
 
 export function InventoryTable({
@@ -44,6 +46,7 @@ export function InventoryTable({
   onSelect,
   onToggleCheck,
   onToggleCheckAll,
+  catalogEmpty = false,
 }: InventoryTableProps) {
   const { t, tp, locale } = useI18n();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -64,7 +67,18 @@ export function InventoryTable({
   if (products.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card">
-        <EmptyState icon={Package} title={t('stocks.emptyProducts')} description={t('stocks.emptyProductsHint')} />
+        <EmptyState
+          icon={Package}
+          title={t('stocks.emptyProducts')}
+          description={catalogEmpty ? t('stocks.emptyProductsHint') : t('stocks.emptyFilteredHint')}
+          action={
+            catalogEmpty ? (
+              <Button asChild>
+                <Link href="/products">{t('stocks.emptyProductsCta')}</Link>
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
     );
   }

@@ -27,7 +27,10 @@ import { exportProductsCsv } from '@/features/products/lib/export-products-csv';
 import { brandService } from '@/features/brands/services/brand.service';
 import { categoryService } from '@/features/categories/services/category.service';
 import { taxService } from '@/features/taxes/services/tax.service';
+import { supplierService } from '@/features/suppliers/services/supplier.service';
+import { batchService } from '@/features/batches/services/batch.service';
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
+import { useCompanyStore } from '@/stores/company-store';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
@@ -41,8 +44,12 @@ export default function ProductsPage() {
   const { t, tp } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canWriteByPlan = usePlanLevel('basico');
+  const canAssignBatch = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
+  const companies = useCompanyStore((s) => s.companies);
+  const currentCompanyId = useCompanyStore((s) => s.currentCompanyId);
+  const activeCompanyName = companies.find((company) => company.id === currentCompanyId)?.name;
 
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('all');
@@ -63,6 +70,8 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
   const [taxes, setTaxes] = useState<{ id: string; name: string; percentage: number }[]>([]);
+  const [suppliers, setSuppliers] = useState<{ id: string; name: string }[]>([]);
+  const [batches, setBatches] = useState<{ id: string; code: string }[]>([]);
   const [bcvRate, setBcvRate] = useState(0);
 
   useEffect(() => {
@@ -78,13 +87,25 @@ export default function ProductsPage() {
       .getAll()
       .then((rows) => setTaxes(rows.map((row) => ({ id: row.id, name: row.name ?? '', percentage: row.percentage }))))
       .catch(() => setTaxes([]));
+    supplierService
+      .getAll()
+      .then((rows) => setSuppliers(rows.map((row) => ({ id: row.id, name: row.companyName }))))
+      .catch(() => setSuppliers([]));
+    if (canAssignBatch) {
+      batchService
+        .getAll()
+        .then((rows) => setBatches(rows.map((row) => ({ id: row.id, code: row.code }))))
+        .catch(() => setBatches([]));
+    } else {
+      setBatches([]);
+    }
     exchangeRateService
       .getLatest()
       .then((day) => {
         if (day?.rateBcvUsd) setBcvRate(day.rateBcvUsd);
       })
       .catch(() => setBcvRate(0));
-  }, []);
+  }, [canAssignBatch]);
 
   useEffect(() => {
     setPage(1);
@@ -151,7 +172,12 @@ export default function ProductsPage() {
         await productService.update(selected.id, payload);
         sileo.success({ description: t('products.updated') });
       } else {
-        await productService.create(payload);
+        await productService.create({
+          ...payload,
+          initialStock: draft.initialStock,
+          initialSupplierId: draft.initialSupplierId || undefined,
+          initialBatchId: canAssignBatch ? draft.initialBatchId || undefined : undefined,
+        });
         sileo.success({ description: t('products.created') });
       }
       await invalidate();
@@ -362,9 +388,14 @@ export default function ProductsPage() {
         categories={categories}
         brands={brands}
         taxes={taxes}
+        suppliers={suppliers}
+        batches={batches}
         bcvRate={bcvRate}
         canEdit={canEdit}
         canDelete={canDelete}
+        canAssignBatch={canAssignBatch}
+        activeCompanyName={activeCompanyName}
+        showCompanyHint={companies.length > 1}
         saving={saving}
         error={drawerError}
         onClose={closeDrawer}

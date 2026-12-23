@@ -182,3 +182,83 @@ describe('StocksService batch assignment plan gate', () => {
     expect(mockPrisma.$transaction).toHaveBeenCalled();
   });
 });
+
+describe('StocksService.adjust', () => {
+  let service: StocksService;
+  const orgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const companyId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const productId = '00000000-0000-0000-0000-000000000099';
+  const stockId = '00000000-0000-0000-0000-000000000010';
+
+  const mockPrisma = {
+    $transaction: jest.fn(),
+    product: { findFirst: jest.fn() },
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        StocksService,
+        { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: ContextService,
+          useValue: {
+            getCurrent: () => ({ organizationId: orgId, companyId }),
+          },
+        },
+      ],
+    }).compile();
+    service = module.get(StocksService);
+    jest.clearAllMocks();
+  });
+
+  it('ajusta la existencia de forma atomica y registra el motivo en el kardex', async () => {
+    mockPrisma.product.findFirst.mockResolvedValue({ id: productId });
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ id: stockId, existence: 5 }]);
+    const stockUpdate = jest.fn().mockResolvedValue({});
+    const stockDetCreate = jest.fn().mockResolvedValue({});
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          stock: {
+            update: stockUpdate,
+            aggregate: jest.fn().mockResolvedValue({ _sum: { existence: 9 } }),
+            create: jest.fn(),
+            findMany: jest.fn().mockResolvedValue([
+              {
+                id: stockId,
+                existence: 5,
+                createdAt: new Date('2024-01-01'),
+              },
+            ]),
+          },
+          product: { update: jest.fn().mockResolvedValue({}) },
+          stockDet: { create: stockDetCreate },
+        };
+        return fn(tx);
+      },
+    );
+
+    const result = await service.adjust({
+      productId,
+      newQuantity: 9,
+      observation: 'Conteo fisico',
+    });
+
+    expect(queryRaw).toHaveBeenCalled();
+    const sql = (queryRaw.mock.calls[0][0] as TemplateStringsArray).join(' ');
+    expect(sql).toContain('FOR UPDATE');
+    expect(stockDetCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          observation: 'Conteo fisico',
+          quantity: 4,
+        }),
+      }),
+    );
+    expect(result.message).toBe('STOCK.ADJUSTED');
+  });
+});

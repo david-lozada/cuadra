@@ -1,16 +1,12 @@
-import {
-  ForbiddenException,
-  HttpStatus,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { AppException } from '../../common/errors';
-import { PLAN_ORDER } from '../../common/plans/plan-catalog';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../../modules/tenant/context.service';
 import { CreateStockDto } from './dto/create-stock.dto';
 import { UpdateStockDto } from './dto/update-stock.dto';
+import { AdjustStockDto } from './dto/adjust-stock.dto';
+import { assertBatchAssignmentAllowed } from './batch-assignment';
 import {
   issueProductStock,
   lockProductStocks,
@@ -158,14 +154,7 @@ export class StocksService {
   }
 
   private assertBatchAssignmentAllowed(idBatch?: string) {
-    if (!idBatch) return;
-    const ctx = this.contextService?.getCurrent();
-    if (ctx?.isSuperAdmin || ctx?.systemRole === 'master') return;
-    const planName = ctx?.plan?.name;
-    const current = planName ? PLAN_ORDER[planName] : undefined;
-    if (current === undefined || current < PLAN_ORDER.negocio) {
-      throw new ForbiddenException('PLAN.UPGRADE_REQUIRED');
-    }
+    assertBatchAssignmentAllowed(this.contextService?.getCurrent(), idBatch);
   }
 
   async create(dto: CreateStockDto) {
@@ -362,6 +351,92 @@ export class StocksService {
       });
     });
     return { data: stock, message: 'STOCK.UPDATED' };
+  }
+
+  async adjust(dto: AdjustStockDto) {
+    const ctx = this.contextService?.getCurrent();
+    const orgId = ctx?.organizationId;
+    if (!orgId) throw new Error('No organization context');
+    if (dto.newQuantity === undefined && dto.delta === undefined) {
+      throw new AppException('STOCK_004', HttpStatus.BAD_REQUEST);
+    }
+    if (dto.newQuantity !== undefined && dto.newQuantity < 0) {
+      throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+    }
+
+    const product = await this.prisma.product.findFirst({
+      where: { id: dto.productId, organizationId: orgId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!product) throw new NotFoundException('PRODUCT.NOT_FOUND');
+
+    const observation = dto.observation?.trim() || 'Ajuste manual';
+    const companyId = ctx?.companyId;
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const locked = await lockProductStocks(
+        tx,
+        orgId,
+        dto.productId,
+        companyId,
+      );
+      const current = locked.reduce((sum, row) => sum + row.existence, 0);
+      const target =
+        dto.newQuantity !== undefined ? dto.newQuantity : current + dto.delta!;
+      if (target < 0) {
+        throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
+      }
+      if (target === current) {
+        return { productId: dto.productId, existence: current };
+      }
+
+      if (target > current) {
+        let stockId = locked[0]?.id;
+        if (!stockId) {
+          const created = await tx.stock.create({
+            data: {
+              idProduct: dto.productId,
+              existence: 0,
+              organizationId: orgId,
+              companyId,
+            },
+          });
+          stockId = created.id;
+        }
+        await recordMovement(tx, {
+          organizationId: orgId,
+          productId: dto.productId,
+          stockId,
+          type: StockMovementType.Entry,
+          quantity: target - current,
+          referenceType: StockReferenceType.Stock,
+          referenceId: stockId,
+          observation,
+        });
+      } else {
+        let remaining = current - target;
+        for (const row of locked) {
+          if (remaining <= 0) break;
+          const take = Math.min(Math.max(row.existence, 0), remaining);
+          if (take <= 0) continue;
+          await recordMovement(tx, {
+            organizationId: orgId,
+            productId: dto.productId,
+            stockId: row.id,
+            type: StockMovementType.Exit,
+            quantity: take,
+            referenceType: StockReferenceType.Stock,
+            referenceId: row.id,
+            observation,
+          });
+          remaining -= take;
+        }
+      }
+
+      return { productId: dto.productId, existence: target };
+    });
+
+    return { data: result, message: 'STOCK.ADJUSTED' };
   }
 
   async remove(id: string) {

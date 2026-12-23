@@ -50,7 +50,7 @@ describe('Plan Básico product and inventory access', () => {
 
   it('lets a Básico executive create and edit basic inventory', () => {
     const user = { role: 'employee', orgRole: 'executive', kind: 'tenant' };
-    for (const method of ['create', 'update', 'remove'] as const) {
+    for (const method of ['create', 'adjust', 'update', 'remove'] as const) {
       const ctx = handlerContext(StocksController, method, user);
       expect(planGuard.canActivate(ctx as never)).toBe(true);
       expect(rolesGuard.canActivate(ctx as never)).toBe(true);

@@ -819,7 +819,8 @@
       "taxIncluded": "IVA {{percent}}% incluido en el PVP",
       "taxToAdd": "IVA {{percent}}% a agregar",
       "totalWithTax": "Total con IVA",
-      "historyEmpty": "Guarda el producto para ver su historial"
+      "historyEmpty": "Guarda el producto para ver su historial",
+      "initialStockCompany": "Se cargará en: {{company}}"
     },
     "field": {
       "id": "#",
@@ -841,6 +842,10 @@
       "pvpOverride": "Editar PVP manualmente",
       "stock": "Existencia",
       "stockViaInventory": "Existencia vía Inventario",
+      "initialStock": "Existencia inicial",
+      "initialSupplier": "Proveedor",
+      "initialBatch": "Lote",
+      "adjustInInventory": "Ajustar en Inventario",
       "minStock": "Stock mínimo",
       "status": "Estado",
       "tax": "Impuesto",
@@ -1029,14 +1034,16 @@
     "deleteConfirm": "¿Está seguro de eliminar la entrada de inventario?",
     "empty": "No hay registros de inventario",
     "emptyProducts": "No hay productos en inventario",
-    "emptyProductsHint": "Crea un producto o ajusta los filtros para ver existencias.",
+    "emptyProductsHint": "Crea el producto en Productos para registrar existencias, entradas y el kardex.",
+    "emptyProductsCta": "Ir a Productos",
+    "emptyFilteredHint": "Ajusta los filtros para ver existencias.",
     "export": "Exportar",
-    "adjust": "Ajuste de stock",
+    "adjust": "Registrar entrada",
     "entries": "Entradas de inventario",
     "searchPlaceholder": "Buscar por nombre o SKU…",
     "tableLabel": "Inventario de productos",
     "categoryAll": "Categoría: Todas",
-    "quickEdit": "Edición rápida",
+    "quickEdit": "Ajuste de existencia",
     "showing": "Mostrando {{start}}–{{end}} de {{total}} productos",
     "selectAll": "Seleccionar todos",
     "selectProduct": "Seleccionar {{name}}",
@@ -1079,7 +1086,9 @@
       "taxToAdd": "IVA {{percent}}% a agregar",
       "totalWithTax": "Total con IVA",
       "noLots": "Este producto no tiene filas de stock",
-      "noBatch": "Sin lote"
+      "noBatch": "Sin lote",
+      "editInProducts": "Editar en Productos",
+      "readOnlyCatalog": "Datos del catálogo"
     },
     "field": {
       "id": "#",
@@ -1096,7 +1105,8 @@
       "currentStock": "Stock actual",
       "minStock": "Stock mínimo",
       "cost": "Costo",
-      "salePrice": "Precio de venta"
+      "salePrice": "Precio de venta",
+      "reason": "Motivo"
     },
     "created": "Entrada de inventario creada exitosamente",
     "updated": "Entrada de inventario actualizada exitosamente",
@@ -3105,6 +3115,9 @@
     "PO_009": "Solo se puede recibir un pedido emitido",
     "PRODUCT_003": "No hay tasa BCV válida para calcular el PVP en bolívares",
     "STOCK_001": "La existencia no puede ser negativa",
+    "STOCK_002": "El proveedor no existe o no pertenece a esta organización",
+    "STOCK_003": "El lote no existe o no pertenece a esta organización",
+    "STOCK_004": "Indica la nueva existencia o el delta del ajuste",
     "SYNC_001": "Selecciona una organización antes de sincronizar",
     "AUTH_001": "Usuario o contraseña incorrecta",
     "AUTH_002": "La sesión expiró. Vuelve a iniciar sesión.",

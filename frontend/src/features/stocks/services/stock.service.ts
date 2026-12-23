@@ -1,6 +1,6 @@
 import apiClient from '@/lib/api/api-client';
 import { fetchAllPages } from '@/lib/api/fetch-all-pages';
-import { Stock, StockAlert, CreateStockRequest, UpdateStockRequest, KardexPage } from '../models/stock.model';
+import { Stock, StockAlert, CreateStockRequest, UpdateStockRequest, AdjustStockRequest, KardexPage } from '../models/stock.model';
 
 export const stockService = {
   async getAlerts(threshold = 5): Promise<StockAlert[]> {
@@ -19,6 +19,11 @@ export const stockService = {
 
   async create(data: CreateStockRequest): Promise<Stock> {
     const response = await apiClient.post('/stocks', data);
+    return response.data.data;
+  },
+
+  async adjust(data: AdjustStockRequest): Promise<{ productId: string; existence: number }> {
+    const response = await apiClient.post('/stocks/adjust', data);
     return response.data.data;
   },
 

@@ -1,17 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { Check, Minus, Package, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { Product } from '@/features/products/models/product.model';
 import type { Stock } from '@/features/stocks/models/stock.model';
@@ -31,21 +25,17 @@ import {
 } from '@/features/stocks/lib/inventory-status';
 import { useI18n } from '@/i18n';
 
-type DrawerTab = 'general' | 'prices' | 'stock' | 'history';
+type DrawerTab = 'general' | 'stock' | 'history';
 
 export interface QuickEditDraft {
-  name: string;
-  idCategory: string;
   stock: number;
   minStock: number;
-  costVes: number;
-  priceVes: number;
+  reason: string;
 }
 
 interface InventoryQuickEditDrawerProps {
   product: Product | null;
   stocks: Stock[];
-  categories: { id: string; name: string }[];
   bcvRate: number;
   canEdit: boolean;
   canAssignBatch?: boolean;
@@ -58,7 +48,6 @@ interface InventoryQuickEditDrawerProps {
 export function InventoryQuickEditDrawer({
   product,
   stocks,
-  categories,
   bcvRate,
   canEdit,
   canAssignBatch = true,
@@ -98,7 +87,6 @@ export function InventoryQuickEditDrawer({
           key={product.id}
           product={product}
           stocks={stocks}
-          categories={categories}
           bcvRate={bcvRate}
           canEdit={canEdit}
           canAssignBatch={canAssignBatch}
@@ -115,7 +103,6 @@ export function InventoryQuickEditDrawer({
 function DrawerBody({
   product,
   stocks,
-  categories,
   bcvRate,
   canEdit,
   canAssignBatch = true,
@@ -126,25 +113,27 @@ function DrawerBody({
 }: InventoryQuickEditDrawerProps & { product: Product }) {
   const { t, tp, locale } = useI18n();
   const [tab, setTab] = useState<DrawerTab>('general');
+  const currentStock = productStock(product);
   const [draft, setDraft] = useState<QuickEditDraft>(() => ({
-    name: product.name,
-    idCategory: product.idCategory ?? '',
-    stock: productStock(product),
+    stock: currentStock,
     minStock: productMinStock(product),
-    costVes: costVes(product, bcvRate),
-    priceVes: product.price ?? 0,
+    reason: '',
   }));
 
   const productStocks = stocks.filter((row) => row.idProduct === product.id);
   const supplier = productStocks.find((row) => row.supplier)?.supplier?.companyName;
-  const usd = bcvRate > 0 ? draft.priceVes / bcvRate : usdReference({ ...product, price: draft.priceVes }, bcvRate);
-  const margin = marginPercent(draft.priceVes, draft.costVes);
+  const cost = costVes(product, bcvRate);
+  const priceVes = product.price ?? 0;
+  const usd = bcvRate > 0 ? priceVes / bcvRate : usdReference(product, bcvRate);
+  const margin = marginPercent(priceVes, cost);
   const taxPercent = product.tax?.percentage ?? 0;
-  const taxAmount = exclusiveTaxVes(draft.priceVes, taxPercent);
-  const totalWithTax = priceWithExclusiveTaxVes(draft.priceVes, taxPercent);
+  const taxAmount = exclusiveTaxVes(priceVes, taxPercent);
+  const totalWithTax = priceWithExclusiveTaxVes(priceVes, taxPercent);
+  const stockChanged = draft.stock !== currentStock;
+  const canSave = !saving && (!stockChanged || draft.reason.trim().length > 0);
 
   const statusProduct = useMemo(
-    () => ({ ...product, stock: draft.stock, minStock: draft.minStock, price: draft.priceVes }),
+    () => ({ ...product, stock: draft.stock, minStock: draft.minStock }),
     [product, draft],
   );
 
@@ -162,7 +151,7 @@ function DrawerBody({
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t('stocks.quickEdit')}</div>
           <h2 id="inventory-drawer-title" className="truncate font-heading text-base font-bold">
-            {draft.name || product.name}
+            {product.name}
           </h2>
           <div className="mt-1.5 flex items-center gap-1.5">
             <span className="font-mono text-[11.5px] text-muted-foreground">{product.code}</span>
@@ -175,7 +164,7 @@ function DrawerBody({
       </div>
 
       <div className="flex gap-4 border-b border-border px-5">
-        {(['general', 'prices', 'stock', 'history'] as DrawerTab[]).map((key) => (
+        {(['general', 'stock', 'history'] as DrawerTab[]).map((key) => (
           <button
             key={key}
             type="button"
@@ -198,33 +187,51 @@ function DrawerBody({
 
         {tab === 'general' && (
           <>
+            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('stocks.drawer.readOnlyCatalog')}
+            </div>
             <Field label={t('products.field.name')}>
-              <Input value={draft.name} disabled={!canEdit} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+              <Input value={product.name} disabled />
             </Field>
             <div className="grid grid-cols-2 gap-2.5">
               <Field label={t('products.field.category')}>
-                <Select
-                  value={draft.idCategory || '__none__'}
-                  disabled={!canEdit}
-                  onValueChange={(v) => setDraft({ ...draft, idCategory: v === '__none__' ? '' : v })}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t('common.none')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">{t('common.none')}</SelectItem>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Input value={product.category?.name ?? t('common.none')} disabled />
               </Field>
               <Field label={t('stocks.field.supplier')}>
                 <Input value={supplier ?? t('common.none')} disabled />
               </Field>
             </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Field label={t('stocks.field.cost')}>
+                <Input value={formatVes(cost, locale)} disabled />
+              </Field>
+              <Field label={t('stocks.field.salePrice')}>
+                <Input value={formatVes(priceVes, locale)} disabled />
+              </Field>
+            </div>
+            <div className="rounded-[10px] border border-border bg-background px-3 py-1">
+              <CalcRow
+                label={
+                  bcvRate > 0
+                    ? tp('stocks.drawer.usdRefRate', { rate: bcvRate.toFixed(2) })
+                    : t('stocks.field.usdRef')
+                }
+                value={formatUsd(usd, locale)}
+              />
+              <CalcRow label={t('products.field.margin')} value={`${margin.toFixed(1)}%`} valueClass="text-primary" />
+              {taxPercent > 0 && (
+                <>
+                  <CalcRow
+                    label={tp('stocks.drawer.taxToAdd', { percent: String(taxPercent) })}
+                    value={formatVes(taxAmount, locale)}
+                  />
+                  <CalcRow label={t('stocks.drawer.totalWithTax')} value={formatVes(totalWithTax, locale)} />
+                </>
+              )}
+            </div>
+            <Button type="button" variant="outline" className="w-full" asChild>
+              <Link href={`/products`}>{t('stocks.drawer.editInProducts')}</Link>
+            </Button>
             <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{t('stocks.drawer.existences')}</div>
             <div className="grid grid-cols-2 gap-2.5">
               <Stepper
@@ -240,35 +247,14 @@ function DrawerBody({
                 onChange={(minStock) => setDraft({ ...draft, minStock })}
               />
             </div>
-            <PriceFields draft={draft} setDraft={setDraft} canEdit={canEdit} locale={locale} />
-            <CalcBlock
-              bcvRate={bcvRate}
-              usd={usd}
-              margin={margin}
-              taxPercent={taxPercent}
-              taxAmount={taxAmount}
-              totalWithTax={totalWithTax}
-              locale={locale}
-              tp={tp}
-              t={t}
-            />
-          </>
-        )}
-
-        {tab === 'prices' && (
-          <>
-            <PriceFields draft={draft} setDraft={setDraft} canEdit={canEdit} locale={locale} />
-            <CalcBlock
-              bcvRate={bcvRate}
-              usd={usd}
-              margin={margin}
-              taxPercent={taxPercent}
-              taxAmount={taxAmount}
-              totalWithTax={totalWithTax}
-              locale={locale}
-              tp={tp}
-              t={t}
-            />
+            <Field label={t('stocks.field.reason')}>
+              <Input
+                value={draft.reason}
+                disabled={!canEdit}
+                onChange={(e) => setDraft({ ...draft, reason: e.target.value })}
+                placeholder={t('stocks.field.reason')}
+              />
+            </Field>
           </>
         )}
 
@@ -301,7 +287,7 @@ function DrawerBody({
           {t('common.cancel')}
         </Button>
         {canEdit && (
-          <Button disabled={saving || !draft.name.trim()} onClick={() => onSave(draft)}>
+          <Button disabled={!canSave} onClick={() => onSave(draft)}>
             <Check className="h-3.5 w-3.5" />
             {saving ? t('common.saving') : t('stocks.drawer.save')}
           </Button>
@@ -363,106 +349,6 @@ function Stepper({
         </button>
       </div>
     </Field>
-  );
-}
-
-function PriceFields({
-  draft,
-  setDraft,
-  canEdit,
-  locale,
-}: {
-  draft: QuickEditDraft;
-  setDraft: (draft: QuickEditDraft) => void;
-  canEdit: boolean;
-  locale: string;
-}) {
-  const { t } = useI18n();
-  return (
-    <>
-      <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{t('stocks.drawer.prices')}</div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <Field label={t('stocks.field.cost')}>
-          <div className="flex h-9 items-center rounded-lg border border-border bg-background px-2.5">
-            <span className="mr-1.5 text-muted-foreground">Bs.</span>
-            <Input
-              className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-              type="number"
-              min={0}
-              step="0.01"
-              disabled={!canEdit}
-              value={draft.costVes}
-              onChange={(e) => setDraft({ ...draft, costVes: Number(e.target.value) || 0 })}
-              aria-label={t('stocks.field.cost')}
-            />
-          </div>
-        </Field>
-        <Field label={t('stocks.field.salePrice')}>
-          <div className="flex h-9 items-center rounded-lg border border-border bg-background px-2.5 focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgba(94,234,212,0.14)]">
-            <span className="mr-1.5 text-muted-foreground">Bs.</span>
-            <Input
-              className="h-8 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-              type="number"
-              min={0}
-              step="0.01"
-              disabled={!canEdit}
-              value={draft.priceVes}
-              onChange={(e) => setDraft({ ...draft, priceVes: Number(e.target.value) || 0 })}
-              aria-label={t('stocks.field.salePrice')}
-            />
-          </div>
-        </Field>
-      </div>
-      <p className="sr-only">{formatVes(draft.priceVes, locale)}</p>
-    </>
-  );
-}
-
-function CalcBlock({
-  bcvRate,
-  usd,
-  margin,
-  taxPercent,
-  taxAmount,
-  totalWithTax,
-  locale,
-  tp,
-  t,
-}: {
-  bcvRate: number;
-  usd: number;
-  margin: number;
-  taxPercent: number;
-  taxAmount: number;
-  totalWithTax: number;
-  locale: string;
-  tp: (key: string, params: Record<string, string>) => string;
-  t: (key: string) => string;
-}) {
-  return (
-    <div className="rounded-[10px] border border-border bg-background px-3 py-1">
-      <CalcRow
-        label={
-          bcvRate > 0
-            ? tp('stocks.drawer.usdRefRate', { rate: bcvRate.toFixed(2) })
-            : t('stocks.field.usdRef')
-        }
-        value={formatUsd(usd, locale)}
-      />
-      <CalcRow label={t('products.field.margin')} value={`${margin.toFixed(1)}%`} valueClass="text-primary" />
-      {taxPercent > 0 && (
-        <>
-          <CalcRow
-            label={tp('stocks.drawer.taxToAdd', { percent: String(taxPercent) })}
-            value={formatVes(taxAmount, locale)}
-          />
-          <CalcRow
-            label={t('stocks.drawer.totalWithTax')}
-            value={formatVes(totalWithTax, locale)}
-          />
-        </>
-      )}
-    </div>
   );
 }
 

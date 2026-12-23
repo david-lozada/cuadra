@@ -22,4 +22,7 @@ export class CreateProductDto {
   @IsOptional() @IsString() observation?: string;
   @IsOptional() @IsString() image?: string;
   @IsOptional() @IsBoolean() available?: boolean;
+  @IsOptional() @IsInt() @Min(0) initialStock?: number;
+  @IsOptional() @IsUUID() initialSupplierId?: string;
+  @IsOptional() @IsUUID() initialBatchId?: string;
 }

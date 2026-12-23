@@ -12,6 +12,7 @@ import {
 import { StocksService } from './stocks.service';
 import { CreateStockDto } from './dto/create-stock.dto';
 import { UpdateStockDto } from './dto/update-stock.dto';
+import { AdjustStockDto } from './dto/adjust-stock.dto';
 import {
   MinOrgLevel,
   ROLE_LEVEL,
@@ -29,6 +30,12 @@ export class StocksController {
   @MinOrgLevel(ROLE_LEVEL.manager)
   create(@Body() dto: CreateStockDto) {
     return this.stocksService.create(dto);
+  }
+
+  @Post('adjust')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  adjust(@Body() dto: AdjustStockDto) {
+    return this.stocksService.adjust(dto);
   }
 
   @Get()

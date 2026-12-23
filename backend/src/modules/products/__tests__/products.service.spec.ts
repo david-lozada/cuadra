@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ForbiddenException } from '@nestjs/common';
 import { ProductsService } from '../products.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { CacheService } from '../../../shared/cache/cache.service';
@@ -12,7 +13,18 @@ describe('ProductsService', () => {
   let service: ProductsService;
 
   const mockOrgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
-  const mockContext = { getCurrent: () => ({ organizationId: mockOrgId }) };
+  const mockCompanyId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const mockSupplierId = 'ssssssss-ssss-ssss-ssss-ssssssssssss';
+  const mockBatchId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  let mockPlanName: string | undefined;
+  let mockContextCompanyId: string | undefined;
+  const mockContext = {
+    getCurrent: () => ({
+      organizationId: mockOrgId,
+      companyId: mockContextCompanyId,
+      plan: mockPlanName ? { name: mockPlanName, features: [] } : undefined,
+    }),
+  };
   const mockCache = {
     get: jest.fn().mockResolvedValue(null),
     set: jest.fn().mockResolvedValue(undefined),
@@ -21,6 +33,7 @@ describe('ProductsService', () => {
   };
 
   const mockPrisma = {
+    $transaction: jest.fn(),
     product: {
       create: jest.fn(),
       findMany: jest.fn(),
@@ -29,6 +42,21 @@ describe('ProductsService', () => {
       count: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
+    },
+    stock: {
+      create: jest.fn(),
+      update: jest.fn(),
+      aggregate: jest.fn(),
+    },
+    stockDet: {
+      create: jest.fn(),
+    },
+    supplier: {
+      findFirst: jest.fn(),
+    },
+    batch: {
+      findFirst: jest.fn(),
     },
     exchangeRateDay: {
       findFirst: jest.fn().mockResolvedValue(null),
@@ -47,6 +75,11 @@ describe('ProductsService', () => {
 
     service = module.get<ProductsService>(ProductsService);
     jest.clearAllMocks();
+    mockPlanName = undefined;
+    mockContextCompanyId = undefined;
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
+    );
   });
 
   describe('create()', () => {
@@ -61,6 +94,137 @@ describe('ProductsService', () => {
       expect(result.data).toBeDefined();
       expect(result.data.name).toBe('Laptop');
       expect(result.message).toBe('PRODUCT.CREATED');
+    });
+
+    test('con initialStock > 0 crea Stock en la empresa activa, actualiza totalExistence y registra Saldo inicial', async () => {
+      mockContextCompanyId = mockCompanyId;
+      mockPlanName = 'negocio';
+      const dto = {
+        ...createTestProductDto({ name: 'Cafe' }),
+        initialStock: 8,
+        initialSupplierId: mockSupplierId,
+        initialBatchId: mockBatchId,
+      };
+      const entity = createTestProductEntity({ name: 'Cafe' });
+      const stockId = '00000000-0000-0000-0000-0000000000aa';
+      mockPrisma.supplier.findFirst.mockResolvedValue({ id: mockSupplierId });
+      mockPrisma.batch.findFirst.mockResolvedValue({ id: mockBatchId });
+      mockPrisma.product.create.mockResolvedValue(entity);
+      mockPrisma.stock.create.mockResolvedValue({
+        id: stockId,
+        existence: 0,
+      });
+      mockPrisma.stock.update.mockResolvedValue({ id: stockId, existence: 8 });
+      mockPrisma.stock.aggregate.mockResolvedValue({ _sum: { existence: 8 } });
+      mockPrisma.product.update.mockResolvedValue({
+        ...entity,
+        totalExistence: 8,
+      });
+      mockPrisma.stockDet.create.mockResolvedValue({});
+      mockPrisma.product.findUniqueOrThrow.mockResolvedValue({
+        ...entity,
+        totalExistence: 8,
+      });
+
+      const result = await service.create(dto);
+
+      expect(mockPrisma.$transaction).toHaveBeenCalled();
+      expect(mockPrisma.stock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            idProduct: entity.id,
+            idSupplier: mockSupplierId,
+            idBatch: mockBatchId,
+            existence: 0,
+            organizationId: mockOrgId,
+            companyId: mockCompanyId,
+          }),
+        }),
+      );
+      expect(mockPrisma.product.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: entity.id },
+          data: expect.objectContaining({ totalExistence: 8 }),
+        }),
+      );
+      expect(mockPrisma.stockDet.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            idStock: stockId,
+            quantity: 8,
+            observation: 'Saldo inicial',
+          }),
+        }),
+      );
+      expect(result.data.totalExistence).toBe(8);
+    });
+
+    test('con initialStock 0 no crea fila de Stock', async () => {
+      const dto = { ...createTestProductDto(), initialStock: 0 };
+      const entity = createTestProductEntity();
+      mockPrisma.product.create.mockResolvedValue(entity);
+
+      await service.create(dto);
+
+      expect(mockPrisma.stock.create).not.toHaveBeenCalled();
+      expect(mockPrisma.stockDet.create).not.toHaveBeenCalled();
+    });
+
+    test('sin initialStock no crea fila de Stock', async () => {
+      const dto = createTestProductDto();
+      const entity = createTestProductEntity();
+      mockPrisma.product.create.mockResolvedValue(entity);
+
+      await service.create(dto);
+
+      expect(mockPrisma.stock.create).not.toHaveBeenCalled();
+      expect(mockPrisma.stockDet.create).not.toHaveBeenCalled();
+    });
+
+    test('rechaza initialBatchId en plan basico', async () => {
+      mockPlanName = 'basico';
+      const dto = {
+        ...createTestProductDto(),
+        initialStock: 3,
+        initialBatchId: mockBatchId,
+      };
+
+      await expect(service.create(dto)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(mockPrisma.product.create).not.toHaveBeenCalled();
+    });
+
+    test('permite initialBatchId en plan negocio', async () => {
+      mockPlanName = 'negocio';
+      const dto = {
+        ...createTestProductDto(),
+        initialStock: 3,
+        initialBatchId: mockBatchId,
+      };
+      const entity = createTestProductEntity();
+      mockPrisma.batch.findFirst.mockResolvedValue({ id: mockBatchId });
+      mockPrisma.product.create.mockResolvedValue(entity);
+      mockPrisma.stock.create.mockResolvedValue({
+        id: '00000000-0000-0000-0000-0000000000aa',
+        existence: 0,
+      });
+      mockPrisma.stock.update.mockResolvedValue({});
+      mockPrisma.stock.aggregate.mockResolvedValue({ _sum: { existence: 3 } });
+      mockPrisma.product.update.mockResolvedValue({
+        ...entity,
+        totalExistence: 3,
+      });
+      mockPrisma.stockDet.create.mockResolvedValue({});
+      mockPrisma.product.findUniqueOrThrow.mockResolvedValue({
+        ...entity,
+        totalExistence: 3,
+      });
+
+      await expect(service.create(dto)).resolves.toMatchObject({
+        message: 'PRODUCT.CREATED',
+      });
+      expect(mockPrisma.stock.create).toHaveBeenCalled();
     });
   });
 

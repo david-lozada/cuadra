@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { SlideForm } from '@/components/ui/slide-form';
@@ -16,10 +17,10 @@ import {
   InventoryQuickEditDrawer,
   type QuickEditDraft,
 } from '@/features/stocks/components/inventory-quick-edit-drawer';
-import { InventoryProductCreateForm } from '@/features/stocks/components/inventory-product-create-form';
 import { StockEntryForm } from '@/features/stocks/components/stock-entry-form';
 import { useInventoryCatalog } from '@/features/stocks/hooks/use-inventory-catalog';
 import { applyProductStock } from '@/features/stocks/lib/apply-product-stock';
+import { productMinStock, productStock } from '@/features/stocks/lib/inventory-status';
 import { exportInventoryCsv } from '@/features/stocks/lib/export-inventory-csv';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
@@ -30,9 +31,12 @@ import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 export default function StocksPage() {
   const catalog = useInventoryCatalog();
+  const catalogProducts = catalog.products.items;
+  const setCatalogSearch = catalog.setSearch;
   const { items: stocksData, create, update, remove } = catalog.stocks;
-  const { create: createProduct } = catalog.products;
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const highlightedProductId = searchParams.get('productId');
   const { t } = useI18n();
   const { effectiveRoleSlug } = useAuth();
   const canWriteStockByPlan = usePlanLevel('basico');
@@ -41,19 +45,27 @@ export default function StocksPage() {
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteStockByPlan;
 
   const [formOpen, setFormOpen] = useState(false);
-  const [productFormOpen, setProductFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
   const [formData, setFormData] = useState<CreateStockRequest & { available?: boolean }>({
     idProduct: '',
     existence: 1,
   });
-  const [productForm, setProductForm] = useState({ code: '', name: '', price: 0, baseCost: 0, margin: 20 });
   const [error, setError] = useState('');
   const [drawerError, setDrawerError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Stock | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [savingDrawer, setSavingDrawer] = useState(false);
+  const openedFromQuery = useRef(false);
+
+  useEffect(() => {
+    if (!highlightedProductId || openedFromQuery.current) return;
+    const match = catalogProducts.find((product) => product.id === highlightedProductId);
+    if (!match) return;
+    openedFromQuery.current = true;
+    setCatalogSearch(match.code);
+    setSelectedProduct(match);
+  }, [highlightedProductId, catalogProducts, setCatalogSearch]);
 
   const openCreateStock = () => {
     setSelectedProduct(null);
@@ -132,27 +144,6 @@ export default function StocksPage() {
     });
   };
 
-  const handleCreateProduct = () => {
-    setError('');
-    setProductFormOpen(false);
-    createProduct.mutate(
-      {
-        code: productForm.code,
-        name: productForm.name,
-        price: productForm.price,
-        baseCost: productForm.baseCost,
-        margin: productForm.margin,
-      },
-      {
-        onSuccess: () => sileo.success({ description: t('products.created') }),
-        onError: (err) => {
-          setError(userFacingApiError(err, t('products.error.save')));
-          setProductFormOpen(true);
-        },
-      },
-    );
-  };
-
   const closeDrawer = useCallback(() => setSelectedProduct(null), []);
 
   const handleSaveDrawer = async (draft: QuickEditDraft) => {
@@ -160,27 +151,22 @@ export default function StocksPage() {
     setDrawerError('');
     setSavingDrawer(true);
     try {
-      const baseCost = catalog.bcvRate > 0 ? draft.costVes / catalog.bcvRate : draft.costVes;
-      const dollarPrice = catalog.bcvRate > 0 ? draft.priceVes / catalog.bcvRate : selectedProduct.dollarPrice ?? 0;
-      const margin = baseCost > 0 ? ((dollarPrice - baseCost) / baseCost) * 100 : selectedProduct.margin ?? 20;
-      await productService.update(selectedProduct.id, {
-        name: draft.name.trim(),
-        idCategory: draft.idCategory || undefined,
-        minStock: draft.minStock,
-        price: draft.priceVes,
-        dollarPrice,
-        baseCost,
-        margin,
-      });
-      await applyProductStock(selectedProduct.id, draft.stock, stocksData);
+      if (draft.minStock !== productMinStock(selectedProduct)) {
+        await productService.update(selectedProduct.id, {
+          minStock: draft.minStock,
+        });
+      }
+      if (draft.stock !== productStock(selectedProduct)) {
+        await applyProductStock(selectedProduct.id, draft.stock, draft.reason);
+      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['products'] }),
         queryClient.invalidateQueries({ queryKey: ['stocks'] }),
       ]);
-      sileo.success({ description: t('products.updated') });
+      sileo.success({ description: t('stocks.updated') });
       setSelectedProduct(null);
     } catch (err) {
-      setDrawerError(userFacingApiError(err, t('products.error.save')));
+      setDrawerError(userFacingApiError(err, t('stocks.error.save')));
     } finally {
       setSavingDrawer(false);
     }
@@ -205,11 +191,6 @@ export default function StocksPage() {
           onSort={catalog.setSort}
           onExport={() => exportInventoryCsv(catalog.filtered)}
           onAdjust={openCreateStock}
-          onCreateProduct={() => {
-            setSelectedProduct(null);
-            setProductForm({ code: '', name: '', price: 0, baseCost: 0, margin: 20 });
-            setProductFormOpen(true);
-          }}
         >
           {pageError && (
             <Alert variant="destructive">
@@ -229,12 +210,13 @@ export default function StocksPage() {
         <InventoryTable
           products={catalog.pageRows}
           loading={catalog.loading}
-          selectedId={selectedProduct?.id ?? null}
+          selectedId={selectedProduct?.id ?? highlightedProductId}
           checkedIds={catalog.checkedIds}
           bcvRate={catalog.bcvRate}
           page={catalog.page}
           pageSize={catalog.pageSize}
           total={catalog.filtered.length}
+          catalogEmpty={catalog.products.items.length === 0}
           onPageChange={catalog.setPage}
           onSelect={(product) => {
             setDrawerError('');
@@ -260,7 +242,6 @@ export default function StocksPage() {
       <InventoryQuickEditDrawer
         product={selectedProduct}
         stocks={stocksData}
-        categories={catalog.categories}
         bcvRate={catalog.bcvRate}
         canEdit={canEdit}
         canAssignBatch={canAssignBatch}
@@ -282,22 +263,6 @@ export default function StocksPage() {
             canAssignBatch={canAssignBatch}
             onChange={setFormData}
             onSave={handleSaveStock}
-          />
-        }
-      >
-        <span className="hidden" />
-      </SlideForm>
-
-      <SlideForm
-        open={productFormOpen}
-        title={t('products.new')}
-        onClose={() => setProductFormOpen(false)}
-        panel={
-          <InventoryProductCreateForm
-            value={productForm}
-            saving={createProduct.isPending}
-            onChange={setProductForm}
-            onSave={handleCreateProduct}
           />
         }
       >
