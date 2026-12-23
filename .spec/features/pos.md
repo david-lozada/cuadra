@@ -118,8 +118,8 @@ Documentar atajos en UI (tooltip/badge). No capturar hotkeys modales mientras el
 | sync / Dexie | Catálogo pull + sales push |
 | sales | Persistencia canónica en servidor |
 | products / customers / taxes / exchange-rates | Datos locales |
-| cash-register | El cobro exige una sesión `abierta` del cajero (`registerSessionId`). Una caja ocupada por otro cajero muestra **Ocupada** y no se puede abrir. |
-| pago-movil | Método de pago 2 (flujo settings/payments) |
+| cash-register | El cobro exige una sesión `abierta` del cajero (`registerSessionId`). Una caja ocupada por otro cajero muestra **Ocupada** y no se puede abrir. Employee abre y cierra su propia caja desde POS (`GET /cash-registers`, `GET /my-active-session`, `POST /:id/open`, `POST /sessions/:id/close`). La pantalla admin `/cash-registers` es manager+. |
+| pago-movil | Método de pago 2 en el ticket de venta. El cobro POS no llama `/pago-movil/transactions`; ese libro es manager+ (`/settings/payments/transactions`). |
 | collection methods | Cuentas activas (`GET /payment-accounts?active=true`) para instrucciones de cobro; si el API falla, la caja sigue |
 
 ---

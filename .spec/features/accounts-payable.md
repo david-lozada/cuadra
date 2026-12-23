@@ -35,7 +35,7 @@ Creación idempotente en `PurchaseOrdersService.receive` al set `RECEIVED`. El m
 ## 3. API
 
 Base: `/api/accounts-payable`  
-Plan: `negocio` · RBAC: employee+
+Plan: `negocio` · RBAC: manager+
 
 | Method | Path | Notes |
 |---|---|---|
@@ -47,7 +47,7 @@ Plan: `negocio` · RBAC: employee+
 
 ## 4. UI
 
-Nav Compras → CXP. Mismo workspace de finanzas que CXC (aging, flujo, tabla, export) + diálogo de pago. Tabs hacia `/accounts-receivable`. i18n `accountsPayable.*` y `finances.*`.
+Nav Finanzas → CXP, `minLevel: 60`. Mismo workspace de finanzas que CXC (aging, flujo, tabla, export) + diálogo de pago. Tabs hacia `/accounts-receivable`. i18n `accountsPayable.*` y `finances.*`. Un `employee` que abre `/accounts-payable` por URL directa es redirigido por `RoleRouteGate`.
 
 ---
 

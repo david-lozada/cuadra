@@ -213,7 +213,7 @@ export default function PagoMovilTransactionsPage() {
       >
         <div className="flex items-center justify-between mb-6">
           <div />
-          <RoleGuard minLevel={40}>
+          <RoleGuard minLevel={60}>
             <Button onClick={openCreate}>
               <Plus className="mr-2 h-4 w-4" />
               {t('pagoMovil.transactions.new')}

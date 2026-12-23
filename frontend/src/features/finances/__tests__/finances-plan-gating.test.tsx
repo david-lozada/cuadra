@@ -31,6 +31,10 @@ vi.mock('@/hooks/use-plan-level', () => ({
   usePlanLevel: vi.fn(),
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: vi.fn(),
+}));
+
 vi.mock('@/features/accounts-receivable/services/accounts-receivable.service', () => ({
   accountsReceivableService: {
     getAll: vi.fn(),
@@ -62,6 +66,7 @@ vi.mock('@/features/settings/payments/hooks/use-payment-accounts', () => ({
 }));
 
 import { usePlanLevel } from '@/hooks/use-plan-level';
+import { useAuth } from '@/providers/auth-provider';
 import { accountsReceivableService } from '@/features/accounts-receivable/services/accounts-receivable.service';
 import { accountsPayableService } from '@/features/accounts-payable/services/accounts-payable.service';
 import { customerService } from '@/features/customers/services/customer.service';
@@ -69,6 +74,7 @@ import { supplierService } from '@/features/suppliers/services/supplier.service'
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 
 const mockUsePlanLevel = vi.mocked(usePlanLevel);
+const mockUseAuth = vi.mocked(useAuth);
 const mockReceivables = vi.mocked(accountsReceivableService.getAll);
 const mockPayables = vi.mocked(accountsPayableService.getAll);
 const mockCustomers = vi.mocked(customerService.getAll);
@@ -125,6 +131,9 @@ function renderWorkspace(kind: 'receivable' | 'payable') {
 describe('FinancesWorkspace plan gating', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'manager',
+    } as ReturnType<typeof useAuth>);
     mockReceivables.mockResolvedValue([receivable]);
     mockPayables.mockResolvedValue([payable]);
     mockCustomers.mockResolvedValue([
@@ -191,5 +200,20 @@ describe('FinancesWorkspace plan gating', () => {
     expect(await screen.findByText('accountsPayable.error.load')).toBeInTheDocument();
     expect(screen.queryByText('Distribuidora Andina')).not.toBeInTheDocument();
     expect(mockPayables).toHaveBeenCalled();
+  });
+
+  it('en Plan Negocio un employee carga CXC sin consultar cuentas por pagar', async () => {
+    mockUsePlanLevel.mockReturnValue(true);
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'employee',
+    } as ReturnType<typeof useAuth>);
+
+    renderWorkspace('receivable');
+
+    expect(await screen.findByText('Abasto El Rosal')).toBeInTheDocument();
+    expect(screen.queryByText('accountsReceivable.error.load')).not.toBeInTheDocument();
+    expect(mockReceivables).toHaveBeenCalled();
+    expect(mockPayables).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: 'accountsPayable.title' })).not.toBeInTheDocument();
   });
 });

@@ -64,6 +64,22 @@ describe('filterVisibleGroups', () => {
     expect(paths).not.toContain('/users');
     expect(paths).not.toContain('/products');
     expect(paths).not.toContain('/billing');
+    expect(paths).not.toContain('/accounts-payable');
+    expect(paths).not.toContain('/categories');
+    expect(paths).not.toContain('/batches');
+    expect(paths).not.toContain('/cash-registers');
+    expect(paths).not.toContain('/settings/payments/transactions');
+  });
+
+  it('hides manager-only admin modules from employees even on Profesional', () => {
+    const paths = tenantPaths('profesional', PROFESIONAL_FEATURES, 'employee');
+    expect(paths).toContain('/pos');
+    expect(paths).toContain('/accounts-receivable');
+    expect(paths).not.toContain('/accounts-payable');
+    expect(paths).not.toContain('/categories');
+    expect(paths).not.toContain('/batches');
+    expect(paths).not.toContain('/cash-registers');
+    expect(paths).not.toContain('/settings/payments/transactions');
   });
 
   it('shows Facturación only to executives on the tenant shell', () => {

@@ -20,6 +20,7 @@ import { AppSidebar } from '@/components/app-shell/app-sidebar';
 import { CommandPalette } from '@/components/app-shell/command-palette';
 import { useNavBadges } from '@/components/app-shell/use-nav-badges';
 import { PlanRouteGate } from '@/components/plan/plan-route-gate';
+import { RoleRouteGate } from '@/components/auth/role-route-gate';
 import { ImpersonationBanner } from '@/features/support-access/components/impersonation-banner';
 import { SupportAccessRequestBanner } from '@/features/support-access/components/support-access-request-banner';
 import {
@@ -261,7 +262,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               >
                 <ErrorBoundary>
                   {shell === 'tenant' ? (
-                    <PlanRouteGate pathname={pathname}>{children}</PlanRouteGate>
+                    <RoleRouteGate pathname={pathname}>
+                      <PlanRouteGate pathname={pathname}>{children}</PlanRouteGate>
+                    </RoleRouteGate>
                   ) : (
                     children
                   )}

@@ -50,13 +50,13 @@ export class CashRegisterController {
   }
 
   @Get('sessions')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findSessions(@Query('status') status?: string) {
     return this.cashRegisterService.findSessions(status);
   }
 
   @Get(':id')
-  @MinOrgLevel(ROLE_LEVEL.employee)
+  @MinOrgLevel(ROLE_LEVEL.manager)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.cashRegisterService.findOne(id);
   }

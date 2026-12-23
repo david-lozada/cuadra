@@ -26,6 +26,7 @@ export default function CashRegisterPage() {
   const canWriteByPlan = usePlanLevel('basico');
   const { effectiveRoleSlug } = useAuth();
   const canManageRegisters = canWriteByPlan && hasMinLevel(effectiveRoleSlug, 60);
+  const canDeleteRegisters = canWriteByPlan && hasMinLevel(effectiveRoleSlug, 80);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<CashRegister | null>(null);
@@ -142,7 +143,7 @@ export default function CashRegisterPage() {
         rows={cashRegisters}
         loading={isLoading}
         onEdit={canManageRegisters ? openEdit : undefined}
-        onDelete={canManageRegisters ? (cr) => { setDeleteTarget(cr); setDeleteOpen(true); } : undefined}
+        onDelete={canDeleteRegisters ? (cr) => { setDeleteTarget(cr); setDeleteOpen(true); } : undefined}
         emptyMessage={t('cashRegisters.empty')}
       />
 

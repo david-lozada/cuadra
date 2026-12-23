@@ -63,7 +63,7 @@ RBAC: employee lee; manager escribe; executive da de baja.
 
 ## 5. UI
 
-`/batches` usa el modal de referencia. Alta y edición muestran Proveedor (selector con “Sin proveedor”), Número de factura, Número de control y Fecha de factura. La tabla muestra columnas Proveedor y Factura.
+Nav Catálogo → Lotes, `minLevel: 60`. `/batches` usa el modal de referencia. Alta y edición muestran Proveedor (selector con “Sin proveedor”), Número de factura, Número de control y Fecha de factura. La tabla muestra columnas Proveedor y Factura. Las lecturas `GET /batches` siguen en employee para POS e inventario.
 
 ---
 
