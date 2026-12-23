@@ -81,3 +81,46 @@ describe('report calculation bounds', () => {
     expect(text).not.toContain('s.date <=');
   });
 });
+
+describe('purchases_by_batch', () => {
+  it('está registrado como plantilla de inventario', () => {
+    const definition = reportRegistry.find(
+      (entry) => entry.type === 'purchases_by_batch',
+    );
+    expect(definition?.category).toBe('inventory');
+    expect(definition?.parameters.map((field) => field.key)).toEqual([
+      'dateFrom',
+      'dateTo',
+      'search',
+      'supplierId',
+      'companyId',
+    ]);
+  });
+
+  it('agrupa compras por lote, filtra por organización y usa kardex de entradas', async () => {
+    const text = await queryText('purchases_by_batch');
+    expect(text).toContain('s.organization_id =');
+    expect(text).toContain('b.organization_id =');
+    expect(text).toContain('s.id_batch IS NOT NULL');
+    expect(text).toContain('sd.type = 1');
+    expect(text).toContain('invoice_number');
+    expect(text).toContain('invoice_control_number');
+    expect(text).toContain('pod.unit_price');
+    expect(text).toContain('p.base_cost');
+  });
+
+  it('aplica rango de fechas, búsqueda, proveedor y empresa', async () => {
+    const text = await queryText('purchases_by_batch', {
+      dateFrom: '2026-12-01',
+      dateTo: '2026-12-22',
+      search: 'L-001',
+      supplierId: '00000000-0000-0000-0000-000000000020',
+      companyId: '00000000-0000-0000-0000-000000000030',
+    });
+    expect(text).toContain('b.invoice_date');
+    expect(text).toContain("AT TIME ZONE 'America/Caracas'");
+    expect(text).toContain('ILIKE');
+    expect(text).toContain('b.supplier_id =');
+    expect(text).toContain('s.company_id =');
+  });
+});

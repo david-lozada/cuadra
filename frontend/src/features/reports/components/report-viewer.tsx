@@ -14,6 +14,7 @@ import { sileo } from 'sileo';
 import { BarChart } from './charts/bar-chart';
 import { downloadExcel } from '@/features/finances/lib/export';
 import { CuadraLogo } from '@/components/brand/cuadra-logo';
+import { groupPurchasesByBatch } from '../lib/purchases-by-batch';
 
 interface ReportViewerProps {
   reportId: string;
@@ -390,6 +391,71 @@ function StockMovementsRenderer({ results }: { results: Record<string, unknown> 
   );
 }
 
+function PurchasesByBatchRenderer({ results }: { results: Record<string, unknown> }) {
+  const { t } = useI18n();
+  const rows = (results.rows as Record<string, unknown>[]) || [];
+  const { groups, grandTotal, totalQuantity } = groupPurchasesByBatch(rows);
+
+  if (groups.length === 0) {
+    return (
+      <div className="text-center py-12 text-sm text-muted-foreground border rounded-lg">
+        {t('reports.noResults')}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <KpiGrid
+        cards={[
+          { label: t('reports.fields.totalBatches'), value: String(groups.length) },
+          { label: t('reports.fields.totalQuantity'), value: totalQuantity.toLocaleString() },
+          { label: t('reports.fields.totalCost'), value: formatCurrency(grandTotal) },
+        ]}
+      />
+      {groups.map((group) => (
+        <div key={group.batchId} className="space-y-2">
+          <SectionTitle>
+            {group.batchCode}
+            {group.batchDescription ? ` · ${group.batchDescription}` : ''}
+          </SectionTitle>
+          <p className="text-xs text-muted-foreground">
+            {[
+              group.invoiceNumber ? `${t('reports.fields.invoiceNumber')}: ${group.invoiceNumber}` : null,
+              group.invoiceControlNumber
+                ? `${t('reports.fields.invoiceControlNumber')}: ${group.invoiceControlNumber}`
+                : null,
+              group.invoiceDate ? `${t('reports.fields.date')}: ${group.invoiceDate}` : null,
+              group.supplierName ? `${t('reports.fields.supplier')}: ${group.supplierName}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ') || '—'}
+          </p>
+          <ReportTable
+            rows={group.lines.map((line) => ({
+              ...line,
+              product_label: `${line.product_code} ${line.product_name}`.trim(),
+            }))}
+            columns={[
+              { key: 'product_label', label: t('reports.fields.product') },
+              { key: 'quantity', label: t('reports.fields.quantity'), align: 'right' },
+              {
+                key: 'total_cost',
+                label: t('reports.fields.totalCost'),
+                align: 'right',
+                format: (v) => formatCurrency(Number(v)),
+              },
+            ]}
+          />
+          <p className="text-right text-sm font-semibold">
+            {t('reports.fields.batchSubtotal')}: {formatCurrency(group.subtotal)}
+          </p>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function FiscalIvaRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
@@ -548,6 +614,8 @@ function renderReport(type: string, results: Record<string, unknown>) {
       return <InventoryStatusRenderer results={results} />;
     case 'stock_movements':
       return <StockMovementsRenderer results={results} />;
+    case 'purchases_by_batch':
+      return <PurchasesByBatchRenderer results={results} />;
     case 'fiscal_iva':
       return <FiscalIvaRenderer results={results} />;
     case 'fiscal_withholding':

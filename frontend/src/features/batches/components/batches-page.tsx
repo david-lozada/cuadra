@@ -3,20 +3,20 @@
 import { useMemo, useState } from 'react';
 import { Layers, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { RoleGuard } from '@/components/ui/role-guard';
 import { DangerZone } from '@/features/reference-crud/components/danger-zone';
-import { Field } from '@/features/reference-crud/components/field';
 import { ReferenceModal } from '@/features/reference-crud/components/reference-modal';
 import { RowActions } from '@/features/reference-crud/components/row-actions';
 import { SearchField } from '@/features/reference-crud/components/search-field';
 import { SummaryStrip } from '@/features/reference-crud/components/summary-strip';
 import { TableFooter } from '@/features/reference-crud/components/table-footer';
+import { BatchFormFields } from '@/features/batches/components/batch-form-fields';
+import { emptyBatchForm, type BatchFormState } from '@/features/batches/lib/batch-form';
 import { useBatches } from '@/features/batches/hooks/use-batches';
-import type { Batch } from '@/features/batches/models/batch.model';
+import { toCalendarDateInput, type Batch } from '@/features/batches/models/batch.model';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { useAuth } from '@/providers/auth-provider';
@@ -25,6 +25,23 @@ import { hasMinLevel } from '@/lib/auth/roles';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 
 const PAGE_SIZE = 12;
+
+function emptyToNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function formFromBatch(batch: Batch): BatchFormState {
+  return {
+    code: batch.code,
+    description: batch.description ?? '',
+    supplierId: batch.supplierId ?? undefined,
+    supplierLabel: batch.supplier?.companyName,
+    invoiceNumber: batch.invoiceNumber ?? '',
+    invoiceControlNumber: batch.invoiceControlNumber ?? '',
+    invoiceDate: toCalendarDateInput(batch.invoiceDate),
+  };
+}
 
 export default function BatchesPage() {
   const { items: batches, isLoading, create, update, remove } = useBatches();
@@ -37,8 +54,7 @@ export default function BatchesPage() {
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [selected, setSelected] = useState<Batch | null>(null);
-  const [code, setCode] = useState('');
-  const [description, setDescription] = useState('');
+  const [form, setForm] = useState<BatchFormState>(emptyBatchForm);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Batch | null>(null);
 
@@ -46,7 +62,9 @@ export default function BatchesPage() {
     const needle = search.trim().toLowerCase();
     if (!needle) return batches;
     return batches.filter((batch) =>
-      `${batch.code} ${batch.description ?? ''}`.toLowerCase().includes(needle),
+      `${batch.code} ${batch.description ?? ''} ${batch.invoiceNumber ?? ''} ${batch.invoiceControlNumber ?? ''} ${batch.supplier?.companyName ?? ''}`
+        .toLowerCase()
+        .includes(needle),
     );
   }, [batches, search]);
 
@@ -56,29 +74,36 @@ export default function BatchesPage() {
 
   const openCreate = () => {
     setSelected(null);
-    setCode('');
-    setDescription('');
+    setForm(emptyBatchForm());
     setError('');
     setFormOpen(true);
   };
 
   const openEdit = (batch: Batch) => {
     setSelected(batch);
-    setCode(batch.code);
-    setDescription(batch.description ?? '');
+    setForm(formFromBatch(batch));
     setError('');
     setFormOpen(true);
   };
 
+  const payload = () => ({
+    code: form.code.trim(),
+    description: emptyToNull(form.description),
+    supplierId: form.supplierId ?? null,
+    invoiceNumber: emptyToNull(form.invoiceNumber),
+    invoiceControlNumber: emptyToNull(form.invoiceControlNumber),
+    invoiceDate: emptyToNull(form.invoiceDate),
+  });
+
   const handleSave = () => {
-    if (!code.trim()) {
+    if (!form.code.trim()) {
       setError(t('batches.error.save'));
       return;
     }
     setError('');
     if (selected) {
       update.mutate(
-        { id: selected.id, data: { code: code.trim(), description: description.trim() || null } },
+        { id: selected.id, data: payload() },
         {
           onSuccess: () => {
             sileo.success({ description: t('batches.updated') });
@@ -89,16 +114,13 @@ export default function BatchesPage() {
       );
       return;
     }
-    create.mutate(
-      { code: code.trim(), description: description.trim() || undefined },
-      {
-        onSuccess: () => {
-          sileo.success({ description: t('batches.created') });
-          setFormOpen(false);
-        },
-        onError: (err) => setError(userFacingApiError(err, t('batches.error.save'))),
+    create.mutate(payload(), {
+      onSuccess: () => {
+        sileo.success({ description: t('batches.created') });
+        setFormOpen(false);
       },
-    );
+      onError: (err) => setError(userFacingApiError(err, t('batches.error.save'))),
+    });
   };
 
   const handleDelete = () => {
@@ -161,6 +183,8 @@ export default function BatchesPage() {
                 <tr className="bg-[#181d23] text-left text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
                   <th className="px-2.5 py-2.5">{t('batches.field.code')}</th>
                   <th className="px-2.5 py-2.5">{t('batches.field.description')}</th>
+                  <th className="px-2.5 py-2.5">{t('batches.field.supplier')}</th>
+                  <th className="px-2.5 py-2.5">{t('batches.field.invoice')}</th>
                   <th className="w-24 px-2.5 py-2.5" />
                 </tr>
               </thead>
@@ -169,6 +193,12 @@ export default function BatchesPage() {
                   <tr key={batch.id} className="border-b border-[#232b34] last:border-b-0 hover:bg-elevated/40">
                     <td className="h-11 px-2.5 font-mono text-[12.5px] font-semibold">{batch.code}</td>
                     <td className="h-11 px-2.5 text-[12.5px] text-[#a9b6c2]">{batch.description || '—'}</td>
+                    <td className="h-11 px-2.5 text-[12.5px] text-[#a9b6c2]">{batch.supplier?.companyName || '—'}</td>
+                    <td className="h-11 px-2.5 text-[12.5px] text-[#a9b6c2]">
+                      {batch.invoiceNumber || batch.invoiceControlNumber
+                        ? [batch.invoiceNumber, batch.invoiceControlNumber].filter(Boolean).join(' · ')
+                        : '—'}
+                    </td>
                     <td className="h-11 px-2.5">
                       <RowActions
                         editLabel={t('common.edit')}
@@ -205,23 +235,7 @@ export default function BatchesPage() {
         onClose={() => setFormOpen(false)}
         onSave={handleSave}
       >
-        <Field label={t('batches.field.code')} htmlFor="batch-code">
-          <Input
-            id="batch-code"
-            autoFocus
-            className="h-9 rounded-lg bg-background"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-        </Field>
-        <Field label={t('batches.field.description')} hint={t('common.optional')} htmlFor="batch-description">
-          <Input
-            id="batch-description"
-            className="h-9 rounded-lg bg-background"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </Field>
+        <BatchFormFields form={form} onChange={setForm} />
         {selected && canDelete && (
           <DangerZone
             title={t('batches.delete')}

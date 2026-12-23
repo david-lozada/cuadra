@@ -3,7 +3,7 @@ import { z } from 'zod';
 export interface ParamField {
   key: string;
   label: string;
-  type: 'date' | 'dateRange' | 'select' | 'multiSelect' | 'number';
+  type: 'date' | 'dateRange' | 'select' | 'multiSelect' | 'number' | 'text';
   required: boolean;
   options?: { value: string; label: string }[];
   defaultValue?: unknown;
@@ -64,7 +64,7 @@ export const reportTypeSchema = z.object({
     z.object({
       key: z.string(),
       label: z.string(),
-      type: z.enum(['date', 'dateRange', 'select', 'multiSelect', 'number']),
+      type: z.enum(['date', 'dateRange', 'select', 'multiSelect', 'number', 'text']),
       required: z.boolean(),
       options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
       defaultValue: z.unknown().optional(),

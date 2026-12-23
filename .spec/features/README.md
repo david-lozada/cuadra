@@ -25,6 +25,7 @@
 |---|---|---|
 | Products | [products.md](products.md) | `current` |
 | Stocks / kardex | [stocks.md](stocks.md) | `current` |
+| Batches / Lotes | [batches.md](batches.md) | `current` |
 | POS | [pos.md](pos.md) | `current` |
 | Sales | [sales.md](sales.md) | `current` |
 | Sync / Offline | [sync.md](sync.md) | `current` |

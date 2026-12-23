@@ -9,6 +9,11 @@ function buildOptimistic(data: CreateBatchRequest, tempId: string): Batch {
     id: tempId,
     code: data.code,
     description: data.description ?? null,
+    invoiceNumber: data.invoiceNumber ?? null,
+    invoiceControlNumber: data.invoiceControlNumber ?? null,
+    invoiceDate: data.invoiceDate ?? null,
+    supplierId: data.supplierId ?? null,
+    supplier: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

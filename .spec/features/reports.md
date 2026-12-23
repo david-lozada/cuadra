@@ -40,7 +40,7 @@ Generar reportes parametrizados, persistir resultados (`generated_reports`), vis
 
 Raw SQL en registry es excepción documentada (analytics); siempre parametrizado.
 
-El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `inventory`, `purchase_orders`, `receivables`, `payables`, `cash_registers`, `customers`) con `organization_id` del tenant. Las 9 plantillas fijas siguen en `Plantillas · 9`. Definiciones custom se persisten en `saved_reports`.
+El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `inventory`, `purchase_orders`, `receivables`, `payables`, `cash_registers`, `customers`) con `organization_id` del tenant. Las 10 plantillas fijas siguen en `Plantillas · 10`. Definiciones custom se persisten en `saved_reports`.
 
 ---
 
@@ -53,6 +53,7 @@ El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `in
 | `sales_by_product` | sales | ✅ Shipped | Dueño / inventario |
 | `inventory_status` | inventory | ✅ Shipped | Inventario |
 | `stock_movements` | inventory | ✅ Shipped | Inventario / auditorías internas. Solo filas con `balance_after` (el kardex). |
+| `purchases_by_batch` | inventory | ✅ Shipped | Compras por lote: factura, proveedor, producto, cantidad ingresada y costo. |
 | `fiscal_iva` | fiscal | ✅ Shipped | Contador gestión (no libro SENIAT) |
 | `fiscal_withholding` | fiscal | ✅ Shipped | Retenciones |
 | `financial_ar` | financial | ✅ Shipped | CxC / aging |
@@ -64,6 +65,7 @@ El constructor dinámico (`/reports`) consulta fuentes allowlisted (`sales`, `in
 - `fiscal_iva` cuenta solo `ISSUED`. `DRAFT` y `ANNULLED` quedan fuera.
 - Filtros de fecha de plantillas fijas usan días calendario `America/Caracas` semiabiertos: inicio `00:00` Caracas, fin exclusivo el día siguiente. `fiscal_iva` suma `sale_details.tax_amount` y, si la línea no tiene impuesto persistido, cae al `sales.total_tax` de cabecera.
 - Categorías UI: sales, inventory, fiscal, financial.
+- `purchases_by_batch` agrupa filas de stock con lote. Cantidad = entradas de kardex (`type = 1`); si no hay kardex, usa `stocks.existence`. Costo = `purchase_order_details.unit_price` si la fila está ligada a un pedido; si no, `products.base_cost`. Fecha del filtro: `batches.invoice_date` o, si falta, el día Caracas de `stocks.created_at`. Filtros opcionales: rango, búsqueda, `supplierId`, `companyId`.
 - CSV, Excel y PDF (`window.print()`) disponibles en el viewer. La página de reportes incluye una barra de exportación CxC/CxP.
 
 ---
