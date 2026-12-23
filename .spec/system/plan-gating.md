@@ -11,7 +11,9 @@ Nombres canónicos de plan en código:
 | `basico` (`free`) | 0 |
 | `negocio` (`starter`) | 1 |
 | `profesional` (`professional`) | 2 |
-| `empresarial` (`enterprise`) | 3 |
+| `empresarial` (`enterprise`, retirado del catálogo) | 3 |
+
+El catálogo activo ofrece solo **Básico**, **Negocio** y **Profesional**. `empresarial` permanece en `PLAN_ORDER` para que filas legacy no rompan el ranking; no se ofrece en landing, FAQs ni `/billing`.
 
 ---
 
@@ -20,16 +22,16 @@ Nombres canónicos de plan en código:
 - Guard compara `PLAN_ORDER[org.plan]` ≥ `PLAN_ORDER[required]`.
 - Role system `master` bypass.
 - Errores: `PLAN.NO_PLAN`, `PLAN.UPGRADE_REQUIRED`, `PLAN.MAX_CASH_REGISTERS_REACHED`.
-- Límites de cajas (`Plan.maxCashRegisters`, `null` = ilimitado): Básico 1, Negocio 3, Profesional ilimitado, Empresarial ilimitado. Se aplican al crear o reactivar una caja.
+- Límites de cajas (`Plan.maxCashRegisters`, `null` = ilimitado): Básico 1, Negocio 3, Profesional ilimitado. Se aplican al crear o reactivar una caja. Una org legacy en `empresarial` conserva cajas ilimitadas.
 
 ### Controllers (verificado 2026-12-22)
 
 | Min plan | Módulos |
 |---|---|
-| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
+| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, cashea-receivables, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
 | `negocio` | **escrituras** de brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable. Asignar un lote (`idBatch`) a una fila de stock también exige Negocio |
 | `profesional` | reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
-| `empresarial` | mismo alcance que Profesional + `maxUsers` 999, cajas ilimitadas y `priority_support` |
+| `empresarial` (legacy) | mismo alcance de módulos que Profesional; no se ofrece como plan seleccionable |
 | *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
@@ -46,7 +48,7 @@ Nav oculta módulos que el plan no incluye (`requiredPlan` + bypass `master`):
 
 - Básico: oculta Lotes, Tasas, Reportes, Empresas, Preguntar y Transacciones. Pedidos y Proveedores quedan visibles en solo lectura.
 - Negocio: muestra Lotes, Tasas y Reportes (plantillas fijas). Oculta Empresas, Preguntar y Transacciones.
-- Profesional / Empresarial: todos los módulos.
+- Profesional: todos los módulos. Una org legacy en Empresarial conserva el mismo acceso.
 
 Rutas directas plan-gated renderizan `PlanUpgradeScreen` con CTA a `/billing`.
 

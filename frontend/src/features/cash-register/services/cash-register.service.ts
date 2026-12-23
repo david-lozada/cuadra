@@ -1,8 +1,8 @@
 import apiClient from '@/lib/api/api-client';
 import {
-  CashRegister, RegisterSession, RegisterSettlement,
+  CashRegister, RegisterSession,
   CreateCashRegisterRequest, UpdateCashRegisterRequest,
-  OpenRegisterRequest, CloseRegisterRequest,
+  OpenRegisterRequest, CloseRegisterRequest, CloseRegisterResult,
 } from '../models/cash-register.model';
 
 export const cashRegisterService = {
@@ -35,7 +35,7 @@ export const cashRegisterService = {
     return response.data.data;
   },
 
-  async close(sessionId: string, data: CloseRegisterRequest): Promise<{ session: RegisterSession; settlement: RegisterSettlement }> {
+  async close(sessionId: string, data: CloseRegisterRequest): Promise<CloseRegisterResult> {
     const response = await apiClient.post(`/cash-registers/sessions/${sessionId}/close`, data);
     return response.data.data;
   },

@@ -194,6 +194,7 @@ model Organization {
   syncCursors           SyncCursor[]
   syncConflicts         SyncConflict[]
   salePayments          SalePayment[]
+  casheaReceivables     CasheaReceivable[]
   auditLogs             AuditLog[]
   subscriptionPayments  SubscriptionPayment[]
   subscriptionInvoices  SubscriptionInvoice[]
@@ -516,6 +517,7 @@ model Company {
   stocks       Stock[]
   cashRegisters CashRegister[]
   registerSessions RegisterSession[]
+  casheaReceivables CasheaReceivable[]
 
   @@map("companies")
   @@index([organizationId])
@@ -1013,6 +1015,7 @@ model Sale {
   details                    SalesDet[]
   payments                   SalePayment[]
   accountsReceivables        AccountsReceivable[]
+  casheaReceivable           CasheaReceivable?
   exchangeRateRef            ExchangeRate?       @relation("CalculationRate", fields: [exchangeRateId], references: [id])
   officialExchangeRateRef    ExchangeRate?       @relation("OfficialRate", fields: [officialExchangeRateId], references: [id])
   registerSession            RegisterSession?    @relation(fields: [registerSessionId], references: [id])
@@ -1076,6 +1079,8 @@ model SalePayment {
   method         Int      @map("method")
   amount         Decimal   @db.Decimal(18,4) @map("amount")
   currency       String   @map("currency")
+  reference      String?  @map("reference")
+  meta           Json?    @map("meta")
   createdAt      DateTime @default(now()) @map("created_at")
   organizationId String @db.Uuid @map("organization_id")
 
@@ -1114,6 +1119,44 @@ model AccountsReceivable {
   @@index([idSale])
   @@index([status])
   @@index([deletedAt])
+}
+
+// ────────────────────────────────────────────
+// CASHEA RECEIVABLE (financed POS balance, not customer CXC)
+// ────────────────────────────────────────────
+model CasheaReceivable {
+  id                    String    @id @default(uuid()) @db.Uuid @map("id")
+  organizationId        String    @db.Uuid @map("organization_id")
+  companyId             String?   @db.Uuid @map("company_id")
+  saleId                String    @unique @db.Uuid @map("sale_id")
+  cashRegisterSessionId String?   @db.Uuid @map("caja_apertura_id")
+  orderCode             String    @map("order_code")
+  financedAmount        Decimal   @db.Decimal(18,4) @map("financed_amount")
+  currency              String    @map("currency")
+  casheaLevel           Int?      @map("cashea_level")
+  downPaymentPercent    Decimal?  @db.Decimal(18,4) @map("down_payment_percent")
+  casheaLine            String    @default("principal") @map("cashea_line")
+  commissionPercent     Decimal?  @db.Decimal(18,4) @map("commission_percent")
+  expectedNet           Decimal?  @db.Decimal(18,4) @map("expected_net")
+  status                String    @default("pending") @map("status")
+  settledAt             DateTime? @map("settled_at")
+  settledNetAmount      Decimal?  @db.Decimal(18,4) @map("settled_net_amount")
+  commissionAmount      Decimal?  @db.Decimal(18,4) @map("commission_amount")
+  notes                 String?   @map("notes")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  organization        Organization     @relation(fields: [organizationId], references: [id])
+  company             Company?         @relation(fields: [companyId], references: [id])
+  sale                Sale             @relation(fields: [saleId], references: [id])
+  cashRegisterSession RegisterSession? @relation(fields: [cashRegisterSessionId], references: [id])
+
+  @@map("cashea_receivables")
+  @@index([organizationId])
+  @@index([status])
+  @@index([cashRegisterSessionId])
+  @@index([orderCode])
+  @@index([companyId])
 }
 
 // ────────────────────────────────────────────
@@ -1338,6 +1381,7 @@ model RegisterSession {
   company         Company?             @relation(fields: [companyId], references: [id])
   sales           Sale[]
   settlements     RegisterSettlement[]
+  casheaReceivables CasheaReceivable[]
 
   @@map("caja_aperturas")
   @@index([cashRegisterId])

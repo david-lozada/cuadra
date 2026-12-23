@@ -35,18 +35,6 @@ const PLAN_FEATURE_KEYS: Record<string, string[]> = {
     'landing.pricing.profesional.f3',
     'landing.pricing.profesional.f4',
   ],
-  empresarial: [
-    'landing.pricing.empresarial.f1',
-    'landing.pricing.empresarial.f2',
-    'landing.pricing.empresarial.f3',
-    'landing.pricing.empresarial.f4',
-  ],
-  enterprise: [
-    'landing.pricing.empresarial.f1',
-    'landing.pricing.empresarial.f2',
-    'landing.pricing.empresarial.f3',
-    'landing.pricing.empresarial.f4',
-  ],
 };
 
 export function planFeatureCopyKeys(planName: string | null | undefined): string[] {

@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   CashRegisterService,
+  casheaSummaryFromSession,
   expectedCashFromSession,
 } from '../cash-register.service';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
@@ -64,6 +65,61 @@ describe('cash register expected cash', () => {
     });
     expect(result.expectedCash).toBe(350);
   });
+
+  it('never adds Cashea financed amounts to physical cash', () => {
+    const result = expectedCashFromSession({
+      initialCash: 100,
+      initialCashUsd: 0,
+      sales: [
+        {
+          status: 'ISSUED',
+          exchangeRate: 50,
+          payments: [
+            { method: 1, amount: 60, currency: 'VES' },
+            { method: 7, amount: 40, currency: 'VES' },
+          ],
+        },
+      ],
+    });
+    expect(result.expectedCash).toBe(160);
+  });
+});
+
+describe('casheaSummaryFromSession', () => {
+  it('lists Cashea order codes and financed totals for the shift', () => {
+    const summary = casheaSummaryFromSession({
+      sales: [
+        {
+          status: 'ISSUED',
+          payments: [
+            { method: 1, amount: 60, currency: 'VES', reference: null },
+            {
+              method: 7,
+              amount: 40,
+              currency: 'VES',
+              reference: 'CSH-1001',
+            },
+          ],
+        },
+        {
+          status: 'ANNULLED',
+          payments: [
+            {
+              method: 7,
+              amount: 99,
+              currency: 'VES',
+              reference: 'CSH-VOID',
+            },
+          ],
+        },
+      ],
+    });
+    expect(summary.count).toBe(1);
+    expect(summary.totalFinanced).toBe(40);
+    expect(summary.orders).toEqual([
+      { orderCode: 'CSH-1001', amount: 40, currency: 'VES' },
+    ]);
+  });
 });
 
 describe('CashRegisterService.close', () => {
@@ -115,7 +171,15 @@ describe('CashRegisterService.close', () => {
                 {
                   status: 'ISSUED',
                   exchangeRate: 50,
-                  payments: [{ method: 1, amount: 40, currency: 'VED' }],
+                  payments: [
+                    { method: 1, amount: 40, currency: 'VED' },
+                    {
+                      method: 7,
+                      amount: 25,
+                      currency: 'VES',
+                      reference: 'CSH-77',
+                    },
+                  ],
                 },
               ],
             }),
@@ -145,6 +209,12 @@ describe('CashRegisterService.close', () => {
     const sql = (queryRaw.mock.calls[0][0] as TemplateStringsArray).join(' ');
     expect(sql).toContain('FOR UPDATE');
     expect(result.data.settlement.expectedCash).toBe(140);
+    expect(result.data.casheaSummary).toEqual({
+      totalFinanced: 25,
+      totalFinancedUsd: 0,
+      count: 1,
+      orders: [{ orderCode: 'CSH-77', amount: 25, currency: 'VES' }],
+    });
   });
 
   it('debe rechazar un segundo cierre de la misma sesión', async () => {

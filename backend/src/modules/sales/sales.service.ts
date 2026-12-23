@@ -258,6 +258,10 @@ export class SalesService {
                     method: p.method,
                     amount: p.amount,
                     currency: p.currency,
+                    reference: p.reference?.trim() || undefined,
+                    meta: p.meta
+                      ? (p.meta as Prisma.InputJsonValue)
+                      : undefined,
                   })),
                 }
               : undefined,
@@ -279,6 +283,17 @@ export class SalesService {
             observation: `Venta ${code}`,
           });
         }
+
+        this.assertCasheaPayments(dto);
+        await this.createCasheaReceivable(tx, {
+          organizationId: orgId,
+          companyId:
+            created.companyId ?? this.context.getCurrent()?.companyId ?? null,
+          saleId: created.id,
+          cashRegisterSessionId: dto.registerSessionId ?? null,
+          exchangeRate: dto.exchangeRate,
+          payments: dto.payments ?? [],
+        });
 
         const unpaid = this.unpaidAmount(dto, computed.netDue);
         if (unpaid > 0.01) {
@@ -521,6 +536,7 @@ export class SalesService {
         observation: 'Devolución por anulación',
       });
       await this.closeReceivables(tx, orgId, id);
+      await this.closeCasheaReceivables(tx, orgId, id);
       return tx.sale.findFirst({
         where: { id, ...this.saleScope(orgId) },
         include: { details: true, customer: true },
@@ -558,6 +574,7 @@ export class SalesService {
         })),
       });
       await this.closeReceivables(tx, orgId, id);
+      await this.closeCasheaReceivables(tx, orgId, id);
 
       await tx.sale.delete({
         where: { id, ...this.saleScope(orgId) },
@@ -615,6 +632,78 @@ export class SalesService {
     return tx.accountsReceivable.updateMany({
       where: { idSale: saleId, organizationId, deletedAt: null },
       data: { deletedAt: new Date() },
+    });
+  }
+
+  private closeCasheaReceivables(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    saleId: string,
+  ) {
+    return tx.casheaReceivable.updateMany({
+      where: {
+        saleId,
+        organizationId,
+        status: { in: ['pending', 'settled'] },
+      },
+      data: { status: 'credit_note' },
+    });
+  }
+
+  private assertCasheaPayments(dto: CreateSaleDto): void {
+    for (const payment of dto.payments ?? []) {
+      if (payment.method !== PaymentMethod.Cashea) continue;
+      if (!payment.reference?.trim()) {
+        throw new AppException('SALE_012', HttpStatus.BAD_REQUEST);
+      }
+    }
+  }
+
+  private async createCasheaReceivable(
+    tx: Prisma.TransactionClient,
+    input: {
+      organizationId: string;
+      companyId: string | null;
+      saleId: string;
+      cashRegisterSessionId: string | null;
+      exchangeRate: number;
+      payments: CreateSaleDto['payments'];
+    },
+  ): Promise<void> {
+    const casheaPayments = (input.payments ?? []).filter(
+      (payment) =>
+        payment.method === PaymentMethod.Cashea && Number(payment.amount) > 0,
+    );
+    if (casheaPayments.length === 0) return;
+
+    const first = casheaPayments[0];
+    const currency = first.currency === 'USD' ? 'USD' : 'VES';
+    const financedAmount = casheaPayments.reduce((sum, payment) => {
+      const amount = Number(payment.amount) || 0;
+      if (payment.currency === currency) return sum + amount;
+      if (currency === 'USD') {
+        const rate = Number(input.exchangeRate) || 0;
+        return rate > 0 ? sum + amount / rate : sum;
+      }
+      return sum + amount * (Number(input.exchangeRate) || 0);
+    }, 0);
+    const meta = first.meta ?? {};
+    const orderCode = first.reference?.trim() ?? '';
+
+    await tx.casheaReceivable.create({
+      data: {
+        organizationId: input.organizationId,
+        companyId: input.companyId,
+        saleId: input.saleId,
+        cashRegisterSessionId: input.cashRegisterSessionId,
+        orderCode,
+        financedAmount,
+        currency,
+        casheaLevel: meta.casheaLevel ?? null,
+        downPaymentPercent: meta.downPaymentPercent ?? null,
+        casheaLine: meta.casheaLine ?? 'principal',
+        status: 'pending',
+      },
     });
   }
 }

@@ -180,6 +180,11 @@ describe('SalesService', () => {
               findMany: jest.fn().mockResolvedValue([productSnapshot]),
               update: jest.fn().mockResolvedValue({}),
             },
+            accountsReceivable: { create: jest.fn(), updateMany: jest.fn() },
+            casheaReceivable: {
+              create: jest.fn().mockResolvedValue({ id: 'cashea-1' }),
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
             $queryRaw: queryRaw,
           };
           return fn(tx);
@@ -716,6 +721,9 @@ describe('SalesService', () => {
           return fn({
             sale: txSale,
             accountsReceivable: { updateMany: arUpdate },
+            casheaReceivable: {
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
           });
         },
       );
@@ -852,6 +860,9 @@ describe('SalesService', () => {
           fn({
             sale: { delete: saleDelete },
             accountsReceivable: { updateMany: arUpdate },
+            casheaReceivable: {
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
           }),
       );
 
@@ -880,6 +891,221 @@ describe('SalesService', () => {
         observation?: string;
       };
       expect(restoreArg.observation).toBeUndefined();
+    });
+  });
+
+  describe('Cashea mixed payment', () => {
+    const sessionId = '22222222-2222-2222-2222-222222222222';
+    const casheaDto = {
+      code: 'FAC-001',
+      date: '2026-01-01',
+      amount: 100,
+      amountUsd: 2,
+      exchangeRate: 50,
+      paymentMethod: 5,
+      status: 1,
+      totalTax: 16,
+      totalTaxUsd: 0.32,
+      registerSessionId: sessionId,
+      items: [
+        {
+          productId: '00000000-0000-0000-0000-000000000099',
+          quantity: 2,
+          unitPrice: 50,
+          unitPriceUsd: 1,
+          subtotal: 100,
+          subtotalUsd: 2,
+          taxPercentage: 16,
+          taxAmount: 16,
+          taxAmountUsd: 0.32,
+        },
+      ],
+      payments: [
+        { method: 1, amount: 69.6, currency: 'VES' },
+        {
+          method: 7,
+          amount: 46.4,
+          currency: 'VES',
+          reference: 'CSH-1001',
+          meta: {
+            casheaLevel: 1,
+            downPaymentPercent: 60,
+            casheaLine: 'principal',
+          },
+        },
+      ],
+    } as CreateSaleDto;
+
+    it('creates a pending CasheaReceivable without requiring a customer', async () => {
+      const casheaCreate = jest.fn().mockResolvedValue({ id: 'cashea-1' });
+      const arCreate = jest.fn();
+      mockPrisma.sale.findFirst.mockResolvedValue(null);
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          const tx = {
+            sale: {
+              findFirst: jest.fn().mockResolvedValue(null),
+              create: jest.fn().mockResolvedValue({
+                id: saleId,
+                status: 'ISSUED',
+                code: '00001',
+                companyId: null,
+                details: [],
+                customer: null,
+                payments: casheaDto.payments,
+              }),
+            },
+            product: {
+              findMany: jest.fn().mockResolvedValue([
+                {
+                  id: '00000000-0000-0000-0000-000000000099',
+                  baseCost: 5,
+                  tax: { name: 'IVA', percentage: 16 },
+                },
+              ]),
+            },
+            accountsReceivable: { create: arCreate },
+            casheaReceivable: { create: casheaCreate },
+            $queryRaw: jest
+              .fn()
+              .mockImplementation(async (strings: TemplateStringsArray) => {
+                const sql = strings.join(' ');
+                if (sql.includes('caja_aperturas')) {
+                  return [
+                    {
+                      id: sessionId,
+                      organization_id: mockOrgId,
+                      status: 'abierta',
+                      user_id: mockUserId,
+                      company_id: null,
+                    },
+                  ];
+                }
+                return [{ last_value: 1 }];
+              }),
+          };
+          return fn(tx);
+        },
+      );
+
+      const result = await service.create(casheaDto);
+      expect(result).toBeDefined();
+      expect(arCreate).not.toHaveBeenCalled();
+      expect(casheaCreate).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          organizationId: mockOrgId,
+          saleId,
+          orderCode: 'CSH-1001',
+          financedAmount: 46.4,
+          currency: 'VES',
+          casheaLevel: 1,
+          downPaymentPercent: 60,
+          casheaLine: 'principal',
+          status: 'pending',
+          cashRegisterSessionId: sessionId,
+        }),
+      });
+    });
+
+    it('rejects a Cashea line without an order code', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue(null);
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          const tx = {
+            sale: {
+              findFirst: jest.fn().mockResolvedValue(null),
+              create: jest.fn().mockResolvedValue({
+                id: saleId,
+                status: 'ISSUED',
+                code: '00001',
+                companyId: null,
+                details: [],
+                customer: null,
+                payments: [],
+              }),
+            },
+            product: {
+              findMany: jest.fn().mockResolvedValue([
+                {
+                  id: '00000000-0000-0000-0000-000000000099',
+                  baseCost: 5,
+                  tax: { name: 'IVA', percentage: 16 },
+                },
+              ]),
+            },
+            accountsReceivable: { create: jest.fn() },
+            casheaReceivable: { create: jest.fn() },
+            $queryRaw: jest
+              .fn()
+              .mockImplementation(async (strings: TemplateStringsArray) => {
+                const sql = strings.join(' ');
+                if (sql.includes('caja_aperturas')) {
+                  return [
+                    {
+                      id: sessionId,
+                      organization_id: mockOrgId,
+                      status: 'abierta',
+                      user_id: mockUserId,
+                      company_id: null,
+                    },
+                  ];
+                }
+                return [{ last_value: 1 }];
+              }),
+          };
+          return fn(tx);
+        },
+      );
+
+      await expect(
+        service.create({
+          ...casheaDto,
+          payments: [
+            { method: 1, amount: 69.6, currency: 'VES' },
+            { method: 7, amount: 46.4, currency: 'VES' },
+          ],
+        }),
+      ).rejects.toMatchObject({ errorCode: 'SALE_012' });
+    });
+
+    it('marks the CasheaReceivable credit_note when the sale is annulled', async () => {
+      mockPrisma.sale.findFirst.mockResolvedValue({
+        id: saleId,
+        status: 'ISSUED',
+        organizationId: mockOrgId,
+        code: '00001',
+        details: [
+          { idProduct: '00000000-0000-0000-0000-000000000099', quantity: 2 },
+        ],
+        customer: null,
+      });
+      const casheaUpdate = jest.fn().mockResolvedValue({ count: 1 });
+      mockPrisma.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            sale: {
+              updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+              findFirst: jest.fn().mockResolvedValue({
+                id: saleId,
+                status: 'ANNULLED',
+              }),
+            },
+            accountsReceivable: {
+              updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+            },
+            casheaReceivable: { updateMany: casheaUpdate },
+          }),
+      );
+
+      await service.annul(saleId, 'Cliente desistió');
+      expect(casheaUpdate).toHaveBeenCalledWith({
+        where: {
+          saleId,
+          organizationId: mockOrgId,
+          status: { in: ['pending', 'settled'] },
+        },
+        data: { status: 'credit_note' },
+      });
     });
   });
 });

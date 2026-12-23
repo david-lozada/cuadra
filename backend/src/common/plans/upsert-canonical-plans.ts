@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import {
   CANONICAL_PLANS,
   PLAN_NAMES,
+  RETIRED_PLAN_NAMES,
   type CanonicalPlanDefinition,
 } from './plan-catalog';
 import {
@@ -73,6 +74,13 @@ export async function upsertCanonicalPlans(prisma: PlanWriter) {
       data: { isActive: false },
     });
   }
+
+  // Keep the Empresarial row for existing foreign keys, but hide it from
+  // active plan queries and the customer-facing catalog.
+  await prisma.plan.updateMany({
+    where: { name: { in: [...RETIRED_PLAN_NAMES] } },
+    data: { isActive: false },
+  });
 
   return { plans, basico };
 }

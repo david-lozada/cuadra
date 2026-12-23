@@ -468,6 +468,10 @@
       "payment": "Error al registrar abono",
       "invalidAmount": "Monto inválido",
       "exceedsBalance": "El abono supera el saldo"
+    },
+    "tab": {
+      "customers": "Clientes",
+      "cashea": "Por liquidar Cashea"
     }
   },
   "accountsPayable": {
@@ -746,7 +750,10 @@
       "close": "Error al cerrar caja",
       "alreadyOpen": "Ya tienes una caja abierta",
       "inactive": "La caja no está activa"
-    }
+    },
+    "casheaPending": "Por liquidar Cashea",
+    "casheaPendingUsd": "Por liquidar Cashea USD",
+    "casheaOrders": "Órdenes Cashea del turno"
   },
   "products": {
     "title": "Productos",
@@ -1362,7 +1369,20 @@
       "quickSplit": "Mitad y mitad",
       "quickCredit": "Todo a crédito",
       "creditNeedsCustomer": "Selecciona un cliente para vender a crédito",
-      "amountMismatch": "El total pagado no coincide con el total a cobrar"
+      "amountMismatch": "El total pagado no coincide con el total a cobrar",
+      "cashea": "Cashea",
+      "casheaHelp": "Cobra la inicial con el método real y agrega Cashea por el saldo financiado.",
+      "casheaLevel": "Nivel",
+      "casheaLine": "Línea",
+      "casheaLinePrincipal": "Línea Principal",
+      "casheaLineCotidiana": "Línea Cotidiana",
+      "casheaDownPaymentPercent": "Inicial %",
+      "casheaCustomDownPayment": "Inicial personalizada",
+      "casheaOrderCode": "Código de orden Cashea",
+      "casheaDownPayment": "Inicial a cobrar",
+      "casheaFinanced": "Saldo financiado",
+      "casheaOrderCodeRequired": "Ingresa el código de orden Cashea",
+      "casheaFinancedRequired": "El saldo financiado debe ser mayor a cero"
     },
     "receipt": {
       "title": "Venta completada",
@@ -2675,14 +2695,11 @@
       "perYear": "/ año",
       "popular": "Recomendado",
       "cta": "Entrar",
-      "contactSales": "Hablar con ventas",
-      "from": "Desde",
       "trialNote": "14 días de prueba gratis en todos los planes.",
       "monthly": "Mensual",
       "annual": "Anual · 2 meses gratis",
       "intervalAria": "Intervalo de facturación",
       "annualEquivalent": "{{amount}} / mes con cobro anual",
-      "enterpriseNote": "¿Necesitas Empresarial? Contáctanos para un plan a medida.",
       "basico": {
         "name": "Básico",
         "desc": "POS, caja, clientes e inventario básico.",
@@ -2706,14 +2723,6 @@
         "f2": "Generador de reportes dinámico",
         "f3": "Empresas múltiples y asistente IA",
         "f4": "Transacciones Pago Móvil y hasta 50 usuarios"
-      },
-      "empresarial": {
-        "name": "Empresarial",
-        "desc": "Todo Profesional con límites empresariales.",
-        "f1": "Todo lo de Profesional, con cajas ilimitadas",
-        "f2": "Hasta 999 usuarios",
-        "f3": "Soporte prioritario",
-        "f4": "Operación multiempresa a escala"
       }
     },
     "testimonials": {
@@ -2745,7 +2754,7 @@
       },
       "pricing": {
         "q": "¿Cuánto cuesta?",
-        "a": "Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290, Profesional $59/$590 y Empresarial desde $149/$1.490. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis."
+        "a": "Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290 y Profesional $59/$590. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis."
       },
       "pagoMovil": {
         "q": "¿Incluye Pago Móvil?",
@@ -3225,6 +3234,47 @@
         "unbalanced": "El asiento contable no está balanceado",
         "periodClosed": "El período contable está cerrado"
       }
+    },
+    "SALE_012": "Una línea Cashea requiere el código de orden",
+    "CASHEA_001": "Orden Cashea no encontrada",
+    "CASHEA_002": "Solo se pueden liquidar órdenes Cashea pendientes"
+  },
+  "casheaReceivables": {
+    "subtitle": "Órdenes Cashea por liquidar, separadas de la CXC de clientes",
+    "pendingTotal": "Por liquidar Cashea",
+    "empty": "No hay órdenes Cashea",
+    "emptyHint": "Las ventas con Cashea aparecen aquí para conciliar contra el Portal de Aliados.",
+    "settle": "Liquidar",
+    "settleTitle": "Liquidar orden Cashea",
+    "settled": "Orden Cashea liquidada",
+    "filter": {
+      "pending": "Pendientes",
+      "settled": "Liquidadas",
+      "creditNote": "Nota de crédito",
+      "all": "Todas"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "settled": "Liquidada",
+      "creditNote": "Nota de crédito"
+    },
+    "field": {
+      "orderCode": "Código de orden",
+      "sale": "Venta",
+      "amount": "Financiado",
+      "level": "Nivel",
+      "status": "Estado",
+      "actions": "Acciones",
+      "net": "Neto recibido",
+      "commission": "Comisión",
+      "notes": "Notas",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "error": {
+      "load": "Error al cargar órdenes Cashea",
+      "settle": "Error al liquidar la orden Cashea",
+      "invalidAmount": "Monto inválido"
     }
   }
 }

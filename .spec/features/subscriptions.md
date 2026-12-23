@@ -53,7 +53,7 @@ El ejecutivo envía un pago (Pago Móvil o efectivo USD). Un `admin`/`master` de
 |---|---|
 | `status` | `pending` \| `approved` \| `rejected` (también `PENDING` / `all`) |
 | `planId` | UUID del plan |
-| `planSlug` | `basico` \| `negocio` \| `profesional` \| `empresarial` (aliases legacy válidos) |
+| `planSlug` | `basico` \| `negocio` \| `profesional` (aliases legacy válidos; `empresarial`/`enterprise` siguen aceptados para historial) |
 | `dateFrom` / `dateTo` | `YYYY-MM-DD` inclusivo en America/Caracas sobre `createdAt` |
 | `search` | nombre/slug de organización o referencia de pago |
 | `page` / `limit` | paginación opcional; sin ellos devuelve la lista filtrada completa |
