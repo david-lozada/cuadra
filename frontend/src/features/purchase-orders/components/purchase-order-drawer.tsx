@@ -137,7 +137,7 @@ export function PurchaseOrderDrawer({
     <dialog
       ref={dialogRef}
       aria-labelledby="purchase-order-drawer-title"
-      className="fixed inset-y-0 right-0 z-50 m-0 ml-auto hidden h-dvh max-h-none w-full max-w-none flex-col border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] backdrop:bg-black/45 open:flex md:w-[470px] md:backdrop:bg-black/30 print:static print:h-auto print:w-full print:border-0 print:shadow-none"
+      className="fixed inset-y-0 right-0 z-50 m-0 ml-auto hidden h-dvh max-h-none w-full max-w-none flex-col overflow-visible border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] backdrop:bg-black/45 open:flex md:w-[470px] md:backdrop:bg-black/30 print:static print:h-auto print:w-full print:border-0 print:shadow-none"
       onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();

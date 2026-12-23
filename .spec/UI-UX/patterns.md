@@ -75,6 +75,7 @@ Antes de mergear un cambio de pantalla:
 | **Stack vertical** | ~90% de formularios | `space-y-4` + campo `space-y-2` (Label + Input) | Multi-columna por defecto |
 | **Pares relacionados inline** | Moneda+monto, costo+margen | `flex items-end gap-3` | Separar campos que se leen juntos |
 | **shadcn controls only** | Todo input | `Input`, `Select`, `Switch`, `Label`, `Button` | `<select>` / `<input>` nativos |
+| **Menús flotantes sobre el chrome** | Select, dropdown, combobox, popover y listas de búsqueda | Portal a `document.body` o al `<dialog open>` más alto; capa `z-[120]`. Tooltips `z-[130]`. Toasts `z-index: 140`. Drawers / SlideForm / Dialog siguen en `z-50`; sidebar móvil en `z-[100]` | Menú `absolute z-10/20/50` dentro de un contenedor `overflow-hidden` o detrás del sidebar / drawer |
 | **Card muted para cálculo** | Bloques de pricing / totales | `rounded-lg border bg-muted/30 p-4` | Cards anidadas > 2 niveles |
 
 ### Navigation & input
