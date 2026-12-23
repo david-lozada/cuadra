@@ -32,6 +32,7 @@
     "next": "Next",
     "pageOf": "Page {{current}} of {{total}}",
     "morePages": "More pages",
+    "upload": "Upload",
     "uploading": "Uploading...",
     "empty": "No records",
     "noResults": "No results",

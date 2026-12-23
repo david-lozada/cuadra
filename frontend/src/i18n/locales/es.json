@@ -32,6 +32,7 @@
     "next": "Siguiente",
     "pageOf": "Página {{current}} de {{total}}",
     "morePages": "Más páginas",
+    "upload": "Subir",
     "uploading": "Subiendo...",
     "empty": "No hay registros",
     "noResults": "Sin resultados",
