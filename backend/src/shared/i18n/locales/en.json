@@ -133,7 +133,7 @@
       "insufficientStock": "Not enough stock for this sale",
       "annulmentReasonRequired": "Annulment requires a reason",
       "totalsMismatch": "Sale totals do not match the server recalculation",
-      "invalidRegisterSession": "The cash register session is closed or does not belong to this organization"
+      "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier"
     }
   },
   "COMMON": {
@@ -156,6 +156,12 @@
     "IS_DATE_STRING": "Must be a valid date",
     "IS_ARRAY": "Must be a list",
     "IS_POSITIVE": "Must be a positive number"
+  },
+  "PLAN": {
+    "NO_PLAN": "Your organization does not have an active plan. Choose a plan to continue.",
+    "UPGRADE_REQUIRED": "This action requires a higher plan. Upgrade your plan to continue.",
+    "LIMIT_REACHED": "You reached the limit of your current plan. Upgrade your plan to continue.",
+    "MAX_CASH_REGISTERS_REACHED": "You reached the cash register limit of your plan. Upgrade your plan to add more registers."
   },
   "ASSISTANT": {
     "DAILY_LIMIT": "You reached today's question limit.",

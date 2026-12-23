@@ -19,7 +19,8 @@ Nombres canónicos de plan en código:
 
 - Guard compara `PLAN_ORDER[org.plan]` ≥ `PLAN_ORDER[required]`.
 - Role system `master` bypass.
-- Errores: `PLAN.NO_PLAN`, `PLAN.UPGRADE_REQUIRED`.
+- Errores: `PLAN.NO_PLAN`, `PLAN.UPGRADE_REQUIRED`, `PLAN.MAX_CASH_REGISTERS_REACHED`.
+- Límites de cajas (`Plan.maxCashRegisters`, `null` = ilimitado): Básico 1, Negocio 3, Profesional ilimitado, Empresarial ilimitado. Se aplican al crear o reactivar una caja.
 
 ### Controllers (verificado 2026-12-22)
 
@@ -28,7 +29,7 @@ Nombres canónicos de plan en código:
 | `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
 | `negocio` | **escrituras** de brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable. Asignar un lote (`idBatch`) a una fila de stock también exige Negocio |
 | `profesional` | reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
-| `empresarial` | mismo alcance que Profesional + `maxUsers` 999 y `priority_support` |
+| `empresarial` | mismo alcance que Profesional + `maxUsers` 999, cajas ilimitadas y `priority_support` |
 | *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.

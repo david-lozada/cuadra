@@ -2,7 +2,9 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
 import { CreateCashRegisterDto } from './dto/create-cash-register.dto';
@@ -11,6 +13,11 @@ import { OpenRegisterDto } from './dto/open-register.dto';
 import { CloseRegisterDto } from './dto/close-register.dto';
 import { SaleStatus } from '../../common/types/statuses';
 import { PaymentMethod } from '../../common/types/payment-method';
+import { ROLE_LEVEL } from '../../common/decorators/min-level.decorator';
+import {
+  assertCanAddCashRegister,
+  withOrgCashRegisterLock,
+} from './org-cash-register-limits';
 
 const CASH_SALE_STATUSES = new Set<string>([SaleStatus.ISSUED]);
 
@@ -67,21 +74,68 @@ export class CashRegisterService {
     };
   }
 
+  private canManageAnySession(): boolean {
+    const ctx = this.context.getCurrent();
+    if (ctx?.isSuperAdmin) return true;
+    const orgLevel = ROLE_LEVEL[ctx?.orgRole as keyof typeof ROLE_LEVEL] ?? 0;
+    const systemLevel =
+      ROLE_LEVEL[ctx?.systemRole as keyof typeof ROLE_LEVEL] ?? 0;
+    return Math.max(orgLevel, systemLevel) >= ROLE_LEVEL.manager;
+  }
+
+  private isUniqueViolation(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    );
+  }
+
   async create(dto: CreateCashRegisterDto) {
-    const cashRegister = await this.prisma.cashRegister.create({
-      data: {
-        ...dto,
-        organizationId: this.orgId,
-        companyId: this.context.getCurrent()?.companyId,
+    const cashRegister = await withOrgCashRegisterLock(
+      this.prisma,
+      this.orgId,
+      async (tx) => {
+        await assertCanAddCashRegister(tx, this.orgId);
+        return tx.cashRegister.create({
+          data: {
+            ...dto,
+            organizationId: this.orgId,
+            companyId: this.context.getCurrent()?.companyId,
+          },
+        });
       },
-    });
+    );
     return { data: cashRegister, message: 'CASH_REGISTER.CREATED' };
   }
 
   async findAll() {
-    const data = await this.prisma.cashRegister.findMany({
+    const registers = await this.prisma.cashRegister.findMany({
       where: { ...this.scope() },
       orderBy: { name: 'asc' },
+      include: {
+        sessions: {
+          where: { status: 'abierta' },
+          take: 1,
+          include: {
+            user: { select: { id: true, firstName: true, lastName: true } },
+          },
+        },
+      },
+    });
+    const data = registers.map(({ sessions, ...register }) => {
+      const openSession = sessions[0];
+      const occupiedBy = openSession?.user
+        ? {
+            id: openSession.user.id,
+            name: `${openSession.user.firstName} ${openSession.user.lastName}`.trim(),
+          }
+        : null;
+      return {
+        ...register,
+        occupied: Boolean(openSession),
+        occupiedBy,
+        openSessionId: openSession?.id ?? null,
+      };
     });
     return { data };
   }
@@ -95,11 +149,20 @@ export class CashRegisterService {
   }
 
   async update(id: string, dto: UpdateCashRegisterDto) {
-    await this.findOne(id);
-    const cashRegister = await this.prisma.cashRegister.update({
-      where: { id },
-      data: dto,
-    });
+    const current = await this.findOne(id);
+    const reactivating = dto.isActive === true && current.isActive === false;
+    const cashRegister = reactivating
+      ? await withOrgCashRegisterLock(this.prisma, this.orgId, async (tx) => {
+          await assertCanAddCashRegister(tx, this.orgId);
+          return tx.cashRegister.update({
+            where: { id },
+            data: dto,
+          });
+        })
+      : await this.prisma.cashRegister.update({
+          where: { id },
+          data: dto,
+        });
     return { data: cashRegister, message: 'CASH_REGISTER.UPDATED' };
   }
 
@@ -117,24 +180,49 @@ export class CashRegisterService {
     if (!cashRegister.isActive)
       throw new BadRequestException('CASH_REGISTER.INACTIVE');
 
-    const activeSession = await this.prisma.registerSession.findFirst({
-      where: { userId, status: 'abierta', ...this.scope() },
-    });
-    if (activeSession)
-      throw new BadRequestException('CASH_REGISTER.ALREADY_OPEN');
+    try {
+      const session = await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+          SELECT id FROM cajas
+          WHERE id = ${cashRegisterId}::uuid
+            AND organization_id = ${this.orgId}::uuid
+          FOR UPDATE
+        `;
 
-    const session = await this.prisma.registerSession.create({
-      data: {
-        cashRegisterId,
-        userId,
-        organizationId: this.orgId,
-        companyId:
-          cashRegister.companyId ?? this.context.getCurrent()?.companyId,
-        initialCash: dto.initialCash,
-        initialCashUsd: dto.initialCashUsd ?? 0,
-      },
-    });
-    return { data: session };
+        const activeSession = await tx.registerSession.findFirst({
+          where: { userId, status: 'abierta', ...this.scope() },
+        });
+        if (activeSession)
+          throw new BadRequestException('CASH_REGISTER.ALREADY_OPEN');
+
+        const occupied = await tx.registerSession.findFirst({
+          where: {
+            cashRegisterId,
+            status: 'abierta',
+            organizationId: this.orgId,
+          },
+        });
+        if (occupied) throw new BadRequestException('CASH_REGISTER.OCCUPIED');
+
+        return tx.registerSession.create({
+          data: {
+            cashRegisterId,
+            userId,
+            organizationId: this.orgId,
+            companyId:
+              cashRegister.companyId ?? this.context.getCurrent()?.companyId,
+            initialCash: dto.initialCash,
+            initialCashUsd: dto.initialCashUsd ?? 0,
+          },
+        });
+      });
+      return { data: session };
+    } catch (error) {
+      if (this.isUniqueViolation(error)) {
+        throw new BadRequestException('CASH_REGISTER.OCCUPIED');
+      }
+      throw error;
+    }
   }
 
   async close(sessionId: string, dto: CloseRegisterDto, userId: string) {
@@ -147,11 +235,12 @@ export class CashRegisterService {
               id: string;
               organization_id: string;
               status: string;
+              user_id: string;
               initial_cash: unknown;
               initial_cash_usd: unknown;
             }>
           >`
-            SELECT id, organization_id, status, initial_cash, initial_cash_usd
+            SELECT id, organization_id, status, user_id, initial_cash, initial_cash_usd
             FROM caja_aperturas
             WHERE id = ${sessionId}::uuid
               AND organization_id = ${orgId}::uuid
@@ -163,11 +252,12 @@ export class CashRegisterService {
               id: string;
               organization_id: string;
               status: string;
+              user_id: string;
               initial_cash: unknown;
               initial_cash_usd: unknown;
             }>
           >`
-            SELECT id, organization_id, status, initial_cash, initial_cash_usd
+            SELECT id, organization_id, status, user_id, initial_cash, initial_cash_usd
             FROM caja_aperturas
             WHERE id = ${sessionId}::uuid
               AND organization_id = ${orgId}::uuid
@@ -179,6 +269,9 @@ export class CashRegisterService {
       }
       if (lockedSession.status !== 'abierta') {
         throw new BadRequestException('CASH_REGISTER.ALREADY_CLOSED');
+      }
+      if (lockedSession.user_id !== userId && !this.canManageAnySession()) {
+        throw new ForbiddenException('CASH_REGISTER.CLOSE_FORBIDDEN');
       }
 
       const session = await tx.registerSession.findFirst({

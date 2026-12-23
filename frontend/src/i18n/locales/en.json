@@ -56,6 +56,7 @@
     "noPlan": "Your organization does not have an active plan. Choose a plan to continue.",
     "limitReached": "You reached the limit of your current plan. Upgrade your plan to continue.",
     "limitReachedNamed": "You reached the {{limit}} limit of your current plan. Upgrade your plan to continue.",
+    "maxCashRegistersReached": "You reached the cash register limit of your plan. Upgrade your plan to add more registers.",
     "generic": "This action is not available on your current plan. Upgrade your plan to continue.",
     "upgradeScreen": {
       "title": "This module is not included in your plan",
@@ -700,8 +701,10 @@
       "id": "#",
       "name": "Name",
       "code": "Code",
-      "isActive": "Active"
+      "isActive": "Active",
+      "status": "Status"
     },
+    "available": "Available",
     "created": "Cash register created successfully",
     "updated": "Cash register updated successfully",
     "deleted": "Cash register deleted successfully",
@@ -724,6 +727,8 @@
     "aperturaActiva": "Register: {{name}}",
     "selectCaja": "Select Register",
     "noCajaActiva": "No open register",
+    "occupied": "Occupied",
+    "occupiedBy": "Opened by {{name}}",
     "cashier": "Cashier",
     "openedAt": "Opened",
     "closedAt": "Closed",
@@ -1319,6 +1324,7 @@
       "amountReceived": "Amount received",
       "change": "Change",
       "insufficientCash": "Amount received is less than the total",
+      "needOpenRegister": "Open a cash register before charging.",
       "moreMethods": "More methods / split payment",
       "customer": "Customer",
       "searchCustomer": "Search customer...",
@@ -1702,9 +1708,11 @@
         "currency": "Currency",
         "interval": "Interval",
         "maxUsers": "Max Users",
+        "maxCashRegisters": "Max Registers",
         "features": "Features",
         "isActive": "Active",
-        "annualAmount": "Annual amount"
+        "annualAmount": "Annual amount",
+        "unlimited": "Unlimited"
       },
       "currency": {
         "usd": "USD",
@@ -2627,7 +2635,7 @@
       "basico": {
         "name": "Básico",
         "desc": "POS, cash, customers, and basic inventory.",
-        "f1": "Dashboard, point of sale, and cash registers",
+        "f1": "Dashboard, point of sale, and 1 cash register",
         "f2": "Customers, products, categories, and brands",
         "f3": "Accounts receivable plus read-only orders and suppliers",
         "f4": "Up to 2 users"
@@ -2635,7 +2643,7 @@
       "negocio": {
         "name": "Negocio",
         "desc": "Purchasing, batches, rates, and template reports.",
-        "f1": "Everything in Básico",
+        "f1": "Everything in Básico and up to 3 cash registers",
         "f2": "Create and edit purchase orders and suppliers",
         "f3": "Batches, exchange rates, and fixed report templates",
         "f4": "Up to 10 users"
@@ -2643,7 +2651,7 @@
       "profesional": {
         "name": "Profesional",
         "desc": "Dynamic reports, multi-company, AI, and Pago Móvil.",
-        "f1": "Everything in Negocio",
+        "f1": "Everything in Negocio and unlimited cash registers",
         "f2": "Dynamic report builder",
         "f3": "Multiple companies and AI assistant",
         "f4": "Pago Móvil transactions and up to 50 users"
@@ -2651,7 +2659,7 @@
       "empresarial": {
         "name": "Empresarial",
         "desc": "Everything in Profesional with enterprise limits.",
-        "f1": "Everything in Profesional",
+        "f1": "Everything in Profesional, with unlimited cash registers",
         "f2": "Up to 999 users",
         "f3": "Priority support",
         "f4": "Multi-company operations at scale"
@@ -2952,7 +2960,9 @@
       "INACTIVE": "The cash register is inactive",
       "ALREADY_OPEN": "The cash register is already open",
       "ALREADY_CLOSED": "The cash register is already closed",
-      "SESSION_NOT_FOUND": "Cash register session not found"
+      "SESSION_NOT_FOUND": "Cash register session not found",
+      "OCCUPIED": "This cash register is already occupied by another cashier",
+      "CLOSE_FORBIDDEN": "Only the cashier who opened the session or a manager can close it"
     },
     "EXCHANGE_RATE": {
       "CREATED": "Exchange rate created",
@@ -3026,7 +3036,8 @@
     "PLAN": {
       "NO_PLAN": "Your organization does not have an active plan. Choose a plan to continue.",
       "UPGRADE_REQUIRED": "This action requires a higher plan. Upgrade your plan to continue.",
-      "LIMIT_REACHED": "You reached the limit of your current plan. Upgrade your plan to continue."
+      "LIMIT_REACHED": "You reached the limit of your current plan. Upgrade your plan to continue.",
+      "MAX_CASH_REGISTERS_REACHED": "You reached the cash register limit of your plan. Upgrade your plan to add more registers."
     },
     "SALE_001": "This sale cannot be changed in its current status",
     "SALE_002": "Sale not found",
@@ -3035,6 +3046,7 @@
     "SALE_005": "Not enough stock for this sale",
     "SALE_006": "Annulment requires a reason",
     "SALE_007": "Sale totals do not match the server calculation",
+    "SALE_008": "The sale needs an open cash register session for this organization, company, and cashier",
     "PO_001": "A received purchase order cannot be changed this way",
     "PO_002": "Purchase order not found",
     "PO_003": "The purchase order has already been received",
@@ -3124,7 +3136,8 @@
         "creditNeedsCustomer": "A credit sale needs a customer",
         "insufficientStock": "Not enough stock for this sale",
         "annulmentReasonRequired": "Annulment requires a reason",
-        "totalsMismatch": "Sale totals do not match the server calculation"
+        "totalsMismatch": "Sale totals do not match the server calculation",
+        "invalidRegisterSession": "The sale needs an open cash register session for this organization, company, and cashier"
       }
     },
     "purchaseOrders": {

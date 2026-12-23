@@ -15,6 +15,7 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { RoleGuard } from '@/components/ui/role-guard';
+import { Badge } from '@/components/ui/badge';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
@@ -39,6 +40,21 @@ export default function CashRegisterPage() {
       field: 'isActive',
       headerName: t('cashRegisters.field.isActive'),
       render: (row) => (row.isActive ? '✓' : '—'),
+    },
+    {
+      field: 'occupied',
+      headerName: t('cashRegisters.field.status'),
+      render: (row) =>
+        row.occupied ? (
+          <span className="flex items-center gap-2">
+            <Badge variant="warning">{t('registerSession.occupied')}</Badge>
+            {row.occupiedBy?.name ? (
+              <span className="text-xs text-muted-foreground">{row.occupiedBy.name}</span>
+            ) : null}
+          </span>
+        ) : (
+          t('cashRegisters.available')
+        ),
     },
   ];
 

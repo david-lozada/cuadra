@@ -1,4 +1,11 @@
-import { IsString, IsInt, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsInt,
+  IsOptional,
+  IsBoolean,
+  ValidateIf,
+  Min,
+} from 'class-validator';
 
 export class CreatePlanDto {
   @IsString()
@@ -28,6 +35,12 @@ export class CreatePlanDto {
   @IsOptional()
   @IsInt()
   maxUsers?: number;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  maxCashRegisters?: number | null;
 
   @IsOptional()
   @IsBoolean()

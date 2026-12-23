@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   CashRegisterService,
   expectedCashFromSession,
@@ -95,6 +95,7 @@ describe('CashRegisterService.close', () => {
         id: sessionId,
         organization_id: orgId,
         status: 'abierta',
+        user_id: 'user-1',
         initial_cash: 100,
         initial_cash_usd: 0,
       },
@@ -106,6 +107,7 @@ describe('CashRegisterService.close', () => {
           registerSession: {
             findFirst: jest.fn().mockResolvedValue({
               id: sessionId,
+              userId: 'user-1',
               status: 'abierta',
               initialCash: 100,
               initialCashUsd: 0,
@@ -164,5 +166,215 @@ describe('CashRegisterService.close', () => {
     await expect(
       service.close(sessionId, { countedCash: 0 }, 'user-1'),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe('CashRegisterService plan limits and occupancy', () => {
+  let service: CashRegisterService;
+  const orgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const registerId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const cashierId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const otherCashierId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const sessionId = '00000000-0000-0000-0000-000000000123';
+
+  const mockPrisma = {
+    organization: { findUnique: jest.fn() },
+    cashRegister: {
+      create: jest.fn(),
+      count: jest.fn(),
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+      update: jest.fn(),
+    },
+    registerSession: {
+      findFirst: jest.fn(),
+      create: jest.fn(),
+    },
+    $transaction: jest.fn(),
+    $queryRaw: jest.fn(),
+    $executeRaw: jest.fn(),
+  };
+
+  let contextValue: {
+    organizationId: string;
+    userId?: string;
+    orgRole?: string;
+    companyId?: string;
+    isSuperAdmin?: boolean;
+  };
+
+  beforeEach(async () => {
+    contextValue = {
+      organizationId: orgId,
+      userId: cashierId,
+      orgRole: 'employee',
+    };
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CashRegisterService,
+        { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: ContextService,
+          useValue: { getCurrent: () => contextValue },
+        },
+      ],
+    }).compile();
+    service = module.get(CashRegisterService);
+    jest.clearAllMocks();
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
+    );
+    mockPrisma.$executeRaw = jest.fn().mockResolvedValue(1);
+    mockPrisma.$queryRaw.mockImplementation(
+      async (strings: TemplateStringsArray) => {
+        const sql = Array.isArray(strings)
+          ? strings.join(' ')
+          : String(strings);
+        if (sql.includes('COUNT')) {
+          const count = await mockPrisma.cashRegister.count();
+          return [{ count }];
+        }
+        return [{ id: orgId }];
+      },
+    );
+  });
+
+  it('rejects creating a cash register when Básico already has 1 active caja', async () => {
+    mockPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxCashRegisters: 1 },
+    });
+    mockPrisma.cashRegister.count.mockResolvedValue(1);
+
+    await expect(
+      service.create({ name: 'Caja 2', code: 'C2' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(mockPrisma.cashRegister.create).not.toHaveBeenCalled();
+  });
+
+  it('allows a third caja on Negocio and rejects a fourth', async () => {
+    mockPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxCashRegisters: 3 },
+    });
+    mockPrisma.cashRegister.count.mockResolvedValueOnce(2);
+    mockPrisma.cashRegister.create.mockResolvedValue({
+      id: registerId,
+      name: 'Caja 3',
+      code: 'C3',
+    });
+
+    await expect(
+      service.create({ name: 'Caja 3', code: 'C3' }),
+    ).resolves.toMatchObject({ data: { code: 'C3' } });
+
+    mockPrisma.cashRegister.count.mockResolvedValueOnce(3);
+    await expect(
+      service.create({ name: 'Caja 4', code: 'C4' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('allows unlimited cajas when the plan maxCashRegisters is null', async () => {
+    mockPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxCashRegisters: null },
+    });
+    mockPrisma.cashRegister.count.mockResolvedValue(25);
+    mockPrisma.cashRegister.create.mockResolvedValue({
+      id: registerId,
+      name: 'Caja 26',
+      code: 'C26',
+    });
+
+    await expect(
+      service.create({ name: 'Caja 26', code: 'C26' }),
+    ).resolves.toMatchObject({ data: { code: 'C26' } });
+  });
+
+  it('rejects reactivating a caja when the plan limit is already reached', async () => {
+    mockPrisma.cashRegister.findFirst.mockResolvedValue({
+      id: registerId,
+      isActive: false,
+    });
+    mockPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxCashRegisters: 1 },
+    });
+    mockPrisma.cashRegister.count.mockResolvedValue(1);
+
+    await expect(
+      service.update(registerId, { isActive: true }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(mockPrisma.cashRegister.update).not.toHaveBeenCalled();
+  });
+
+  it('blocks a second cashier from opening an already occupied register', async () => {
+    mockPrisma.cashRegister.findFirst.mockResolvedValue({
+      id: registerId,
+      isActive: true,
+      companyId: null,
+    });
+    mockPrisma.registerSession.findFirst.mockImplementation(
+      async ({ where }: { where: Record<string, unknown> }) => {
+        if (where.userId === cashierId) return null;
+        if (where.cashRegisterId === registerId && where.status === 'abierta') {
+          return { id: sessionId, userId: otherCashierId, status: 'abierta' };
+        }
+        return null;
+      },
+    );
+
+    await expect(
+      service.open(registerId, { initialCash: 0 }, cashierId),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(mockPrisma.registerSession.create).not.toHaveBeenCalled();
+  });
+
+  it('lets a cashier close their own session and blocks another cashier', async () => {
+    const queryRaw = jest.fn().mockResolvedValue([
+      {
+        id: sessionId,
+        organization_id: orgId,
+        status: 'abierta',
+        user_id: otherCashierId,
+        initial_cash: 0,
+        initial_cash_usd: 0,
+      },
+    ]);
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          registerSession: {
+            findFirst: jest.fn().mockResolvedValue({
+              id: sessionId,
+              userId: otherCashierId,
+              status: 'abierta',
+              initialCash: 0,
+              initialCashUsd: 0,
+              sales: [],
+            }),
+            update: jest.fn().mockResolvedValue({
+              id: sessionId,
+              status: 'cerrada',
+            }),
+          },
+          registerSettlement: {
+            create: jest.fn().mockResolvedValue({
+              id: 'set-1',
+              expectedCash: 0,
+              countedCash: 0,
+              difference: 0,
+            }),
+          },
+        };
+        return fn(tx);
+      },
+    );
+
+    await expect(
+      service.close(sessionId, { countedCash: 0 }, cashierId),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+
+    contextValue.orgRole = 'manager';
+    await expect(
+      service.close(sessionId, { countedCash: 0 }, cashierId),
+    ).resolves.toMatchObject({ data: { session: { status: 'cerrada' } } });
   });
 });

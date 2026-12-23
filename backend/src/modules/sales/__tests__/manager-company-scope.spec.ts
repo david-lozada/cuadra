@@ -33,6 +33,14 @@ describe('manager active company scoping', () => {
       findFirst: jest.fn(),
       create: jest.fn(),
     },
+    organization: {
+      findUnique: jest.fn().mockResolvedValue({
+        plan: { maxCashRegisters: null },
+      }),
+    },
+    $transaction: jest.fn(),
+    $executeRaw: jest.fn().mockResolvedValue(1),
+    $queryRaw: jest.fn().mockResolvedValue([{ count: 0 }]),
   };
 
   const stockPrisma = {
@@ -97,6 +105,14 @@ describe('manager active company scoping', () => {
     salesPrisma.sale.count.mockResolvedValue(0);
     cashPrisma.cashRegister.findMany.mockResolvedValue([]);
     cashPrisma.registerSession.findMany.mockResolvedValue([]);
+    cashPrisma.organization.findUnique.mockResolvedValue({
+      plan: { maxCashRegisters: null },
+    });
+    cashPrisma.$transaction.mockImplementation(
+      async (fn: (tx: typeof cashPrisma) => Promise<unknown>) => fn(cashPrisma),
+    );
+    cashPrisma.$executeRaw.mockResolvedValue(1);
+    cashPrisma.$queryRaw.mockResolvedValue([{ count: 0 }]);
     stockPrisma.stock.findMany.mockResolvedValue([]);
     stockPrisma.stock.count.mockResolvedValue(0);
   });

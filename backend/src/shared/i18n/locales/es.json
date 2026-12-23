@@ -133,7 +133,7 @@
       "insufficientStock": "No hay existencia suficiente para esta venta",
       "annulmentReasonRequired": "La anulación requiere un motivo",
       "totalsMismatch": "Los totales de la venta no coinciden con el recálculo del servidor",
-      "invalidRegisterSession": "La sesión de caja está cerrada o no pertenece a esta organización"
+      "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero"
     }
   },
   "COMMON": {
@@ -156,6 +156,12 @@
     "IS_DATE_STRING": "Debe ser una fecha válida",
     "IS_ARRAY": "Debe ser una lista",
     "IS_POSITIVE": "Debe ser un número positivo"
+  },
+  "PLAN": {
+    "NO_PLAN": "Tu organización no tiene un plan activo. Elige un plan para continuar.",
+    "UPGRADE_REQUIRED": "Esta acción requiere un plan superior. Actualiza tu plan para continuar.",
+    "LIMIT_REACHED": "Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.",
+    "MAX_CASH_REGISTERS_REACHED": "Alcanzaste el límite de cajas de tu plan. Actualiza tu plan para añadir más cajas."
   },
   "ASSISTANT": {
     "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",

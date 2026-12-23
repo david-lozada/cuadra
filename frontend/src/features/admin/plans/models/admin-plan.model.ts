@@ -8,6 +8,7 @@ export interface AdminPlan {
   interval: string;
   features: string;
   maxUsers: number;
+  maxCashRegisters: number | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -22,6 +23,7 @@ export interface CreateAdminPlanRequest {
   interval: string;
   features?: string;
   maxUsers?: number;
+  maxCashRegisters?: number | null;
   isActive?: boolean;
 }
 
@@ -34,5 +36,6 @@ export interface UpdateAdminPlanRequest {
   interval?: string;
   features?: string;
   maxUsers?: number;
+  maxCashRegisters?: number | null;
   isActive?: boolean;
 }

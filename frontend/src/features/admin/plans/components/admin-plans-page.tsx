@@ -45,6 +45,7 @@ interface PlanFormState {
   interval: string;
   features: string[];
   maxUsers: number;
+  maxCashRegisters: string;
   isActive: boolean;
 }
 
@@ -57,6 +58,7 @@ const EMPTY_FORM: PlanFormState = {
   interval: 'monthly',
   features: [],
   maxUsers: 5,
+  maxCashRegisters: '1',
   isActive: true,
 };
 
@@ -117,6 +119,14 @@ export default function AdminPlansPage() {
     },
     { field: 'maxUsers', headerName: t('admin.plans.field.maxUsers') },
     {
+      field: 'maxCashRegisters',
+      headerName: t('admin.plans.field.maxCashRegisters'),
+      render: (row) =>
+        row.maxCashRegisters == null
+          ? t('admin.plans.field.unlimited')
+          : String(row.maxCashRegisters),
+    },
+    {
       field: 'isActive',
       render: (row) => (row.isActive ? t('common.yes') : t('common.no')),
       headerName: t('admin.plans.field.isActive'),
@@ -143,6 +153,8 @@ export default function AdminPlansPage() {
       interval: plan.interval,
       features: [...split.known, ...split.unknown],
       maxUsers: plan.maxUsers,
+      maxCashRegisters:
+        plan.maxCashRegisters == null ? '' : String(plan.maxCashRegisters),
       isActive: plan.isActive,
     });
     setFormOpen(true);
@@ -157,6 +169,10 @@ export default function AdminPlansPage() {
     interval: formData.interval,
     features: serializePlanFeatures(formData.features),
     maxUsers: formData.maxUsers,
+    maxCashRegisters:
+      formData.maxCashRegisters.trim() === ''
+        ? null
+        : Number(formData.maxCashRegisters),
     isActive: formData.isActive,
   });
 
@@ -285,6 +301,16 @@ export default function AdminPlansPage() {
           <div className="space-y-2">
             <Label>{t('admin.plans.field.maxUsers')}</Label>
             <Input type="number" value={formData.maxUsers} onChange={(e) => setFormData({ ...formData, maxUsers: Number(e.target.value) })} />
+          </div>
+          <div className="space-y-2">
+            <Label>{t('admin.plans.field.maxCashRegisters')}</Label>
+            <Input
+              type="number"
+              min="1"
+              placeholder={t('admin.plans.field.unlimited')}
+              value={formData.maxCashRegisters}
+              onChange={(e) => setFormData({ ...formData, maxCashRegisters: e.target.value })}
+            />
           </div>
           <div className="flex items-center gap-2">
             <Switch checked={formData.isActive ?? true} onCheckedChange={(c) => setFormData({ ...formData, isActive: c })} />

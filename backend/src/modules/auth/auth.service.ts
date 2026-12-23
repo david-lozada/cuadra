@@ -38,6 +38,8 @@ interface UserOrganizationWithRelations {
       name: string;
       label: string;
       features: string;
+      maxUsers: number;
+      maxCashRegisters: number | null;
     } | null;
     subscriptionStatus: string;
     subscriptionExpiresAt: Date | null;
@@ -403,6 +405,8 @@ export class AuthService {
                   name: org.plan.name,
                   label: org.plan.label,
                   features: org.plan.features,
+                  maxUsers: org.plan.maxUsers,
+                  maxCashRegisters: org.plan.maxCashRegisters,
                 }
               : null,
             subscriptionStatus: org.subscriptionStatus,
@@ -511,6 +515,8 @@ export class AuthService {
                 name: membership.organization.plan.name,
                 label: membership.organization.plan.label,
                 features: membership.organization.plan.features,
+                maxUsers: membership.organization.plan.maxUsers,
+                maxCashRegisters: membership.organization.plan.maxCashRegisters,
               }
             : null,
           subscriptionStatus: membership.organization.subscriptionStatus,
@@ -720,6 +726,8 @@ export class AuthService {
               name: uo.organization.plan.name,
               label: uo.organization.plan.label,
               features: uo.organization.plan.features,
+              maxUsers: uo.organization.plan.maxUsers,
+              maxCashRegisters: uo.organization.plan.maxCashRegisters,
             }
           : null,
         role: uo.role.slug,

@@ -118,7 +118,7 @@ Documentar atajos en UI (tooltip/badge). No capturar hotkeys modales mientras el
 | sync / Dexie | Catálogo pull + sales push |
 | sales | Persistencia canónica en servidor |
 | products / customers / taxes / exchange-rates | Datos locales |
-| cash-register | `registerSessionId` cuando hay sesión |
+| cash-register | El cobro exige una sesión `abierta` del cajero (`registerSessionId`). Una caja ocupada por otro cajero muestra **Ocupada** y no se puede abrir. |
 | pago-movil | Método de pago 2 (flujo settings/payments) |
 | collection methods | Cuentas activas (`GET /payment-accounts?active=true`) para instrucciones de cobro; si el API falla, la caja sigue |
 

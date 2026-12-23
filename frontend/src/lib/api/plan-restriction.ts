@@ -5,6 +5,7 @@ const PLAN_MESSAGE_KEYS: Record<string, string> = {
   'PLAN.UPGRADE_REQUIRED': 'plan.upgradeRequired',
   'PLAN.NO_PLAN': 'plan.noPlan',
   'PLAN.LIMIT_REACHED': 'plan.limitReached',
+  'PLAN.MAX_CASH_REGISTERS_REACHED': 'plan.maxCashRegistersReached',
 };
 
 function readErrorDetails(err: unknown): unknown {

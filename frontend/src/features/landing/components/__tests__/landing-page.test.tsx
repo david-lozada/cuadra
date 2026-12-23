@@ -152,6 +152,10 @@ describe('LandingPage redesign', () => {
     expect(screen.getByText('Negocio')).toBeInTheDocument();
     expect(screen.getByText('Profesional')).toBeInTheDocument();
     expect(screen.getByText('Empresarial')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard, punto de venta y 1 caja')).toBeInTheDocument();
+    expect(screen.getByText('Todo lo de Básico y hasta 3 cajas')).toBeInTheDocument();
+    expect(screen.getByText('Todo lo de Negocio y cajas ilimitadas')).toBeInTheDocument();
+    expect(screen.getByText('Todo lo de Profesional, con cajas ilimitadas')).toBeInTheDocument();
     expect(screen.getByText('$12')).toBeInTheDocument();
     expect(screen.getByText('$29')).toBeInTheDocument();
     expect(screen.getByText('$59')).toBeInTheDocument();

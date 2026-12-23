@@ -43,6 +43,8 @@ export interface CanonicalPlanDefinition {
   amount: number;
   annualAmount: number;
   maxUsers: number;
+  /** Null means unlimited cash registers. */
+  maxCashRegisters: number | null;
   features: string[];
 }
 
@@ -54,6 +56,7 @@ export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
     amount: 1200,
     annualAmount: 12000,
     maxUsers: 2,
+    maxCashRegisters: 1,
     features: [
       'basic_auth',
       'multi_currency',
@@ -73,6 +76,7 @@ export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
     amount: 2900,
     annualAmount: 29000,
     maxUsers: 10,
+    maxCashRegisters: 3,
     features: [
       'basic_auth',
       'multi_currency',
@@ -93,6 +97,7 @@ export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
     amount: 5900,
     annualAmount: 59000,
     maxUsers: 50,
+    maxCashRegisters: null,
     features: [
       'basic_auth',
       'multi_currency',
@@ -117,6 +122,7 @@ export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
     amount: 14900,
     annualAmount: 149000,
     maxUsers: 999,
+    maxCashRegisters: null,
     features: [
       'basic_auth',
       'multi_currency',

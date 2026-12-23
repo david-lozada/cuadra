@@ -3,6 +3,9 @@ export interface CashRegister {
   name: string;
   code: string;
   isActive: boolean;
+  occupied?: boolean;
+  occupiedBy?: { id: string; name: string } | null;
+  openSessionId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
