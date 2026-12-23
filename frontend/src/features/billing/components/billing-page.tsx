@@ -17,6 +17,7 @@ import { useBilling } from '../hooks/use-billing';
 import { BillingPagoMovil } from './billing-pago-movil';
 import { BillingCash } from './billing-cash';
 import { BillingPaymentHistory } from './billing-payment-history';
+import { BillingFiscalProfile } from './billing-fiscal-profile';
 import type { Plan } from '../models/billing.model';
 import type { SubscriptionPayment } from '../models/subscription-payment.model';
 import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
@@ -263,6 +264,8 @@ function BillingWorkspace() {
           </div>
         </div>
       )}
+
+      <BillingFiscalProfile />
 
       <BillingPaymentHistory payments={payments} loading={paymentsLoading} />
 

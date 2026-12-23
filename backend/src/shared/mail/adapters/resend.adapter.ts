@@ -31,6 +31,13 @@ export class ResendAdapter implements EmailProvider {
     if (message.replyTo) {
       payload.reply_to = message.replyTo;
     }
+    if (message.attachments?.length) {
+      payload.attachments = message.attachments.map((attachment) => ({
+        filename: attachment.filename,
+        content: attachment.content.toString('base64'),
+        content_type: attachment.contentType,
+      }));
+    }
 
     try {
       const response = await fetch(RESEND_EMAILS_URL, {

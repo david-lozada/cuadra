@@ -170,7 +170,9 @@
     "ALREADY_REVIEWED": "Este pago ya fue revisado",
     "PENDING_EXISTS": "Ya hay un pago de suscripción pendiente de revisión",
     "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
-    "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual"
+    "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual",
+    "INVOICE_NOT_FOUND": "No encontramos ese comprobante de suscripción",
+    "ORG_NOT_FOUND": "Organización no encontrada"
   },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "El cliente debe autorizar el acceso de soporte antes de impersonar.",

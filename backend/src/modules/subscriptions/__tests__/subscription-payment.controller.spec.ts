@@ -41,6 +41,18 @@ describe('SubscriptionPaymentController RBAC', () => {
     );
   });
 
+  test('GET /subscription-payments/fiscal-profile is executive-only', () => {
+    expect(
+      minOrgLevel(SubscriptionPaymentController.prototype.getFiscalProfile),
+    ).toBe(ROLE_LEVEL.executive);
+  });
+
+  test('PATCH /subscription-payments/fiscal-profile is executive-only', () => {
+    expect(
+      minOrgLevel(SubscriptionPaymentController.prototype.updateFiscalProfile),
+    ).toBe(ROLE_LEVEL.executive);
+  });
+
   test('POST /subscription-payments is executive-only', () => {
     expect(minOrgLevel(SubscriptionPaymentController.prototype.create)).toBe(
       ROLE_LEVEL.executive,
@@ -102,6 +114,7 @@ describe('SubscriptionPaymentController.getPlans', () => {
     };
     const controller = new SubscriptionPaymentController(
       service as unknown as SubscriptionPaymentService,
+      {} as never,
     );
 
     await expect(controller.getPlans()).resolves.toEqual({ data: plans });

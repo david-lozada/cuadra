@@ -158,6 +158,10 @@ model Organization {
   subscriptionStatus    String     @default("inactive") @map("subscription_status")
   subscriptionExpiresAt DateTime?  @map("subscription_expires_at")
   billingInterval       String     @default("monthly") @map("billing_interval")
+  fiscalName            String?    @map("fiscal_name")
+  taxId                 String?    @map("tax_id")
+  fiscalAddress         String?    @map("fiscal_address")
+  billingEmail          String?    @map("billing_email")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
@@ -192,6 +196,7 @@ model Organization {
   salePayments          SalePayment[]
   auditLogs             AuditLog[]
   subscriptionPayments  SubscriptionPayment[]
+  subscriptionInvoices  SubscriptionInvoice[]
   generatedReports      GeneratedReport[]
   savedReports          SavedReport[]
   assistantThreads      AssistantThread[]
@@ -262,6 +267,7 @@ model SubscriptionPayment {
   organization Organization @relation(fields: [organizationId], references: [id])
   plan         Plan         @relation(fields: [planId], references: [id])
   reviewer     User?        @relation("Reviewer", fields: [reviewedBy], references: [id])
+  invoice      SubscriptionInvoice?
 
   @@map("subscription_payments")
   @@index([organizationId])
@@ -1364,6 +1370,76 @@ model OrganizationCounter {
   organization Organization @relation(fields: [organizationId], references: [id])
 
   @@map("organization_counters")
+}
+
+// ────────────────────────────────────────────
+// PLATFORM COUNTER (global sequential numbering)
+// ────────────────────────────────────────────
+model PlatformCounter {
+  key       String   @id @map("key")
+  lastValue Int      @default(0) @map("last_value")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_counters")
+}
+
+// ────────────────────────────────────────────
+// SUBSCRIPTION INVOICE (commercial receipt; SENIAT fiscal later)
+// ────────────────────────────────────────────
+model SubscriptionInvoice {
+  id                    String    @id @default(uuid()) @db.Uuid @map("id")
+  organizationId        String    @db.Uuid @map("organization_id")
+  subscriptionPaymentId String    @unique @db.Uuid @map("subscription_payment_id")
+  invoiceNumber         String    @unique @map("invoice_number")
+  sequenceNumber        Int       @map("sequence_number")
+  documentType          String    @default("COMMERCIAL_RECEIPT") @map("document_type")
+  status                String    @default("ISSUED") @map("status")
+  issuedAt              DateTime  @default(now()) @map("issued_at")
+
+  issuerName            String    @map("issuer_name")
+  issuerTaxId           String?   @map("issuer_tax_id")
+  issuerAddress         String?   @map("issuer_address")
+  issuerEmail           String?   @map("issuer_email")
+
+  clientOrganizationName String   @map("client_organization_name")
+  clientFiscalName      String?   @map("client_fiscal_name")
+  clientTaxId           String?   @map("client_tax_id")
+  clientFiscalAddress   String?   @map("client_fiscal_address")
+  clientBillingEmail    String?   @map("client_billing_email")
+
+  planName              String    @map("plan_name")
+  planLabel             String    @map("plan_label")
+  billingInterval       String    @map("billing_interval")
+  periodStart           DateTime  @map("period_start")
+  periodEnd             DateTime  @map("period_end")
+  paymentMethod         String    @map("payment_method")
+  paymentReference      String?   @map("payment_reference")
+
+  currency              String    @default("USD") @map("currency")
+  subtotalCents         Int       @map("subtotal_cents")
+  taxCents              Int       @default(0) @map("tax_cents")
+  totalCents            Int       @map("total_cents")
+  exchangeRate          Decimal?  @db.Decimal(18, 6) @map("exchange_rate")
+  totalVes              Decimal?  @db.Decimal(18, 4) @map("total_ves")
+
+  fiscalControlNumber   String?   @map("fiscal_control_number")
+  taxRateBps            Int?      @map("tax_rate_bps")
+  taxableBaseCents      Int?      @map("taxable_base_cents")
+
+  pdfStorageKey         String?   @map("pdf_storage_key")
+  pdfUrl                String?   @map("pdf_url")
+
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  organization        Organization        @relation(fields: [organizationId], references: [id])
+  subscriptionPayment SubscriptionPayment @relation(fields: [subscriptionPaymentId], references: [id])
+
+  @@map("subscription_invoices")
+  @@index([organizationId])
+  @@index([status])
+  @@index([issuedAt])
+  @@index([documentType])
 }
 
 // ────────────────────────────────────────────

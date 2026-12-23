@@ -1548,6 +1548,9 @@
         "isActive": "Active",
         "status": "Status"
       },
+      "fiscal": {
+        "title": "Tax details"
+      },
       "error": {
         "save": "Error saving organization",
         "load": "Error loading organizations",
@@ -2042,6 +2045,27 @@
     "accessDenied": {
       "title": "Billing is restricted",
       "description": "Only the organization owner or an executive can view and manage the subscription."
+    },
+    "fiscal": {
+      "title": "Billing tax details",
+      "description": "These details are copied onto the commercial receipt when a payment is issued. They do not turn the document into a SENIAT fiscal invoice.",
+      "fiscalName": "Legal name",
+      "taxId": "Tax ID / RIF",
+      "fiscalAddress": "Tax address",
+      "billingEmail": "Billing email",
+      "save": "Save tax details",
+      "saved": "Tax details updated",
+      "error": {
+        "load": "Error loading tax details",
+        "save": "Error saving tax details"
+      }
+    },
+    "invoice": {
+      "number": "Receipt",
+      "download": "Download receipt (PDF)",
+      "error": {
+        "download": "Error downloading the receipt"
+      }
     }
   },
   "shortcuts": {
@@ -2123,7 +2147,8 @@
         "interval": "Interval",
         "payer": "Payer",
         "proof": "Proof",
-        "notes": "Notes"
+        "notes": "Notes",
+        "invoice": "Commercial receipt"
       },
       "approve": "Approve",
       "reject": "Reject",

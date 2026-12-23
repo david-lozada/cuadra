@@ -64,6 +64,14 @@ services:
         sync: false
       - key: MAIL_FROM
         value: noreply@cuadra.app
+      - key: BILLING_ISSUER_NAME
+        value: Cuadra
+      - key: BILLING_ISSUER_TAX_ID
+        sync: false
+      - key: BILLING_ISSUER_ADDRESS
+        value: Venezuela
+      - key: BILLING_ISSUER_EMAIL
+        value: billing@cuadra.app
       # Optional SMTP fallback when EMAIL_PROVIDER=nodemailer|smtp (paid instances).
       - key: SMTP_HOST
         sync: false
