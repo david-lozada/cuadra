@@ -13,8 +13,15 @@ describe('SalesService', () => {
   let service: SalesService;
 
   const mockOrgId = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const mockUserId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
   const saleId = '00000000-0000-0000-0000-000000000001';
-  const mockContext = { getCurrent: () => ({ organizationId: mockOrgId }) };
+  const mockContext = {
+    getCurrent: () => ({
+      organizationId: mockOrgId,
+      userId: mockUserId,
+      orgRole: 'employee',
+    }),
+  };
 
   const mockPrisma = {
     sale: {
@@ -49,6 +56,14 @@ describe('SalesService', () => {
     issue: jest.fn().mockResolvedValue(undefined),
     restoreSale: jest.fn().mockResolvedValue(undefined),
   };
+
+  afterEach(() => {
+    mockContext.getCurrent = () => ({
+      organizationId: mockOrgId,
+      userId: mockUserId,
+      orgRole: 'employee',
+    });
+  });
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -109,7 +124,13 @@ describe('SalesService', () => {
     function mockCreateTx(overrides?: {
       existing?: unknown;
       lastValue?: number;
-      session?: { id: string; organization_id: string; status: string } | null;
+      session?: {
+        id: string;
+        organization_id: string;
+        status: string;
+        user_id?: string;
+        company_id?: string | null;
+      } | null;
       created?: Record<string, unknown>;
     }) {
       const saleCreate = jest.fn().mockResolvedValue({
@@ -129,6 +150,8 @@ describe('SalesService', () => {
                     id: 'session-1',
                     organization_id: mockOrgId,
                     status: 'abierta',
+                    user_id: mockUserId,
+                    company_id: null,
                   },
                 ];
           }
@@ -230,6 +253,59 @@ describe('SalesService', () => {
           registerSessionId: '22222222-2222-2222-2222-222222222222',
         }),
       ).rejects.toMatchObject({ errorCode: 'SALE_008' });
+    });
+
+    it('debe lanzar SALE_008 si el cobro POS no trae sesión de caja', async () => {
+      mockCreateTx();
+      await expect(
+        service.create(dto, { issueImmediately: true }),
+      ).rejects.toMatchObject({ errorCode: 'SALE_008' });
+    });
+
+    it('debe lanzar SALE_008 si la sesión pertenece a otro cajero', async () => {
+      mockCreateTx({
+        session: {
+          id: '22222222-2222-2222-2222-222222222222',
+          organization_id: mockOrgId,
+          status: 'abierta',
+          user_id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+        },
+      });
+      await expect(
+        service.create({
+          ...dto,
+          registerSessionId: '22222222-2222-2222-2222-222222222222',
+        }),
+      ).rejects.toMatchObject({ errorCode: 'SALE_008' });
+    });
+
+    it('debe lanzar SALE_008 si la sesión es de otra empresa activa', async () => {
+      mockContext.getCurrent = () => ({
+        organizationId: mockOrgId,
+        userId: mockUserId,
+        orgRole: 'employee',
+        companyId: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+      });
+      mockCreateTx({
+        session: {
+          id: '22222222-2222-2222-2222-222222222222',
+          organization_id: mockOrgId,
+          status: 'abierta',
+          user_id: mockUserId,
+          company_id: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+        },
+      });
+      await expect(
+        service.create({
+          ...dto,
+          registerSessionId: '22222222-2222-2222-2222-222222222222',
+        }),
+      ).rejects.toMatchObject({ errorCode: 'SALE_008' });
+      mockContext.getCurrent = () => ({
+        organizationId: mockOrgId,
+        userId: mockUserId,
+        orgRole: 'employee',
+      });
     });
   });
 

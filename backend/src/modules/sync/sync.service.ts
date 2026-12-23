@@ -360,6 +360,14 @@ export class SyncService {
       const clientMutationId = resolveMutationId(mutation);
       try {
         if (mutation.table === 'sales' && mutation.operation === 'create') {
+          const registerSessionId = mutation.data.registerSessionId;
+          if (
+            typeof registerSessionId !== 'string' ||
+            registerSessionId.trim() === ''
+          ) {
+            throw new AppException('SALE_008', HttpStatus.CONFLICT);
+          }
+
           const mutationItems = mutation.data as {
             items: Array<{ productId: string; quantity: number }>;
           };

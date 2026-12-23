@@ -30,6 +30,7 @@ describe('plan restriction mapping', () => {
     expect(isPlanRestrictionError(planError('PLAN.UPGRADE_REQUIRED'))).toBe(true);
     expect(isPlanRestrictionError(planError('PLAN.NO_PLAN'))).toBe(true);
     expect(isPlanRestrictionError(planError('PLAN.LIMIT_REACHED'))).toBe(true);
+    expect(isPlanRestrictionError(planError('PLAN.MAX_CASH_REGISTERS_REACHED'))).toBe(true);
     expect(isPlanRestrictionError(planError('PRODUCT.NOT_FOUND'))).toBe(false);
   });
 
@@ -45,6 +46,9 @@ describe('plan restriction mapping', () => {
     );
     expect(getPlanRestrictionMessage(planError('PLAN.LIMIT_REACHED'))).toBe(
       'Alcanzaste el límite de tu plan actual. Actualiza tu plan para continuar.',
+    );
+    expect(getPlanRestrictionMessage(planError('PLAN.MAX_CASH_REGISTERS_REACHED'))).toBe(
+      'Alcanzaste el límite de cajas de tu plan. Actualiza tu plan para añadir más cajas.',
     );
   });
 

@@ -149,8 +149,13 @@ export default function PosPage() {
   useHotkey('pos.quickAddCustomer', openQuickAdd);
 
   const handlePayment = async (payments: SalePayment[]) => {
+    if (!activeSession?.id) {
+      sileo.error({ description: t('pos.payment.needOpenRegister') });
+      if (isOnline) setSelectRegisterOpen(true);
+      return;
+    }
     const primaryMethod = payments.length === 1 ? payments[0].method : PaymentMethod.Mixed;
-    const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, customerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession?.id, payments);
+    const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, customerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession.id, payments);
     sileo.success({ description: t('pos.completed') });
     setReceipt({ open: true, code: saleCode, items: [...cart], total, totalUsd, withholdingAmount, withholdingAmountUsd, customerName, customerTaxId, payments, exchangeRate });
     clearCart();
@@ -243,8 +248,17 @@ export default function PosPage() {
               />
             )}
             onFastCheckout={handlePayment}
-            onOpenMixedPayment={() => setPaymentOpen(true)}
+            onOpenMixedPayment={() => {
+              if (!activeSession?.id) {
+                sileo.error({ description: t('pos.payment.needOpenRegister') });
+                if (isOnline) setSelectRegisterOpen(true);
+                return;
+              }
+              setPaymentOpen(true);
+            }}
             onBackToCatalog={() => setMobileCartOpen(false)}
+            checkoutDisabled={!activeSession?.id}
+            checkoutDisabledReason="pos.payment.needOpenRegister"
           />
         </div>
     </div>
@@ -264,7 +278,7 @@ export default function PosPage() {
           <button
             type="button"
             onClick={() => cartPanelRef.current?.checkout()}
-            disabled={cart.length === 0}
+            disabled={cart.length === 0 || !activeSession?.id}
             className="h-12 shrink-0 rounded-[11px] bg-[#5eead4] px-4 font-heading text-sm font-extrabold text-[#0b1f1c] disabled:opacity-40"
           >
             {t('pos.payment.checkout')}

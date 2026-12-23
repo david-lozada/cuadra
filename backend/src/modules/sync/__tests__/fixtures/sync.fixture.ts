@@ -213,6 +213,7 @@ export function createSalePushMutation(
     paymentMethod?: number;
     status?: number;
     idCustomer?: string;
+    registerSessionId?: string | null;
   } = {},
 ) {
   return {
@@ -231,6 +232,13 @@ export function createSalePushMutation(
       status: overrides.status ?? 1,
       idCustomer:
         overrides.idCustomer ?? '00000000-0000-0000-0000-000000000101',
+      ...(overrides.registerSessionId === null
+        ? {}
+        : {
+            registerSessionId:
+              overrides.registerSessionId ??
+              '00000000-0000-0000-0000-000000000501',
+          }),
       items: overrides.items ?? [
         {
           productId: '00000000-0000-0000-0000-000000000001',

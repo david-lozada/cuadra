@@ -1354,6 +1354,8 @@ export class AdminService {
         interval: dto.interval,
         features: dto.features ?? '',
         maxUsers: dto.maxUsers ?? 5,
+        maxCashRegisters:
+          dto.maxCashRegisters === undefined ? 1 : dto.maxCashRegisters,
         isActive: dto.isActive ?? true,
       },
     });
@@ -1372,6 +1374,8 @@ export class AdminService {
     if (dto.interval !== undefined) data.interval = dto.interval;
     if (dto.features !== undefined) data.features = dto.features;
     if (dto.maxUsers !== undefined) data.maxUsers = dto.maxUsers;
+    if (dto.maxCashRegisters !== undefined)
+      data.maxCashRegisters = dto.maxCashRegisters;
     if (dto.isActive !== undefined) data.isActive = dto.isActive;
 
     const plan = await this.prisma.plan.update({

@@ -222,6 +222,8 @@ model Plan {
   interval  String   @map("interval")
   features  String   @map("features")
   maxUsers  Int      @default(5) @map("max_users")
+  /// Null means unlimited cash registers.
+  maxCashRegisters Int? @map("max_cash_registers")
   version        Int       @default(0) @map("version")
   isActive       Boolean  @default(true) @map("is_active")
   createdAt      DateTime @default(now()) @map("created_at")

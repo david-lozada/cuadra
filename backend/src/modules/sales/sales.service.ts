@@ -6,6 +6,7 @@ import { ContextService } from '../tenant/context.service';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
 import { AppException } from '../../common/errors';
+import { ROLE_LEVEL } from '../../common/decorators/min-level.decorator';
 import { SaleStatus, SALE_STATUS_META } from '../../common/types/statuses';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { DashboardService } from '../dashboard/dashboard.service';
@@ -82,24 +83,46 @@ export class SalesService {
     });
   }
 
+  private canOperateForeignSession(): boolean {
+    const ctx = this.context.getCurrent();
+    if (ctx?.isSuperAdmin) return true;
+    const orgLevel = ROLE_LEVEL[ctx?.orgRole as keyof typeof ROLE_LEVEL] ?? 0;
+    const systemLevel =
+      ROLE_LEVEL[ctx?.systemRole as keyof typeof ROLE_LEVEL] ?? 0;
+    return Math.max(orgLevel, systemLevel) >= ROLE_LEVEL.manager;
+  }
+
   private async lockOpenRegisterSession(
     tx: Prisma.TransactionClient,
     organizationId: string,
     registerSessionId: string,
   ) {
     const rows = await tx.$queryRaw<
-      Array<{ id: string; organization_id: string; status: string }>
+      Array<{
+        id: string;
+        organization_id: string;
+        status: string;
+        user_id: string;
+        company_id: string | null;
+      }>
     >`
-      SELECT id, organization_id, status
+      SELECT id, organization_id, status, user_id, company_id
       FROM caja_aperturas
       WHERE id = ${registerSessionId}::uuid
       FOR SHARE
     `;
     const session = rows[0];
+    const ctx = this.context.getCurrent();
+    const companyId = ctx?.companyId;
+    const actorId = ctx?.userId;
     if (
       !session ||
       session.organization_id !== organizationId ||
-      session.status !== 'abierta'
+      session.status !== 'abierta' ||
+      (companyId && session.company_id && session.company_id !== companyId) ||
+      (actorId &&
+        session.user_id !== actorId &&
+        !this.canOperateForeignSession())
     ) {
       throw new AppException('SALE_008', HttpStatus.CONFLICT);
     }
@@ -139,6 +162,10 @@ export class SalesService {
 
     const issueImmediately =
       options.issueImmediately === true || Boolean(dto.registerSessionId);
+
+    if (issueImmediately && !dto.registerSessionId) {
+      throw new AppException('SALE_008', HttpStatus.CONFLICT);
+    }
 
     try {
       let replayed = false;

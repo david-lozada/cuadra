@@ -457,6 +457,24 @@ describe('SyncService', () => {
       expect(result.conflicts).toHaveLength(0);
     });
 
+    test('debe rechazar una venta POS sin sesión de caja abierta', async () => {
+      mockPrisma.stock.findMany.mockResolvedValue([
+        {
+          idProduct: '00000000-0000-0000-0000-000000000001',
+          existence: 10,
+          organizationId: MOCK_ORG_ID,
+        },
+      ]);
+      mockPrisma.syncCursor.upsert.mockResolvedValue({});
+
+      const mutation = createSalePushMutation({ registerSessionId: null });
+      const result = await service.push([mutation]);
+
+      expect(mockSalesService.create).not.toHaveBeenCalled();
+      expect(result.errors).toHaveLength(1);
+      expect(result.accepted).toHaveLength(0);
+    });
+
     test('debe capturar errores y devolverlos en el array de errors', async () => {
       mockPrisma.stock.findMany.mockResolvedValue([
         {

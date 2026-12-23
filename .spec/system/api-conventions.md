@@ -149,7 +149,7 @@ Cada feature define sus propios error codes. Se registran en un enum o constant 
 | `SALE_002` | Sales | Venta no encontrada |
 | `SALE_003` | Sales | Sin ítems al emitir |
 | `SALE_006` | Sales | Anulación sin motivo |
-| `SALE_008` | Sales | Sesión de caja cerrada o de otra organización |
+| `SALE_008` | Sales | Sesión de caja ausente, cerrada, de otra organización/empresa o de otro cajero |
 | `PO_001`–`PO_008` | Purchase orders | Inmutabilidad / recepción / withholding — ver `error-codes.ts` |
 | `PRODUCT_001` | Products | Código duplicado (si aplica) |
 | `CUSTOMER_001` | Customers | RIF duplicado en org |

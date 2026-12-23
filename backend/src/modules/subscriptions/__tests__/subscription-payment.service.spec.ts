@@ -386,6 +386,7 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
         currency: true,
         interval: true,
         maxUsers: true,
+        maxCashRegisters: true,
         features: true,
         isActive: true,
       },
