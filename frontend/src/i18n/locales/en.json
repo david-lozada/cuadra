@@ -718,6 +718,7 @@
   },
   "registerSession": {
     "abrir": "Open Register",
+    "openCaja": "Open register",
     "cerrar": "Close Register",
     "initialCash": "Starting Cash",
     "countedCash": "Counted Cash",
@@ -728,6 +729,7 @@
     "faltante": "Shortage",
     "aperturaActiva": "Register: {{name}}",
     "selectCaja": "Select Register",
+    "configureRegisters": "Go to cash registers",
     "noCajaActiva": "No open register",
     "occupied": "Occupied",
     "occupiedBy": "Opened by {{name}}",

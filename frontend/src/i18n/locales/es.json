@@ -718,6 +718,7 @@
   },
   "registerSession": {
     "abrir": "Abrir Caja",
+    "openCaja": "Abrir caja",
     "cerrar": "Cerrar Caja",
     "initialCash": "Fondo Inicial",
     "countedCash": "Efectivo Contado",
@@ -728,6 +729,7 @@
     "faltante": "Faltante",
     "aperturaActiva": "Caja: {{name}}",
     "selectCaja": "Seleccionar Caja",
+    "configureRegisters": "Ir a Cajas",
     "noCajaActiva": "No hay caja abierta",
     "occupied": "Ocupada",
     "occupiedBy": "Abierta por {{name}}",

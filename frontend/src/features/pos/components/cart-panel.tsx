@@ -49,6 +49,7 @@ interface CartPanelProps {
   onBackToCatalog?: () => void;
   checkoutDisabled?: boolean;
   checkoutDisabledReason?: string;
+  onOpenRegister?: () => void;
 }
 
 export interface CartPanelHandle {
@@ -84,6 +85,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
     onBackToCatalog,
     checkoutDisabled = false,
     checkoutDisabledReason,
+    onOpenRegister,
   },
   ref,
 ) {
@@ -304,7 +306,18 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
 
         {error && <p className="mt-2 text-xs text-[#fca5a5]">{error}</p>}
         {checkoutDisabled && checkoutDisabledReason && (
-          <p className="mt-2 text-xs text-[#fca5a5]">{t(checkoutDisabledReason)}</p>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="text-xs text-[#fca5a5]">{t(checkoutDisabledReason)}</p>
+            {onOpenRegister && (
+              <button
+                type="button"
+                onClick={onOpenRegister}
+                className="shrink-0 text-xs font-semibold text-[#5eead4] underline-offset-2 hover:underline"
+              >
+                {t('registerSession.openCaja')}
+              </button>
+            )}
+          </div>
         )}
 
         <button

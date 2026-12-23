@@ -26,6 +26,7 @@ import { syncEngine } from '@/lib/sync/sync-engine';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useMyActiveSession } from '@/features/cash-register/hooks/use-cash-register';
+import { hasOpenRegisterSession } from '@/features/cash-register/lib/has-open-register-session';
 import RegisterSelector from '@/features/cash-register/components/register-selector';
 import CloseRegisterDialog from '@/features/cash-register/components/close-register-dialog';
 
@@ -148,8 +149,14 @@ export default function PosPage() {
   useHotkey('pos.closeModal', handleCloseModal);
   useHotkey('pos.quickAddCustomer', openQuickAdd);
 
+  const hasSession = hasOpenRegisterSession(activeSession);
+
+  const openRegisterSelector = () => {
+    setSelectRegisterOpen(true);
+  };
+
   const handlePayment = async (payments: SalePayment[]) => {
-    if (!activeSession?.id) {
+    if (!hasOpenRegisterSession(activeSession)) {
       sileo.error({ description: t('pos.payment.needOpenRegister') });
       if (isOnline) setSelectRegisterOpen(true);
       return;
@@ -189,8 +196,6 @@ export default function PosPage() {
     return () => window.removeEventListener('keydown', handler);
   }, [addToCart]);
 
-  const hasSession = Boolean(activeSession);
-
   useEffect(() => {
     if (!isOnline) {
       setSelectRegisterOpen(false);
@@ -204,7 +209,7 @@ export default function PosPage() {
   return (
     <>
       <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#14181d] text-[#e6edf3]">
-      <PosToolbar exchangeRate={exchangeRate} onUndo={undoLastItem} canUndo={canUndo} onOpenHistory={() => setHistorySheetOpen(true)} onCloseRegister={() => setCloseRegisterOpen(true)} activeSession={!!activeSession} canCloseRegister={!!activeSession && isOnline} />
+      <PosToolbar exchangeRate={exchangeRate} onUndo={undoLastItem} canUndo={canUndo} onOpenHistory={() => setHistorySheetOpen(true)} onOpenRegister={openRegisterSelector} onCloseRegister={() => setCloseRegisterOpen(true)} activeSession={hasSession} canCloseRegister={hasSession && isOnline} />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 lg:grid-cols-[minmax(0,1fr)_392px]">
         <div className={`flex min-h-0 flex-col ${mobileCartOpen ? 'hidden lg:flex' : ''}`}>
@@ -249,7 +254,7 @@ export default function PosPage() {
             )}
             onFastCheckout={handlePayment}
             onOpenMixedPayment={() => {
-              if (!activeSession?.id) {
+              if (!hasSession) {
                 sileo.error({ description: t('pos.payment.needOpenRegister') });
                 if (isOnline) setSelectRegisterOpen(true);
                 return;
@@ -257,8 +262,9 @@ export default function PosPage() {
               setPaymentOpen(true);
             }}
             onBackToCatalog={() => setMobileCartOpen(false)}
-            checkoutDisabled={!activeSession?.id}
+            checkoutDisabled={!hasSession}
             checkoutDisabledReason="pos.payment.needOpenRegister"
+            onOpenRegister={openRegisterSelector}
           />
         </div>
     </div>
@@ -278,7 +284,7 @@ export default function PosPage() {
           <button
             type="button"
             onClick={() => cartPanelRef.current?.checkout()}
-            disabled={cart.length === 0 || !activeSession?.id}
+            disabled={cart.length === 0 || !hasSession}
             className="h-12 shrink-0 rounded-[11px] bg-[#5eead4] px-4 font-heading text-sm font-extrabold text-[#0b1f1c] disabled:opacity-40"
           >
             {t('pos.payment.checkout')}

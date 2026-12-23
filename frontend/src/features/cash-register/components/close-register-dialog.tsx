@@ -26,7 +26,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
   const [settlement, setSettlement] = useState<{ expectedCash: number; countedCash: number; difference: number } | null>(null);
 
   const handleClose = () => {
-    if (!session || !countedCash) return;
+    if (!session?.id || !countedCash) return;
     closeRegister.mutate(
       { sessionId: session.id, countedCash: Number(countedCash), notes: notes || undefined },
       {
