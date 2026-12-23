@@ -2255,6 +2255,10 @@
     "deleteConfirm": "Eliminar Reporte",
     "deleteConfirmDesc": "¿Estás seguro? Esta acción no se puede deshacer.",
     "noResults": "Sin resultados",
+    "resultsEmpty": {
+      "title": "Sin resultados",
+      "description": "No hay datos para los filtros actuales. Ajusta el rango de fechas u otros filtros e inténtalo de nuevo."
+    },
     "generatedBy": "Generado por",
     "created": "Reporte generado exitosamente",
     "deleted": "Reporte eliminado",
@@ -2356,6 +2360,10 @@
       "agingOpen": "Abierto",
       "agingCurrent": "Al día",
       "agingOverdue": "Vencido",
+      "status": "Estado",
+      "statusOpen": "Pendiente",
+      "statusPaid": "Pagado",
+      "inStock": "En stock",
       "invoiceNumber": "Nº factura",
       "invoiceControlNumber": "Nº control",
       "totalCost": "Costo total",
@@ -2363,7 +2371,10 @@
       "batchSubtotal": "Subtotal del lote"
     },
     "charts": {
-      "monthlySales": "Ventas por Mes"
+      "monthlySales": "Ventas por Mes",
+      "salesByCustomer": "Ventas por cliente",
+      "salesByProduct": "Ventas por producto",
+      "noData": "Sin datos"
     },
     "builder": {
       "defaultTitle": "Ventas por categoría",

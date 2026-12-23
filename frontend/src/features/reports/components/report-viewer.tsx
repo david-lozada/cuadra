@@ -1,8 +1,10 @@
 'use client';
 
+import { useMemo, type ReactNode } from 'react';
 import { useI18n } from '@/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -10,11 +12,13 @@ import { Printer, AlertCircle, Calendar, User, Hash, Download, RefreshCw } from 
 import { useReport } from '../hooks/use-reports';
 import { useGenerateReport } from '../hooks/use-reports';
 import { getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
+import { formatReportDate, formatReportPeriod } from '../lib/format-report-date';
 import { sileo } from 'sileo';
 import { BarChart } from './charts/bar-chart';
 import { downloadExcel } from '@/features/finances/lib/export';
 import { CuadraLogo } from '@/components/brand/cuadra-logo';
 import { groupPurchasesByBatch } from '../lib/purchases-by-batch';
+import { ReportEmptyState, ReportViewContext } from './report-empty-state';
 
 interface ReportViewerProps {
   reportId: string;
@@ -96,24 +100,17 @@ interface ReportColumn {
   key: string;
   label: string;
   align?: 'left' | 'right';
-  format?: (v: unknown) => string;
+  format?: (v: unknown) => ReactNode;
 }
 
 interface ReportTableProps {
   rows: Record<string, unknown>[];
   columns: ReportColumn[];
-  noDataMessage?: string;
 }
 
-function ReportTable({ rows, columns, noDataMessage }: ReportTableProps) {
-  const { t } = useI18n();
-
+function ReportTable({ rows, columns }: ReportTableProps) {
   if (rows.length === 0) {
-    return (
-      <div className="text-center py-12 text-sm text-muted-foreground border rounded-lg">
-        {noDataMessage ?? t('reports.noResults')}
-      </div>
-    );
+    return <ReportEmptyState />;
   }
 
   return (
@@ -199,6 +196,8 @@ function SalesSummaryRenderer({ results }: { results: Record<string, unknown> })
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
 
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const chartData = rows.map((r) => ({
     label: String(r.month || ''),
     value: Number(r.total_sales) || 0,
@@ -252,8 +251,11 @@ function SalesByCustomerRenderer({ results }: { results: Record<string, unknown>
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
 
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalAmount = rows.reduce((sum, r) => sum + (Number(r.total_amount) || 0), 0);
   const totalCount = rows.reduce((sum, r) => sum + (Number(r.sales_count) || 0), 0);
+  const chartData = topChartRows(rows, 'customer_name', 'total_amount');
 
   return (
     <>
@@ -264,6 +266,13 @@ function SalesByCustomerRenderer({ results }: { results: Record<string, unknown>
           { label: t('reports.fields.totalAmount'), value: formatCurrency(totalAmount) },
         ]}
       />
+
+      <div>
+        <SectionTitle>{t('reports.charts.salesByCustomer')}</SectionTitle>
+        <div className="print:hidden">
+          <BarChart data={chartData} valueFormatter={(v) => formatCurrency(v)} />
+        </div>
+      </div>
 
       <ReportTable
         rows={rows}
@@ -283,8 +292,11 @@ function SalesByProductRenderer({ results }: { results: Record<string, unknown> 
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
 
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalRevenue = rows.reduce((sum, r) => sum + (Number(r.total_revenue) || 0), 0);
   const totalQuantity = rows.reduce((sum, r) => sum + (Number(r.quantity_sold) || 0), 0);
+  const chartData = topChartRows(rows, 'product_name', 'total_revenue');
 
   return (
     <>
@@ -295,6 +307,13 @@ function SalesByProductRenderer({ results }: { results: Record<string, unknown> 
           { label: t('reports.fields.totalRevenue'), value: formatCurrency(totalRevenue) },
         ]}
       />
+
+      <div>
+        <SectionTitle>{t('reports.charts.salesByProduct')}</SectionTitle>
+        <div className="print:hidden">
+          <BarChart data={chartData} valueFormatter={(v) => formatCurrency(v)} />
+        </div>
+      </div>
 
       <ReportTable
         rows={rows}
@@ -313,6 +332,8 @@ function SalesByProductRenderer({ results }: { results: Record<string, unknown> 
 function InventoryStatusRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
+
+  if (rows.length === 0) return <ReportEmptyState />;
 
   const totals = rows.reduce<{ totalProducts: number; totalStock: number; totalValue: number; lowStockCount: number }>(
     (acc, r) => ({
@@ -343,7 +364,7 @@ function InventoryStatusRenderer({ results }: { results: Record<string, unknown>
           { key: 'total_existence', label: t('reports.fields.stock'), align: 'right' },
           { key: 'price', label: t('reports.fields.price'), align: 'right', format: (v) => formatCurrency(Number(v)) },
           { key: 'inventory_value', label: t('reports.fields.inventoryValue'), align: 'right', format: (v) => formatCurrency(Number(v)) },
-          { key: 'is_low_stock', label: t('reports.fields.lowStock'), align: 'right', format: (v) => v ? '\u26A0\uFE0F' : '\u2014' },
+          { key: 'is_low_stock', label: t('reports.fields.lowStock'), align: 'right', format: (v) => <LowStockBadge value={v} /> },
         ]}
       />
     </>
@@ -356,14 +377,10 @@ function StockMovementsRenderer({ results }: { results: Record<string, unknown> 
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
 
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalEntries = rows.reduce((sum, r) => sum + (Number(r.type) === 1 ? (Number(r.quantity) || 0) : 0), 0);
   const totalExits = rows.reduce((sum, r) => sum + (Number(r.type) === 2 ? (Number(r.quantity) || 0) : 0), 0);
-
-  const typeLabel = (type: number): string => {
-    if (type === 1) return t('reports.fields.movementEntry');
-    if (type === 2) return t('reports.fields.movementExit');
-    return String(type);
-  };
 
   return (
     <>
@@ -378,10 +395,10 @@ function StockMovementsRenderer({ results }: { results: Record<string, unknown> 
       <ReportTable
         rows={rows}
         columns={[
-          { key: 'date', label: t('reports.fields.date') },
+          { key: 'date', label: t('reports.fields.date'), format: (v) => formatReportDate(v) },
           { key: 'product_name', label: t('reports.fields.product') },
           { key: 'batch_code', label: t('reports.fields.batch') },
-          { key: 'type', label: t('reports.fields.movementType'), format: (v) => typeLabel(Number(v)) },
+          { key: 'type', label: t('reports.fields.movementType'), format: (v) => <MovementTypeBadge type={v} /> },
           { key: 'quantity', label: t('reports.fields.quantity'), align: 'right' },
           { key: 'balance_after', label: t('reports.fields.balance'), align: 'right' },
           { key: 'observation', label: t('reports.fields.observation') },
@@ -397,11 +414,7 @@ function PurchasesByBatchRenderer({ results }: { results: Record<string, unknown
   const { groups, grandTotal, totalQuantity } = groupPurchasesByBatch(rows);
 
   if (groups.length === 0) {
-    return (
-      <div className="text-center py-12 text-sm text-muted-foreground border rounded-lg">
-        {t('reports.noResults')}
-      </div>
-    );
+    return <ReportEmptyState />;
   }
 
   return (
@@ -425,7 +438,7 @@ function PurchasesByBatchRenderer({ results }: { results: Record<string, unknown
               group.invoiceControlNumber
                 ? `${t('reports.fields.invoiceControlNumber')}: ${group.invoiceControlNumber}`
                 : null,
-              group.invoiceDate ? `${t('reports.fields.date')}: ${group.invoiceDate}` : null,
+              group.invoiceDate ? `${t('reports.fields.date')}: ${formatReportDate(group.invoiceDate)}` : null,
               group.supplierName ? `${t('reports.fields.supplier')}: ${group.supplierName}` : null,
             ]
               .filter(Boolean)
@@ -459,6 +472,8 @@ function PurchasesByBatchRenderer({ results }: { results: Record<string, unknown
 function FiscalIvaRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
+
+  if (rows.length === 0) return <ReportEmptyState />;
 
   const totals = rows.reduce<{ sales: number; base: number; tax: number; total: number }>(
     (acc, r) => ({
@@ -499,6 +514,9 @@ function FiscalIvaRenderer({ results }: { results: Record<string, unknown> }) {
 function FiscalWithholdingRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
+
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalWithheld = rows.reduce((sum, r) => sum + (Number(r.withheld_amount) || 0), 0);
   const totalBase = rows.reduce((sum, r) => sum + (Number(r.base_amount) || 0), 0);
 
@@ -514,7 +532,7 @@ function FiscalWithholdingRenderer({ results }: { results: Record<string, unknow
       <ReportTable
         rows={rows}
         columns={[
-          { key: 'date', label: t('reports.fields.date'), format: (v) => v ? String(v).substring(0, 10) : '—' },
+          { key: 'date', label: t('reports.fields.date'), format: (v) => formatReportDate(v) },
           { key: 'supplier_name', label: t('reports.fields.supplier') },
           { key: 'supplier_rif', label: t('reports.fields.rif') },
           { key: 'type', label: t('reports.fields.withholdingType') },
@@ -529,15 +547,81 @@ function FiscalWithholdingRenderer({ results }: { results: Record<string, unknow
   );
 }
 
-function agingLabel(bucket: unknown, t: (k: string) => string): string {
-  if (bucket === 'overdue') return t('reports.fields.agingOverdue');
-  if (bucket === 'current') return t('reports.fields.agingCurrent');
-  return t('reports.fields.agingOpen');
+function AgingBadge({ bucket }: { bucket: unknown }) {
+  const { t } = useI18n();
+  if (bucket === 'overdue') {
+    return <Badge variant="destructive">{t('reports.fields.agingOverdue')}</Badge>;
+  }
+  if (bucket === 'current') {
+    return (
+      <Badge variant="outline" className="border-transparent bg-success-surface text-success">
+        {t('reports.fields.agingCurrent')}
+      </Badge>
+    );
+  }
+  return <Badge variant="secondary">{t('reports.fields.agingOpen')}</Badge>;
+}
+
+function AccountStatusBadge({ status }: { status: unknown }) {
+  const { t } = useI18n();
+  if (Number(status) === 1) {
+    return (
+      <Badge variant="outline" className="border-transparent bg-success-surface text-success">
+        {t('reports.fields.statusPaid')}
+      </Badge>
+    );
+  }
+  return <Badge variant="warning">{t('reports.fields.statusOpen')}</Badge>;
+}
+
+function LowStockBadge({ value }: { value: unknown }) {
+  const { t } = useI18n();
+  if (value) {
+    return <Badge variant="warning">{t('reports.fields.lowStock')}</Badge>;
+  }
+  return (
+    <Badge variant="outline" className="border-transparent bg-success-surface text-success">
+      {t('reports.fields.inStock')}
+    </Badge>
+  );
+}
+
+function MovementTypeBadge({ type }: { type: unknown }) {
+  const { t } = useI18n();
+  if (Number(type) === 1) {
+    return (
+      <Badge variant="outline" className="border-transparent bg-success-surface text-success">
+        {t('reports.fields.movementEntry')}
+      </Badge>
+    );
+  }
+  if (Number(type) === 2) {
+    return <Badge variant="warning">{t('reports.fields.movementExit')}</Badge>;
+  }
+  return <Badge variant="outline">{String(type)}</Badge>;
+}
+
+function topChartRows(
+  rows: Record<string, unknown>[],
+  labelKey: string,
+  valueKey: string,
+  limit = 8,
+) {
+  return [...rows]
+    .sort((a, b) => (Number(b[valueKey]) || 0) - (Number(a[valueKey]) || 0))
+    .slice(0, limit)
+    .map((row) => ({
+      label: String(row[labelKey] || ''),
+      value: Number(row[valueKey]) || 0,
+    }));
 }
 
 function FinancialArRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
+
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalBalance = rows.reduce((sum, r) => sum + (Number(r.balance) || 0), 0);
   const overdue = rows.filter((r) => r.aging_bucket === 'overdue').length;
 
@@ -555,12 +639,13 @@ function FinancialArRenderer({ results }: { results: Record<string, unknown> }) 
         columns={[
           { key: 'customer_name', label: t('reports.fields.customer') },
           { key: 'sale_code', label: t('reports.fields.saleCode') },
-          { key: 'issue_date', label: t('reports.fields.issueDate'), format: (v) => v ? String(v).substring(0, 10) : '—' },
-          { key: 'due_date', label: t('reports.fields.dueDate'), format: (v) => v ? String(v).substring(0, 10) : '—' },
+          { key: 'issue_date', label: t('reports.fields.issueDate'), format: (v) => formatReportDate(v) },
+          { key: 'due_date', label: t('reports.fields.dueDate'), format: (v) => formatReportDate(v) },
           { key: 'amount', label: t('reports.fields.totalAmount'), align: 'right', format: (v) => formatCurrency(Number(v)) },
           { key: 'credit', label: t('reports.fields.credit'), align: 'right', format: (v) => formatCurrency(Number(v)) },
           { key: 'balance', label: t('reports.fields.balance'), align: 'right', format: (v) => formatCurrency(Number(v)) },
-          { key: 'aging_bucket', label: t('reports.fields.aging'), format: (v) => agingLabel(v, t) },
+          { key: 'status', label: t('reports.fields.status'), format: (v) => <AccountStatusBadge status={v} /> },
+          { key: 'aging_bucket', label: t('reports.fields.aging'), format: (v) => <AgingBadge bucket={v} /> },
         ]}
       />
     </>
@@ -570,6 +655,9 @@ function FinancialArRenderer({ results }: { results: Record<string, unknown> }) 
 function FinancialApRenderer({ results }: { results: Record<string, unknown> }) {
   const { t } = useI18n();
   const rows = (results.rows as Record<string, unknown>[]) || [];
+
+  if (rows.length === 0) return <ReportEmptyState />;
+
   const totalBalance = rows.reduce((sum, r) => sum + (Number(r.balance) || 0), 0);
   const overdue = rows.filter((r) => r.aging_bucket === 'overdue').length;
 
@@ -588,12 +676,13 @@ function FinancialApRenderer({ results }: { results: Record<string, unknown> }) 
           { key: 'supplier_name', label: t('reports.fields.supplier') },
           { key: 'supplier_rif', label: t('reports.fields.rif') },
           { key: 'po_code', label: t('reports.fields.poCode') },
-          { key: 'issue_date', label: t('reports.fields.issueDate'), format: (v) => v ? String(v).substring(0, 10) : '—' },
-          { key: 'due_date', label: t('reports.fields.dueDate'), format: (v) => v ? String(v).substring(0, 10) : '—' },
+          { key: 'issue_date', label: t('reports.fields.issueDate'), format: (v) => formatReportDate(v) },
+          { key: 'due_date', label: t('reports.fields.dueDate'), format: (v) => formatReportDate(v) },
           { key: 'amount', label: t('reports.fields.totalAmount'), align: 'right', format: (v) => formatCurrency(Number(v)) },
           { key: 'credit', label: t('reports.fields.credit'), align: 'right', format: (v) => formatCurrency(Number(v)) },
           { key: 'balance', label: t('reports.fields.balance'), align: 'right', format: (v) => formatCurrency(Number(v)) },
-          { key: 'aging_bucket', label: t('reports.fields.aging'), format: (v) => agingLabel(v, t) },
+          { key: 'status', label: t('reports.fields.status'), format: (v) => <AccountStatusBadge status={v} /> },
+          { key: 'aging_bucket', label: t('reports.fields.aging'), format: (v) => <AgingBadge bucket={v} /> },
         ]}
       />
     </>
@@ -665,6 +754,9 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
   const { t } = useI18n();
   const { data: report, isLoading } = useReport(reportId);
   const generateMutation = useGenerateReport();
+  const params = (report?.parameters ?? {}) as Record<string, unknown>;
+  const period = formatReportPeriod(params.dateFrom, params.dateTo);
+  const viewContext = useMemo(() => ({ period }), [period]);
 
   const handleRegenerate = async () => {
     if (!report) return;
@@ -747,12 +839,8 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
 
   const meta: ReportMetaItem[] = [];
 
-  if (report.parameters) {
-    const params = report.parameters as Record<string, unknown>;
-    if (params.dateFrom || params.dateTo) {
-      const period = [params.dateFrom, params.dateTo].filter(Boolean).join(' \u2013 ') || '\u2014';
-      meta.push({ icon: <Calendar className="h-3.5 w-3.5" />, label: t('reports.fields.period'), value: period });
-    }
+  if (period) {
+    meta.push({ icon: <Calendar className="h-3.5 w-3.5" />, label: t('reports.fields.period'), value: period });
   }
 
   if (report.generatedAt) {
@@ -796,11 +884,11 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
         </div>
       </div>
 
-      <ReportLayout reportType={reportTypeLabel} reportName={displayName} meta={meta}>
-        {report.results ? renderReport(report.type, report.results) : (
-          <p className="text-sm text-muted-foreground text-center py-12">{t('reports.noResults')}</p>
-        )}
-      </ReportLayout>
+      <ReportViewContext.Provider value={viewContext}>
+        <ReportLayout reportType={reportTypeLabel} reportName={displayName} meta={meta}>
+          {report.results ? renderReport(report.type, report.results) : <ReportEmptyState />}
+        </ReportLayout>
+      </ReportViewContext.Provider>
     </div>
   );
 }

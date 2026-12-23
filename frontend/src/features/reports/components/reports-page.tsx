@@ -56,8 +56,28 @@ import { getReportTypeLabel } from '../lib/report-labels';
 import { useReports } from '../hooks/use-reports';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { ReportsFixedPage } from './reports-fixed-page';
+import { formatReportPeriod } from '../lib/format-report-date';
 
 const PRESETS: DatePreset[] = ['today', 'thisMonth', 'lastMonth', 'thisYear'];
+
+function useFixedReportPanelWidth() {
+  const [width, setWidth] = useState(720);
+
+  useEffect(() => {
+    const update = () => {
+      const viewport = window.innerWidth;
+      if (viewport >= 1280) setWidth(Math.min(1024, viewport - 64));
+      else if (viewport >= 1024) setWidth(Math.min(920, viewport - 48));
+      else if (viewport >= 768) setWidth(Math.min(800, viewport - 32));
+      else setWidth(720);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+
+  return width;
+}
 
 export function ReportsPage() {
   const canUseDynamic = usePlanLevel('profesional');
@@ -82,6 +102,7 @@ function DynamicReportsPage() {
   const [templateType, setTemplateType] = useState<string | undefined>(undefined);
   const [reportToDelete, setReportToDelete] = useState<string | null>(null);
   const [bcvRate, setBcvRate] = useState(0);
+  const templatePanelWidth = useFixedReportPanelWidth();
 
   const query = useDynamicReport(applied);
   const savedQuery = useSavedReports();
@@ -240,7 +261,7 @@ function DynamicReportsPage() {
         setSelectedTemplateId(null);
         setTemplateType(undefined);
       }}
-      panelWidth={720}
+      panelWidth={templatePanelWidth}
       panel={
         <ReportsTemplatesPanel
           key={templateType ?? 'templates'}
@@ -522,6 +543,7 @@ function DynamicReportsPage() {
               groupBy={applied.groupBy}
               currency={draft.currency}
               bcvRate={bcvRate}
+              period={formatReportPeriod(applied.dateFrom, applied.dateTo)}
             />
             <p className="sr-only">
               {formatDisplayDate(applied.dateFrom)} {formatDisplayDate(applied.dateTo)}
