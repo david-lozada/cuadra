@@ -106,6 +106,10 @@ vi.mock('@/features/cash-register/components/close-register-dialog', () => ({
   default: () => null,
 }));
 
+vi.mock('@/providers/auth-provider', () => ({
+  useAuth: () => ({ effectiveRoleSlug: 'employee' }),
+}));
+
 import PosPage from '../pos-page';
 
 const openSession: RegisterSession = {

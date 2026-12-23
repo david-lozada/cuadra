@@ -21,7 +21,7 @@ interface AuthenticatedRequest extends Request {
 }
 
 @Controller('assistant')
-@MinOrgLevel(ROLE_LEVEL.employee)
+@MinOrgLevel(ROLE_LEVEL.manager)
 export class AssistantController {
   constructor(private readonly assistant: AssistantService) {}
 

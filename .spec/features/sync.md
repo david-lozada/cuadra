@@ -26,16 +26,16 @@ Mantener catálogo usable sin red y subir ventas creadas en caja cuando vuelve l
 ## 2. Backend API
 
 Base: `/api/sync`  
-RBAC: `@MinOrgLevel(employee)`  
+RBAC: pull/push/health `@MinOrgLevel(employee)`; conflictos `@MinOrgLevel(manager)`  
 Throttle: 120/min  
 **Sin** `@PlanLevel` (accesible si hay sesión org) — implica que create de sales vía sync **no** pasa por `@PlanLevel('professional')` del controller de sales (gap de gating documentado).
 
 | Método | Ruta | Comportamiento |
 |---|---|---|
-| `GET` | `/pull?since=` | Delta pull, batch 500; cursor avanza si `!hasMore` |
-| `POST` | `/push` | Aplica mutaciones encoladas |
-| `GET` | `/conflicts` | Lista pendientes |
-| `PATCH` | `/conflicts/:id/resolve` | Set status + `resolvedAt` only |
+| `GET` | `/pull?since=` | Delta pull, batch 500; cursor avanza si `!hasMore`. Employee+ |
+| `POST` | `/push` | Aplica mutaciones encoladas. Employee+ |
+| `GET` | `/conflicts` | Lista pendientes. Manager+ |
+| `PATCH` | `/conflicts/:id/resolve` | Set status + `resolvedAt` only. Manager+ |
 | `HEAD` | `/health` | 200 |
 
 `pull`, `push`, `conflicts` y `conflicts/:id/resolve` exigen contexto de organización. Sin `orgId` responden `400` con código `SYNC_001` (`sync.error.noOrganization`). No es un `500`.

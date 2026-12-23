@@ -57,6 +57,7 @@ describe('SupportAccessService', () => {
   };
 
   const admin = { id: 'admin-1', role: 'admin' };
+  const support = { id: 'support-1', role: 'support' };
   const master = { id: 'master-1', role: 'master' };
 
   const pendingRequest = {
@@ -217,6 +218,53 @@ describe('SupportAccessService', () => {
     );
     expect(result.data.accessToken).toBe('impersonation.jwt');
     expect(result.data.sessionId).toBe('session-1');
+  });
+
+  it('lets platform support start impersonation when a grant is active', async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'customer-1',
+      email: 'cliente@cuadra.app',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+      userName: 'ana',
+      isActive: true,
+      deletedAt: null,
+      mustChangePassword: false,
+      role: { id: 'role-emp', name: 'Empleado', slug: 'employee' },
+    });
+    mockPrisma.supportAccessGrant.findFirst.mockResolvedValue({
+      id: 'grant-1',
+      organizationId: 'org-1',
+      expiresAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      revokedAt: null,
+    });
+    mockPrisma.userOrganization.findUnique.mockResolvedValue({
+      role: { slug: 'executive' },
+      organization: {
+        id: 'org-1',
+        name: 'Bodega Ana',
+        slug: 'bodega-ana',
+        plan: null,
+        subscriptionStatus: 'active',
+        subscriptionExpiresAt: null,
+      },
+    });
+    mockPrisma.supportImpersonationSession.create.mockResolvedValue({
+      id: 'session-support',
+    });
+
+    const result = await service.start(support, {
+      targetUserId: 'customer-1',
+      organizationId: 'org-1',
+    });
+
+    expect(result.data.sessionId).toBe('session-support');
+    expect(mockPrisma.supportImpersonationSession.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        adminUserId: 'support-1',
+        targetUserId: 'customer-1',
+      }),
+    });
   });
 
   it('caps impersonation TTL at the remaining grant lifetime', async () => {

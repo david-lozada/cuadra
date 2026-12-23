@@ -414,8 +414,10 @@ export class SupportAccessService {
       throw new ForbiddenException('SUPPORT_ACCESS.HIERARCHY');
     }
     if (
-      actor.role === 'admin' &&
-      (targetRole === 'admin' || targetRole === 'master')
+      (actor.role === 'admin' || actor.role === 'support') &&
+      (targetRole === 'admin' ||
+        targetRole === 'master' ||
+        targetRole === 'support')
     ) {
       throw new ForbiddenException('SUPPORT_ACCESS.HIERARCHY');
     }

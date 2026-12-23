@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { useCashRegisters, useOpenRegister } from '@/features/cash-register/hooks/use-cash-register';
 import { useI18n } from '@/i18n';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
+import { useAuth } from '@/providers/auth-provider';
+import { hasMinLevel, ROLE_LEVEL } from '@/lib/auth/roles';
 
 interface Props {
   open: boolean;
@@ -21,6 +23,8 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
   const openRegister = useOpenRegister();
   const { t, tp } = useI18n();
   const { isOnline } = useOffline();
+  const { effectiveRoleSlug } = useAuth();
+  const canConfigureRegisters = hasMinLevel(effectiveRoleSlug, ROLE_LEVEL.manager);
   const [selectedRegisterId, setSelectedRegisterId] = useState('');
   const [initialCashBs, setInitialCashBs] = useState('');
   const [initialCashUsd, setInitialCashUsd] = useState('');
@@ -49,9 +53,13 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
             {activeRegisters.length === 0 ? (
               <div className="space-y-3 rounded-md border border-dashed p-4 text-sm">
                 <p>{t('cashRegisters.empty')}</p>
-                <Button asChild variant="outline" className="w-full">
-                  <Link href="/cash-registers">{t('registerSession.configureRegisters')}</Link>
-                </Button>
+                {canConfigureRegisters ? (
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/cash-registers">{t('registerSession.configureRegisters')}</Link>
+                  </Button>
+                ) : (
+                  <p className="text-muted-foreground">{t('registerSession.askManagerConfigure')}</p>
+                )}
               </div>
             ) : (
               <div className="grid gap-2">

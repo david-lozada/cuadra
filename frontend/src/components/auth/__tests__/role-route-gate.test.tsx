@@ -43,6 +43,9 @@ describe('RoleRouteGate', () => {
     '/batches',
     '/cash-registers',
     '/settings/payments/transactions',
+    '/assistant',
+    '/exchange-rates',
+    '/settings/sync/conflicts',
   ])(
     'redirects an employee away from %s',
     async (pathname) => {

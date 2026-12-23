@@ -47,10 +47,10 @@ Type `FeatureFlag` incluye: `basic_auth`, `multi_currency`, `basic_reports`, `ad
 Nav oculta módulos que el plan no incluye (`requiredPlan` + bypass `master`):
 
 - Básico: oculta Lotes, Tasas, Reportes, Empresas, Preguntar y Transacciones. Pedidos y Proveedores quedan visibles en solo lectura.
-- Negocio: muestra Lotes, Tasas y Reportes (plantillas fijas). Oculta Empresas, Preguntar y Transacciones.
-- Profesional: todos los módulos. Una org legacy en Empresarial conserva el mismo acceso.
+- Negocio: muestra Lotes, Tasas y Reportes (plantillas fijas) a manager+. Oculta Empresas, Preguntar y Transacciones.
+- Profesional: todos los módulos según rol. Preguntar queda en manager+; un employee no lo ve ni en ⌘K. Una org legacy en Empresarial conserva el mismo acceso.
 
-Rutas directas plan-gated renderizan `PlanUpgradeScreen` con CTA a `/billing`.
+Rutas directas plan-gated renderizan `PlanUpgradeScreen`. El CTA a `/billing` solo aparece para executive+; employee y manager ven un mensaje para contactar al ejecutivo o dueño.
 
 `useFeature()` existe; adopción en UI aún parcial.
 

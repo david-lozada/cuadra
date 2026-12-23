@@ -30,6 +30,7 @@ describe('PlanRouteGate', () => {
     mockUseAuth.mockReturnValue({
       currentOrg: { plan: { name: 'basico' } },
       systemRoleSlug: 'employee',
+      effectiveRoleSlug: 'executive',
     } as ReturnType<typeof useAuth>);
 
     render(
@@ -44,6 +45,23 @@ describe('PlanRouteGate', () => {
       'href',
       '/billing',
     );
+  });
+
+  it('asks a manager to contact an executive instead of linking to billing', () => {
+    mockUseAuth.mockReturnValue({
+      currentOrg: { plan: { name: 'basico' } },
+      systemRoleSlug: 'employee',
+      effectiveRoleSlug: 'manager',
+    } as ReturnType<typeof useAuth>);
+
+    render(
+      <PlanRouteGate pathname="/batches">
+        <div>batches-page</div>
+      </PlanRouteGate>,
+    );
+
+    expect(screen.queryByRole('link', { name: 'plan.upgradeScreen.cta' })).not.toBeInTheDocument();
+    expect(screen.getByText('plan.upgradeScreen.contactExecutive')).toBeInTheDocument();
   });
 
   it('lets master open gated routes', () => {

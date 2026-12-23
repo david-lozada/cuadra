@@ -63,7 +63,8 @@
       "title": "Este módulo no está en tu plan",
       "description": "Disponible desde el plan {{plan}}.",
       "descriptionNamed": "{{module}} está disponible desde el plan {{plan}}.",
-      "cta": "Ver planes"
+      "cta": "Ver planes",
+      "contactExecutive": "Pide al ejecutivo o dueño de tu organización que actualice el plan."
     },
     "readonly": {
       "purchaseOrders": "Crear y editar pedidos está disponible desde el plan Negocio",
@@ -735,6 +736,7 @@
     "aperturaActiva": "Caja: {{name}}",
     "selectCaja": "Seleccionar Caja",
     "configureRegisters": "Ir a Cajas",
+    "askManagerConfigure": "Pide a un gerente que configure una caja para poder abrir el punto de venta.",
     "noCajaActiva": "No hay caja abierta",
     "occupied": "Ocupada",
     "occupiedBy": "Abierta por {{name}}",

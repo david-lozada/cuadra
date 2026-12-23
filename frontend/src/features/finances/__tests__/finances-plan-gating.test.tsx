@@ -133,6 +133,13 @@ describe('FinancesWorkspace plan gating', () => {
     vi.clearAllMocks();
     mockUseAuth.mockReturnValue({
       effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'employee',
+      currentOrg: {
+        plan: {
+          name: 'negocio',
+          features: JSON.stringify(['sales', 'purchase_orders', 'inventory']),
+        },
+      },
     } as ReturnType<typeof useAuth>);
     mockReceivables.mockResolvedValue([receivable]);
     mockPayables.mockResolvedValue([payable]);
@@ -160,11 +167,22 @@ describe('FinancesWorkspace plan gating', () => {
 
   it('en Plan Básico carga CXC sin consultar cuentas por pagar ni mostrar Error al cargar CXC', async () => {
     mockUsePlanLevel.mockReturnValue(false);
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'manager',
+      systemRoleSlug: 'employee',
+      currentOrg: {
+        plan: {
+          name: 'basico',
+          features: JSON.stringify(['sales', 'purchase_orders', 'inventory']),
+        },
+      },
+    } as ReturnType<typeof useAuth>);
     mockPayables.mockRejectedValue({ response: { status: 403, data: { code: 'PLAN.UPGRADE_REQUIRED' } } });
 
     renderWorkspace('receivable');
 
     expect(await screen.findByText('Abasto El Rosal')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'accountsPayable.title' })).not.toBeInTheDocument();
     expect(screen.queryByText('accountsReceivable.error.load')).not.toBeInTheDocument();
     expect(screen.getByText('finances.chart.titleReceivable')).toBeInTheDocument();
     expect(screen.queryByText('finances.chart.title')).not.toBeInTheDocument();
@@ -206,6 +224,13 @@ describe('FinancesWorkspace plan gating', () => {
     mockUsePlanLevel.mockReturnValue(true);
     mockUseAuth.mockReturnValue({
       effectiveRoleSlug: 'employee',
+      systemRoleSlug: 'employee',
+      currentOrg: {
+        plan: {
+          name: 'negocio',
+          features: JSON.stringify(['sales', 'purchase_orders', 'inventory']),
+        },
+      },
     } as ReturnType<typeof useAuth>);
 
     renderWorkspace('receivable');

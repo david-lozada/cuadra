@@ -168,11 +168,11 @@ export const ENDPOINTS: EndpointTest[] = [
   // ─── Uploads (all @MinOrgLevel(employee) = 40) ───
   { method: 'POST', path: '/uploads/proof', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
 
-  // ─── Sync (all @MinOrgLevel(employee) = 40) ───
+  // ─── Sync (POS pull/push stay employee; conflicts are manager+) ───
   { method: 'GET', path: '/sync/pull', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
   { method: 'POST', path: '/sync/push', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'GET', path: '/sync/conflicts', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },
-  { method: 'PATCH', path: '/sync/conflicts/:id/resolve', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'], params: ['conflict'] },
+  { method: 'GET', path: '/sync/conflicts', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'] },
+  { method: 'PATCH', path: '/sync/conflicts/:id/resolve', guardType: 'org', minLevel: 60, allowedRoles: ['executive', 'manager'], params: ['conflict'] },
 
   // ─── Dashboard (org-scoped) ───
   { method: 'GET', path: '/dashboard/stats', guardType: 'org', minLevel: 40, allowedRoles: ['executive', 'manager', 'employee'] },

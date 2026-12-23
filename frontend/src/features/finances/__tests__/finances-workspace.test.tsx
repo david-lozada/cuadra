@@ -34,7 +34,16 @@ vi.mock('@/features/settings/payments/hooks/use-payment-accounts', () => ({
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
-  useAuth: () => ({ effectiveRoleSlug: 'manager' }),
+  useAuth: () => ({
+    effectiveRoleSlug: 'manager',
+    systemRoleSlug: 'employee',
+    currentOrg: {
+      plan: {
+        name: 'negocio',
+        features: JSON.stringify(['sales', 'purchase_orders']),
+      },
+    },
+  }),
 }));
 
 import { useFinancesData } from '../hooks/use-finances-data';
