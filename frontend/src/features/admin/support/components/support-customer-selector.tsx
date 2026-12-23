@@ -4,6 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { FloatingPortal, useAnchoredMenuStyle } from '@/components/ui/floating-portal';
+import { FLOATING_LAYER_CLASS } from '@/lib/overlay';
 import { useI18n } from '@/i18n';
 import { AdminUser } from '@/features/admin/users/models/admin-user.model';
 import {
@@ -44,11 +46,13 @@ export function SupportCustomerSelector({
   const { t } = useI18n();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
   const lastServerQueryRef = useRef<string | null>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const menuStyle = useAnchoredMenuStyle(rootRef, open);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState<AdminUser[]>([]);
   const [catalogComplete, setCatalogComplete] = useState(false);
@@ -116,9 +120,11 @@ export function SupportCustomerSelector({
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target) || contentRef.current?.contains(target)) {
+        return;
       }
+      setOpen(false);
     }
     document.addEventListener('mousedown', handlePointerDown);
     return () => document.removeEventListener('mousedown', handlePointerDown);
@@ -246,11 +252,14 @@ export function SupportCustomerSelector({
         )}
       </div>
       {open && (
+        <FloatingPortal>
         <div
+          ref={contentRef}
           id={listId}
           role="listbox"
           aria-label={t('admin.support.selectUser')}
-          className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[#2e3843] bg-[#14181d] p-1 shadow-none"
+          style={menuStyle}
+          className={`${FLOATING_LAYER_CLASS} max-h-64 overflow-y-auto rounded-xl border border-[#2e3843] bg-[#14181d] p-1 shadow-none`}
         >
           {loading && visibleCustomers.length === 0 ? (
             <div className="px-3 py-4 text-center text-sm text-[#93a1ae]">{t('common.searching')}</div>
@@ -286,6 +295,7 @@ export function SupportCustomerSelector({
             ))
           )}
         </div>
+        </FloatingPortal>
       )}
     </div>
   );

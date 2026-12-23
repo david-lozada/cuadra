@@ -85,7 +85,7 @@ export function ProductFormDrawer({
     <dialog
       ref={dialogRef}
       aria-labelledby="product-drawer-title"
-      className="fixed inset-y-0 right-0 z-50 m-0 ml-auto hidden h-dvh max-h-none w-full max-w-none flex-col border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] backdrop:bg-black/45 open:flex md:w-[420px] md:backdrop:bg-black/30"
+      className="fixed inset-y-0 right-0 z-50 m-0 ml-auto hidden h-dvh max-h-none w-full max-w-none flex-col overflow-visible border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] backdrop:bg-black/45 open:flex md:w-[420px] md:backdrop:bg-black/30"
       onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();

@@ -36,7 +36,7 @@ export function DirectoryDrawerShell({ open, title, onClose, children }: Directo
       ref={dialogRef}
       aria-labelledby="directory-drawer-title"
       onClose={onClose}
-      className="fixed inset-y-0 right-0 left-auto z-50 m-0 h-dvh max-h-none w-full max-w-none flex-col border-0 border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] open:flex backdrop:bg-black/45 md:w-[420px] md:backdrop:bg-black/30"
+      className="fixed inset-y-0 right-0 left-auto z-50 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-visible border-0 border-l border-border bg-card p-0 text-foreground shadow-[-28px_0_56px_rgba(0,0,0,0.5)] open:flex backdrop:bg-black/45 md:w-[420px] md:backdrop:bg-black/30"
     >
       <span id="directory-drawer-title" className="sr-only">{title}</span>
       <Button

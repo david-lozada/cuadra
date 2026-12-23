@@ -190,6 +190,10 @@ html.dark [data-sileo-viewport] {
   box-shadow: none;
 }
 
+[data-sileo-viewport] {
+  z-index: 140;
+}
+
 [data-sileo-svg] {
   overflow: visible;
 }

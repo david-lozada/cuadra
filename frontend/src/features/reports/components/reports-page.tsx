@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   Download,
@@ -16,6 +16,8 @@ import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
 import { Input } from '@/components/ui/input';
 import { SlideForm } from '@/components/ui/slide-form';
+import { FloatingPortal, useAnchoredMenuStyle } from '@/components/ui/floating-portal';
+import { FLOATING_LAYER_CLASS } from '@/lib/overlay';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
@@ -98,6 +100,11 @@ function DynamicReportsPage() {
   const [builderOpen, setBuilderOpen] = useState(true);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [templatesMenuOpen, setTemplatesMenuOpen] = useState(false);
+  const templatesMenuRef = useRef<HTMLDivElement>(null);
+  const templatesMenuStyle = useAnchoredMenuStyle(templatesMenuRef, templatesMenuOpen, {
+    align: 'end',
+    matchWidth: false,
+  });
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [templateType, setTemplateType] = useState<string | undefined>(undefined);
   const [reportToDelete, setReportToDelete] = useState<string | null>(null);
@@ -369,7 +376,7 @@ function DynamicReportsPage() {
             <Plus className="h-3.5 w-3.5" />
             {t('reports.builder.newReport')}
           </button>
-          <div className="relative ml-auto">
+          <div ref={templatesMenuRef} className="relative ml-auto">
             <button
               type="button"
               onClick={() => setTemplatesMenuOpen((open) => !open)}
@@ -379,7 +386,11 @@ function DynamicReportsPage() {
               {t('reports.builder.templatesCount')}
             </button>
             {templatesMenuOpen && (
-              <div className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-border bg-card p-1 shadow-lg">
+              <FloatingPortal>
+              <div
+                style={templatesMenuStyle}
+                className={`${FLOATING_LAYER_CLASS} w-64 rounded-lg border border-border bg-card p-1 shadow-lg`}
+              >
                 {[
                   'sales_summary',
                   'sales_by_customer',
@@ -407,6 +418,7 @@ function DynamicReportsPage() {
                   </button>
                 ))}
               </div>
+              </FloatingPortal>
             )}
           </div>
         </div>

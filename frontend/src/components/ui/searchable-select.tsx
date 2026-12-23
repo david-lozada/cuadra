@@ -3,7 +3,9 @@
 import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { ChevronDown, X, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FLOATING_LAYER_CLASS } from '@/lib/overlay';
 import { useI18n } from '@/i18n';
+import { FloatingPortal, useAnchoredMenuStyle } from '@/components/ui/floating-portal';
 
 interface SearchableSelectProps<T> {
   value: string | undefined;
@@ -37,7 +39,9 @@ export function SearchableSelect<T>({
   const [highlighted, setHighlighted] = useState(0);
   const [selectedItem, setSelectedItem] = useState<T | undefined>();
   const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const menuStyle = useAnchoredMenuStyle(rootRef, open);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { t } = useI18n();
 
@@ -83,9 +87,11 @@ export function SearchableSelect<T>({
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
+      const target = e.target as Node;
+      if (rootRef.current?.contains(target) || contentRef.current?.contains(target)) {
+        return;
       }
+      setOpen(false);
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -158,42 +164,52 @@ export function SearchableSelect<T>({
       </button>
 
       {open && !disabled && (
-        <div data-slot="searchable-select-content" className="absolute z-50 mt-1 w-full min-w-[200px] rounded-lg border border-border bg-popover text-popover-foreground shadow-none">
-          <div className="flex items-center border-b px-3">
-            <Search className="size-4 shrink-0 text-muted-foreground mr-2" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={t('common.searchPlaceholder')}
-              className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </div>
-          <div className="max-h-[240px] overflow-y-auto p-1">
-            {loading && (
-              <div className="px-2 py-4 text-center text-sm text-muted-foreground">{t('common.searching')}</div>
+        <FloatingPortal>
+          <div
+            ref={contentRef}
+            data-slot="searchable-select-content"
+            style={menuStyle}
+            className={cn(
+              FLOATING_LAYER_CLASS,
+              'min-w-[200px] rounded-lg border border-border bg-popover text-popover-foreground shadow-none',
             )}
-            {!loading && results.length === 0 && (
-              <div className="px-2 py-4 text-center text-sm text-muted-foreground">{emptyText}</div>
-            )}
-            {!loading && results.map((item, i) => (
-              <button
-                key={getKey(item)}
-                type="button"
-                onClick={() => handleSelect(item)}
-                onMouseEnter={() => setHighlighted(i)}
-                className={cn(
-                  'flex w-full items-center rounded-sm px-2 py-1.5 text-sm text-left',
-                  highlighted === i ? 'bg-accent text-accent-foreground' : '',
-                )}
-              >
-                {renderItem(item)}
-              </button>
-            ))}
+          >
+            <div className="flex items-center border-b px-3">
+              <Search className="size-4 shrink-0 text-muted-foreground mr-2" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={t('common.searchPlaceholder')}
+                className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+            <div className="max-h-[240px] overflow-y-auto p-1">
+              {loading && (
+                <div className="px-2 py-4 text-center text-sm text-muted-foreground">{t('common.searching')}</div>
+              )}
+              {!loading && results.length === 0 && (
+                <div className="px-2 py-4 text-center text-sm text-muted-foreground">{emptyText}</div>
+              )}
+              {!loading && results.map((item, i) => (
+                <button
+                  key={getKey(item)}
+                  type="button"
+                  onClick={() => handleSelect(item)}
+                  onMouseEnter={() => setHighlighted(i)}
+                  className={cn(
+                    'flex w-full items-center rounded-sm px-2 py-1.5 text-sm text-left',
+                    highlighted === i ? 'bg-accent text-accent-foreground' : '',
+                  )}
+                >
+                  {renderItem(item)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </FloatingPortal>
       )}
     </div>
   );
