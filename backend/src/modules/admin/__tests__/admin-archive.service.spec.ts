@@ -187,6 +187,20 @@ describe('AdminService archive lifecycle', () => {
       );
     });
 
+    test('rejects restoring a user that is not archived', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(tenantUser);
+
+      await expect(
+        service.restoreUser('user-1', 'admin-1', 'admin'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        service.restoreUser('user-1', 'admin-1', 'admin'),
+      ).rejects.toMatchObject({
+        message: 'ADMIN.USER_NOT_ARCHIVED_FOR_RESTORE',
+      });
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
     test('excludes archived users from the default list', async () => {
       mockPrisma.user.findMany.mockResolvedValue([]);
       mockPrisma.user.count.mockResolvedValue(0);
@@ -260,6 +274,18 @@ describe('AdminService archive lifecycle', () => {
 
       expect(result.message).toBe('ADMIN.ORG_RESTORED');
       expect(mockOrgPlanCache.invalidate).toHaveBeenCalledWith('org-1');
+    });
+
+    test('rejects restoring an organization that is not archived', async () => {
+      mockPrisma.organization.findUnique.mockResolvedValue(org);
+
+      await expect(service.restoreOrg('org-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      await expect(service.restoreOrg('org-1')).rejects.toMatchObject({
+        message: 'ADMIN.ORG_NOT_ARCHIVED_FOR_RESTORE',
+      });
+      expect(mockPrisma.organization.update).not.toHaveBeenCalled();
     });
 
     test('excludes archived organizations from the default list', async () => {

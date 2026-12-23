@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AdminOrgsPage from '@/features/admin/organizations/components/admin-orgs-page';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
@@ -66,7 +67,24 @@ Element.prototype.scrollIntoView = () => {};
 const mockUseAdminOrgs = vi.mocked(useAdminOrgs);
 const mockGetById = vi.mocked(adminOrgsService.getById);
 const mockRemoveUser = vi.mocked(adminOrgsService.removeUser);
+const mockArchive = vi.mocked(adminOrgsService.archive);
+const mockRestore = vi.mocked(adminOrgsService.restore);
 const mockApiGet = vi.mocked(apiClient.get);
+
+function renderAdminOrgsPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+  const result = render(
+    <QueryClientProvider client={client}>
+      <TooltipProvider>
+        <AdminOrgsPage />
+      </TooltipProvider>
+    </QueryClientProvider>,
+  );
+  return { ...result, client, invalidateSpy };
+}
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111';
 const USER_ID = '22222222-2222-4222-8222-222222222222';
@@ -164,11 +182,7 @@ describe('AdminOrgsPage member management', () => {
 
   it('loads platform-admin roles so the members role dropdown is populated', async () => {
     const user = userEvent.setup();
-    render(
-      <TooltipProvider>
-        <AdminOrgsPage />
-      </TooltipProvider>,
-    );
+    renderAdminOrgsPage();
 
     await waitFor(() => {
       expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
@@ -198,11 +212,7 @@ describe('AdminOrgsPage member management', () => {
       .mockResolvedValueOnce(orgDetail)
       .mockResolvedValueOnce({ ...orgDetail, userMemberships: [] });
 
-    render(
-      <TooltipProvider>
-        <AdminOrgsPage />
-      </TooltipProvider>,
-    );
+    renderAdminOrgsPage();
     await openMembersModal(user);
     expect(await screen.findByText(/Ana\s+Pérez/)).toBeInTheDocument();
 
@@ -235,11 +245,7 @@ describe('AdminOrgsPage archive lifecycle', () => {
   });
 
   it('shows archive and hides permanent delete for an active organization', async () => {
-    render(
-      <TooltipProvider>
-        <AdminOrgsPage />
-      </TooltipProvider>,
-    );
+    renderAdminOrgsPage();
 
     expect(
       (await screen.findAllByRole('button', { name: 'admin.organizations.archive' }))
@@ -260,11 +266,7 @@ describe('AdminOrgsPage archive lifecycle', () => {
       remove: { mutate: removeMutate, isPending: false },
     } as unknown as ReturnType<typeof useAdminOrgs>);
 
-    render(
-      <TooltipProvider>
-        <AdminOrgsPage />
-      </TooltipProvider>,
-    );
+    renderAdminOrgsPage();
     await waitFor(() => {
       expect(mockApiGet).toHaveBeenCalledWith('/admin/plans');
       expect(mockApiGet).toHaveBeenCalledWith('/admin/roles');
@@ -288,5 +290,115 @@ describe('AdminOrgsPage archive lifecycle', () => {
     expect(confirmButton).toBeEnabled();
     await user.click(confirmButton);
     expect(removeMutate).toHaveBeenCalledWith(ORG_ID, expect.any(Object));
+  });
+
+  it('invalidates every adminOrgs query after a successful archive', async () => {
+    mockArchive.mockResolvedValue({ ...orgRow, isActive: false, archivedAt: '2026-01-02T00:00:00.000Z' });
+    const { invalidateSpy } = renderAdminOrgsPage();
+
+    const archiveButtons = await screen.findAllByRole('button', {
+      name: 'admin.organizations.archive',
+    });
+    const desktopArchive =
+      archiveButtons.find((button) => button.closest('tr') && button.isConnected) ??
+      archiveButtons.find((button) => button.isConnected) ??
+      archiveButtons[0];
+    fireEvent.click(desktopArchive);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.organizations.archive' }));
+
+    await waitFor(() => {
+      expect(mockArchive).toHaveBeenCalledWith(ORG_ID);
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminOrgs'] });
+    });
+  });
+
+  it('invalidates every adminOrgs query after a successful restore', async () => {
+    mockUseAdminOrgs.mockReturnValue({
+      items: [{ ...orgRow, isActive: false, archivedAt: '2026-01-01T00:00:00.000Z' }],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminOrgs>);
+    mockRestore.mockResolvedValue({ ...orgRow, isActive: true, archivedAt: null });
+    const { invalidateSpy } = renderAdminOrgsPage();
+
+    const restoreButtons = await screen.findAllByRole('button', {
+      name: 'admin.organizations.restore',
+    });
+    const desktopRestore =
+      restoreButtons.find((button) => button.closest('tr') && button.isConnected) ??
+      restoreButtons.find((button) => button.isConnected) ??
+      restoreButtons[0];
+    fireEvent.click(desktopRestore);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.organizations.restore' }));
+
+    await waitFor(() => {
+      expect(mockRestore).toHaveBeenCalledWith(ORG_ID);
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminOrgs'] });
+    });
+  });
+
+  it('invalidates adminOrgs queries when archive fails because the cache was stale', async () => {
+    mockArchive.mockRejectedValue({
+      response: { status: 409, data: { message: 'ADMIN.ORG_ALREADY_ARCHIVED' } },
+    });
+    const { invalidateSpy } = renderAdminOrgsPage();
+
+    const archiveButtons = await screen.findAllByRole('button', {
+      name: 'admin.organizations.archive',
+    });
+    const desktopArchive =
+      archiveButtons.find((button) => button.closest('tr') && button.isConnected) ??
+      archiveButtons.find((button) => button.isConnected) ??
+      archiveButtons[0];
+    fireEvent.click(desktopArchive);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.organizations.archive' }));
+
+    await waitFor(() => {
+      expect(mockArchive).toHaveBeenCalledWith(ORG_ID);
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminOrgs'] });
+    });
+  });
+
+  it('invalidates adminOrgs queries when restore fails because the cache was stale', async () => {
+    mockUseAdminOrgs.mockReturnValue({
+      items: [{ ...orgRow, isActive: false, archivedAt: '2026-01-01T00:00:00.000Z' }],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: removeMutate, isPending: false },
+    } as unknown as ReturnType<typeof useAdminOrgs>);
+    mockRestore.mockRejectedValue({
+      response: { status: 400, data: { message: 'ADMIN.ORG_NOT_ARCHIVED_FOR_RESTORE' } },
+    });
+    const { invalidateSpy } = renderAdminOrgsPage();
+
+    const restoreButtons = await screen.findAllByRole('button', {
+      name: 'admin.organizations.restore',
+    });
+    const desktopRestore =
+      restoreButtons.find((button) => button.closest('tr') && button.isConnected) ??
+      restoreButtons.find((button) => button.isConnected) ??
+      restoreButtons[0];
+    fireEvent.click(desktopRestore);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.organizations.restore' }));
+
+    await waitFor(() => {
+      expect(mockRestore).toHaveBeenCalledWith(ORG_ID);
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminOrgs'] });
+    });
   });
 });

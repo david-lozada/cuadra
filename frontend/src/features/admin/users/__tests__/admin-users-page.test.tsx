@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AdminUsersPage from '@/features/admin/users/components/admin-users-page';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
@@ -117,11 +118,18 @@ const removeMutate = vi.fn();
 const updateMutate = vi.fn();
 
 function renderAdminUsersPage() {
-  return render(
-    <TooltipProvider>
-      <AdminUsersPage />
-    </TooltipProvider>,
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+  const result = render(
+    <QueryClientProvider client={client}>
+      <TooltipProvider>
+        <AdminUsersPage />
+      </TooltipProvider>
+    </QueryClientProvider>,
   );
+  return { ...result, client, invalidateSpy };
 }
 
 function getDesktopRow(rowName: string) {
@@ -373,9 +381,9 @@ describe('AdminUsersPage archive lifecycle', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('archives a user after confirmation', async () => {
+  it('archives a user after confirmation and invalidates adminUsers queries', async () => {
     mockArchive.mockResolvedValue(USER_ACTIVE);
-    renderAdminUsersPage();
+    const { invalidateSpy } = renderAdminUsersPage();
 
     await clickRowAction('Ana Pérez', 'admin.users.archive');
     const dialog = await screen.findByRole('dialog');
@@ -383,6 +391,33 @@ describe('AdminUsersPage archive lifecycle', () => {
 
     await waitFor(() => {
       expect(mockArchive).toHaveBeenCalledWith('user-a');
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminUsers'] });
+    });
+  });
+
+  it('restores an archived user and invalidates adminUsers queries', async () => {
+    const mockRestore = vi.mocked(adminUsersService.restore);
+    mockUseAdminUsers.mockReturnValue({
+      items: [USER_A],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: vi.fn(), isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    } as unknown as ReturnType<typeof useAdminUsers>);
+    mockRestore.mockResolvedValue(USER_ACTIVE);
+    const { invalidateSpy } = renderAdminUsersPage();
+
+    await clickRowAction('Ana Pérez', 'admin.users.restore');
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'admin.users.restore' }));
+
+    await waitFor(() => {
+      expect(mockRestore).toHaveBeenCalledWith('user-a');
+    });
+    await waitFor(() => {
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['adminUsers'] });
     });
   });
 });
