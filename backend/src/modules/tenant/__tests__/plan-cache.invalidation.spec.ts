@@ -458,6 +458,13 @@ describe('plan cache invalidation on billing writes', () => {
       { log: jest.fn() } as never,
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
+      {
+        issueForApprovedPayment: jest.fn().mockResolvedValue({
+          id: 'inv-1',
+          invoiceNumber: 'CUAD-2026-000001',
+        }),
+        renderPdfForPayment: jest.fn().mockResolvedValue(null),
+      } as never,
     );
 
     await service.review('pay-1', { status: 'approved' }, 'reviewer-1');
@@ -500,6 +507,10 @@ describe('plan cache invalidation on billing writes', () => {
       { log: jest.fn() } as never,
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
+      {
+        issueForApprovedPayment: jest.fn(),
+        renderPdfForPayment: jest.fn(),
+      } as never,
     );
 
     await service.review('pay-1', { status: 'rejected' }, 'reviewer-1');

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { Eye, FileDown } from 'lucide-react';
+import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -22,6 +23,7 @@ import type { SubscriptionPayment } from '@/features/billing/models/subscription
 import { sileo } from 'sileo';
 import { getBankName } from '@/lib/venezuela-banks';
 import { openAdminSubscriptionProof } from '@/lib/api/proof';
+import { downloadSubscriptionInvoicePdf } from '@/lib/api/invoice-pdf';
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString();
@@ -59,6 +61,8 @@ export default function AdminSubscriptionPaymentsPage() {
   const [rejectTarget, setRejectTarget] = useState<SubscriptionPayment | null>(null);
   const [rejectNotes, setRejectNotes] = useState('');
   const [proofError, setProofError] = useState<string | null>(null);
+  const [invoiceError, setInvoiceError] = useState<string | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null);
 
   const { data: payments = [], isLoading: loading, error, refetch } = useQuery({
     queryKey: ['adminSubscriptionPayments', filter],
@@ -91,7 +95,17 @@ export default function AdminSubscriptionPaymentsPage() {
     {
       field: 'organizationId',
       headerName: t('subscription.admin.field.organization'),
-      render: (row) => row.organization?.name ?? `#${row.organizationId}`,
+      render: (row) => (
+        <div className="space-y-0.5">
+          <p>{row.organization?.name ?? `#${row.organizationId}`}</p>
+          {row.organization?.taxId && (
+            <p className="text-xs text-muted-foreground">{row.organization.taxId}</p>
+          )}
+          {row.organization?.fiscalName && (
+            <p className="text-xs text-muted-foreground">{row.organization.fiscalName}</p>
+          )}
+        </div>
+      ),
     },
     {
       field: 'planId',
@@ -158,6 +172,43 @@ export default function AdminSubscriptionPaymentsPage() {
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
+      field: 'invoice',
+      headerName: t('subscription.admin.field.invoice'),
+      render: (row) =>
+        row.invoice ? (
+          <div className="flex items-center gap-1">
+            <span className="text-xs tabular-nums">{row.invoice.invoiceNumber}</span>
+            <TableActionTooltip label={t('billing.invoice.download')}>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7"
+                disabled={downloadingInvoiceId === row.invoice.id}
+                aria-label={t('billing.invoice.download')}
+                onClick={() => {
+                  setInvoiceError(null);
+                  setDownloadingInvoiceId(row.invoice!.id);
+                  void downloadSubscriptionInvoicePdf(
+                    row.invoice!.id,
+                    row.invoice!.invoiceNumber,
+                    { admin: true },
+                  )
+                    .catch(() => {
+                      setInvoiceError(t('billing.invoice.error.download'));
+                    })
+                    .finally(() => setDownloadingInvoiceId(null));
+                }}
+              >
+                <FileDown className="h-3.5 w-3.5" />
+              </Button>
+            </TableActionTooltip>
+          </div>
+        ) : (
+          t('common.none')
+        ),
+    },
+    {
       field: 'createdAt',
       headerName: t('subscription.admin.field.createdAt'),
       render: (row) => formatDate(row.createdAt),
@@ -201,6 +252,7 @@ export default function AdminSubscriptionPaymentsPage() {
     <div className="space-y-4">
       {error && <Alert variant="destructive"><AlertDescription>{String(error)}</AlertDescription></Alert>}
       {proofError && <Alert variant="destructive"><AlertDescription>{proofError}</AlertDescription></Alert>}
+      {invoiceError && <Alert variant="destructive"><AlertDescription>{invoiceError}</AlertDescription></Alert>}
 
       <div className="flex items-center justify-between">
         <div className="flex gap-2">

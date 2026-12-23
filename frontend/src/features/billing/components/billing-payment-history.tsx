@@ -1,9 +1,14 @@
 'use client';
 
+import { useState } from 'react';
+import { FileDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useI18n } from '@/i18n';
 import { getBankName } from '@/lib/venezuela-banks';
+import { downloadSubscriptionInvoicePdf } from '@/lib/api/invoice-pdf';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import type { SubscriptionPayment } from '../models/subscription-payment.model';
 
 function StatusBadge({ status }: { status: SubscriptionPayment['status'] }) {
@@ -38,6 +43,22 @@ export function BillingPaymentHistory({
   loading: boolean;
 }) {
   const { t } = useI18n();
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const handleDownload = async (payment: SubscriptionPayment) => {
+    if (!payment.invoice?.id) return;
+    setDownloadingId(payment.invoice.id);
+    try {
+      await downloadSubscriptionInvoicePdf(
+        payment.invoice.id,
+        payment.invoice.invoiceNumber,
+      );
+    } catch (err) {
+      userFacingApiError(err, t('billing.invoice.error.download'));
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   return (
     <Card>
@@ -79,6 +100,24 @@ export function BillingPaymentHistory({
                   <p className="text-sm text-destructive">
                     {t('subscription.payment.rejectionReason')}: {payment.notes}
                   </p>
+                )}
+                {payment.status === 'approved' && payment.invoice && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <p className="text-xs text-muted-foreground">
+                      {t('billing.invoice.number')}: {payment.invoice.invoiceNumber}
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-xs"
+                      disabled={downloadingId === payment.invoice.id}
+                      onClick={() => void handleDownload(payment)}
+                    >
+                      <FileDown className="mr-1 h-3.5 w-3.5" />
+                      {t('billing.invoice.download')}
+                    </Button>
+                  </div>
                 )}
               </li>
             ))}

@@ -1548,6 +1548,9 @@
         "isActive": "Activo",
         "status": "Estado"
       },
+      "fiscal": {
+        "title": "Datos fiscales"
+      },
       "error": {
         "save": "Error al guardar organización",
         "load": "Error al cargar organizaciones",
@@ -2042,6 +2045,27 @@
     "accessDenied": {
       "title": "Facturación restringida",
       "description": "Solo el dueño o un ejecutivo de la organización puede ver y gestionar la suscripción."
+    },
+    "fiscal": {
+      "title": "Datos fiscales de facturación",
+      "description": "Estos datos se copian al comprobante comercial en el momento de emitir el pago. No convierten el documento en una factura fiscal SENIAT.",
+      "fiscalName": "Razón social",
+      "taxId": "RIF / documento fiscal",
+      "fiscalAddress": "Dirección fiscal",
+      "billingEmail": "Correo de facturación",
+      "save": "Guardar datos fiscales",
+      "saved": "Datos fiscales actualizados",
+      "error": {
+        "load": "Error al cargar los datos fiscales",
+        "save": "Error al guardar los datos fiscales"
+      }
+    },
+    "invoice": {
+      "number": "Comprobante",
+      "download": "Descargar comprobante (PDF)",
+      "error": {
+        "download": "Error al descargar el comprobante"
+      }
     }
   },
   "shortcuts": {
@@ -2123,7 +2147,8 @@
         "interval": "Intervalo",
         "payer": "Pagador",
         "proof": "Comprobante",
-        "notes": "Notas"
+        "notes": "Notas",
+        "invoice": "Comprobante comercial"
       },
       "approve": "Aprobar",
       "reject": "Rechazar",

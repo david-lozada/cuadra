@@ -1,4 +1,5 @@
 import { IsString, IsUUID, IsOptional, IsIn } from 'class-validator';
+export { UpdateFiscalProfileDto } from './dto/update-fiscal-profile.dto';
 
 export class CreateSubscriptionPaymentDto {
   @IsUUID()

@@ -65,6 +65,45 @@ describe('ResendAdapter', () => {
     });
   });
 
+  it('sends PDF attachments as base64 to Resend', async () => {
+    process.env.RESEND_API_KEY = 're_test_key';
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 'email_123' }),
+      text: async () => '',
+    });
+    const pdf = Buffer.from('%PDF-1.4');
+
+    const adapter = new ResendAdapter();
+    await adapter.send({
+      ...message,
+      attachments: [
+        {
+          filename: 'CUAD-2026-000001.pdf',
+          content: pdf,
+          contentType: 'application/pdf',
+        },
+      ],
+    });
+
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(String(init.body))).toEqual(
+      expect.objectContaining({
+        attachments: [
+          {
+            filename: 'CUAD-2026-000001.pdf',
+            content: pdf.toString('base64'),
+            content_type: 'application/pdf',
+          },
+        ],
+      }),
+    );
+  });
+
   it('includes replyTo when the message provides it', async () => {
     process.env.RESEND_API_KEY = 're_test_key';
     process.env.MAIL_FROM = 'noreply@cuadra.app';

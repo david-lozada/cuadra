@@ -8,6 +8,10 @@ export interface AdminOrg {
   createdAt: string;
   updatedAt: string;
   plan?: { id: string; name: string; label: string } | null;
+  fiscalName?: string | null;
+  taxId?: string | null;
+  fiscalAddress?: string | null;
+  billingEmail?: string | null;
   _count?: { userMemberships: number };
   userMemberships?: {
     userId: string;

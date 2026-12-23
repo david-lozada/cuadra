@@ -10,7 +10,7 @@
 
 El lifecycle de suscripción **está implementado** en código (`subscriptionStatus`, `subscriptionExpiresAt`, cron/services bajo `modules/subscriptions/`).
 
-Al aprobar un `SubscriptionPayment` se activa/extiende la suscripción. Post-vencimiento → `past_due` (grace) → degradación a plan Free. Datos de la org intactos.
+Al aprobar un `SubscriptionPayment` se activa/extiende la suscripción y se emite un comprobante comercial (`SubscriptionInvoice`, documento no fiscal). Post-vencimiento → `past_due` (grace) → degradación a plan Free. Datos de la org intactos.
 
 ---
 
