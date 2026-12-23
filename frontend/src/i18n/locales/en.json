@@ -2675,14 +2675,11 @@
       "perYear": "/ year",
       "popular": "Recommended",
       "cta": "Log in",
-      "contactSales": "Contact sales",
-      "from": "From",
       "trialNote": "14-day free trial on every plan.",
       "monthly": "Monthly",
       "annual": "Annual · 2 months free",
       "intervalAria": "Billing interval",
       "annualEquivalent": "{{amount}} / month billed annually",
-      "enterpriseNote": "Need Empresarial? Contact us for a custom plan.",
       "basico": {
         "name": "Básico",
         "desc": "POS, cash, customers, and basic inventory.",
@@ -2706,14 +2703,6 @@
         "f2": "Dynamic report builder",
         "f3": "Multiple companies and AI assistant",
         "f4": "Pago Móvil transactions and up to 50 users"
-      },
-      "empresarial": {
-        "name": "Empresarial",
-        "desc": "Everything in Profesional with enterprise limits.",
-        "f1": "Everything in Profesional, with unlimited cash registers",
-        "f2": "Up to 999 users",
-        "f3": "Priority support",
-        "f4": "Multi-company operations at scale"
       }
     },
     "testimonials": {
@@ -2745,7 +2734,7 @@
       },
       "pricing": {
         "q": "How much does it cost?",
-        "a": "Every plan is paid. Básico is $12/month or $120/year, Negocio $29/$290, Profesional $59/$590, and Empresarial from $149/$1,490. New organizations get a 14-day free trial. Annual billing includes 2 months free."
+        "a": "Every plan is paid. Básico is $12/month or $120/year, Negocio $29/$290, and Profesional $59/$590. New organizations get a 14-day free trial. Annual billing includes 2 months free."
       },
       "pagoMovil": {
         "q": "Does it include Pago Móvil?",

@@ -147,22 +147,21 @@ describe('LandingPage redesign', () => {
     expect(screen.queryByText('María G.')).not.toBeInTheDocument();
   });
 
-  it('shows the paid four-tier ladder, unified Entrar CTA, and annual toggle', async () => {
+  it('shows the paid three-tier ladder, unified Entrar CTA, and annual toggle', async () => {
     const user = userEvent.setup();
     renderLanding();
 
     expect(screen.getByText('Básico')).toBeInTheDocument();
     expect(screen.getByText('Negocio')).toBeInTheDocument();
     expect(screen.getByText('Profesional')).toBeInTheDocument();
-    expect(screen.getByText('Empresarial')).toBeInTheDocument();
+    expect(screen.queryByText('Empresarial')).not.toBeInTheDocument();
+    expect(screen.queryByText('¿Necesitas Empresarial?')).not.toBeInTheDocument();
     expect(screen.getByText('Dashboard, punto de venta y 1 caja')).toBeInTheDocument();
     expect(screen.getByText('Todo lo de Básico y hasta 3 cajas')).toBeInTheDocument();
     expect(screen.getByText('Todo lo de Negocio y cajas ilimitadas')).toBeInTheDocument();
-    expect(screen.getByText('Todo lo de Profesional, con cajas ilimitadas')).toBeInTheDocument();
     expect(screen.getByText('$12')).toBeInTheDocument();
     expect(screen.getByText('$29')).toBeInTheDocument();
     expect(screen.getByText('$59')).toBeInTheDocument();
-    expect(screen.getByText(/\$149/)).toBeInTheDocument();
     expect(screen.queryByText('$0')).not.toBeInTheDocument();
     expect(screen.queryByText('Free')).not.toBeInTheDocument();
     expect(screen.getByText('14 días de prueba gratis en todos los planes.')).toBeInTheDocument();
@@ -171,13 +170,12 @@ describe('LandingPage redesign', () => {
     expect(screen.getByText('$120')).toBeInTheDocument();
     expect(screen.getByText('$290')).toBeInTheDocument();
     expect(screen.getByText('$590')).toBeInTheDocument();
-    expect(screen.getByText('$1,490')).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '¿Cuánto cuesta?' }));
     expect(
       screen.getByText(
-        'Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290, Profesional $59/$590 y Empresarial desde $149/$1.490. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis.',
+        'Todos los planes son de pago. Básico cuesta $12/mes o $120/año, Negocio $29/$290 y Profesional $59/$590. Las organizaciones nuevas tienen 14 días de prueba gratis. El cobro anual incluye 2 meses gratis.',
       ),
     ).toBeInTheDocument();
   });

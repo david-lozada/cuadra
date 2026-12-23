@@ -28,6 +28,12 @@ export const LEGACY_PLAN_ALIASES: Record<string, CanonicalPlanName> = {
   enterprise: PLAN_NAMES.EMPRESARIAL,
 };
 
+/** Retired from the customer catalog; kept so legacy org rows still rank cleanly. */
+export const RETIRED_PLAN_NAMES = [
+  PLAN_NAMES.EMPRESARIAL,
+  'enterprise',
+] as const;
+
 export const BILLING_INTERVAL = {
   MONTHLY: 'monthly',
   ANNUAL: 'annual',
@@ -113,33 +119,6 @@ export const CANONICAL_PLANS: CanonicalPlanDefinition[] = [
       'multiple_orgs',
       'api_access',
       'audit_log',
-    ],
-  },
-  {
-    name: PLAN_NAMES.EMPRESARIAL,
-    legacyNames: ['enterprise'],
-    label: 'Empresarial',
-    amount: 14900,
-    annualAmount: 149000,
-    maxUsers: 999,
-    maxCashRegisters: null,
-    features: [
-      'basic_auth',
-      'multi_currency',
-      'basic_reports',
-      'advanced_reports',
-      'sales',
-      'inventory',
-      'customers',
-      'products',
-      'suppliers',
-      'purchase_orders',
-      'export',
-      'multiple_orgs',
-      'api_access',
-      'audit_log',
-      'white_label',
-      'priority_support',
     ],
   },
 ];

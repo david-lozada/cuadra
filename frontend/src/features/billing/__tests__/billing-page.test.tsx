@@ -135,6 +135,81 @@ describe('BillingPage access', () => {
     expect(screen.getByText('landing.pricing.basico.f1')).toBeInTheDocument();
     expect(screen.getByText('landing.pricing.basico.f3')).toBeInTheDocument();
   });
+
+  it('hides retired Empresarial plans from the billing catalog', () => {
+    mockUseAuth.mockReturnValue({
+      effectiveRoleSlug: 'executive',
+      currentOrg: {
+        subscriptionStatus: 'active',
+        subscriptionExpiresAt: '2026-12-31',
+        plan: { name: 'profesional', label: 'Profesional' },
+      },
+    } as ReturnType<typeof useAuth>);
+    mockUseBilling.mockReturnValue({
+      plans: [
+        {
+          id: 'plan-basico',
+          name: 'basico',
+          label: 'Básico',
+          amount: 1200,
+          annualAmount: 12000,
+          currency: 'usd',
+          interval: 'monthly',
+          features: '[]',
+          maxUsers: 2,
+          isActive: true,
+        },
+        {
+          id: 'plan-negocio',
+          name: 'negocio',
+          label: 'Negocio',
+          amount: 2900,
+          annualAmount: 29000,
+          currency: 'usd',
+          interval: 'monthly',
+          features: '[]',
+          maxUsers: 10,
+          isActive: true,
+        },
+        {
+          id: 'plan-profesional',
+          name: 'profesional',
+          label: 'Profesional',
+          amount: 5900,
+          annualAmount: 59000,
+          currency: 'usd',
+          interval: 'monthly',
+          features: '[]',
+          maxUsers: 50,
+          isActive: true,
+        },
+        {
+          id: 'plan-empresarial',
+          name: 'empresarial',
+          label: 'Empresarial',
+          amount: 14900,
+          annualAmount: 149000,
+          currency: 'usd',
+          interval: 'monthly',
+          features: '[]',
+          maxUsers: 999,
+          isActive: true,
+        },
+      ],
+      loading: false,
+      checkoutLoading: false,
+      error: null,
+      loadPlans: vi.fn(),
+      subscribe: vi.fn(),
+    });
+
+    render(<BillingPage />);
+
+    expect(screen.getByText('Básico')).toBeInTheDocument();
+    expect(screen.getByText('Negocio')).toBeInTheDocument();
+    expect(screen.getByText('Profesional')).toBeInTheDocument();
+    expect(screen.queryByText('Empresarial')).not.toBeInTheDocument();
+  });
 });
 
 describe('BillingPage subscription payments', () => {

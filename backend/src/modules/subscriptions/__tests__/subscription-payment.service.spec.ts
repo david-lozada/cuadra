@@ -402,7 +402,11 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
 
     await expect(service.getActivePlans()).resolves.toEqual({ data: plans });
     expect(prisma.plan.findMany).toHaveBeenCalledWith({
-      where: { isActive: true, deletedAt: null },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        name: { notIn: ['empresarial', 'enterprise'] },
+      },
       orderBy: { amount: 'asc' },
       select: {
         id: true,
