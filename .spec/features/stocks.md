@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** inventario  
-> **last-verified:** 2026-09-26  
+> **last-verified:** 2026-12-23  
 > **code:** `backend/src/modules/stocks/` · `frontend/src/features/stocks/`
 
 Contrato de existencia y del kardex por producto. Si el código y esta spec divergen, actualizar esta spec en el mismo cambio.
@@ -64,6 +64,7 @@ Plan: lecturas y escrituras de inventario básico `@PlanLevel('basico')`. Asigna
 | Método | Ruta | Notas |
 |---|---|---|
 | `GET` | `/stocks/kardex` | `productId` (UUID), `page`, `limit` (máx. 100). Orden cronológico ascendente. |
+| `POST` | `/stocks/adjust` | `productId`, `newQuantity` o `delta`, `observation` (motivo). Ajusta la existencia de la empresa activa en una transacción y escribe el kardex. |
 
 ---
 
@@ -74,8 +75,10 @@ Inventario (`/stocks`) lista productos (no filas de stock): KPIs, chips de estad
 - Stock bajo: `stock > 0` y `stock <= minStock` (default `5`).
 - Agotado: `stock <= 0`.
 - Disponible: `stock > minStock`.
-- El panel edita nombre, categoría, stock, mínimo, costo y PVP vía `PATCH /products` y ajuste de existencia en `stocks`, desde plan `basico` si el rol alcanza. El kardex del producto vive en la pestaña Historial.
-- Alta/edición/baja de entradas de stock se conserva en **Ajuste de stock**, también desde plan `basico`. El selector de lote permanece en plan `negocio`.
+- El alta de producto vive solo en Productos (`/products`). El form de catálogo acepta existencia inicial opcional (`initialStock`, proveedor y lote). Si `initialStock > 0`, el backend crea la fila de `Stock` en la empresa activa, actualiza `totalExistence` y registra el kardex con observación `Saldo inicial`.
+- Inventario (`/stocks`) no crea productos. El vacío sin catálogo enlaza a `/products`.
+- El panel de inventario es un ajuste de existencia: edita stock y `minStock`, pide un motivo para el kardex y muestra nombre, categoría y precios en solo lectura, con enlace **Editar en Productos**. El ajuste usa `POST /stocks/adjust` (atómico, empresa activa). El kardex del producto vive en la pestaña Historial.
+- Alta/edición/baja de entradas de stock se conserva en **Registrar entrada**, también desde plan `basico`. El selector de lote permanece en plan `negocio`.
 
 El reporte Movimientos de Inventario lee las mismas filas con `balance_after`.
 

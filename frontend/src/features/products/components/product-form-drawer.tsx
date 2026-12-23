@@ -1,10 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
 import { Check, Package, Pencil, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ProductDrawerGeneralFields } from '@/features/products/components/product-drawer-general-fields';
 import type { Product } from '@/features/products/models/product.model';
@@ -38,9 +46,14 @@ interface ProductFormDrawerProps {
   categories: { id: string; name: string }[];
   brands: { id: string; name: string }[];
   taxes: { id: string; name: string; percentage: number }[];
+  suppliers: { id: string; name: string }[];
+  batches: { id: string; code: string }[];
   bcvRate: number;
   canEdit: boolean;
   canDelete: boolean;
+  canAssignBatch: boolean;
+  activeCompanyName?: string;
+  showCompanyHint?: boolean;
   saving: boolean;
   error: string;
   onClose: () => void;
@@ -55,9 +68,14 @@ export function ProductFormDrawer({
   categories,
   brands,
   taxes,
+  suppliers,
+  batches,
   bcvRate,
   canEdit,
   canDelete,
+  canAssignBatch,
+  activeCompanyName,
+  showCompanyHint,
   saving,
   error,
   onClose,
@@ -99,9 +117,14 @@ export function ProductFormDrawer({
           categories={categories}
           brands={brands}
           taxes={taxes}
+          suppliers={suppliers}
+          batches={batches}
           bcvRate={bcvRate}
           canEdit={canEdit}
           canDelete={canDelete}
+          canAssignBatch={canAssignBatch}
+          activeCompanyName={activeCompanyName}
+          showCompanyHint={showCompanyHint}
           saving={saving}
           error={error}
           onClose={onClose}
@@ -120,9 +143,14 @@ function DrawerBody({
   categories,
   brands,
   taxes,
+  suppliers,
+  batches,
   bcvRate,
   canEdit,
   canDelete,
+  canAssignBatch,
+  activeCompanyName,
+  showCompanyHint,
   saving,
   error,
   onClose,
@@ -130,7 +158,7 @@ function DrawerBody({
   onDelete,
   onBrandCreated,
 }: Omit<ProductFormDrawerProps, 'open'> & { product: Product | null }) {
-  const { t, locale } = useI18n();
+  const { t, tp, locale } = useI18n();
   const canCreateBrand = usePlanLevel('negocio');
   const [tab, setTab] = useState<DrawerTab>('general');
   const [draft, setDraft] = useState<ProductDraft>(() => (product ? draftFromProduct(product) : emptyProductDraft()));
@@ -333,22 +361,105 @@ function DrawerBody({
         {(tab === 'general' || tab === 'stock') && (
           <>
             <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{t('products.drawer.stock')}</div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field label={t('products.field.stockViaInventory')}>
-                <Input className="tabular-nums" value={`${stock} ${t('products.unit')}`} disabled />
-              </Field>
-              <Field label={t('products.field.minStock')}>
-                <Input
-                  className="tabular-nums"
-                  type="number"
-                  min={0}
-                  name="minStock"
-                  value={draft.minStock}
-                  disabled={!canEdit}
-                  onChange={(e) => setDraft({ ...draft, minStock: Math.max(0, Number(e.target.value) || 0) })}
-                />
-              </Field>
-            </div>
+            {product ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label={t('products.field.stock')}>
+                  <Input className="tabular-nums" value={`${stock} ${t('products.unit')}`} disabled />
+                </Field>
+                <Field label={t('products.field.minStock')}>
+                  <Input
+                    className="tabular-nums"
+                    type="number"
+                    min={0}
+                    name="minStock"
+                    value={draft.minStock}
+                    disabled={!canEdit}
+                    onChange={(e) => setDraft({ ...draft, minStock: Math.max(0, Number(e.target.value) || 0) })}
+                  />
+                </Field>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Field label={t('products.field.initialStock')}>
+                    <Input
+                      className="tabular-nums"
+                      type="number"
+                      min={0}
+                      name="initialStock"
+                      value={draft.initialStock}
+                      disabled={!canEdit}
+                      onChange={(e) =>
+                        setDraft({ ...draft, initialStock: Math.max(0, Math.round(Number(e.target.value) || 0)) })
+                      }
+                    />
+                  </Field>
+                  <Field label={t('products.field.minStock')}>
+                    <Input
+                      className="tabular-nums"
+                      type="number"
+                      min={0}
+                      name="minStock"
+                      value={draft.minStock}
+                      disabled={!canEdit}
+                      onChange={(e) => setDraft({ ...draft, minStock: Math.max(0, Number(e.target.value) || 0) })}
+                    />
+                  </Field>
+                </div>
+                {showCompanyHint && activeCompanyName && (
+                  <p className="text-[11.5px] text-muted-foreground">
+                    {tp('products.drawer.initialStockCompany', { company: activeCompanyName })}
+                  </p>
+                )}
+                <div className={`grid gap-2.5 ${canAssignBatch ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  <Field label={t('products.field.initialSupplier')}>
+                    <Select
+                      value={draft.initialSupplierId || '__none__'}
+                      disabled={!canEdit}
+                      onValueChange={(v) => setDraft({ ...draft, initialSupplierId: v === '__none__' ? '' : v })}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={t('common.none')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">{t('common.none')}</SelectItem>
+                        {suppliers.map((supplier) => (
+                          <SelectItem key={supplier.id} value={supplier.id}>
+                            {supplier.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  {canAssignBatch && (
+                    <Field label={t('products.field.initialBatch')}>
+                      <Select
+                        value={draft.initialBatchId || '__none__'}
+                        disabled={!canEdit}
+                        onValueChange={(v) => setDraft({ ...draft, initialBatchId: v === '__none__' ? '' : v })}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder={t('common.none')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__none__">{t('common.none')}</SelectItem>
+                          {batches.map((batch) => (
+                            <SelectItem key={batch.id} value={batch.id}>
+                              {batch.code}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  )}
+                </div>
+              </div>
+            )}
+            {product && (
+              <Button type="button" variant="outline" className="w-full" asChild>
+                <Link href={`/stocks?productId=${product.id}`}>{t('products.field.adjustInInventory')}</Link>
+              </Button>
+            )}
           </>
         )}
 

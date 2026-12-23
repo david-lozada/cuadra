@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** inventario  
-> **last-verified:** 2026-08-08  
+> **last-verified:** 2026-12-23  
 > **code:** `backend/src/modules/products/` · `frontend/src/features/products/`
 
 Contrato del módulo de catálogo. Si el código y esta spec divergen, **actualizar esta spec en el mismo PR** que cambia el comportamiento.
@@ -89,7 +89,9 @@ Preferir desactivación vía API pública. No hard-delete filas con historial en
 ### Stock
 
 - `GET ?includeStock=true` suma `stocks.existence` → campo `stock` en response.
-- El form de productos **no** edita stock; stock se gestiona en Inventario / recepción de pedidos.
+- El form de alta acepta **existencia inicial** opcional (`initialStock` entero ≥ 0), proveedor y lote. Si es `> 0`, crea el `Stock` en la empresa activa dentro de la misma transacción que el producto y registra `Saldo inicial` en el kardex. Si se omite o es `0`, no crea fila de stock.
+- En edición, la existencia es de solo lectura y el drawer enlaza a Inventario (`/stocks?productId=`). Ajustes posteriores, entradas y kardex viven en Inventario.
+- `initialBatchId` solo se admite en plan Negocio+ (`assertBatchAssignmentAllowed`).
 
 ---
 
@@ -100,7 +102,7 @@ Plan: lecturas y escrituras `@PlanLevel('basico')`. Alta inline de marcas sigue 
 
 | Método | Ruta | Min org level | Notas |
 |---|---|---|---|
-| `POST` | `/` | manager (60) | Create |
+| `POST` | `/` | manager (60) | Create. Campos opcionales `initialStock`, `initialSupplierId`, `initialBatchId`. |
 | `GET` | `/` | employee (40) | Paginated; `search` en name/code; cache 5 min si no hay search |
 | `GET` | `/?includeStock=true` | employee (40) | Incluye stock agregado |
 | `GET` | `/?includeUnavailable=true` | employee (40) | Incluye productos `available: false` (catálogo admin). Default sigue filtrando activos |
@@ -141,7 +143,7 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
 - Catálogo `/products`: KPI strip + búsqueda/filtros + tabla densa + drawer derecho de alta/edición. Delete: `ConfirmDialog`.
-- Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de edición rápida.
+- Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de ajuste de stock (existencia y mínimo). El alta canónica del producto, con existencia inicial opcional, vive en este módulo.
 - Create button: `RoleGuard minLevel={60}` **y** plan `basico`+ (`usePlanLevel('basico')`). CSV export sí.
 - Edit: `hasMinLevel(role, 60)` y plan `basico`+; Delete: `hasMinLevel(role, 80)` y plan `basico`+.
 - Alta inline de marca en el drawer: plan `negocio`+.

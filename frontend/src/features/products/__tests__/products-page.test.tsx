@@ -27,6 +27,14 @@ vi.mock('@/features/taxes/services/tax.service', () => ({
   taxService: { getAll: vi.fn().mockResolvedValue([{ id: 't1', name: 'IVA', percentage: 16 }]) },
 }));
 
+vi.mock('@/features/suppliers/services/supplier.service', () => ({
+  supplierService: { getAll: vi.fn().mockResolvedValue([{ id: 's1', companyName: 'Prov' }]) },
+}));
+
+vi.mock('@/features/batches/services/batch.service', () => ({
+  batchService: { getAll: vi.fn().mockResolvedValue([{ id: 'bch1', code: 'L-01' }]) },
+}));
+
 vi.mock('@/features/exchange-rates/services/exchange-rate.service', () => ({
   exchangeRateService: { getLatest: vi.fn().mockResolvedValue({ rateBcvUsd: 112.45 }) },
 }));
@@ -207,6 +215,24 @@ describe('ProductsPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       expect(screen.getAllByText('products.new').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.getByText('products.field.initialStock')).toBeInTheDocument();
+  });
+
+  it('shows a read-only stock value and a link to inventory when editing', async () => {
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Product 1').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(screen.getAllByText('Product 1')[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('link', { name: 'products.field.adjustInInventory' })).toHaveAttribute(
+        'href',
+        '/stocks?productId=1',
+      );
     });
   });
 

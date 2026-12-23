@@ -20,6 +20,9 @@ export interface ProductDraft {
   image: string;
   available: boolean;
   pvpOverride: boolean;
+  initialStock: number;
+  initialSupplierId: string;
+  initialBatchId: string;
 }
 
 export function emptyProductDraft(): ProductDraft {
@@ -37,6 +40,9 @@ export function emptyProductDraft(): ProductDraft {
     image: '',
     available: true,
     pvpOverride: false,
+    initialStock: 0,
+    initialSupplierId: '',
+    initialBatchId: '',
   };
 }
 
@@ -59,5 +65,8 @@ export function draftFromProduct(product: Product): ProductDraft {
     image: product.image ?? '',
     available: product.available,
     pvpOverride: override,
+    initialStock: 0,
+    initialSupplierId: '',
+    initialBatchId: '',
   };
 }

@@ -53,6 +53,9 @@ export const createProductSchema = z.object({
   idCategory: z.string().optional(),
   observation: z.string().optional(),
   image: z.string().optional(),
+  initialStock: z.number().int().min(0).optional(),
+  initialSupplierId: z.string().optional(),
+  initialBatchId: z.string().optional(),
 });
 
 export type CreateProductRequest = z.infer<typeof createProductSchema>;

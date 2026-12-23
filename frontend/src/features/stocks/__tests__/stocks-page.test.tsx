@@ -34,6 +34,10 @@ vi.mock('@/features/products/services/product.service', () => ({
   productService: { update: vi.fn().mockResolvedValue({}) },
 }));
 
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 vi.mock('@/features/stocks/lib/apply-product-stock', () => ({
   applyProductStock: vi.fn().mockResolvedValue(undefined),
 }));
@@ -58,6 +62,7 @@ import { useAuth } from '@/providers/auth-provider';
 import { useProducts } from '@/features/products/hooks/use-products';
 import { useStocks } from '@/features/stocks/hooks/use-stocks';
 import { productService } from '@/features/products/services/product.service';
+import { applyProductStock } from '@/features/stocks/lib/apply-product-stock';
 import { categoryService } from '@/features/categories/services/category.service';
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 
@@ -186,10 +191,11 @@ describe('StocksPage inventory table', () => {
     await waitFor(() => {
       expect(screen.getByText('stocks.quickEdit')).toBeInTheDocument();
     });
-    expect(screen.getByDisplayValue('Café Fama')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('Café Fama')).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'stocks.drawer.editInProducts' })).toHaveAttribute('href', '/products');
   });
 
-  it('saves drawer changes through the product update mutation', async () => {
+  it('saves drawer stock changes through the atomic adjust helper', async () => {
     renderPage();
     await waitFor(() => {
       expect(screen.getAllByText('Café Fama').length).toBeGreaterThan(0);
@@ -198,10 +204,13 @@ describe('StocksPage inventory table', () => {
     await waitFor(() => {
       expect(screen.getByText('stocks.drawer.save')).toBeInTheDocument();
     });
+    fireEvent.click(screen.getByRole('button', { name: 'stocks.field.currentStock +' }));
+    fireEvent.change(screen.getByPlaceholderText('stocks.field.reason'), { target: { value: 'Conteo fisico' } });
     fireEvent.click(screen.getByRole('button', { name: 'stocks.drawer.save' }));
     await waitFor(() => {
-      expect(productService.update).toHaveBeenCalled();
+      expect(applyProductStock).toHaveBeenCalledWith('p1', 4, 'Conteo fisico');
     });
+    expect(productService.update).not.toHaveBeenCalled();
   });
 
   it('keeps inventory rows and KPIs when the categories query returns 403', async () => {
@@ -223,7 +232,7 @@ describe('StocksPage inventory table', () => {
     expect(screen.queryByRole('combobox', { name: 'stocks.categoryAll' })).not.toBeInTheDocument();
   });
 
-  it('lets a basico manager create products, adjust stock, and save the inventory drawer', async () => {
+  it('lets a basico manager record stock entries and save the inventory drawer', async () => {
     mockUseAuth.mockReturnValue({
       user: { role: { id: '2', name: 'Manager', slug: 'manager' } },
       token: 'token',
@@ -251,18 +260,19 @@ describe('StocksPage inventory table', () => {
       expect(screen.getAllByText('Café Fama').length).toBeGreaterThan(0);
     });
 
-    expect(screen.getByRole('button', { name: 'products.new' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'products.new' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'stocks.adjust' })).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByText('Café Fama')[0]);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'stocks.drawer.save' })).toBeInTheDocument();
     });
-    expect(screen.getByDisplayValue('Café Fama')).not.toBeDisabled();
+    expect(screen.getByDisplayValue('Café Fama')).toBeDisabled();
 
+    fireEvent.click(screen.getByRole('button', { name: 'stocks.field.minStock +' }));
     fireEvent.click(screen.getByRole('button', { name: 'stocks.drawer.save' }));
     await waitFor(() => {
-      expect(productService.update).toHaveBeenCalled();
+      expect(productService.update).toHaveBeenCalledWith('p1', { minStock: 13 });
     });
   });
 

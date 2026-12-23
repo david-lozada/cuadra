@@ -7,6 +7,12 @@ import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Prisma } from '@prisma/client';
 import { companyStockWhere } from '../companies/company-scope';
+import { assertBatchAssignmentAllowed } from '../stocks/batch-assignment';
+import {
+  recordMovement,
+  StockMovementType,
+  StockReferenceType,
+} from '../stocks/stock-movement';
 
 const PRODUCTS_CACHE_TTL = 300;
 
@@ -96,16 +102,76 @@ export class ProductsService {
     }
   }
 
+  private async assertInitialStockRefs(
+    initialSupplierId?: string,
+    initialBatchId?: string,
+  ) {
+    if (initialSupplierId) {
+      const supplier = await this.prisma.supplier.findFirst({
+        where: { id: initialSupplierId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!supplier) {
+        throw new AppException('STOCK_002', HttpStatus.BAD_REQUEST);
+      }
+    }
+    if (initialBatchId) {
+      const batch = await this.prisma.batch.findFirst({
+        where: { id: initialBatchId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!batch) {
+        throw new AppException('STOCK_003', HttpStatus.BAD_REQUEST);
+      }
+    }
+  }
+
   async create(dto: CreateProductDto) {
     const ctx = this.contextService?.getCurrent();
     const orgId = ctx?.organizationId;
-    await this.enrichWithPvp(dto);
-    const product = await this.prisma.product.create({
-      data: {
-        ...dto,
-        organizationId: orgId!,
-      } as unknown as Prisma.ProductCreateInput,
-      include: { tax: true, brand: true, category: true },
+    const { initialStock, initialSupplierId, initialBatchId, ...productDto } =
+      dto;
+    await this.enrichWithPvp(productDto);
+    assertBatchAssignmentAllowed(ctx, initialBatchId);
+    await this.assertInitialStockRefs(initialSupplierId, initialBatchId);
+
+    const product = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          ...productDto,
+          organizationId: orgId!,
+        } as unknown as Prisma.ProductCreateInput,
+        include: { tax: true, brand: true, category: true },
+      });
+
+      if (initialStock != null && initialStock > 0) {
+        const stock = await tx.stock.create({
+          data: {
+            idProduct: created.id,
+            idSupplier: initialSupplierId,
+            idBatch: initialBatchId,
+            existence: 0,
+            organizationId: orgId!,
+            companyId: ctx?.companyId,
+          },
+        });
+        await recordMovement(tx, {
+          organizationId: orgId!,
+          productId: created.id,
+          stockId: stock.id,
+          type: StockMovementType.Entry,
+          quantity: initialStock,
+          referenceType: StockReferenceType.Stock,
+          referenceId: stock.id,
+          observation: 'Saldo inicial',
+        });
+        return tx.product.findUniqueOrThrow({
+          where: { id: created.id },
+          include: { tax: true, brand: true, category: true },
+        });
+      }
+
+      return created;
     });
     await this.invalidateProductListCache();
     return { data: product, message: 'PRODUCT.CREATED' };

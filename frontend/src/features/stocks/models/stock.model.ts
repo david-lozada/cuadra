@@ -36,6 +36,13 @@ export interface StockAlert {
   totalExistence: number;
 }
 
+export interface AdjustStockRequest {
+  productId: string;
+  delta?: number;
+  newQuantity?: number;
+  observation?: string;
+}
+
 export interface UpdateStockRequest {
   idProduct?: string;
   idSupplier?: string;

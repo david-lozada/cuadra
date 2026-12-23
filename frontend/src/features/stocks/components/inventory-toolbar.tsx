@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Layers, Plus, Search } from 'lucide-react';
+import { Download, Layers, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -30,7 +30,6 @@ interface InventoryToolbarProps {
   onSort: (value: InventorySort) => void;
   onExport: () => void;
   onAdjust: () => void;
-  onCreateProduct: () => void;
   children?: ReactNode;
 }
 
@@ -48,11 +47,9 @@ export function InventoryToolbar({
   onSort,
   onExport,
   onAdjust,
-  onCreateProduct,
   children,
 }: InventoryToolbarProps) {
   const { t } = useI18n();
-  const canWriteProducts = usePlanLevel('basico');
   const canWriteStock = usePlanLevel('basico');
 
   return (
@@ -66,15 +63,9 @@ export function InventoryToolbar({
           </Button>
           <RoleGuard minLevel={60}>
             {canWriteStock && (
-              <Button variant="outline" onClick={onAdjust}>
+              <Button onClick={onAdjust}>
                 <Layers className="h-3.5 w-3.5" />
                 {t('stocks.adjust')}
-              </Button>
-            )}
-            {canWriteProducts && (
-              <Button onClick={onCreateProduct}>
-                <Plus className="h-3.5 w-3.5" />
-                {t('products.new')}
               </Button>
             )}
           </RoleGuard>
