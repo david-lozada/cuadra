@@ -29,6 +29,7 @@ export const TENANT_SCOPED_MODELS: readonly string[] = [
   'RegisterSession',
   'RegisterSettlement',
   'AssistantThread',
+  'CasheaReceivable',
 ];
 
 /** Operational models scoped by the validated active company when present. */
@@ -37,6 +38,7 @@ export const COMPANY_SCOPED_MODELS: readonly string[] = [
   'CashRegister',
   'RegisterSession',
   'Stock',
+  'CasheaReceivable',
 ];
 
 @Injectable()
@@ -82,6 +84,7 @@ export class PrismaService
       'OrganizationPaymentAccount',
       'GeneratedReport',
       'SavedReport',
+      'CasheaReceivable',
     ];
     const rawDelegates: Record<
       string,

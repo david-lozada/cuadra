@@ -74,9 +74,10 @@ createSale
 
 ### PaymentMethod (int)
 
-`Cash=1`, `PagoMovil=2`, `Transfer=3`, `Card=4`, `Mixed=5`, `Credit=6`
+`Cash=1`, `PagoMovil=2`, `Transfer=3`, `Card=4`, `Mixed=5`, `Credit=6`, `Cashea=7`
 
 - **Credit:** cliente obligatorio; abre CXC por el saldo no cubierto con otros métodos (ver [accounts-receivable.md](accounts-receivable.md)).
+- **Cashea:** se usa en pago mixto. La inicial se cobra con el método real; la línea Cashea cubre el saldo financiado, exige código de orden y **no** abre CXC de cliente (ver [cashea-receivables.md](cashea-receivables.md)).
 
 ---
 

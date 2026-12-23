@@ -52,6 +52,56 @@ export function expectedCashFromSession(session: {
   };
 }
 
+export interface CasheaSummaryOrder {
+  orderCode: string;
+  amount: number;
+  currency: string;
+}
+
+export interface CasheaSummary {
+  totalFinanced: number;
+  totalFinancedUsd: number;
+  count: number;
+  orders: CasheaSummaryOrder[];
+}
+
+export function casheaSummaryFromSession(session: {
+  sales: Array<{
+    status?: string | null;
+    payments: Array<{
+      method: number;
+      amount: unknown;
+      currency: string;
+      reference?: string | null;
+    }>;
+  }>;
+}): CasheaSummary {
+  const orders: CasheaSummaryOrder[] = [];
+  let totalFinanced = 0;
+  let totalFinancedUsd = 0;
+  for (const sale of session.sales) {
+    if (!sale.status || !CASH_SALE_STATUSES.has(sale.status)) continue;
+    for (const payment of sale.payments) {
+      if (payment.method !== PaymentMethod.Cashea) continue;
+      const amount = Number(payment.amount) || 0;
+      const currency = payment.currency === 'USD' ? 'USD' : 'VES';
+      orders.push({
+        orderCode: payment.reference?.trim() || '—',
+        amount,
+        currency,
+      });
+      if (currency === 'USD') totalFinancedUsd += amount;
+      else totalFinanced += amount;
+    }
+  }
+  return {
+    totalFinanced,
+    totalFinancedUsd,
+    count: orders.length,
+    orders,
+  };
+}
+
 @Injectable()
 export class CashRegisterService {
   constructor(
@@ -291,6 +341,7 @@ export class CashRegisterService {
 
       const { expectedCash, expectedCashUsd } =
         expectedCashFromSession(session);
+      const casheaSummary = casheaSummaryFromSession(session);
       const countedCash = dto.countedCash;
       const difference = countedCash - expectedCash;
       const countedCashUsd = dto.countedCashUsd;
@@ -326,6 +377,7 @@ export class CashRegisterService {
             countedCashUsd: countedCashUsd ?? null,
             differenceUsd: differenceUsd ?? null,
           },
+          casheaSummary,
         },
       };
     });

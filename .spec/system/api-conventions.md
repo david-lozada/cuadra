@@ -150,6 +150,9 @@ Cada feature define sus propios error codes. Se registran en un enum o constant 
 | `SALE_003` | Sales | Sin ítems al emitir |
 | `SALE_006` | Sales | Anulación sin motivo |
 | `SALE_008` | Sales | Sesión de caja ausente, cerrada, de otra organización/empresa o de otro cajero |
+| `SALE_012` | Sales | Línea Cashea sin código de orden |
+| `CASHEA_001` | Cashea | Orden Cashea no encontrada |
+| `CASHEA_002` | Cashea | Solo se liquidan órdenes Cashea pendientes |
 | `PO_001`–`PO_008` | Purchase orders | Inmutabilidad / recepción / withholding — ver `error-codes.ts` |
 | `PRODUCT_001` | Products | Código duplicado (si aplica) |
 | `CUSTOMER_001` | Customers | RIF duplicado en org |

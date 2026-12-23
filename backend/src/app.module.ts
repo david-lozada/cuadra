@@ -47,6 +47,7 @@ import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscription-payments.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { AccountsReceivableModule } from './modules/accounts-receivable/accounts-receivable.module';
+import { CasheaReceivablesModule } from './modules/cashea-receivables/cashea-receivables.module';
 import { AccountsPayableModule } from './modules/accounts-payable/accounts-payable.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
 import { SupportAccessModule } from './modules/support-access/support-access.module';
@@ -117,6 +118,7 @@ import databaseConfig from './core/config/database.config';
     SubscriptionsModule,
     ReportsModule,
     AccountsReceivableModule,
+    CasheaReceivablesModule,
     AccountsPayableModule,
     AssistantModule,
     SupportAccessModule,

@@ -34,6 +34,7 @@ const METHOD_LABELS: Record<number, string> = {
   [PaymentMethod.Card]: 'Tarjeta',
   [PaymentMethod.Mixed]: 'Mixto',
   [PaymentMethod.Credit]: 'Crédito',
+  [PaymentMethod.Cashea]: 'Cashea',
 };
 
 export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: SaleDetailModalProps) {

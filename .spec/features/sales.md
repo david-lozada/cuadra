@@ -67,6 +67,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 8. Multi-tenant: siempre scoped por `organizationId`. Con `x-company-id` activo, lecturas y mutaciones de venta quedan scoped a esa empresa (`Sale.companyId`).
 9. No hard-delete de ventas con historial.
 10. Si al crear hay saldo no pagado en efectivo/transfer/etc. (incl. `PaymentMethod.Credit=6`), se crea `AccountsReceivable` con `amount = unpaid`, `credit = 0`, `dueDate = issue + 30d` (ver [accounts-receivable.md](accounts-receivable.md)). Anular o borrar el borrador cierra esa CXC (`deletedAt`).
+11. Una línea `PaymentMethod.Cashea=7` cuenta como cubierta al checkout. Exige `reference` (código de orden, `SALE_012` si falta). No requiere cliente ni crea CXC. Crea `CasheaReceivable` `pending`. Anular o borrar marca esa fila `credit_note`. Ver [cashea-receivables.md](cashea-receivables.md).
 
 ### Known gaps (documentar, no inventar)
 

@@ -28,7 +28,7 @@ El catálogo activo ofrece solo **Básico**, **Negocio** y **Profesional**. `emp
 
 | Min plan | Módulos |
 |---|---|
-| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
+| `basico` | dashboard, POS/sales, cash-register, customers, currencies, accounts-receivable, cashea-receivables, **escrituras** de products y stocks (inventario básico). **Lecturas GET** de brands, categories, taxes, suppliers, purchase-orders, batches, exchange-rates y companies (recibos / retención / BCV / selector) |
 | `negocio` | **escrituras** de brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable. Asignar un lote (`idBatch`) a una fila de stock también exige Negocio |
 | `profesional` | reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
 | `empresarial` (legacy) | mismo alcance de módulos que Profesional; no se ofrece como plan seleccionable |

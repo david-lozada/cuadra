@@ -5,6 +5,7 @@ export enum PaymentMethod {
   Card = 4,
   Mixed = 5,
   Credit = 6,
+  Cashea = 7,
 }
 
 export interface CartItem {
@@ -34,10 +35,18 @@ export interface SaleItem {
   taxAmountUsd?: number;
 }
 
+export interface CasheaPaymentMeta {
+  casheaLevel?: number;
+  downPaymentPercent?: number;
+  casheaLine?: 'principal' | 'cotidiana';
+}
+
 export interface SalePayment {
   method: PaymentMethod;
   amount: number;
   currency: 'VES' | 'USD';
+  reference?: string;
+  meta?: CasheaPaymentMeta;
 }
 
 export type PaymentLine = SalePayment;

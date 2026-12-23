@@ -136,7 +136,14 @@
       "invalidRegisterSession": "La venta necesita una sesión de caja abierta de esta organización, empresa y cajero",
       "withholdingNeedsCustomer": "La retención de IVA requiere un cliente",
       "customerNotWithholdingAgent": "El cliente no es agente de retención",
-      "withholdingPercentageMismatch": "El porcentaje de retención no coincide con el del cliente"
+      "withholdingPercentageMismatch": "El porcentaje de retención no coincide con el del cliente",
+      "casheaOrderCodeRequired": "Una línea Cashea requiere el código de orden"
+    }
+  },
+  "casheaReceivables": {
+    "error": {
+      "notFound": "Orden Cashea no encontrada",
+      "notPending": "Solo se pueden liquidar órdenes Cashea pendientes"
     }
   },
   "COMMON": {

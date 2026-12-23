@@ -26,6 +26,19 @@ export interface RegisterSession {
   updatedAt: string;
 }
 
+export interface CasheaSummaryOrder {
+  orderCode: string;
+  amount: number;
+  currency: string;
+}
+
+export interface CasheaSummary {
+  totalFinanced: number;
+  totalFinancedUsd: number;
+  count: number;
+  orders: CasheaSummaryOrder[];
+}
+
 export interface RegisterSettlement {
   id: string;
   sessionId: string;
@@ -36,6 +49,12 @@ export interface RegisterSettlement {
   notes: string | null;
   closedAt: string;
   session?: RegisterSession & { cashRegister?: { id: string; name: string; code: string } };
+}
+
+export interface CloseRegisterResult {
+  session: RegisterSession;
+  settlement: RegisterSettlement;
+  casheaSummary?: CasheaSummary;
 }
 
 export interface CreateCashRegisterRequest {
