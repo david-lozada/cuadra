@@ -40,11 +40,14 @@ export function CasheaReceivablesPanel() {
   const [to, setTo] = useState(todayIso);
   const query = useCasheaReceivables(status, from, to);
   const settle = useSettleCasheaReceivable();
-  const [selected, setSelected] = useState<CasheaReceivable | null>(null);
-  const [netAmount, setNetAmount] = useState('');
-  const [commission, setCommission] = useState('');
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState('');
+  const [settleForm, setSettleForm] = useState({
+    selected: null as CasheaReceivable | null,
+    netAmount: '',
+    commission: '',
+    notes: '',
+    error: '',
+  });
+  const { selected, netAmount, commission, notes, error } = settleForm;
 
   const pendingTotal = useMemo(
     () =>
@@ -55,11 +58,13 @@ export function CasheaReceivablesPanel() {
   );
 
   const openSettle = (row: CasheaReceivable) => {
-    setSelected(row);
-    setNetAmount(String(row.expectedNet ?? row.financedAmount));
-    setCommission('');
-    setNotes('');
-    setError('');
+    setSettleForm({
+      selected: row,
+      netAmount: String(row.expectedNet ?? row.financedAmount),
+      commission: '',
+      notes: '',
+      error: '',
+    });
   };
 
   const handleSettle = () => {
@@ -67,11 +72,11 @@ export function CasheaReceivablesPanel() {
     const parsedNet = Number(netAmount);
     const parsedCommission = commission.trim() ? Number(commission) : undefined;
     if (!Number.isFinite(parsedNet) || parsedNet < 0) {
-      setError(t('casheaReceivables.error.invalidAmount'));
+      setSettleForm((prev) => ({ ...prev, error: t('casheaReceivables.error.invalidAmount') }));
       return;
     }
     if (parsedCommission != null && (!Number.isFinite(parsedCommission) || parsedCommission < 0)) {
-      setError(t('casheaReceivables.error.invalidAmount'));
+      setSettleForm((prev) => ({ ...prev, error: t('casheaReceivables.error.invalidAmount') }));
       return;
     }
     settle.mutate(
@@ -85,11 +90,20 @@ export function CasheaReceivablesPanel() {
       },
       {
         onSuccess: () => {
-          setSelected(null);
+          setSettleForm({
+            selected: null,
+            netAmount: '',
+            commission: '',
+            notes: '',
+            error: '',
+          });
           sileo.success({ description: t('casheaReceivables.settled') });
         },
         onError: (err) => {
-          setError(userFacingApiError(err, t('casheaReceivables.error.settle')));
+          setSettleForm((prev) => ({
+            ...prev,
+            error: userFacingApiError(err, t('casheaReceivables.error.settle')),
+          }));
         },
       },
     );
@@ -197,7 +211,7 @@ export function CasheaReceivablesPanel() {
         </div>
       )}
 
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null); }}>
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSettleForm((prev) => ({ ...prev, selected: null })); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('casheaReceivables.settleTitle')}</DialogTitle>
@@ -208,15 +222,15 @@ export function CasheaReceivablesPanel() {
           <div className="space-y-3">
             <div className="space-y-1.5">
               <Label>{t('casheaReceivables.field.net')}</Label>
-              <Input type="number" min="0" step="0.01" value={netAmount} onChange={(e) => setNetAmount(e.target.value)} autoFocus />
+              <Input type="number" min="0" step="0.01" value={netAmount} onChange={(e) => setSettleForm((prev) => ({ ...prev, netAmount: e.target.value }))} autoFocus />
             </div>
             <div className="space-y-1.5">
               <Label>{t('casheaReceivables.field.commission')}</Label>
-              <Input type="number" min="0" step="0.01" value={commission} onChange={(e) => setCommission(e.target.value)} />
+              <Input type="number" min="0" step="0.01" value={commission} onChange={(e) => setSettleForm((prev) => ({ ...prev, commission: e.target.value }))} />
             </div>
             <div className="space-y-1.5">
               <Label>{t('casheaReceivables.field.notes')}</Label>
-              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <Input value={notes} onChange={(e) => setSettleForm((prev) => ({ ...prev, notes: e.target.value }))} />
             </div>
             {error && (
               <Alert variant="destructive">
