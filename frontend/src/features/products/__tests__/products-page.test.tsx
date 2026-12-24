@@ -44,6 +44,7 @@ vi.mock('@/features/products/services/product.service', () => ({
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn().mockResolvedValue(undefined),
+    generateBarcode: vi.fn().mockResolvedValue({ code: '2001234567893', format: 'EAN13' }),
   },
 }));
 

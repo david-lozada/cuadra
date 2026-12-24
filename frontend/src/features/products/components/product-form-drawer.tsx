@@ -33,8 +33,11 @@ import {
   type ProductDraft,
 } from '@/features/products/lib/product-draft';
 import { brandService } from '@/features/brands/services/brand.service';
+import { productService } from '@/features/products/services/product.service';
+import { labelProductFromProduct, type LabelProduct } from '@/features/products/lib/barcode-label';
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useI18n } from '@/i18n';
+import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 
 type DrawerTab = 'general' | 'prices' | 'stock' | 'history';
 
@@ -60,6 +63,7 @@ interface ProductFormDrawerProps {
   onSave: (draft: ProductDraft) => void;
   onDelete?: () => void;
   onBrandCreated: (brand: { id: string; name: string }) => void;
+  onPrintLabel?: (product: LabelProduct) => void;
 }
 
 export function ProductFormDrawer({
@@ -82,6 +86,7 @@ export function ProductFormDrawer({
   onSave,
   onDelete,
   onBrandCreated,
+  onPrintLabel,
 }: ProductFormDrawerProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -131,6 +136,7 @@ export function ProductFormDrawer({
           onSave={onSave}
           onDelete={onDelete}
           onBrandCreated={onBrandCreated}
+          onPrintLabel={onPrintLabel}
         />
       )}
       <span className="sr-only">{t('common.close')}</span>
@@ -157,6 +163,7 @@ function DrawerBody({
   onSave,
   onDelete,
   onBrandCreated,
+  onPrintLabel,
 }: Omit<ProductFormDrawerProps, 'open'> & { product: Product | null }) {
   const { t, tp, locale } = useI18n();
   const canCreateBrand = usePlanLevel('negocio');
@@ -165,6 +172,7 @@ function DrawerBody({
   const [newBrandName, setNewBrandName] = useState('');
   const [showNewBrand, setShowNewBrand] = useState(false);
   const [brandError, setBrandError] = useState('');
+  const [generatingCode, setGeneratingCode] = useState(false);
 
   const computedPvpUsd = computePvpUsd(draft.baseCost, draft.margin);
   const displayPvpUsd = draft.pvpOverride ? draft.dollarPrice : computedPvpUsd;
@@ -221,6 +229,42 @@ function DrawerBody({
     event.preventDefault();
     if (!canEdit || saving) return;
     onSave({ ...draft, dollarPrice: displayPvpUsd });
+  };
+
+  const generateCode = async () => {
+    if (!canEdit || generatingCode) return;
+    setGeneratingCode(true);
+    try {
+      const generated = await productService.generateBarcode();
+      setDraft((current) => ({ ...current, code: generated.code }));
+    } catch (err) {
+      userFacingApiError(err, t('products.error.generateCode'));
+    } finally {
+      setGeneratingCode(false);
+    }
+  };
+
+  const printCurrentLabel = () => {
+    if (!draft.code.trim() || !onPrintLabel) return;
+    if (product) {
+      onPrintLabel({
+        ...labelProductFromProduct(product),
+        code: draft.code.trim(),
+        name: draft.name.trim() || product.name,
+        price: displayPvpVes,
+        dollarPrice: displayPvpUsd,
+      });
+      return;
+    }
+    onPrintLabel({
+      id: 'draft',
+      code: draft.code.trim(),
+      name: draft.name.trim() || t('products.new'),
+      price: displayPvpVes,
+      dollarPrice: displayPvpUsd,
+      baseCost: draft.baseCost,
+      margin: draft.margin,
+    });
   };
 
   const createBrand = async () => {
@@ -315,6 +359,9 @@ function DrawerBody({
             onShowNewBrand={setShowNewBrand}
             onNewBrandName={setNewBrandName}
             onCreateBrand={() => void createBrand()}
+            generatingCode={generatingCode}
+            onGenerateCode={() => void generateCode()}
+            onPrintLabel={onPrintLabel ? printCurrentLabel : undefined}
           />
         )}
 

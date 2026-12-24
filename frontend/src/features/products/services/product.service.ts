@@ -33,4 +33,9 @@ export const productService = {
   async delete(id: string): Promise<void> {
     await apiClient.delete(`/products/${id}`);
   },
+
+  async generateBarcode(): Promise<{ code: string; format: 'EAN13' }> {
+    const response = await apiClient.get('/products/generate-barcode');
+    return response.data.data as { code: string; format: 'EAN13' };
+  },
 };

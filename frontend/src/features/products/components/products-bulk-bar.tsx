@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Percent, Tag, Trash2, X } from 'lucide-react';
+import { Download, Percent, Printer, Tag, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n';
 
@@ -14,6 +14,7 @@ interface ProductsBulkBarProps {
   onChangeCategory: () => void;
   onAdjustMargin: () => void;
   onExport: () => void;
+  onPrintLabels: () => void;
   onDelete: () => void;
   onClear: () => void;
 }
@@ -28,6 +29,7 @@ export function ProductsBulkBar({
   onChangeCategory,
   onAdjustMargin,
   onExport,
+  onPrintLabels,
   onDelete,
   onClear,
 }: ProductsBulkBarProps) {
@@ -60,6 +62,10 @@ export function ProductsBulkBar({
           </Button>
         </>
       )}
+      <Button variant="outline" size="sm" className="h-[26px] rounded-[7px] px-2 text-[11.5px]" onClick={onPrintLabels}>
+        <Printer className="h-3 w-3" />
+        {t('products.labels.printMany')}
+      </Button>
       <Button variant="outline" size="sm" className="h-[26px] rounded-[7px] px-2 text-[11.5px]" onClick={onExport}>
         <Download className="h-3 w-3" />
         {t('products.export')}

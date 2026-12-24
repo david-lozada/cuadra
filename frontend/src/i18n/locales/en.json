@@ -787,6 +787,8 @@
     "availableHint": "If disabled, it will not appear in Point of Sale",
     "addBrand": "+ New Brand",
     "brandPlaceholder": "Brand name",
+    "generateCode": "Generate",
+    "generatingCode": "Generating…",
     "kpi": {
       "total": "Products",
       "categories": "{{count}} categories",
@@ -869,7 +871,41 @@
       "load": "Error loading products",
       "delete": "Error deleting product",
       "bcvRateRequired": "There is no valid BCV rate. The bolivar PVP cannot be recalculated.",
-      "bulkMarginNoCost": "None of the selected products has a base cost greater than zero."
+      "bulkMarginNoCost": "None of the selected products has a base cost greater than zero.",
+      "generateCode": "The barcode could not be generated."
+    },
+    "labels": {
+      "title": "Barcode labels",
+      "subtitle": "Choose the paper format, label content, and copies before printing.",
+      "paperFormat": "Paper / printer format",
+      "format": {
+        "thermal50": "Thermal 50 × 25 mm",
+        "thermal58": "Thermal 58 × 40 mm",
+        "sheet": "A4 / Letter sheet (3 × 8 grid)"
+      },
+      "showName": "Show product name",
+      "showCode": "Show text code under the bars",
+      "price": "Price",
+      "priceUsd": "USD ($)",
+      "priceVes": "Bolivars (Bs.)",
+      "priceBoth": "Both ($ / Bs.)",
+      "priceNone": "No price",
+      "copies": "Copies per product",
+      "copiesFor": "Copies of {{name}}",
+      "applyAll": "Apply to all",
+      "apply": "Apply",
+      "total": "{{count}} labels",
+      "preview": "Preview",
+      "previewMore": "{{count}} more labels will be included when printing.",
+      "print": "Print labels",
+      "printOne": "Print label",
+      "printMany": "Print labels",
+      "downloadSvg": "Download SVG",
+      "downloadPng": "Download PNG",
+      "unencodable": "This code cannot be drawn as a barcode.",
+      "error": {
+        "export": "The label could not be downloaded."
+      }
     },
     "uncategorized": "Uncategorized"
   },
@@ -2998,7 +3034,9 @@
       "CREATED": "Product has been created",
       "UPDATED": "Product has been updated",
       "DELETED": "Product has been deleted",
-      "NOT_FOUND": "Product not found"
+      "NOT_FOUND": "Product not found",
+      "CODE_EXISTS": "An active product already uses that code or barcode.",
+      "BARCODE_GENERATE_FAILED": "A unique barcode could not be generated. Try again."
     },
     "STOCK": {
       "CREATED": "Stock entry has been created",

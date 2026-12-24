@@ -787,6 +787,8 @@
     "availableHint": "Si se desactiva, no aparece en el Punto de Venta",
     "addBrand": "+ Nueva Marca",
     "brandPlaceholder": "Nombre de la marca",
+    "generateCode": "Generar",
+    "generatingCode": "Generando…",
     "kpi": {
       "total": "Productos",
       "categories": "{{count}} categorías",
@@ -869,7 +871,41 @@
       "load": "Error al cargar productos",
       "delete": "Error al eliminar producto",
       "bcvRateRequired": "No hay tasa BCV válida. No se puede recalcular el PVP en bolívares.",
-      "bulkMarginNoCost": "Ningún producto seleccionado tiene costo base mayor que cero."
+      "bulkMarginNoCost": "Ningún producto seleccionado tiene costo base mayor que cero.",
+      "generateCode": "No se pudo generar un código de barras."
+    },
+    "labels": {
+      "title": "Etiquetas de código de barras",
+      "subtitle": "Personaliza el formato, el contenido y las copias antes de imprimir.",
+      "paperFormat": "Formato de papel / impresora",
+      "format": {
+        "thermal50": "Térmica 50 × 25 mm",
+        "thermal58": "Térmica 58 × 40 mm",
+        "sheet": "Hoja A4 / Carta (grilla 3 × 8)"
+      },
+      "showName": "Mostrar nombre del producto",
+      "showCode": "Mostrar código de texto bajo las barras",
+      "price": "Precio",
+      "priceUsd": "USD ($)",
+      "priceVes": "Bolívares (Bs.)",
+      "priceBoth": "Ambos ($ / Bs.)",
+      "priceNone": "Sin precio",
+      "copies": "Copias por producto",
+      "copiesFor": "Copias de {{name}}",
+      "applyAll": "Aplicar a todos",
+      "apply": "Aplicar",
+      "total": "{{count}} etiquetas",
+      "preview": "Vista previa",
+      "previewMore": "{{count}} etiquetas más se incluirán al imprimir.",
+      "print": "Imprimir etiquetas",
+      "printOne": "Imprimir etiqueta",
+      "printMany": "Imprimir etiquetas",
+      "downloadSvg": "Descargar SVG",
+      "downloadPng": "Descargar PNG",
+      "unencodable": "Este código no se puede dibujar como barras.",
+      "error": {
+        "export": "No se pudo descargar la etiqueta."
+      }
     },
     "uncategorized": "Sin categoría"
   },
@@ -2998,7 +3034,9 @@
       "CREATED": "Producto creado exitosamente",
       "UPDATED": "Producto actualizado exitosamente",
       "DELETED": "El producto fue eliminado",
-      "NOT_FOUND": "Producto no encontrado"
+      "NOT_FOUND": "Producto no encontrado",
+      "CODE_EXISTS": "Ya existe un producto activo con ese código o código de barras.",
+      "BARCODE_GENERATE_FAILED": "No se pudo generar un código de barras único. Inténtalo de nuevo."
     },
     "STOCK": {
       "CREATED": "Entrada de inventario creada exitosamente",

@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
+import { Package, Pencil, Printer, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -35,6 +35,7 @@ interface ProductsTableProps {
   onSelect: (product: Product) => void;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
+  onPrintLabel: (product: Product) => void;
   onToggleCheck: (id: string) => void;
   onToggleCheckAll: () => void;
 }
@@ -54,6 +55,7 @@ export function ProductsTable({
   onSelect,
   onEdit,
   onDelete,
+  onPrintLabel,
   onToggleCheck,
   onToggleCheckAll,
 }: ProductsTableProps) {
@@ -103,7 +105,7 @@ export function ProductsTable({
               <th className="px-2.5 py-2.5 text-right">{t('products.field.marginShort')}</th>
               <th className="px-2.5 py-2.5">{t('products.field.stock')}</th>
               <th className="px-2.5 py-2.5">{t('products.field.status')}</th>
-              <th className="w-[70px] px-2.5 py-2.5" />
+              <th className="w-[104px] px-2.5 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -195,6 +197,17 @@ export function ProductsTable({
                   </td>
                   <td className="px-2.5" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-1 text-muted-foreground">
+                      <TableActionTooltip label={t('products.labels.printOne')}>
+                        <button
+                          type="button"
+                          data-testid="print-label-btn"
+                          className="grid h-[26px] w-[26px] place-items-center rounded-md hover:bg-muted hover:text-foreground"
+                          aria-label={t('products.labels.printOne')}
+                          onClick={() => onPrintLabel(product)}
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                        </button>
+                      </TableActionTooltip>
                       {canEdit && (
                         <TableActionTooltip label={t('products.edit')}>
                           <button
@@ -221,7 +234,6 @@ export function ProductsTable({
                           </button>
                         </TableActionTooltip>
                       )}
-                      {!canEdit && !canDelete && <MoreHorizontal className="h-3.5 w-3.5" />}
                     </div>
                   </td>
                 </tr>
@@ -271,6 +283,14 @@ export function ProductsTable({
                   {productStock(product)} · {formatUsd(productPvpUsd(product, bcvRate), locale)}
                 </span>
                 <span className="tabular-nums text-muted-foreground">{formatVes(productPvpVes(product, bcvRate), locale)}</span>
+              </button>
+              <button
+                type="button"
+                className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-primary"
+                onClick={() => onPrintLabel(product)}
+              >
+                <Printer className="h-3.5 w-3.5" />
+                {t('products.labels.printOne')}
               </button>
             </div>
           );

@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { Plus, Printer, WandSparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { BarcodeSvg } from '@/features/products/components/barcode-svg';
 import type { ProductDraft } from '@/features/products/lib/product-draft';
 import { useI18n } from '@/i18n';
 import type { ReactNode } from 'react';
@@ -25,10 +26,13 @@ interface ProductDrawerGeneralFieldsProps {
   canCreateBrand?: boolean;
   showNewBrand: boolean;
   newBrandName: string;
+  generatingCode?: boolean;
   onDraft: (draft: ProductDraft) => void;
   onShowNewBrand: (show: boolean) => void;
   onNewBrandName: (value: string) => void;
   onCreateBrand: () => void;
+  onGenerateCode?: () => void;
+  onPrintLabel?: () => void;
 }
 
 export function ProductDrawerGeneralFields({
@@ -40,17 +44,20 @@ export function ProductDrawerGeneralFields({
   canCreateBrand = true,
   showNewBrand,
   newBrandName,
+  generatingCode = false,
   onDraft,
   onShowNewBrand,
   onNewBrandName,
   onCreateBrand,
+  onGenerateCode,
+  onPrintLabel,
 }: ProductDrawerGeneralFieldsProps) {
   const { t } = useI18n();
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[170px_1fr]">
-        <Field label={t('products.field.codeBarcode')}>
+      <Field label={t('products.field.codeBarcode')}>
+        <div className="flex items-center gap-1.5">
           <Input
             className="font-mono"
             name="code"
@@ -59,18 +66,42 @@ export function ProductDrawerGeneralFields({
             onChange={(e) => onDraft({ ...draft, code: e.target.value })}
             required
           />
-        </Field>
-        <Field label={t('products.field.name')}>
-          <Input
-            name="name"
-            value={draft.name}
-            disabled={!canEdit}
-            onChange={(e) => onDraft({ ...draft, name: e.target.value })}
-            required
-            autoFocus
-          />
-        </Field>
-      </div>
+          {canEdit && onGenerateCode && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              disabled={generatingCode}
+              onClick={onGenerateCode}
+            >
+              <WandSparkles className="h-3.5 w-3.5" />
+              {generatingCode ? t('products.generatingCode') : t('products.generateCode')}
+            </Button>
+          )}
+        </div>
+        {draft.code.trim() && (
+          <div className="mt-2 rounded-[9px] border border-border bg-white px-2 py-1.5">
+            <BarcodeSvg value={draft.code} height={36} fallbackLabel={t('products.labels.unencodable')} />
+          </div>
+        )}
+        {draft.code.trim() && onPrintLabel && (
+          <Button type="button" variant="outline" size="sm" className="mt-2 w-full" onClick={onPrintLabel}>
+            <Printer className="h-3.5 w-3.5" />
+            {t('products.labels.printOne')}
+          </Button>
+        )}
+      </Field>
+      <Field label={t('products.field.name')}>
+        <Input
+          name="name"
+          value={draft.name}
+          disabled={!canEdit}
+          onChange={(e) => onDraft({ ...draft, name: e.target.value })}
+          required
+          autoFocus
+        />
+      </Field>
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <Field label={t('products.field.category')}>
           <Select
