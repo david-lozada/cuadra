@@ -53,6 +53,23 @@ function KpiGrid({ cards }: { cards: { label: string; value: string }[] }) {
   );
 }
 
+function bookRowKey(row: Record<string, unknown>): string {
+  return [
+    row.document_number,
+    row.invoice_number,
+    row.payment_method_label,
+    row.date,
+    row.customer_rif,
+    row.supplier_rif,
+    row.currency,
+    row.total_bs,
+    row.amount_bs,
+    row.igtf_usd,
+  ]
+    .map((value) => (value == null ? '' : String(value)))
+    .join('|');
+}
+
 function BookTable({
   rows,
   columns,
@@ -82,7 +99,7 @@ function BookTable({
         <tbody>
           {rows.map((row, index) => (
             <tr
-              key={`${String(row.document_number ?? row.invoice_number ?? row.payment_method_label ?? 'row')}-${String(row.date ?? index)}-${index}`}
+              key={bookRowKey(row)}
               className={`border-b border-border/30 print:border-gray-200 ${index % 2 === 0 ? 'bg-muted/20 print:bg-gray-50' : ''}`}
             >
               {columns.map((col) => (
