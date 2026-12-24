@@ -340,6 +340,7 @@ export const CartPanel = forwardRef<CartPanelHandle, CartPanelProps>(function Ca
 
         <button
           type="button"
+          data-testid="pos-more-methods"
           onClick={onOpenMixedPayment}
           disabled={items.length === 0 || checkoutDisabled}
           className="mt-2 w-full text-center text-[11.5px] font-medium text-[#93a1ae] hover:text-[#e6edf3] disabled:opacity-40"

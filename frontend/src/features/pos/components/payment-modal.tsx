@@ -479,8 +479,9 @@ export function PaymentModal({
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">{t('pos.payment.casheaOrderCode')}</Label>
+                    <Label className="text-xs" htmlFor="cashea-order-code">{t('pos.payment.casheaOrderCode')}</Label>
                     <Input
+                      id="cashea-order-code"
                       ref={orderCodeRef}
                       className="h-9"
                       value={casheaOrderCode}

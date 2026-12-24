@@ -5,7 +5,10 @@
     "moduleResolution": "bundler",
     "rootDir": ".",
     "outDir": "./dist",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
   },
   "include": ["./**/*.ts"]
 }

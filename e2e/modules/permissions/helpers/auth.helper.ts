@@ -1,6 +1,8 @@
 import { Page } from '@playwright/test';
 
-const BASE = 'http://localhost:4000/api';
+import { E2E_API_URL } from '../../../fixtures/env';
+
+const BASE = E2E_API_URL;
 
 function randomPassword(): string {
   return Math.random().toString(36).slice(2, 14) + Math.random().toString(36).slice(2, 6);

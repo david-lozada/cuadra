@@ -54,7 +54,8 @@ export default function SuppliersPage() {
   const canWriteByPlan = usePlanLevel('negocio');
   const canEdit = hasMinLevel(effectiveRoleSlug, 60) && canWriteByPlan;
   const canDelete = hasMinLevel(effectiveRoleSlug, 80) && canWriteByPlan;
-  const balancesQuery = usePayableBalances(true);
+  const canReadPayables = usePlanLevel('negocio');
+  const balancesQuery = usePayableBalances(canReadPayables);
   const balancesAvailable = balancesQuery.isSuccess;
 
   const [search, setSearch] = useState('');
