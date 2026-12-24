@@ -1,4 +1,9 @@
-import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AppException } from '../../common/errors';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
@@ -13,6 +18,12 @@ import {
   StockMovementType,
   StockReferenceType,
 } from '../stocks/stock-movement';
+import {
+  BARCODE_GENERATE_MAX_ATTEMPTS,
+  buildInternalEan13,
+  normalizeProductCode,
+  randomNineDigits,
+} from './barcode';
 
 const PRODUCTS_CACHE_TTL = 300;
 
@@ -49,6 +60,47 @@ export class ProductsService {
     const orgId = this.contextService?.getCurrent()?.organizationId;
     if (!orgId) return;
     await this.cache.delByPrefix(this.productsListPrefix(orgId));
+  }
+
+  private async findProductByCode(
+    code: string,
+    options?: { activeOnly?: boolean; excludeId?: string },
+  ) {
+    const normalized = normalizeProductCode(code);
+    if (!normalized) return null;
+    return this.prisma.product.findFirst({
+      where: {
+        code: { equals: normalized, mode: 'insensitive' },
+        ...(options?.activeOnly ? { available: true } : {}),
+        ...(options?.excludeId ? { id: { not: options.excludeId } } : {}),
+      },
+      select: { id: true, code: true },
+    });
+  }
+
+  private async assertUniqueActiveCode(code: string, excludeId?: string) {
+    const duplicate = await this.findProductByCode(code, {
+      activeOnly: true,
+      excludeId,
+    });
+    if (duplicate) {
+      throw new ConflictException('PRODUCT.CODE_EXISTS');
+    }
+  }
+
+  async generateBarcode() {
+    for (
+      let attempt = 0;
+      attempt < BARCODE_GENERATE_MAX_ATTEMPTS;
+      attempt += 1
+    ) {
+      const code = buildInternalEan13(randomNineDigits());
+      const existing = await this.findProductByCode(code);
+      if (!existing) {
+        return { code, format: 'EAN13' as const };
+      }
+    }
+    throw new ConflictException('PRODUCT.BARCODE_GENERATE_FAILED');
   }
 
   private async enrichWithPvp(
@@ -131,6 +183,8 @@ export class ProductsService {
     const orgId = ctx?.organizationId;
     const { initialStock, initialSupplierId, initialBatchId, ...productDto } =
       dto;
+    productDto.code = normalizeProductCode(productDto.code);
+    await this.assertUniqueActiveCode(productDto.code);
     await this.enrichWithPvp(productDto);
     assertBatchAssignmentAllowed(ctx, initialBatchId);
     await this.assertInitialStockRefs(initialSupplierId, initialBatchId);
@@ -237,6 +291,10 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto) {
     const existing = await this.findOne(id);
+    if (dto.code !== undefined) {
+      dto.code = normalizeProductCode(dto.code);
+      await this.assertUniqueActiveCode(dto.code, id);
+    }
     await this.enrichWithPvp(dto, Number(existing.price));
     const product = await this.prisma.product.update({
       where: { id },

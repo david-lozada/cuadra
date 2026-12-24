@@ -30,6 +30,12 @@ export class ProductsController {
     return this.productsService.create(dto);
   }
 
+  @Get('generate-barcode')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  generateBarcode() {
+    return this.productsService.generateBarcode();
+  }
+
   @Get()
   @PlanLevel('basico')
   @MinOrgLevel(ROLE_LEVEL.employee)

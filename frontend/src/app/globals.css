@@ -222,7 +222,8 @@ html.dark [data-sileo-viewport] {
     visibility: hidden;
   }
   #pos-receipt, #pos-receipt *,
-  #report-document, #report-document * {
+  #report-document, #report-document *,
+  #barcode-labels-print, #barcode-labels-print * {
     visibility: visible;
   }
   #pos-receipt {
@@ -437,6 +438,51 @@ html.dark [data-sileo-viewport] {
   .receipt-no-print {
     display: none !important;
   }
+
+  .barcode-label-dialog,
+  .barcode-label-dialog * {
+    visibility: hidden !important;
+  }
+
+  #barcode-labels-print {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #fff;
+    color: #000;
+  }
+
+  #barcode-labels-print .barcode-sticker {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  #barcode-labels-print.barcode-print-thermal-50x25 .barcode-sticker,
+  #barcode-labels-print.barcode-print-thermal-58x40 .barcode-sticker {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  #barcode-labels-print.barcode-print-sheet-3x8 {
+    display: grid !important;
+    grid-template-columns: repeat(3, 63.5mm);
+    grid-auto-rows: 33.9mm;
+    gap: 2mm 2.5mm;
+    justify-content: center;
+  }
+
+  #barcode-labels-print.barcode-print-sheet-3x8 .barcode-sticker {
+    outline: 0.2mm dashed #cbd5e1;
+  }
+}
+
+#barcode-labels-print {
+  display: none;
 }
 
 /* ── Obsidian Night Shift surfaces ── */

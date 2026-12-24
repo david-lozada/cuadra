@@ -11,6 +11,8 @@ import { ProductFormDrawer } from '@/features/products/components/product-form-d
 import type { ProductDraft } from '@/features/products/lib/product-draft';
 import { ProductsBulkBar } from '@/features/products/components/products-bulk-bar';
 import { ProductsBulkDialogs } from '@/features/products/components/products-bulk-dialogs';
+import { BarcodeLabelDialog } from '@/features/products/components/barcode-label-dialog';
+import { labelProductFromProduct, type LabelProduct } from '@/features/products/lib/barcode-label';
 import { ProductsKpiStrip } from '@/features/products/components/products-kpi-strip';
 import { ProductsTable } from '@/features/products/components/products-table';
 import { ProductsToolbar } from '@/features/products/components/products-toolbar';
@@ -73,6 +75,7 @@ export default function ProductsPage() {
   const [suppliers, setSuppliers] = useState<{ id: string; name: string }[]>([]);
   const [batches, setBatches] = useState<{ id: string; code: string }[]>([]);
   const [bcvRate, setBcvRate] = useState(0);
+  const [labelProducts, setLabelProducts] = useState<LabelProduct[]>([]);
 
   useEffect(() => {
     categoryService
@@ -356,6 +359,7 @@ export default function ProductsPage() {
                 setMarginDialogOpen(true);
               }}
               onExport={() => exportProductsCsv(selectedRows, bcvRate)}
+              onPrintLabels={() => setLabelProducts(selectedRows.map(labelProductFromProduct))}
               onDelete={() => setBulkDeleteOpen(true)}
               onClear={() => setCheckedIds(new Set())}
             />
@@ -377,6 +381,7 @@ export default function ProductsPage() {
           onSelect={openEdit}
           onEdit={openEdit}
           onDelete={(product) => setDeleteTarget(product)}
+          onPrintLabel={(product) => setLabelProducts([labelProductFromProduct(product)])}
           onToggleCheck={toggleCheck}
           onToggleCheckAll={toggleCheckAll}
         />
@@ -402,6 +407,14 @@ export default function ProductsPage() {
         onSave={(draft) => void handleSave(draft)}
         onDelete={selected ? () => setDeleteTarget(selected) : undefined}
         onBrandCreated={(brand) => setBrands((prev) => [...prev, brand])}
+        onPrintLabel={(product) => setLabelProducts([product])}
+      />
+
+      <BarcodeLabelDialog
+        open={labelProducts.length > 0}
+        products={labelProducts}
+        bcvRate={bcvRate}
+        onClose={() => setLabelProducts([])}
       />
 
       <ConfirmDialog

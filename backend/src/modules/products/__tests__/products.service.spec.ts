@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ForbiddenException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { ProductsService } from '../products.service';
+import { isValidEan13 } from '../barcode';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { CacheService } from '../../../shared/cache/cache.service';
 import { ContextService } from '../../tenant/context.service';
@@ -77,6 +78,7 @@ describe('ProductsService', () => {
     jest.clearAllMocks();
     mockPlanName = undefined;
     mockContextCompanyId = undefined;
+    mockPrisma.product.findFirst.mockResolvedValue(null);
     mockPrisma.$transaction.mockImplementation(
       async (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma),
     );
@@ -193,6 +195,37 @@ describe('ProductsService', () => {
         ForbiddenException,
       );
       expect(mockPrisma.product.create).not.toHaveBeenCalled();
+    });
+
+    test('lanza ConflictException si otro producto activo ya usa el código', async () => {
+      mockPrisma.product.findFirst.mockResolvedValue({
+        id: '00000000-0000-0000-0000-000000000099',
+        code: 'TEST-001',
+      });
+
+      await expect(
+        service.create(createTestProductDto()),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockPrisma.product.create).not.toHaveBeenCalled();
+    });
+
+    test('compara el código recortado e ignora mayúsculas al validar duplicados', async () => {
+      mockPrisma.product.findFirst.mockResolvedValue({
+        id: '00000000-0000-0000-0000-000000000099',
+        code: 'prod-001',
+      });
+
+      await expect(
+        service.create(createTestProductDto({ code: '  PROD-001  ' })),
+      ).rejects.toMatchObject({ message: 'PRODUCT.CODE_EXISTS' });
+      expect(mockPrisma.product.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            available: true,
+            code: { equals: 'PROD-001', mode: 'insensitive' },
+          }),
+        }),
+      );
     });
 
     test('permite initialBatchId en plan negocio', async () => {
@@ -373,6 +406,67 @@ describe('ProductsService', () => {
         }),
       );
       expect(result.data).toBeDefined();
+    });
+
+    test('lanza ConflictException si el código actualizado ya lo usa otro producto activo', async () => {
+      const existing = createTestProductEntity({ code: 'OLD-001' });
+      mockPrisma.product.findUnique.mockResolvedValue(existing);
+      mockPrisma.product.findFirst.mockResolvedValue({
+        id: '00000000-0000-0000-0000-000000000088',
+        code: 'TAKEN-001',
+      });
+
+      await expect(
+        service.update(existing.id, { code: 'TAKEN-001' }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(mockPrisma.product.update).not.toHaveBeenCalled();
+    });
+
+    test('permite conservar el mismo código del producto en edición', async () => {
+      const existing = createTestProductEntity({ code: 'KEEP-001' });
+      mockPrisma.product.findUnique.mockResolvedValue(existing);
+      mockPrisma.product.findFirst.mockResolvedValue(null);
+      mockPrisma.product.update.mockResolvedValue(existing);
+
+      await service.update(existing.id, { code: 'KEEP-001' });
+
+      expect(mockPrisma.product.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            id: { not: existing.id },
+            code: { equals: 'KEEP-001', mode: 'insensitive' },
+          }),
+        }),
+      );
+      expect(mockPrisma.product.update).toHaveBeenCalled();
+    });
+  });
+
+  describe('generateBarcode()', () => {
+    test('devuelve un EAN-13 interno con prefijo 200 y dígito de control válido', async () => {
+      mockPrisma.product.findFirst.mockResolvedValue(null);
+
+      const result = await service.generateBarcode();
+
+      expect(result.format).toBe('EAN13');
+      expect(result.code).toHaveLength(13);
+      expect(result.code.startsWith('200')).toBe(true);
+      expect(isValidEan13(result.code)).toBe(true);
+    });
+
+    test('reintenta cuando el código generado ya existe en la organización', async () => {
+      mockPrisma.product.findFirst
+        .mockResolvedValueOnce({
+          id: '00000000-0000-0000-0000-000000000077',
+          code: '2000000000000',
+        })
+        .mockResolvedValueOnce(null);
+
+      const result = await service.generateBarcode();
+
+      expect(mockPrisma.product.findFirst).toHaveBeenCalledTimes(2);
+      expect(isValidEan13(result.code)).toBe(true);
+      expect(result.code.startsWith('200')).toBe(true);
     });
   });
 
