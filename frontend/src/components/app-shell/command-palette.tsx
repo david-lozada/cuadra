@@ -183,7 +183,7 @@ export function CommandPalette({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden border-border bg-card p-0 sm:max-w-lg" showCloseButton={false}>
+      <DialogContent className="gap-0 overflow-hidden border-border bg-card p-0 sm:max-w-lg" showCloseButton={false} keyboardNavigation={false}>
         <DialogHeader className="sr-only">
           <DialogTitle>{t('shell.searchTitle')}</DialogTitle>
           <DialogDescription>{t('shell.searchPlaceholder')}</DialogDescription>

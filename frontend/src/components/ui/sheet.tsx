@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useFormKeyboardNavigation } from "@/hooks/use-form-keyboard-navigation"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -49,15 +50,21 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  keyboardNavigation = true,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  keyboardNavigation?: boolean
 }) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  useFormKeyboardNavigation(contentRef, { enabled: keyboardNavigation })
+
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
+        ref={contentRef}
         data-slot="sheet-content"
         className={cn(
           "fixed z-50 flex flex-col gap-4 border border-border bg-card text-card-foreground shadow-none transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",

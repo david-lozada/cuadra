@@ -118,7 +118,7 @@ export default function CashRegisterPage() {
             <Label>{t('cashRegisters.field.code')}</Label>
             <Input value={formData.code} onChange={(e) => setFormData({ ...formData, code: e.target.value })} required />
           </div>
-          <Button onClick={handleSave} disabled={create.isPending || update.isPending} className="w-full">
+          <Button data-form-submit="" onClick={handleSave} disabled={create.isPending || update.isPending} className="w-full">
             {create.isPending || update.isPending ? t('common.saving') : t('common.save')}
           </Button>
         </div>

@@ -88,7 +88,7 @@ export function StockEntryForm({
           <Label>{t('stocks.field.available')}</Label>
         </div>
       )}
-      <Button onClick={onSave} disabled={saving} className="w-full">
+      <Button data-form-submit="" onClick={onSave} disabled={saving} className="w-full">
         {saving ? t('common.saving') : t('common.save')}
       </Button>
     </div>

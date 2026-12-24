@@ -92,6 +92,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             variant="destructive"
+            data-form-submit=""
             onClick={handleConfirm}
             disabled={loading || !typedConfirmationMatches}
           >

@@ -1,11 +1,13 @@
 'use client';
 
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
+import { isFloatingLayerOpen } from '@/lib/keyboard';
 
 interface SlideFormProps {
   open: boolean;
@@ -19,6 +21,22 @@ interface SlideFormProps {
 
 export function SlideForm({ open, title, onClose, children, panel, panelWidth = 420, loading }: SlideFormProps) {
   const { t } = useI18n();
+  const panelRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+  useFormKeyboardNavigation(panelRef, { enabled: open });
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isFloatingLayerOpen()) onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   useEffect(() => {
     const applyOffset = () => {
@@ -63,6 +81,7 @@ export function SlideForm({ open, title, onClose, children, panel, panelWidth = 
       <AnimatePresence>
         {open && (
           <motion.aside
+            ref={panelRef}
             key="slide-panel"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}

@@ -15,6 +15,7 @@ import type { ProductStatusFilter } from '@/features/products/lib/product-catalo
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useI18n } from '@/i18n';
 import type { ReactNode } from 'react';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
 
 interface ProductsToolbarProps {
   search: string;
@@ -91,13 +92,15 @@ export function ProductsToolbar({
         <div className="relative w-full lg:w-[290px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-9"
+            className="pl-9 pr-9"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder={t('products.searchPlaceholder')}
             aria-label={t('common.search')}
             data-testid="search-input"
+            data-table-search=""
           />
+          {!search ? <SearchShortcutHint /> : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <FilterChip active={status === 'all'} onClick={() => onStatus('all')} label={t('products.filter.all')} count={counts.total} />

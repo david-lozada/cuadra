@@ -130,7 +130,7 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
                   </div>
                 </div>
               </div>
-              <Button onClick={handleOpen} disabled={!canOpen || openRegister.isPending || !isOnline} className="w-full">
+              <Button data-form-submit="" onClick={handleOpen} disabled={!canOpen || openRegister.isPending || !isOnline} className="w-full">
                 {openRegister.isPending ? t('common.loading') : !isOnline ? t('sync.posNavLocked') : t('registerSession.abrir')}
               </Button>
             </>

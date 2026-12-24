@@ -9,6 +9,7 @@ import { formatLastAccess, roleLevel, userFullName, userInitials } from '@/featu
 import { roleDisplayName } from '@/features/users/lib/role-scope';
 import { canManageOrgMember } from '@/lib/auth/roles';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 
 interface UsersTableProps {
   users: User[];
@@ -71,7 +72,14 @@ export function UsersTable({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="users-table">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      data-testid="users-table"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < totalPages}
+    >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse" aria-label={t('users.tableLabel')}>
           <thead>
@@ -259,7 +267,7 @@ export function UsersTable({
           </button>
         </div>
       </div>
-    </div>
+    </TableKeyboardRoot>
   );
 }
 

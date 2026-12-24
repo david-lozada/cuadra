@@ -11,6 +11,7 @@ import { customerDisplayName, isBusinessTaxId, isMobilePhone, personInitials } f
 import { whatsappUrl } from '@/features/directory/lib/whatsapp';
 import type { Customer } from '@/features/customers/models/customer.model';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 
 interface CustomerTableProps {
   loading: boolean;
@@ -42,7 +43,14 @@ export function CustomerTable({
   const { t, tp, locale } = useI18n();
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="customers-table">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      data-testid="customers-table"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < Math.max(1, Math.ceil(total / pageSize))}
+    >
       {loading ? (
         <div className="space-y-2 p-4" aria-busy="true">
           {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
@@ -167,6 +175,6 @@ export function CustomerTable({
           />
         </>
       )}
-    </div>
+    </TableKeyboardRoot>
   );
 }

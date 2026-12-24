@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DataTable, type Column } from '@/components/ui/data-table';
 
 vi.mock('@/i18n', () => ({
@@ -42,5 +43,24 @@ describe('DataTable', () => {
 
     expect(screen.getAllByText('Alpha').length).toBeGreaterThan(0);
     expect(screen.getAllByText('common.previous').length).toBeGreaterThan(0);
+  });
+
+  it('moves row focus with arrows and opens the primary action with Enter', async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    render(<DataTable columns={columns} rows={rows} searchable onRowClick={onRowClick} />);
+
+    const desktopRows = screen.getAllByRole('row').filter((row) => row.hasAttribute('data-kb-row'));
+    expect(desktopRows.length).toBeGreaterThan(1);
+
+    desktopRows[0].focus();
+    await user.keyboard('{ArrowDown}');
+    expect(desktopRows[1]).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(onRowClick).toHaveBeenCalledWith(rows[1]);
+
+    await user.keyboard('/');
+    expect(screen.getByLabelText('common.search')).toHaveFocus();
   });
 });

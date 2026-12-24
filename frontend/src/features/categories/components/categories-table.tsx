@@ -8,6 +8,7 @@ import { StatusTag } from '@/features/reference-crud/components/status-tag';
 import { TableFooter } from '@/features/reference-crud/components/table-footer';
 import type { CategoryRow } from '@/features/categories/lib/category-tree';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 
 interface CategoriesTableProps {
   rows: CategoryRow[];
@@ -59,7 +60,13 @@ export function CategoriesTable({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < totalPages}
+    >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" aria-label={t('categories.tableLabel')}>
           <thead>
@@ -158,6 +165,6 @@ export function CategoriesTable({
         totalPages={totalPages}
         onPageChange={onPageChange}
       />
-    </div>
+    </TableKeyboardRoot>
   );
 }

@@ -132,7 +132,7 @@ function CloseRegisterForm({ open, onClose, onSuccess }: Props) {
             <Label htmlFor="close-register-notes">{t('registerSession.notes')}</Label>
             <Input id="close-register-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
-          <Button onClick={handleClose} disabled={!canSubmit || closeRegister.isPending || !isOnline} className="w-full">
+          <Button data-form-submit="" onClick={handleClose} disabled={!canSubmit || closeRegister.isPending || !isOnline} className="w-full">
             {t('registerSession.cerrar')}
           </Button>
         </div>

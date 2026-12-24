@@ -18,6 +18,8 @@ import { CompanyDrawer } from '@/features/companies/components/company-drawer';
 import { toCompanyUpdate, type CompanyDraft } from '@/features/companies/lib/company-draft';
 import { DirectoryKpiStrip } from '@/features/directory/components/directory-kpi-strip';
 import { DirectoryFilterChip } from '@/features/directory/components/directory-filter-chip';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
 import { DirectoryStatusTag } from '@/features/directory/components/directory-status-tag';
 import { DirectoryPagination } from '@/features/directory/components/directory-pagination';
 import { companyInitials, isMobilePhone } from '@/features/directory/lib/identity';
@@ -165,7 +167,8 @@ export default function CompaniesPage() {
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative w-full lg:w-[290px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('companies.searchPlaceholder')} aria-label={t('common.search')} />
+            <Input className="pl-9 pr-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('companies.searchPlaceholder')} aria-label={t('common.search')} data-table-search="" />
+            {!search ? <SearchShortcutHint /> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <DirectoryFilterChip active={filter === 'all'} label={t('directory.filter.all')} count={companies.length} onClick={() => { setFilter('all'); setPage(1); }} />
@@ -183,7 +186,14 @@ export default function CompaniesPage() {
           </div>
         </div>
 
-        <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="companies-table">
+        <TableKeyboardRoot
+          className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+          data-testid="companies-table"
+          onPagePrev={() => setPage(safePage - 1)}
+          onPageNext={() => setPage(safePage + 1)}
+          canPagePrev={safePage > 1}
+          canPageNext={safePage < Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))}
+        >
           {isLoading ? (
             <div className="space-y-2 p-4" aria-busy="true">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           ) : pageRows.length === 0 ? (
@@ -260,7 +270,7 @@ export default function CompaniesPage() {
               <DirectoryPagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} noun={t('companies.title').toLowerCase()} onPageChange={setPage} />
             </>
           )}
-        </div>
+        </TableKeyboardRoot>
       </div>
 
       <CompanyDrawer
@@ -288,7 +298,7 @@ export default function CompaniesPage() {
           <div className="space-y-2"><Label>{t('companies.field.email')}</Label><Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} /></div>
           <div className="space-y-2"><Label>{t('companies.field.website')}</Label><Input value={formData.website ?? ''} onChange={(e) => setFormData({ ...formData, website: e.target.value })} /></div>
           <div className="flex items-center gap-2"><Switch checked={formData.isWithholdingAgent ?? false} onCheckedChange={(checked) => setFormData({ ...formData, isWithholdingAgent: checked })} /><Label>{t('companies.field.isWithholdingAgent')}</Label></div>
-          <Button onClick={handleCreate} disabled={create.isPending} className="w-full">{create.isPending ? t('common.saving') : t('common.save')}</Button>
+          <Button data-form-submit="" onClick={handleCreate} disabled={create.isPending} className="w-full">{create.isPending ? t('common.saving') : t('common.save')}</Button>
         </div>
       }>
         <span className="sr-only">{t('companies.title')}</span>

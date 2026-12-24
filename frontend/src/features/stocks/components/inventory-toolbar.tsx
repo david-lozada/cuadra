@@ -15,6 +15,7 @@ import { usePlanLevel } from '@/hooks/use-plan-level';
 import type { InventoryFilter, InventorySort } from '@/features/stocks/lib/inventory-status';
 import { useI18n } from '@/i18n';
 import type { ReactNode } from 'react';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
 
 interface InventoryToolbarProps {
   search: string;
@@ -78,12 +79,14 @@ export function InventoryToolbar({
         <div className="relative w-full lg:w-[280px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-9"
+            className="pl-9 pr-9"
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder={t('stocks.searchPlaceholder')}
             aria-label={t('common.search')}
+            data-table-search=""
           />
+          {!search ? <SearchShortcutHint /> : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <FilterChip active={filter === 'all'} onClick={() => onFilter('all')} label={t('stocks.filter.all')} count={counts.total} />

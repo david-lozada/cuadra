@@ -598,6 +598,13 @@ html.dark [data-sileo-viewport] {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent);
 }
 
+tbody tr:focus-visible,
+[data-kb-row]:focus-visible {
+  outline: none;
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
 [data-slot='card'],
 [data-slot='bento-item'],
 [data-slot='data-table'],

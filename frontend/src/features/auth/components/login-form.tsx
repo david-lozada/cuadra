@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { useI18n } from '@/i18n';
@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
 import { postLoginPath } from '@/lib/auth/post-login-path';
 import { safeInternalRedirect } from '@/lib/auth/safe-redirect';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -21,6 +22,8 @@ export default function LoginForm() {
   const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const formRef = useRef<HTMLFormElement>(null);
+  useFormKeyboardNavigation(formRef);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +47,7 @@ export default function LoginForm() {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t('auth.email')}</Label>
           <Input

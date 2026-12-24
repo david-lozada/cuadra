@@ -13,6 +13,7 @@ import { SearchField } from '@/features/reference-crud/components/search-field';
 import { SummaryStrip } from '@/features/reference-crud/components/summary-strip';
 import { TableFooter } from '@/features/reference-crud/components/table-footer';
 import { TaxFormModal, type TaxFormState } from '@/features/taxes/components/tax-form-modal';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 import { useTaxes } from '@/features/taxes/hooks/use-taxes';
 import type { Tax } from '@/features/taxes/models/tax.model';
 import { useI18n } from '@/i18n';
@@ -178,7 +179,13 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
           <EmptyState icon={Receipt} title={t('taxes.empty')} />
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <TableKeyboardRoot
+          className="overflow-hidden rounded-xl border border-border bg-card"
+          onPagePrev={() => setPage(page - 1)}
+          onPageNext={() => setPage(page + 1)}
+          canPagePrev={page > 1}
+          canPageNext={page < totalPages}
+        >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse" aria-label={t('taxes.tableLabel')}>
               <thead>
@@ -223,7 +230,7 @@ export function TaxesWorkspace({ showHeader = true }: TaxesWorkspaceProps) {
             totalPages={totalPages}
             onPageChange={setPage}
           />
-        </div>
+        </TableKeyboardRoot>
       )}
       <TaxFormModal
         open={formOpen}

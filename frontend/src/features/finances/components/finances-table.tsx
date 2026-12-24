@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { formatMoney } from '@/features/dashboard/lib/format-money';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 import type { FinanceKind, FinanceRow } from '../models/finance-row.model';
 import {
   classifyRecord,
@@ -49,7 +50,7 @@ export function FinancesTable({
   const ns = kind === 'receivable' ? 'accountsReceivable' : 'accountsPayable';
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <TableKeyboardRoot className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3.5 py-2.5">
         <h2 className="text-sm font-bold">
           {kind === 'receivable' ? t('accountsReceivable.title') : t('accountsPayable.title')}
@@ -184,7 +185,7 @@ export function FinancesTable({
           {t('finances.table.overdueBalance')} <b className="text-[#fca5a5]">{formatMoney(summary.overdue.total)}</b>
         </span>
       </div>
-    </div>
+    </TableKeyboardRoot>
   );
 }
 

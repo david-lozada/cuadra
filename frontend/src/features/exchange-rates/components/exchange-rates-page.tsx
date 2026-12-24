@@ -13,6 +13,7 @@ import { Field } from '@/features/reference-crud/components/field';
 import { ReferenceModal } from '@/features/reference-crud/components/reference-modal';
 import { RowActions } from '@/features/reference-crud/components/row-actions';
 import { SearchField } from '@/features/reference-crud/components/search-field';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 import { SummaryStrip } from '@/features/reference-crud/components/summary-strip';
 import { TableFooter } from '@/features/reference-crud/components/table-footer';
 import { useExchangeRates } from '@/features/exchange-rates/hooks/use-exchange-rates';
@@ -204,7 +205,13 @@ export default function ExchangeRatesPage() {
           <EmptyState icon={DollarSign} title={t('exchangeRates.empty')} />
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <TableKeyboardRoot
+          className="overflow-hidden rounded-xl border border-border bg-card"
+          onPagePrev={() => setPage(page - 1)}
+          onPageNext={() => setPage(page + 1)}
+          canPagePrev={page > 1}
+          canPageNext={page < totalPages}
+        >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse" aria-label={t('exchangeRates.tableLabel')}>
               <thead>
@@ -247,7 +254,7 @@ export default function ExchangeRatesPage() {
             totalPages={totalPages}
             onPageChange={setPage}
           />
-        </div>
+        </TableKeyboardRoot>
       )}
 
       <ReferenceModal
