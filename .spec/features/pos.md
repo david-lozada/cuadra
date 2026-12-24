@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** ventas / caja  
-> **last-verified:** 2026-12-22  
+> **last-verified:** 2026-12-24  
 > **code:** `frontend/src/features/pos/` · cart `frontend/src/stores/pos-store.ts`  
 > **Backend de persistencia:** vía [sync.md](sync.md) → [sales.md](sales.md) (no `POST /sales` directo).
 
@@ -57,6 +57,7 @@ Nav: `/pos`, `minLevel: 40`. Hoy **sin** `requiredFeature` en nav (gap vs plan `
 | Recibo / WhatsApp | Tras el cobro y en el detalle de venta: **Enviar por WhatsApp** (`wa.me`) + copiar enlace. Usa el teléfono del cliente o pide uno inline. El enlace público es `/r/?token=` (query por `output: 'export'`). Si la venta aún no sincronizó, espera el `saleId` del servidor |
 | Sync | Auth provider arranca SyncEngine; push cuando hay red |
 | API down (deploy) | Cobro sigue (Dexie). Sidebar, tabs, org switcher, logout y abrir/cerrar caja se bloquean en `/pos` hasta `HEAD /api/health` 200. Si el selector de caja está abierto, se cierra para no bloquear el cobro. |
+| Cerrar caja | Desde POS, **Cerrar Caja** pide el efectivo contado y muestra el arqueo. Tras `POST /sessions/:id/close`, `GET /my-active-session` pasa a `null`; el diálogo conserva la sesión cerrada para el resumen y no lee `.cashRegister` sobre `null`. El selector de caja espera a que se cierre el arqueo. |
 
 Un restart del API (deploy) es **el mismo caso que “sin internet”** para caja: el cobro no espera al servidor. Política de ventana y qué sí se corta: [deployment.md](../DevOps/deployment.md) §7.
 

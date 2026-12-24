@@ -235,10 +235,10 @@ export default function PosPage() {
       setSelectRegisterOpen(false);
       return;
     }
-    if (!loadingSession && !hasSession && !sessionError) {
+    if (!loadingSession && !hasSession && !sessionError && !closeRegisterOpen) {
       setSelectRegisterOpen(true);
     }
-  }, [isOnline, loadingSession, hasSession, sessionError]);
+  }, [isOnline, loadingSession, hasSession, sessionError, closeRegisterOpen]);
 
   return (
     <>
