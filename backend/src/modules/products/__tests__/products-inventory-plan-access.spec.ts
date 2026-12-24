@@ -41,7 +41,12 @@ describe('Plan Básico product and inventory access', () => {
 
   it('lets a Básico executive create, edit, and deactivate products', () => {
     const user = { role: 'employee', orgRole: 'executive', kind: 'tenant' };
-    for (const method of ['create', 'update', 'remove'] as const) {
+    for (const method of [
+      'create',
+      'bulkImport',
+      'update',
+      'remove',
+    ] as const) {
       const ctx = handlerContext(ProductsController, method, user);
       expect(planGuard.canActivate(ctx as never)).toBe(true);
       expect(rolesGuard.canActivate(ctx as never)).toBe(true);
@@ -62,6 +67,11 @@ describe('Plan Básico product and inventory access', () => {
     expect(() =>
       rolesGuard.canActivate(
         handlerContext(ProductsController, 'create', user) as never,
+      ),
+    ).toThrow(ForbiddenException);
+    expect(() =>
+      rolesGuard.canActivate(
+        handlerContext(ProductsController, 'bulkImport', user) as never,
       ),
     ).toThrow(ForbiddenException);
     expect(() =>

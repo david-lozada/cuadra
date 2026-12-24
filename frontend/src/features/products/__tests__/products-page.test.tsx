@@ -45,7 +45,12 @@ vi.mock('@/features/products/services/product.service', () => ({
     update: vi.fn(),
     delete: vi.fn().mockResolvedValue(undefined),
     generateBarcode: vi.fn().mockResolvedValue({ code: '2001234567893', format: 'EAN13' }),
+    bulkImport: vi.fn(),
   },
+}));
+
+vi.mock('@/lib/sync/sync-engine', () => ({
+  syncEngine: { pull: vi.fn().mockResolvedValue(undefined) },
 }));
 
 vi.mock('@/features/stocks/components/kardex-panel', () => ({
@@ -305,6 +310,7 @@ describe('ProductsPage', () => {
     expect(screen.getAllByTestId('edit-btn').length).toBeGreaterThan(0);
     expect(screen.queryByTestId('delete-btn')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'products.export' })).toBeInTheDocument();
+    expect(screen.getByTestId('import-btn')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('create-btn'));
     await waitFor(() => {
@@ -332,6 +338,7 @@ describe('ProductsPage', () => {
     expect(screen.queryByTestId('create-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('edit-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('delete-btn')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('import-btn')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'products.export' })).toBeInTheDocument();
   });
 
