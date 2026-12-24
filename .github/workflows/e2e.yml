@@ -89,7 +89,7 @@ jobs:
 
       - name: Serve frontend
         run: |
-          npx --yes serve@14 frontend/out -l 3000 > /tmp/frontend.log 2>&1 &
+          node e2e/scripts/serve-static.mjs frontend/out 3000 > /tmp/frontend.log 2>&1 &
           echo $! > /tmp/frontend.pid
 
       - name: Wait for frontend
