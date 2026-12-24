@@ -9,7 +9,7 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { ContextService } from '../../tenant/context.service';
 
 describe('cash register expected cash', () => {
-  it('C2: $10 cash at rate 50 adds 500 Bs, not 10', () => {
+  it('keeps USD cash in expectedCashUsd and does not convert it into Bs', () => {
     const result = expectedCashFromSession({
       initialCash: 1000,
       initialCashUsd: 0,
@@ -21,7 +21,7 @@ describe('cash register expected cash', () => {
         },
       ],
     });
-    expect(result.expectedCash).toBe(1500);
+    expect(result.expectedCash).toBe(1000);
     expect(result.expectedCashUsd).toBe(10);
   });
 
@@ -47,8 +47,29 @@ describe('cash register expected cash', () => {
         },
       ],
     });
-    expect(result.expectedCash).toBe(1250);
+    expect(result.expectedCash).toBe(1000);
     expect(result.expectedCashUsd).toBe(25);
+  });
+
+  it('keeps mixed Bs and USD cash sales in their physical drawers', () => {
+    const result = expectedCashFromSession({
+      initialCash: 200,
+      initialCashUsd: 15,
+      sales: [
+        {
+          status: 'ISSUED',
+          exchangeRate: 50,
+          payments: [
+            { method: 1, amount: 80, currency: 'VES' },
+            { method: 1, amount: 12, currency: 'USD' },
+            { method: 2, amount: 40, currency: 'VES' },
+            { method: 3, amount: 9, currency: 'USD' },
+          ],
+        },
+      ],
+    });
+    expect(result.expectedCash).toBe(280);
+    expect(result.expectedCashUsd).toBe(27);
   });
 
   it('incluye ventas POS ISSUED en el efectivo esperado', () => {
@@ -194,6 +215,9 @@ describe('CashRegisterService.close', () => {
               expectedCash: 140,
               countedCash: 140,
               difference: 0,
+              expectedCashUsd: 0,
+              countedCashUsd: 0,
+              differenceUsd: 0,
             }),
           },
         };
@@ -215,6 +239,145 @@ describe('CashRegisterService.close', () => {
       count: 1,
       orders: [{ orderCode: 'CSH-77', amount: 25, currency: 'VES' }],
     });
+  });
+
+  it('persists Bs and USD arqueo separately and defaults omitted countedCashUsd to 0', async () => {
+    const createSettlement = jest
+      .fn()
+      .mockImplementation(
+        async ({ data }: { data: Record<string, unknown> }) => ({
+          id: 'set-usd',
+          ...data,
+        }),
+      );
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: jest.fn().mockResolvedValue([
+            {
+              id: sessionId,
+              organization_id: orgId,
+              status: 'abierta',
+              user_id: 'user-1',
+              initial_cash: 100,
+              initial_cash_usd: 20,
+            },
+          ]),
+          registerSession: {
+            findFirst: jest.fn().mockResolvedValue({
+              id: sessionId,
+              userId: 'user-1',
+              status: 'abierta',
+              initialCash: 100,
+              initialCashUsd: 20,
+              sales: [
+                {
+                  status: 'ISSUED',
+                  exchangeRate: 50,
+                  payments: [
+                    { method: 1, amount: 40, currency: 'VES' },
+                    { method: 1, amount: 10, currency: 'USD' },
+                  ],
+                },
+              ],
+            }),
+            update: jest.fn().mockResolvedValue({
+              id: sessionId,
+              status: 'cerrada',
+            }),
+          },
+          registerSettlement: {
+            create: createSettlement,
+          },
+        };
+        return fn(tx);
+      },
+    );
+
+    const mixed = await service.close(
+      sessionId,
+      { countedCash: 150, countedCashUsd: 28 },
+      'user-1',
+    );
+    expect(createSettlement).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        expectedCash: 140,
+        countedCash: 150,
+        difference: 10,
+        expectedCashUsd: 30,
+        countedCashUsd: 28,
+        differenceUsd: -2,
+      }),
+    });
+    expect(mixed.data.settlement.expectedCash).toBe(140);
+    expect(mixed.data.settlement.countedCashUsd).toBe(28);
+    expect(mixed.data.settlement.differenceUsd).toBe(-2);
+
+    createSettlement.mockClear();
+    const omittedUsd = await service.close(
+      sessionId,
+      { countedCash: 140 },
+      'user-1',
+    );
+    expect(createSettlement).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        expectedCashUsd: 30,
+        countedCashUsd: 0,
+        differenceUsd: -30,
+      }),
+    });
+    expect(omittedUsd.data.settlement.countedCashUsd).toBe(0);
+  });
+
+  it('records surplus and shortage independently for Bs and USD', async () => {
+    const createSettlement = jest
+      .fn()
+      .mockImplementation(
+        async ({ data }: { data: Record<string, unknown> }) => ({
+          id: 'set-diff',
+          ...data,
+        }),
+      );
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: jest.fn().mockResolvedValue([
+            {
+              id: sessionId,
+              organization_id: orgId,
+              status: 'abierta',
+              user_id: 'user-1',
+              initial_cash: 50,
+              initial_cash_usd: 5,
+            },
+          ]),
+          registerSession: {
+            findFirst: jest.fn().mockResolvedValue({
+              id: sessionId,
+              userId: 'user-1',
+              status: 'abierta',
+              initialCash: 50,
+              initialCashUsd: 5,
+              sales: [],
+            }),
+            update: jest.fn().mockResolvedValue({
+              id: sessionId,
+              status: 'cerrada',
+            }),
+          },
+          registerSettlement: { create: createSettlement },
+        };
+        return fn(tx);
+      },
+    );
+
+    const result = await service.close(
+      sessionId,
+      { countedCash: 40, countedCashUsd: 8 },
+      'user-1',
+    );
+    expect(result.data.settlement.difference).toBe(-10);
+    expect(result.data.settlement.differenceUsd).toBe(3);
   });
 
   it('debe rechazar un segundo cierre de la misma sesión', async () => {

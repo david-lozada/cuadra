@@ -8,9 +8,13 @@ interface SettlementViewProps {
     expectedCash: number;
     countedCash: number;
     difference: number;
+    expectedCashUsd?: number | null;
+    countedCashUsd?: number | null;
+    differenceUsd?: number | null;
   };
   session: {
     initialCash: number;
+    initialCashUsd?: number | null;
     openedAt: string;
     closedAt?: string | null;
     cashRegister?: { name: string; code: string } | null;
@@ -18,10 +22,22 @@ interface SettlementViewProps {
   casheaSummary?: CasheaSummary | null;
 }
 
+function money(value: number | null | undefined): number {
+  return Number(value) || 0;
+}
+
+function differenceLabel(difference: number, t: (key: string) => string): string {
+  if (Math.abs(difference) < 0.005) return t('registerSession.cuadrado');
+  return difference > 0 ? t('registerSession.sobrante') : t('registerSession.faltante');
+}
+
 export default function SettlementView({ settlement, session, casheaSummary }: SettlementViewProps) {
   const { t } = useI18n();
-  const isSurplus = settlement.difference >= 0;
   const hasCashea = (casheaSummary?.count ?? 0) > 0;
+  const expectedCashUsd = money(settlement.expectedCashUsd);
+  const countedCashUsd = money(settlement.countedCashUsd);
+  const differenceUsd =
+    settlement.differenceUsd == null ? countedCashUsd - expectedCashUsd : money(settlement.differenceUsd);
 
   return (
     <div className="space-y-3">
@@ -31,17 +47,23 @@ export default function SettlementView({ settlement, session, casheaSummary }: S
           <p className="font-semibold">{session.cashRegister.name} ({session.cashRegister.code})</p>
         )}
       </div>
-      <div className="space-y-1.5 text-sm">
-        <Row label={t('registerSession.initialCash')} value={session?.initialCash ?? 0} />
-        <Row label={t('registerSession.expectedCash')} value={settlement.expectedCash} />
-        <Row label={t('registerSession.countedCash')} value={settlement.countedCash} />
-        <div className={`border-t pt-1.5 font-semibold flex justify-between ${isSurplus ? 'text-success' : 'text-destructive'}`}>
-          <span>{t('registerSession.difference')}</span>
-          <span className="tabular-nums">{settlement.difference >= 0 ? '+' : ''}{settlement.difference.toFixed(2)}</span>
-        </div>
-        <p className="text-xs text-muted-foreground text-right">
-          {isSurplus ? t('registerSession.sobrante') : t('registerSession.faltante')}
-        </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CurrencyArqueo
+          title={t('registerSession.bolivares')}
+          prefix="Bs."
+          initialCash={money(session?.initialCash)}
+          expectedCash={money(settlement.expectedCash)}
+          countedCash={money(settlement.countedCash)}
+          difference={money(settlement.difference)}
+        />
+        <CurrencyArqueo
+          title={t('registerSession.dolares')}
+          prefix="$"
+          initialCash={money(session?.initialCashUsd)}
+          expectedCash={expectedCashUsd}
+          countedCash={countedCashUsd}
+          difference={differenceUsd}
+        />
       </div>
       {hasCashea && casheaSummary && (
         <div className="rounded-lg border border-border/60 bg-muted/30 p-3 space-y-1.5 text-sm">
@@ -74,11 +96,47 @@ export default function SettlementView({ settlement, session, casheaSummary }: S
   );
 }
 
-function Row({ label, value }: { label: string; value: number }) {
+function CurrencyArqueo({
+  title,
+  prefix,
+  initialCash,
+  expectedCash,
+  countedCash,
+  difference,
+}: {
+  title: string;
+  prefix: string;
+  initialCash: number;
+  expectedCash: number;
+  countedCash: number;
+  difference: number;
+}) {
+  const { t } = useI18n();
+  const balanced = Math.abs(difference) < 0.005;
+  const surplus = difference > 0;
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-muted/30 p-3 space-y-1.5 text-sm">
+      <p className="font-semibold">{title}</p>
+      <Row label={t('registerSession.initialCash')} prefix={prefix} value={initialCash} />
+      <Row label={t('registerSession.expectedCash')} prefix={prefix} value={expectedCash} />
+      <Row label={t('registerSession.countedCash')} prefix={prefix} value={countedCash} />
+      <div className={`border-t pt-1.5 font-semibold flex justify-between ${balanced ? 'text-muted-foreground' : surplus ? 'text-success' : 'text-destructive'}`}>
+        <span>{t('registerSession.difference')}</span>
+        <span className="tabular-nums">{difference >= 0 ? '+' : ''}{difference.toFixed(2)}</span>
+      </div>
+      <p className="text-xs text-muted-foreground text-right">
+        {differenceLabel(difference, t)}
+      </p>
+    </div>
+  );
+}
+
+function Row({ label, prefix, value }: { label: string; prefix: string; value: number }) {
   return (
     <div className="flex justify-between">
       <span className="text-muted-foreground">{label}</span>
-      <span className="tabular-nums">Bs. {value.toFixed(2)}</span>
+      <span className="tabular-nums">{prefix} {value.toFixed(2)}</span>
     </div>
   );
 }

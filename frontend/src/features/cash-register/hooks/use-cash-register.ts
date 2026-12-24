@@ -56,8 +56,8 @@ export function useOpenRegister() {
 export function useCloseRegister() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ sessionId, countedCash, notes }: { sessionId: string; countedCash: number; notes?: string }) =>
-      cashRegisterService.close(sessionId, { countedCash, notes }),
+    mutationFn: ({ sessionId, countedCash, countedCashUsd, notes }: { sessionId: string; countedCash: number; countedCashUsd?: number; notes?: string }) =>
+      cashRegisterService.close(sessionId, { countedCash, countedCashUsd, notes }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-active-session'] });
       queryClient.invalidateQueries({ queryKey: ['cashRegisters'] });
