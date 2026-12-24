@@ -14,7 +14,7 @@ interface SettlementViewProps {
     openedAt: string;
     closedAt?: string | null;
     cashRegister?: { name: string; code: string } | null;
-  };
+  } | null;
   casheaSummary?: CasheaSummary | null;
 }
 
@@ -27,12 +27,12 @@ export default function SettlementView({ settlement, session, casheaSummary }: S
     <div className="space-y-3">
       <div className="text-center border-b pb-3">
         <p className="text-sm text-muted-foreground">{t('registerSession.cerrar')}</p>
-        {session.cashRegister && (
+        {session?.cashRegister && (
           <p className="font-semibold">{session.cashRegister.name} ({session.cashRegister.code})</p>
         )}
       </div>
       <div className="space-y-1.5 text-sm">
-        <Row label={t('registerSession.initialCash')} value={session.initialCash} />
+        <Row label={t('registerSession.initialCash')} value={session?.initialCash ?? 0} />
         <Row label={t('registerSession.expectedCash')} value={settlement.expectedCash} />
         <Row label={t('registerSession.countedCash')} value={settlement.countedCash} />
         <div className={`border-t pt-1.5 font-semibold flex justify-between ${isSurplus ? 'text-success' : 'text-destructive'}`}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,7 @@ import { useMyActiveSession, useCloseRegister } from '@/features/cash-register/h
 import { useI18n } from '@/i18n';
 import { useOffline } from '@/lib/sync/hooks/use-offline';
 import SettlementView from './settlement-view';
-import type { CasheaSummary } from '../models/cash-register.model';
+import type { CasheaSummary, RegisterSession } from '../models/cash-register.model';
 
 interface Props {
   open: boolean;
@@ -26,13 +26,29 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
   const [notes, setNotes] = useState('');
   const [settlement, setSettlement] = useState<{ expectedCash: number; countedCash: number; difference: number } | null>(null);
   const [casheaSummary, setCasheaSummary] = useState<CasheaSummary | null>(null);
+  const [closedSession, setClosedSession] = useState<RegisterSession | null>(null);
+
+  useEffect(() => {
+    if (open) return;
+    setCountedCash('');
+    setNotes('');
+    setSettlement(null);
+    setCasheaSummary(null);
+    setClosedSession(null);
+  }, [open]);
 
   const handleClose = () => {
     if (!session?.id || !countedCash) return;
+    const sessionAtClose = session;
     closeRegister.mutate(
       { sessionId: session.id, countedCash: Number(countedCash), notes: notes || undefined },
       {
         onSuccess: (result) => {
+          setClosedSession({
+            ...sessionAtClose,
+            ...result.session,
+            cashRegister: result.session?.cashRegister ?? sessionAtClose.cashRegister,
+          });
           setSettlement(result.settlement);
           setCasheaSummary(result.casheaSummary ?? null);
         },
@@ -44,7 +60,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
     return (
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent>
-          <SettlementView settlement={settlement} session={session!} casheaSummary={casheaSummary} />
+          <SettlementView settlement={settlement} session={closedSession ?? session ?? null} casheaSummary={casheaSummary} />
           <Button onClick={onSuccess} className="w-full mt-2">{t('common.close')}</Button>
         </DialogContent>
       </Dialog>

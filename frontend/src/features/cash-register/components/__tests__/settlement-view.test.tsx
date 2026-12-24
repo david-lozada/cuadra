@@ -29,4 +29,18 @@ describe('SettlementView Cashea', () => {
     expect(screen.getAllByText('Bs. 40.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Bs. 160.00')).toHaveLength(2);
   });
+
+  it('renders settlement totals when the session is null', () => {
+    render(
+      <SettlementView
+        settlement={{ expectedCash: 160, countedCash: 150, difference: -10 }}
+        session={null}
+      />,
+    );
+
+    expect(screen.getByText('registerSession.cerrar')).toBeInTheDocument();
+    expect(screen.getByText('Bs. 160.00')).toBeInTheDocument();
+    expect(screen.getByText('Bs. 150.00')).toBeInTheDocument();
+    expect(screen.queryByText(/Caja/)).not.toBeInTheDocument();
+  });
 });
