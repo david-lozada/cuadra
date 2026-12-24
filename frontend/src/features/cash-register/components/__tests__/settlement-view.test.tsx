@@ -44,3 +44,57 @@ describe('SettlementView Cashea', () => {
     expect(screen.queryByText(/Caja/)).not.toBeInTheDocument();
   });
 });
+
+describe('SettlementView multi-currency arqueo', () => {
+  it('shows inicial, esperado, contado and diferencia for Bs and USD', () => {
+    render(
+      <SettlementView
+        settlement={{
+          expectedCash: 180,
+          countedCash: 190,
+          difference: 10,
+          expectedCashUsd: 30,
+          countedCashUsd: 28,
+          differenceUsd: -2,
+        }}
+        session={{
+          initialCash: 100,
+          initialCashUsd: 20,
+          openedAt: '2026-12-23T10:00:00.000Z',
+          cashRegister: { name: 'Caja 1', code: 'C1' },
+        }}
+      />,
+    );
+
+    expect(screen.getByText('registerSession.bolivares')).toBeInTheDocument();
+    expect(screen.getByText('registerSession.dolares')).toBeInTheDocument();
+    expect(screen.getByText('Bs. 100.00')).toBeInTheDocument();
+    expect(screen.getByText('Bs. 180.00')).toBeInTheDocument();
+    expect(screen.getByText('Bs. 190.00')).toBeInTheDocument();
+    expect(screen.getByText('+10.00')).toBeInTheDocument();
+    expect(screen.getByText('registerSession.sobrante')).toBeInTheDocument();
+    expect(screen.getByText('$ 20.00')).toBeInTheDocument();
+    expect(screen.getByText('$ 30.00')).toBeInTheDocument();
+    expect(screen.getByText('$ 28.00')).toBeInTheDocument();
+    expect(screen.getByText('-2.00')).toBeInTheDocument();
+    expect(screen.getByText('registerSession.faltante')).toBeInTheDocument();
+  });
+
+  it('marks a balanced currency as cuadrado', () => {
+    render(
+      <SettlementView
+        settlement={{
+          expectedCash: 160,
+          countedCash: 160,
+          difference: 0,
+          expectedCashUsd: 0,
+          countedCashUsd: 0,
+          differenceUsd: 0,
+        }}
+        session={{ initialCash: 100, initialCashUsd: 0, openedAt: '2026-12-23T10:00:00.000Z' }}
+      />,
+    );
+
+    expect(screen.getAllByText('registerSession.cuadrado')).toHaveLength(2);
+  });
+});

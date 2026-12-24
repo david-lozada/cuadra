@@ -34,13 +34,11 @@ export function expectedCashFromSession(session: {
   let cashUsd = 0;
   for (const sale of session.sales) {
     if (!sale.status || !CASH_SALE_STATUSES.has(sale.status)) continue;
-    const rate = Number(sale.exchangeRate) || 0;
     for (const payment of sale.payments) {
       if (payment.method !== PaymentMethod.Cash) continue;
       const amount = Number(payment.amount) || 0;
       if (payment.currency === 'USD') {
         cashUsd += amount;
-        cashVes += amount * rate;
       } else {
         cashVes += amount;
       }
@@ -344,9 +342,8 @@ export class CashRegisterService {
       const casheaSummary = casheaSummaryFromSession(session);
       const countedCash = dto.countedCash;
       const difference = countedCash - expectedCash;
-      const countedCashUsd = dto.countedCashUsd;
-      const differenceUsd =
-        countedCashUsd == null ? undefined : countedCashUsd - expectedCashUsd;
+      const countedCashUsd = dto.countedCashUsd ?? 0;
+      const differenceUsd = countedCashUsd - expectedCashUsd;
 
       const updated = await tx.registerSession.update({
         where: { id: sessionId },
@@ -363,6 +360,9 @@ export class CashRegisterService {
           expectedCash,
           countedCash,
           difference,
+          expectedCashUsd,
+          countedCashUsd,
+          differenceUsd,
           closedById: userId,
           notes: dto.notes,
         },
@@ -374,8 +374,8 @@ export class CashRegisterService {
           settlement: {
             ...settlement,
             expectedCashUsd,
-            countedCashUsd: countedCashUsd ?? null,
-            differenceUsd: differenceUsd ?? null,
+            countedCashUsd,
+            differenceUsd,
           },
           casheaSummary,
         },

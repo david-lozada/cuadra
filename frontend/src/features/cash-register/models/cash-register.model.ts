@@ -45,6 +45,9 @@ export interface RegisterSettlement {
   expectedCash: number;
   countedCash: number;
   difference: number;
+  expectedCashUsd?: number | null;
+  countedCashUsd?: number | null;
+  differenceUsd?: number | null;
   closedById: string;
   notes: string | null;
   closedAt: string;
@@ -76,5 +79,6 @@ export interface OpenRegisterRequest {
 
 export interface CloseRegisterRequest {
   countedCash: number;
+  countedCashUsd?: number;
   notes?: string;
 }
