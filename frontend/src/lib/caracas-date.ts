@@ -19,6 +19,33 @@ export function caracasFirstOfYear(date: Date = new Date()): string {
   return `${caracasYmd(date).slice(0, 4)}-01-01`;
 }
 
+export function caracasLastDayOfMonth(date: Date = new Date()): string {
+  const ymd = caracasYmd(date);
+  const year = Number(ymd.slice(0, 4));
+  const month = Number(ymd.slice(5, 7));
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${ymd.slice(0, 7)}-${String(lastDay).padStart(2, '0')}`;
+}
+
+export function caracasCurrentMonthRange(date: Date = new Date()): { from: string; to: string } {
+  return { from: caracasFirstOfMonth(date), to: caracasLastDayOfMonth(date) };
+}
+
+export function caracasFirstQuincenaRange(date: Date = new Date()): { from: string; to: string } {
+  const prefix = caracasYmd(date).slice(0, 7);
+  return { from: `${prefix}-01`, to: `${prefix}-15` };
+}
+
+export function caracasSecondQuincenaRange(date: Date = new Date()): { from: string; to: string } {
+  const prefix = caracasYmd(date).slice(0, 7);
+  return { from: `${prefix}-16`, to: caracasLastDayOfMonth(date) };
+}
+
+export function caracasCurrentQuincenaRange(date: Date = new Date()): { from: string; to: string } {
+  const day = Number(caracasYmd(date).slice(8, 10));
+  return day <= 15 ? caracasFirstQuincenaRange(date) : caracasSecondQuincenaRange(date);
+}
+
 export function caracasLastMonthRange(date: Date = new Date()): { from: string; to: string } {
   const ymd = caracasYmd(date);
   const year = Number(ymd.slice(0, 4));

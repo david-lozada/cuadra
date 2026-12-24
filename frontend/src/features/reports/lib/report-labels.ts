@@ -10,6 +10,9 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
   fiscal_iva: 'reports.types.fiscalIva',
   fiscal_withholding: 'reports.types.fiscalWithholding',
   fiscal_sales_withholding: 'reports.types.fiscalSalesWithholding',
+  fiscal_sales_book: 'reports.types.fiscalSalesBook',
+  fiscal_purchases_book: 'reports.types.fiscalPurchasesBook',
+  fiscal_igtf_summary: 'reports.types.fiscalIgtfSummary',
   financial_ar: 'reports.types.financialAr',
   financial_ap: 'reports.types.financialAp',
 };
@@ -24,6 +27,9 @@ const TYPE_DESC_KEYS: Record<string, string> = {
   fiscal_iva: 'reports.types.fiscalIvaDesc',
   fiscal_withholding: 'reports.types.fiscalWithholdingDesc',
   fiscal_sales_withholding: 'reports.types.fiscalSalesWithholdingDesc',
+  fiscal_sales_book: 'reports.types.fiscalSalesBookDesc',
+  fiscal_purchases_book: 'reports.types.fiscalPurchasesBookDesc',
+  fiscal_igtf_summary: 'reports.types.fiscalIgtfSummaryDesc',
   financial_ar: 'reports.types.financialArDesc',
   financial_ap: 'reports.types.financialApDesc',
 };

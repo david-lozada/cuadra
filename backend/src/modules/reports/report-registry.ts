@@ -1,5 +1,10 @@
 import { Prisma } from '@prisma/client';
 import type { PrismaService } from '../../shared/prisma/prisma.service';
+import {
+  fiscalIgtfSummaryQuery,
+  fiscalPurchasesBookQuery,
+  fiscalSalesBookQuery,
+} from './fiscal-books';
 
 export interface ParamField {
   key: string;
@@ -674,6 +679,30 @@ export const reportRegistry: ReportDefinition[] = [
     description: 'reports.types.fiscalSalesWithholdingDesc',
     parameters: DATE_PARAMS,
     query: fiscalSalesWithholdingQuery,
+  },
+  {
+    type: 'fiscal_sales_book',
+    category: 'fiscal',
+    name: 'reports.types.fiscalSalesBook',
+    description: 'reports.types.fiscalSalesBookDesc',
+    parameters: DATE_PARAMS,
+    query: fiscalSalesBookQuery,
+  },
+  {
+    type: 'fiscal_purchases_book',
+    category: 'fiscal',
+    name: 'reports.types.fiscalPurchasesBook',
+    description: 'reports.types.fiscalPurchasesBookDesc',
+    parameters: DATE_PARAMS,
+    query: fiscalPurchasesBookQuery,
+  },
+  {
+    type: 'fiscal_igtf_summary',
+    category: 'fiscal',
+    name: 'reports.types.fiscalIgtfSummary',
+    description: 'reports.types.fiscalIgtfSummaryDesc',
+    parameters: DATE_PARAMS,
+    query: fiscalIgtfSummaryQuery,
   },
   {
     type: 'financial_ar',
