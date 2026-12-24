@@ -34,6 +34,7 @@ Emitir un **Comprobante Comercial / Recibo de Suscripción** (`documentType: COM
 | Numeración | `CUAD-{YYYY}-{######}` |
 | `fiscalControlNumber`, `taxRateBps`, `taxableBaseCents` | Nullable, reservados para Phase 2. |
 | `taxCents` | `0` en el comprobante comercial. |
+| `discountCents` `discountCode` | Snapshot del descuento al emitir. `subtotalCents` es el precio original; `totalCents` es lo cobrado. |
 
 Emisor: `BILLING_ISSUER_NAME`, `BILLING_ISSUER_TAX_ID`, `BILLING_ISSUER_ADDRESS`, `BILLING_ISSUER_EMAIL`.
 

@@ -188,7 +188,29 @@
     "PROOF_NOT_FOUND": "No proof file was found for this payment",
     "ANNUAL_UNAVAILABLE": "This plan does not have an annual price",
     "INVOICE_NOT_FOUND": "We could not find that subscription receipt",
-    "ORG_NOT_FOUND": "Organization not found"
+    "ORG_NOT_FOUND": "Organization not found",
+    "COURTESY_REQUIRED": "A 100% discount must be submitted as a courtesy request for admin approval",
+    "COURTESY_NOT_ALLOWED": "Courtesy is only allowed when the amount due is zero"
+  },
+  "DISCOUNT": {
+    "INVALID": "This discount code is not valid",
+    "NOT_FOUND": "Discount code not found",
+    "CODE_EXISTS": "A discount code with that name already exists",
+    "NOT_STARTED": "This discount code is not active yet",
+    "EXPIRED": "This discount code has expired",
+    "INTERVAL_NOT_APPLICABLE": "This code does not apply to the selected billing interval",
+    "PLAN_NOT_APPLICABLE": "This code does not apply to the selected plan",
+    "ALREADY_RESERVED": "A pending payment already uses this code",
+    "MAX_PER_ORG": "This organization has already used this code the maximum number of times",
+    "MAX_REDEMPTIONS": "This discount code has reached its redemption limit",
+    "DURATION_EXHAUSTED": "This discount code has completed its cycles",
+    "INVALID_VALUE": "The discount value is not valid",
+    "INVALID_TYPE": "The discount type is not valid",
+    "INVALID_DURATION": "The discount duration is not valid",
+    "DURATION_CYCLES_REQUIRED": "Repeating codes require a cycle count",
+    "INVALID_MAX_PER_ORG": "The per-organization limit is not valid",
+    "INVALID_MAX_REDEMPTIONS": "The redemption limit is not valid",
+    "PLAN_NOT_FOUND": "One or more plans for this code do not exist"
   },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "The customer must authorize support access before impersonation.",

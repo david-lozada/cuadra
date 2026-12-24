@@ -48,6 +48,7 @@ import {
   Sparkles,
   Layers,
   Headset,
+  TicketPercent,
 } from 'lucide-react';
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -68,8 +69,10 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   adminStaff: ShieldCheck,
   adminUsers: Users,
   adminPlans: CreditCard,
+  adminDiscountCodes: TicketPercent,
   adminInvites: Mail,
   adminApprovals: AlertCircle,
+  adminSubscriptionPayments: CreditCard,
   adminSupport: Headset,
   settings: Settings,
   payments: Wallet,

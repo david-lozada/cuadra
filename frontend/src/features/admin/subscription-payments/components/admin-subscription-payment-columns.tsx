@@ -31,9 +31,9 @@ function StatusBadge({ status }: { status: SubscriptionPayment['status'] }) {
 }
 
 function methodLabel(method: SubscriptionPayment['method'], t: (key: string) => string) {
-  return method === 'pago_movil'
-    ? t('subscription.payment.pagoMovil')
-    : t('subscription.payment.cashUsd');
+  if (method === 'pago_movil') return t('subscription.payment.pagoMovil');
+  if (method === 'courtesy') return t('subscription.payment.courtesy');
+  return t('subscription.payment.cashUsd');
 }
 
 function intervalLabel(interval: string | undefined, t: (key: string) => string) {
@@ -96,7 +96,19 @@ export function useAdminSubscriptionPaymentColumns({
     {
       field: 'amountUsd',
       headerName: t('subscription.admin.field.amount'),
-      render: (row) => `$${Number(row.amountUsd).toFixed(2)}`,
+      render: (row) => (
+        <div className="space-y-0.5">
+          <p className="tabular-nums">${Number(row.amountUsd).toFixed(2)}</p>
+          {row.discountCodeSnapshot && (
+            <p className="text-xs text-muted-foreground">
+              {row.discountCodeSnapshot}
+              {row.originalAmountUsd != null
+                ? ` · $${Number(row.originalAmountUsd).toFixed(2)} → $${Number(row.amountUsd).toFixed(2)}`
+                : ''}
+            </p>
+          )}
+        </div>
+      ),
     },
     {
       field: 'bankId',

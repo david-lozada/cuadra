@@ -31,6 +31,14 @@ describe('SubscriptionPaymentService', () => {
         issueForApprovedPayment?: jest.Mock;
         renderPdfForPayment?: jest.Mock;
       };
+      discountCodes?: {
+        resolveForPayment?: jest.Mock;
+        reserveAndAttach?: jest.Mock;
+        applyOnApprove?: jest.Mock;
+        releaseOnReject?: jest.Mock;
+        validateForTenant?: jest.Mock;
+        findActiveRenewalQuote?: jest.Mock;
+      };
     },
   ) {
     const context = new ContextService();
@@ -61,6 +69,22 @@ describe('SubscriptionPaymentService', () => {
         filename: 'CUAD-2026-000001.pdf',
       }),
     };
+    const discountCodes = extras?.discountCodes ?? {
+      resolveForPayment: jest.fn().mockResolvedValue(null),
+      reserveAndAttach: jest.fn().mockResolvedValue(undefined),
+      applyOnApprove: jest.fn().mockResolvedValue(undefined),
+      releaseOnReject: jest.fn().mockResolvedValue(undefined),
+      validateForTenant: jest.fn(),
+      findActiveRenewalQuote: jest.fn().mockResolvedValue(null),
+    };
+    const prismaWithTx = prisma as {
+      $transaction?: jest.Mock;
+    };
+    if (!prismaWithTx.$transaction) {
+      prismaWithTx.$transaction = jest.fn(
+        async (fn: (client: unknown) => Promise<unknown>) => fn(prisma),
+      );
+    }
     const service = new SubscriptionPaymentService(
       prisma as never,
       context,
@@ -69,8 +93,18 @@ describe('SubscriptionPaymentService', () => {
       mail as never,
       storage as never,
       invoices as never,
+      discountCodes as never,
     );
-    return { service, context, cache, auditLog, mail, storage, invoices };
+    return {
+      service,
+      context,
+      cache,
+      auditLog,
+      mail,
+      storage,
+      invoices,
+      discountCodes,
+    };
   }
 
   function basePlan() {
@@ -346,6 +380,106 @@ describe('SubscriptionPaymentService', () => {
     );
   });
 
+  it('stores the discounted final amount when a valid code is applied', async () => {
+    const prisma = {
+      plan: { findUnique: jest.fn().mockResolvedValue(basePlan()) },
+      subscriptionPayment: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(async ({ data }) => ({
+          id: paymentId,
+          ...data,
+        })),
+      },
+      organization: {
+        findUnique: jest.fn().mockResolvedValue({ id: orgId, name: 'Acme' }),
+      },
+      user: { findMany: jest.fn().mockResolvedValue([]) },
+    };
+    const { service, context, discountCodes } = createService(prisma, {
+      discountCodes: {
+        resolveForPayment: jest.fn().mockResolvedValue({
+          code: 'AMIGO50',
+          type: 'PERCENTAGE',
+          value: 50,
+          originalAmountCents: 2900,
+          discountAmountCents: 1450,
+          finalAmountCents: 1450,
+          isCourtesy: false,
+          duration: 'ONCE',
+          durationCycles: null,
+          cycleNumber: 1,
+          consumesQuota: true,
+          discountCodeId: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
+        }),
+        reserveAndAttach: jest.fn().mockResolvedValue(undefined),
+      },
+    });
+
+    await context.run({ organizationId: orgId }, async () => {
+      const payment = await service.create(
+        { planId, method: 'cash_usd', discountCode: 'AMIGO50' },
+        userId,
+      );
+      expect(payment.amountUsd).toBe(14.5);
+      expect(payment.discountCodeSnapshot).toBe('AMIGO50');
+    });
+    expect(discountCodes.reserveAndAttach).toHaveBeenCalled();
+  });
+
+  it('requires courtesy when a code brings the total to zero', async () => {
+    const prisma = {
+      plan: { findUnique: jest.fn().mockResolvedValue(basePlan()) },
+      subscriptionPayment: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(async ({ data }) => ({
+          id: paymentId,
+          ...data,
+        })),
+      },
+      organization: {
+        findUnique: jest.fn().mockResolvedValue({ id: orgId, name: 'Acme' }),
+      },
+      user: { findMany: jest.fn().mockResolvedValue([]) },
+    };
+    const quote = {
+      code: 'CORTESIA',
+      type: 'PERCENTAGE',
+      value: 100,
+      originalAmountCents: 2900,
+      discountAmountCents: 2900,
+      finalAmountCents: 0,
+      isCourtesy: true,
+      duration: 'ONCE',
+      durationCycles: null,
+      cycleNumber: 1,
+      consumesQuota: true,
+      discountCodeId: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
+    };
+    const { service, context } = createService(prisma, {
+      discountCodes: {
+        resolveForPayment: jest.fn().mockResolvedValue(quote),
+        reserveAndAttach: jest.fn().mockResolvedValue(undefined),
+      },
+    });
+
+    await context.run({ organizationId: orgId }, async () => {
+      await expect(
+        service.create(
+          { planId, method: 'cash_usd', discountCode: 'CORTESIA' },
+          userId,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      const payment = await service.create(
+        { planId, method: 'courtesy', discountCode: 'CORTESIA' },
+        userId,
+      );
+      expect(payment.method).toBe('courtesy');
+      expect(payment.amountUsd).toBe(0);
+      expect(payment.status).toBe('pending');
+    });
+  });
+
   it('rejects incomplete Pago Móvil submissions', async () => {
     const prisma = {
       plan: { findUnique: jest.fn().mockResolvedValue(basePlan()) },
@@ -398,6 +532,7 @@ describe('SubscriptionPaymentService.getActivePlans', () => {
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
       { listSelect: jest.fn() } as never,
+      { resolveForPayment: jest.fn() } as never,
     );
 
     await expect(service.getActivePlans()).resolves.toEqual({ data: plans });
@@ -484,6 +619,7 @@ describe('SubscriptionPaymentService.findAllAdmin filters', () => {
       { send: jest.fn() } as never,
       { open: jest.fn() } as never,
       invoices as never,
+      { resolveForPayment: jest.fn() } as never,
     );
     return { service, prisma, invoices };
   }

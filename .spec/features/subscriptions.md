@@ -2,7 +2,7 @@
 
 > **status:** `current`  
 > **owner:** plataforma  
-> **last-verified:** 2026-12-23  
+> **last-verified:** 2026-12-24  
 > **code:** `backend/src/modules/subscriptions/` · `frontend/src/features/admin/subscription-payments/` · `frontend/src/features/billing/`
 
 Pagos de suscripción del tenant y cola de revisión de plataforma. Lifecycle de expiración: [subscription-lifecycle.md](../business/subscription-lifecycle.md). Planes: [plan-gating.md](../system/plan-gating.md).
@@ -13,7 +13,7 @@ Pagos de suscripción del tenant y cola de revisión de plataforma. Lifecycle de
 
 ### Purpose
 
-El ejecutivo envía un pago (Pago Móvil o efectivo USD). Un `admin`/`master` de plataforma aprueba o rechaza. SuperAdmin consulta el historial completo con filtros.
+El ejecutivo envía un pago (Pago Móvil, efectivo USD o cortesía al 100%). Un `admin`/`master` de plataforma aprueba o rechaza. SuperAdmin consulta el historial completo con filtros. Los códigos de descuento se gestionan en `/admin/discount-codes`.
 
 ### Non-goals
 
@@ -24,7 +24,9 @@ El ejecutivo envía un pago (Pago Móvil o efectivo USD). Un `admin`/`master` de
 
 ## 2. Domain model
 
-`SubscriptionPayment`: `organizationId`, `planId`, `method`, `amountUsd`, `billingInterval`, `status` (`pending` | `approved` | `rejected`), datos de pagador, `proofImage`, `reviewedBy`, `reviewedAt`, `notes`.
+`SubscriptionPayment`: `organizationId`, `planId`, `method` (`pago_movil` | `cash_usd` | `courtesy`), `amountUsd` (monto final), `originalAmountUsd`, `discountAmountUsd`, `discountCodeSnapshot`, `billingInterval`, `status` (`pending` | `approved` | `rejected`), datos de pagador, `proofImage`, `reviewedBy`, `reviewedAt`, `notes`.
+
+`DiscountCode` / `DiscountRedemption`: códigos `PERCENTAGE` o `FIXED_USD`, duración `ONCE` | `REPEATING` | `FOREVER`, cupo atómico `reservedCount + redeemedCount`.
 
 ---
 
@@ -34,6 +36,10 @@ El ejecutivo envía un pago (Pago Móvil o efectivo USD). Un `admin`/`master` de
 - Revisar un pago que ya no está `pending` → `400 SUBSCRIPTION.ALREADY_REVIEWED`.
 - Aprobar activa o extiende la suscripción y invalida el cache de plan.
 - El historial SuperAdmin ordena por `createdAt` descendente.
+- El servidor recalcula el descuento en centavos; nunca confía en montos del cliente.
+- Un código al 100% exige `method = courtesy` y sigue en cola de aprobación. El tenant no cancela pagos pendientes.
+- Rechazar un pago libera la reserva del código. Aprobar pasa `RESERVED → APPLIED`.
+- Códigos `REPEATING`/`FOREVER` se reaplican en renovaciones sin volver a escribirlos, dentro de `durationCycles` o para siempre.
 
 ---
 
@@ -43,6 +49,10 @@ El ejecutivo envía un pago (Pago Móvil o efectivo USD). Un `admin`/`master` de
 |---|---|---|
 | GET | `/subscription-payments` | org executive |
 | POST | `/subscription-payments` | org executive |
+| POST | `/subscription-payments/validate-discount` | org executive |
+| GET | `/subscription-payments/active-discount` | org executive |
+| GET/POST/PATCH | `/admin/discount-codes` | GET admin+; write master |
+| GET | `/admin/discount-codes/:id/redemptions` | platform admin/master |
 | GET | `/subscription-payments/admin` | platform admin/master |
 | GET | `/subscription-payments/admin/:id/proof` | platform admin/master |
 | PATCH | `/subscription-payments/:id/review` | platform admin/master |

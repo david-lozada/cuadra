@@ -216,6 +216,7 @@
     "adminStaff": "Platform Team",
     "adminUsers": "Customer Users",
     "adminPlans": "Plans",
+    "adminDiscountCodes": "Discount codes",
     "adminInvites": "Invitations",
     "adminApprovals": "Pending Approvals",
     "adminSubscriptionPayments": "Subscriptions",
@@ -1832,6 +1833,62 @@
         "delete": "Error deleting plan"
       }
     },
+    "discountCodes": {
+      "new": "New code",
+      "edit": "Edit code",
+      "created": "Discount code created",
+      "updated": "Discount code updated",
+      "copied": "Code copied",
+      "copy": "Copy code",
+      "empty": "No discount codes yet",
+      "allPlans": "All plans",
+      "allIntervals": "Monthly and annual",
+      "plansHint": "If no plans are selected, the code applies to every active plan.",
+      "redemptions": "Redemptions",
+      "redemptionsTitle": "Redemptions for {{code}}",
+      "redemptionsEmpty": "No redemptions for this code yet.",
+      "durationRepeating": "{{cycles}} cycles",
+      "usage": "{{redeemed}} / {{max}} · {{reserved}} reserved",
+      "cycle": "Cycle {{cycle}}",
+      "field": {
+        "code": "Code",
+        "discount": "Discount",
+        "type": "Type",
+        "percent": "Percentage",
+        "amountUsd": "USD amount",
+        "plans": "Plans",
+        "intervals": "Intervals",
+        "duration": "Duration",
+        "durationCycles": "Cycles",
+        "maxRedemptions": "Max redemptions",
+        "maxPerOrg": "Max per organization",
+        "startsAt": "Starts at",
+        "expiresAt": "Expires",
+        "usage": "Usage",
+        "isActive": "Active",
+        "note": "Note"
+      },
+      "type": {
+        "PERCENTAGE": "Percentage",
+        "FIXED_USD": "Fixed USD"
+      },
+      "duration": {
+        "ONCE": "Once",
+        "REPEATING": "Repeating",
+        "FOREVER": "Forever"
+      },
+      "redemptionStatus": {
+        "RESERVED": "Reserved",
+        "APPLIED": "Applied",
+        "RELEASED": "Released"
+      },
+      "error": {
+        "save": "Error saving discount code",
+        "load": "Error loading discount codes",
+        "copy": "Could not copy the code",
+        "loadRedemptions": "Error loading redemptions"
+      }
+    },
     "currency": {
       "usd": "USD",
       "ves": "VES"
@@ -2190,6 +2247,7 @@
     "payment": {
       "pagoMovil": "Pago Móvil",
       "cashUsd": "Cash USD",
+      "courtesy": "Courtesy",
       "pagoMovilTitle": "Pay with Pago Móvil",
       "cashTitle": "Pay with Cash USD",
       "depositTo": "Deposit to:",
@@ -2222,6 +2280,21 @@
         "create": "Error creating request",
         "upload": "Error uploading proof",
         "loadHistory": "Error loading your subscription payments"
+      },
+      "discount": {
+        "prompt": "Have a discount code?",
+        "placeholder": "AMIGO50",
+        "apply": "Apply",
+        "applying": "Applying...",
+        "remove": "Remove code",
+        "subtotal": "Subtotal",
+        "discountLine": "Discount ({{code}})",
+        "total": "Amount due",
+        "courtesyHint": "This code covers 100%. The courtesy request will activate after an administrator approves it.",
+        "history": "Code",
+        "error": {
+          "apply": "Could not apply the discount code"
+        }
       }
     },
     "admin": {
@@ -3109,7 +3182,29 @@
       "PENDING_EXISTS": "A subscription payment is already pending review",
       "PROOF_NOT_FOUND": "No proof file was found for this payment",
       "ANNUAL_UNAVAILABLE": "This plan does not have an annual price",
-      "INVALID_DATE_RANGE": "The date range is not valid"
+      "INVALID_DATE_RANGE": "The date range is not valid",
+      "COURTESY_REQUIRED": "A 100% discount must be submitted as a courtesy request for admin approval",
+      "COURTESY_NOT_ALLOWED": "Courtesy is only allowed when the amount due is zero"
+    },
+    "DISCOUNT": {
+      "INVALID": "This discount code is not valid",
+      "NOT_FOUND": "Discount code not found",
+      "CODE_EXISTS": "A discount code with that name already exists",
+      "NOT_STARTED": "This discount code is not active yet",
+      "EXPIRED": "This discount code has expired",
+      "INTERVAL_NOT_APPLICABLE": "This code does not apply to the selected billing interval",
+      "PLAN_NOT_APPLICABLE": "This code does not apply to the selected plan",
+      "ALREADY_RESERVED": "A pending payment already uses this code",
+      "MAX_PER_ORG": "This organization has already used this code the maximum number of times",
+      "MAX_REDEMPTIONS": "This discount code has reached its redemption limit",
+      "DURATION_EXHAUSTED": "This discount code has completed its cycles",
+      "INVALID_VALUE": "The discount value is not valid",
+      "INVALID_TYPE": "The discount type is not valid",
+      "INVALID_DURATION": "The discount duration is not valid",
+      "DURATION_CYCLES_REQUIRED": "Repeating codes require a cycle count",
+      "INVALID_MAX_PER_ORG": "The per-organization limit is not valid",
+      "INVALID_MAX_REDEMPTIONS": "The redemption limit is not valid",
+      "PLAN_NOT_FOUND": "One or more plans for this code do not exist"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "You reached today's question limit.",

@@ -24,6 +24,7 @@ import {
   Sparkles,
   Layers,
   Headset,
+  TicketPercent,
 } from 'lucide-react';
 import type { FeatureFlag } from '@/lib/feature-flags';
 import type { PlanTier } from '@/lib/plan/plan-level';
@@ -112,6 +113,7 @@ export const platformNavigationGroups: NavGroup[] = [
       { key: 'adminStaff', label: 'nav.adminStaff', icon: ShieldCheck, path: '/admin/staff', minLevel: 90 },
       { key: 'adminUsers', label: 'nav.adminUsers', icon: Users, path: '/admin/users', minLevel: 90 },
       { key: 'adminPlans', label: 'nav.adminPlans', icon: CreditCard, path: '/admin/plans', minLevel: 90 },
+      { key: 'adminDiscountCodes', label: 'nav.adminDiscountCodes', icon: TicketPercent, path: '/admin/discount-codes', minLevel: 90 },
       { key: 'adminInvites', label: 'nav.adminInvites', icon: Mail, path: '/admin/invites', minLevel: 90 },
       { key: 'adminApprovals', label: 'nav.adminApprovals', icon: AlertCircle, path: '/admin/approvals', minLevel: 100 },
       { key: 'adminSubscriptionPayments', label: 'nav.adminSubscriptionPayments', icon: CreditCard, path: '/admin/subscription-payments', minLevel: 90 },

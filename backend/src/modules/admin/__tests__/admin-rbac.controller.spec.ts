@@ -8,6 +8,7 @@ import { AdminOrgsController } from '../admin-orgs.controller';
 import { AdminUsersController } from '../admin-users.controller';
 import { AdminStaffController } from '../admin-staff.controller';
 import { AdminInvitesController } from '../admin-invites.controller';
+import { AdminDiscountCodesController } from '../admin-discount-codes.controller';
 
 describe('Admin RBAC controller levels', () => {
   const reflector = new Reflector();
@@ -45,6 +46,26 @@ describe('Admin RBAC controller levels', () => {
 
     test('DELETE /admin/plans/:id stays master-only', () => {
       expect(minLevel(AdminPlansController.prototype.remove)).toBe(
+        ROLE_LEVEL.master,
+      );
+    });
+  });
+
+  describe('AdminDiscountCodesController', () => {
+    test('GET /admin/discount-codes is readable by admin', () => {
+      expect(minLevel(AdminDiscountCodesController.prototype.findAll)).toBe(
+        ROLE_LEVEL.admin,
+      );
+    });
+
+    test('POST /admin/discount-codes is master-only', () => {
+      expect(minLevel(AdminDiscountCodesController.prototype.create)).toBe(
+        ROLE_LEVEL.master,
+      );
+    });
+
+    test('PATCH /admin/discount-codes/:id is master-only', () => {
+      expect(minLevel(AdminDiscountCodesController.prototype.update)).toBe(
         ROLE_LEVEL.master,
       );
     });

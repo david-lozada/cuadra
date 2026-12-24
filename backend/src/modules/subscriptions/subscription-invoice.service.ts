@@ -108,6 +108,9 @@ export class SubscriptionInvoiceService {
         method: string;
         reference: string | null;
         amountUsd: unknown;
+        originalAmountUsd?: unknown;
+        discountAmountUsd?: unknown;
+        discountCodeSnapshot?: string | null;
         billingInterval: string | null;
         planId: string;
       };
@@ -159,6 +162,11 @@ export class SubscriptionInvoiceService {
 
     const issuer = resolveBillingIssuer();
     const totalCents = usdToCents(params.payment.amountUsd);
+    const discountCents = usdToCents(params.payment.discountAmountUsd ?? 0);
+    const subtotalCents =
+      params.payment.originalAmountUsd != null
+        ? usdToCents(params.payment.originalAmountUsd)
+        : totalCents + discountCents;
     const exchangeRate =
       rateDay?.rateBcvUsd != null && Number(rateDay.rateBcvUsd) > 0
         ? Number(rateDay.rateBcvUsd)
@@ -195,7 +203,9 @@ export class SubscriptionInvoiceService {
           paymentMethod: params.payment.method,
           paymentReference: params.payment.reference,
           currency: 'USD',
-          subtotalCents: totalCents,
+          subtotalCents,
+          discountCents,
+          discountCode: params.payment.discountCodeSnapshot ?? null,
           taxCents: 0,
           totalCents,
           exchangeRate,
@@ -283,6 +293,8 @@ export class SubscriptionInvoiceService {
     paymentReference: string | null;
     currency: string;
     subtotalCents: number;
+    discountCents?: number;
+    discountCode?: string | null;
     taxCents: number;
     totalCents: number;
     exchangeRate: unknown;

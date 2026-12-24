@@ -8,6 +8,8 @@ import {
   AdminSubscriptionPaymentFilters,
   FiscalProfile,
   UpdateFiscalProfileRequest,
+  DiscountQuote,
+  ValidateDiscountRequest,
 } from '../models/subscription-payment.model';
 
 export const subscriptionPaymentService = {
@@ -45,6 +47,19 @@ export const subscriptionPaymentService = {
   async create(dto: CreateSubscriptionPaymentRequest): Promise<SubscriptionPayment> {
     const res = await apiClient.post('/subscription-payments', dto);
     return res.data.data;
+  },
+
+  async validateDiscount(dto: ValidateDiscountRequest): Promise<DiscountQuote> {
+    const res = await apiClient.post('/subscription-payments/validate-discount', dto);
+    return res.data.data;
+  },
+
+  async getActiveDiscount(params: {
+    planId: string;
+    billingInterval?: 'monthly' | 'annual';
+  }): Promise<DiscountQuote | null> {
+    const res = await apiClient.get('/subscription-payments/active-discount', { params });
+    return res.data.data ?? null;
   },
 
   async review(id: string, dto: ReviewSubscriptionPaymentRequest): Promise<SubscriptionPayment> {

@@ -26,9 +26,9 @@ function StatusBadge({ status }: { status: SubscriptionPayment['status'] }) {
 }
 
 function methodLabel(method: SubscriptionPayment['method'], t: (key: string) => string) {
-  return method === 'pago_movil'
-    ? t('subscription.payment.pagoMovil')
-    : t('subscription.payment.cashUsd');
+  if (method === 'pago_movil') return t('subscription.payment.pagoMovil');
+  if (method === 'courtesy') return t('subscription.payment.courtesy');
+  return t('subscription.payment.cashUsd');
 }
 
 function intervalLabel(interval: string | undefined, t: (key: string) => string) {
@@ -82,6 +82,14 @@ export function BillingPaymentHistory({
                   {intervalLabel(payment.billingInterval, t)} · ${Number(payment.amountUsd).toFixed(2)} ·{' '}
                   {methodLabel(payment.method, t)}
                 </p>
+                {payment.discountCodeSnapshot && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('subscription.payment.discount.history')}: {payment.discountCodeSnapshot}
+                    {payment.originalAmountUsd != null
+                      ? ` · $${Number(payment.originalAmountUsd).toFixed(2)} → $${Number(payment.amountUsd).toFixed(2)}`
+                      : ''}
+                  </p>
+                )}
                 <p className="text-xs text-muted-foreground">
                   {t('subscription.payment.submittedAt')}: {new Date(payment.createdAt).toLocaleDateString()}
                 </p>

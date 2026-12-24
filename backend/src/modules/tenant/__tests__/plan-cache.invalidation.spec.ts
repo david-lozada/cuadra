@@ -465,6 +465,10 @@ describe('plan cache invalidation on billing writes', () => {
         }),
         renderPdfForPayment: jest.fn().mockResolvedValue(null),
       } as never,
+      {
+        applyOnApprove: jest.fn().mockResolvedValue(undefined),
+        releaseOnReject: jest.fn().mockResolvedValue(undefined),
+      } as never,
     );
 
     await service.review('pay-1', { status: 'approved' }, 'reviewer-1');
@@ -510,6 +514,10 @@ describe('plan cache invalidation on billing writes', () => {
       {
         issueForApprovedPayment: jest.fn(),
         renderPdfForPayment: jest.fn(),
+      } as never,
+      {
+        applyOnApprove: jest.fn().mockResolvedValue(undefined),
+        releaseOnReject: jest.fn().mockResolvedValue(undefined),
       } as never,
     );
 
