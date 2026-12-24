@@ -32,7 +32,7 @@ export function AnimatedMoney({
 
     const from = shownRef.current;
     const start = performance.now();
-    const duration = 420;
+    const duration = 200;
     let frame = 0;
 
     const tick = () => {

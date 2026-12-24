@@ -24,7 +24,7 @@ export function CurrencyToggle({
     >
       <motion.span
         className="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-[#14B8A6]"
-        animate={{ x: value === 'USD' ? 0 : '100%' }}
+        animate={{ transform: value === 'USD' ? 'translateX(0%)' : 'translateX(100%)' }}
         transition={reduceMotion ? { duration: 0 } : LANDING_SPRING}
         aria-hidden
       />

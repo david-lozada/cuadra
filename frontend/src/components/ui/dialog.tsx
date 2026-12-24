@@ -53,17 +53,19 @@ function DialogContent({
   children,
   showCloseButton = true,
   keyboardNavigation = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   keyboardNavigation?: boolean
+  overlayClassName?: string
 }) {
   const contentRef = React.useRef<HTMLDivElement>(null)
   useFormKeyboardNavigation(contentRef, { enabled: keyboardNavigation })
 
   return (
     <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         ref={contentRef}
         data-slot="dialog-content"
