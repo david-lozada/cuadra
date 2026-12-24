@@ -108,10 +108,10 @@ export default function StocksPage() {
           id: selectedStock.id,
           data: {
             idProduct: formData.idProduct,
-            idSupplier: formData.idSupplier,
-            idBatch: canAssignBatch ? formData.idBatch : undefined,
+            idSupplier: formData.idSupplier || null,
+            idBatch: canAssignBatch ? formData.idBatch || null : undefined,
             existence: formData.existence,
-            available: formData.available,
+            available: formData.available ?? true,
           },
         },
         afterSave,
