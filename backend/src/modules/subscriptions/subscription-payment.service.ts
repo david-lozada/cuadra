@@ -19,6 +19,9 @@ import {
 import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
 import { SUBSCRIPTION_STATUS, paidPeriodDays, addDays } from './constants';
 import { SubscriptionInvoiceService } from './subscription-invoice.service';
+import { DiscountCodeService } from './discount-code.service';
+import { ValidateDiscountDto } from './dto/validate-discount.dto';
+import { ActiveDiscountQueryDto } from './dto/active-discount-query.dto';
 import {
   BILLING_INTERVAL,
   LEGACY_PLAN_ALIASES,
@@ -72,6 +75,7 @@ export class SubscriptionPaymentService {
     private readonly mail: EmailService,
     private readonly uploads: UploadsStorageService,
     private readonly invoices: SubscriptionInvoiceService,
+    private readonly discountCodes: DiscountCodeService,
   ) {}
 
   private getOrgId(): string {
@@ -262,6 +266,39 @@ export class SubscriptionPaymentService {
     return { ...opened, filename };
   }
 
+  async validateDiscount(dto: ValidateDiscountDto) {
+    const organizationId = this.getOrgId();
+    const { plan, billingInterval, amountCents } = await this.resolvePlanAmount(
+      dto.planId,
+      dto.billingInterval,
+    );
+    const quote = await this.discountCodes.validateForTenant({
+      organizationId,
+      code: dto.code,
+      planId: plan.id,
+      billingInterval,
+      originalAmountCents: amountCents,
+      planName: plan.name,
+    });
+    return this.toPublicQuote(quote);
+  }
+
+  async getActiveDiscount(query: ActiveDiscountQueryDto) {
+    const organizationId = this.getOrgId();
+    const { plan, billingInterval, amountCents } = await this.resolvePlanAmount(
+      query.planId,
+      query.billingInterval,
+    );
+    const quote = await this.discountCodes.findActiveRenewalQuote({
+      organizationId,
+      planId: plan.id,
+      billingInterval,
+      originalAmountCents: amountCents,
+      planName: plan.name,
+    });
+    return quote ? this.toPublicQuote(quote) : null;
+  }
+
   async create(dto: CreateSubscriptionPaymentDto, userId: string) {
     const organizationId = this.getOrgId();
 
@@ -273,45 +310,64 @@ export class SubscriptionPaymentService {
       throw new ConflictException('SUBSCRIPTION.PENDING_EXISTS');
     }
 
-    const plan = await this.prisma.plan.findUnique({
-      where: { id: dto.planId },
-    });
-    if (!plan) throw new NotFoundException('SUBSCRIPTION.PLAN_NOT_FOUND');
-    if (
-      !plan.isActive ||
-      (RETIRED_PLAN_NAMES as readonly string[]).includes(plan.name)
-    ) {
-      throw new BadRequestException('SUBSCRIPTION.PLAN_INACTIVE');
-    }
+    const { plan, billingInterval, amountCents } = await this.resolvePlanAmount(
+      dto.planId,
+      dto.billingInterval,
+    );
 
-    const billingInterval = (dto.billingInterval ??
-      BILLING_INTERVAL.MONTHLY) as BillingInterval;
-    let amountCents: number;
-    try {
-      amountCents = planAmountCents(plan, billingInterval);
-    } catch {
-      throw new BadRequestException('SUBSCRIPTION.ANNUAL_UNAVAILABLE');
-    }
-
-    if (dto.method === 'pago_movil') {
-      if (!dto.bankId || !dto.phoneNumber || !dto.reference) {
-        throw new BadRequestException('SUBSCRIPTION.PAGO_MOVIL_INCOMPLETE');
-      }
-    }
-
-    const payment = await this.prisma.subscriptionPayment.create({
-      data: {
+    const payment = await this.prisma.$transaction(async (tx) => {
+      const quote = await this.discountCodes.resolveForPayment(tx, {
         organizationId,
-        planId: dto.planId,
-        method: dto.method,
-        amountUsd: amountCents / 100,
+        code: dto.discountCode,
+        planId: plan.id,
         billingInterval,
-        status: 'pending',
-        bankId: dto.bankId ?? null,
-        phoneNumber: dto.phoneNumber ?? null,
-        reference: dto.reference ?? null,
-        proofImage: dto.proofImage ?? null,
-      },
+        originalAmountCents: amountCents,
+        planName: plan.name,
+      });
+
+      const finalAmountCents = quote?.finalAmountCents ?? amountCents;
+      const isCourtesy = finalAmountCents === 0 && Boolean(quote);
+
+      if (isCourtesy) {
+        if (dto.method !== 'courtesy') {
+          throw new BadRequestException('SUBSCRIPTION.COURTESY_REQUIRED');
+        }
+      } else if (dto.method === 'courtesy') {
+        throw new BadRequestException('SUBSCRIPTION.COURTESY_NOT_ALLOWED');
+      } else if (dto.method === 'pago_movil') {
+        if (!dto.bankId || !dto.phoneNumber || !dto.reference) {
+          throw new BadRequestException('SUBSCRIPTION.PAGO_MOVIL_INCOMPLETE');
+        }
+      }
+
+      const created = await tx.subscriptionPayment.create({
+        data: {
+          organizationId,
+          planId: dto.planId,
+          method: isCourtesy ? 'courtesy' : dto.method,
+          amountUsd: finalAmountCents / 100,
+          originalAmountUsd: quote ? amountCents / 100 : null,
+          discountAmountUsd: quote ? quote.discountAmountCents / 100 : null,
+          discountCodeId: quote?.discountCodeId ?? null,
+          discountCodeSnapshot: quote?.code ?? null,
+          billingInterval,
+          status: 'pending',
+          bankId: isCourtesy ? null : (dto.bankId ?? null),
+          phoneNumber: isCourtesy ? null : (dto.phoneNumber ?? null),
+          reference: isCourtesy ? null : (dto.reference ?? null),
+          proofImage: isCourtesy ? null : (dto.proofImage ?? null),
+        },
+      });
+
+      if (quote) {
+        await this.discountCodes.reserveAndAttach(tx, {
+          quote,
+          organizationId,
+          paymentId: created.id,
+        });
+      }
+
+      return created;
     });
 
     await this.auditLog.log({
@@ -323,8 +379,13 @@ export class SubscriptionPaymentService {
       metadata: {
         planId: dto.planId,
         billingInterval,
-        amountUsd: amountCents / 100,
-        method: dto.method,
+        amountUsd: Number(payment.amountUsd),
+        originalAmountUsd:
+          payment.originalAmountUsd != null
+            ? Number(payment.originalAmountUsd)
+            : Number(payment.amountUsd),
+        discountCode: payment.discountCodeSnapshot,
+        method: payment.method,
       },
     });
 
@@ -333,8 +394,8 @@ export class SubscriptionPaymentService {
         organizationId,
         planLabel: plan.label,
         billingInterval,
-        amountUsd: amountCents / 100,
-        method: dto.method,
+        amountUsd: Number(payment.amountUsd),
+        method: payment.method,
       }),
     );
 
@@ -377,6 +438,8 @@ export class SubscriptionPaymentService {
         let issuedInvoice: { id: string; invoiceNumber: string } | null = null;
 
         if (dto.status === 'approved') {
+          await this.discountCodes.applyOnApprove(tx, payment.id);
+
           const org = await tx.organization.findUnique({
             where: { id: payment.organizationId },
             select: { subscriptionStatus: true, subscriptionExpiresAt: true },
@@ -413,6 +476,9 @@ export class SubscriptionPaymentService {
               method: payment.method,
               reference: payment.reference,
               amountUsd: payment.amountUsd,
+              originalAmountUsd: payment.originalAmountUsd,
+              discountAmountUsd: payment.discountAmountUsd,
+              discountCodeSnapshot: payment.discountCodeSnapshot,
               billingInterval: payment.billingInterval,
               planId: payment.planId,
             },
@@ -420,6 +486,8 @@ export class SubscriptionPaymentService {
             periodEnd: expiresAt,
             issuedAt: reviewedAt,
           });
+        } else {
+          await this.discountCodes.releaseOnReject(tx, payment.id);
         }
 
         return {
@@ -464,6 +532,16 @@ export class SubscriptionPaymentService {
         billingEmail: payment.organization?.billingEmail ?? null,
         invoiceNumber: invoice?.invoiceNumber ?? null,
         paymentId: payment.id,
+        discountCode: payment.discountCodeSnapshot ?? null,
+        originalAmountUsd:
+          payment.originalAmountUsd != null
+            ? Number(payment.originalAmountUsd)
+            : Number(payment.amountUsd),
+        discountAmountUsd:
+          payment.discountAmountUsd != null
+            ? Number(payment.discountAmountUsd)
+            : 0,
+        amountUsd: Number(payment.amountUsd),
       }),
     );
 
@@ -520,6 +598,10 @@ export class SubscriptionPaymentService {
     billingEmail: string | null;
     invoiceNumber: string | null;
     paymentId: string;
+    discountCode: string | null;
+    originalAmountUsd: number;
+    discountAmountUsd: number;
+    amountUsd: number;
   }) {
     const memberships = await this.prisma.userOrganization.findMany({
       where: {
@@ -570,6 +652,10 @@ export class SubscriptionPaymentService {
               expiresAt: params.expiresAt,
               invoiceNumber: params.invoiceNumber,
               pdfAttachment,
+              discountCode: params.discountCode,
+              originalAmountUsd: params.originalAmountUsd,
+              discountAmountUsd: params.discountAmountUsd,
+              amountUsd: params.amountUsd,
             })
           : this.mail.sendSubscriptionRejected({
               to,
@@ -579,6 +665,49 @@ export class SubscriptionPaymentService {
             }),
       ),
     );
+  }
+
+  private async resolvePlanAmount(planId: string, billingIntervalRaw?: string) {
+    const plan = await this.prisma.plan.findUnique({
+      where: { id: planId },
+    });
+    if (!plan) throw new NotFoundException('SUBSCRIPTION.PLAN_NOT_FOUND');
+    if (
+      !plan.isActive ||
+      (RETIRED_PLAN_NAMES as readonly string[]).includes(plan.name)
+    ) {
+      throw new BadRequestException('SUBSCRIPTION.PLAN_INACTIVE');
+    }
+
+    const billingInterval = (billingIntervalRaw ??
+      BILLING_INTERVAL.MONTHLY) as BillingInterval;
+    let amountCents: number;
+    try {
+      amountCents = planAmountCents(plan, billingInterval);
+    } catch {
+      throw new BadRequestException('SUBSCRIPTION.ANNUAL_UNAVAILABLE');
+    }
+    return { plan, billingInterval, amountCents };
+  }
+
+  private toPublicQuote(quote: {
+    code: string;
+    type: string;
+    value: number;
+    originalAmountCents: number;
+    discountAmountCents: number;
+    finalAmountCents: number;
+    isCourtesy: boolean;
+  }) {
+    return {
+      code: quote.code,
+      type: quote.type,
+      value: quote.value,
+      originalAmountCents: quote.originalAmountCents,
+      discountAmountCents: quote.discountAmountCents,
+      finalAmountCents: quote.finalAmountCents,
+      isCourtesy: quote.isCourtesy,
+    };
   }
 
   private async platformAdminEmails(): Promise<string[]> {

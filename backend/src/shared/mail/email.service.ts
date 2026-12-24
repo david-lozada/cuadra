@@ -131,11 +131,24 @@ export class EmailService {
     expiresAt: Date | null;
     invoiceNumber?: string | null;
     pdfAttachment?: { filename: string; content: Buffer } | null;
+    discountCode?: string | null;
+    originalAmountUsd?: number;
+    discountAmountUsd?: number;
+    amountUsd?: number;
   }): Promise<boolean> {
     const subject = `Pago de suscripción aprobado — ${params.organizationName}`;
     const text = [
       `El pago de suscripción de ${params.organizationName} fue aprobado.`,
       `Plan: ${params.planLabel}`,
+      params.discountCode && (params.discountAmountUsd ?? 0) > 0
+        ? `Descuento (${params.discountCode}): -$${(params.discountAmountUsd ?? 0).toFixed(2)} USD`
+        : '',
+      params.originalAmountUsd != null && (params.discountAmountUsd ?? 0) > 0
+        ? `Subtotal: $${params.originalAmountUsd.toFixed(2)} USD`
+        : '',
+      params.amountUsd != null
+        ? `Total pagado: $${params.amountUsd.toFixed(2)} USD`
+        : '',
       params.expiresAt
         ? `Nueva fecha de vencimiento: ${params.expiresAt.toLocaleDateString('es-VE')}`
         : '',

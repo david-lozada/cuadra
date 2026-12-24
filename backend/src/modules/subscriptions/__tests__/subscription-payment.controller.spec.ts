@@ -53,6 +53,18 @@ describe('SubscriptionPaymentController RBAC', () => {
     ).toBe(ROLE_LEVEL.executive);
   });
 
+  test('POST /subscription-payments/validate-discount is executive-only', () => {
+    expect(
+      minOrgLevel(SubscriptionPaymentController.prototype.validateDiscount),
+    ).toBe(ROLE_LEVEL.executive);
+  });
+
+  test('GET /subscription-payments/active-discount is executive-only', () => {
+    expect(
+      minOrgLevel(SubscriptionPaymentController.prototype.getActiveDiscount),
+    ).toBe(ROLE_LEVEL.executive);
+  });
+
   test('POST /subscription-payments is executive-only', () => {
     expect(minOrgLevel(SubscriptionPaymentController.prototype.create)).toBe(
       ROLE_LEVEL.executive,

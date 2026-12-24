@@ -6,13 +6,17 @@ export class CreateSubscriptionPaymentDto {
   planId: string;
 
   @IsString()
-  @IsIn(['pago_movil', 'cash_usd'])
+  @IsIn(['pago_movil', 'cash_usd', 'courtesy'])
   method: string;
 
   @IsOptional()
   @IsString()
   @IsIn(['monthly', 'annual'])
   billingInterval?: string;
+
+  @IsOptional()
+  @IsString()
+  discountCode?: string;
 
   // Pago Móvil
   @IsOptional()

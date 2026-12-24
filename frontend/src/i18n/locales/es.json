@@ -216,6 +216,7 @@
     "adminStaff": "Equipo de Plataforma",
     "adminUsers": "Usuarios de Clientes",
     "adminPlans": "Planes",
+    "adminDiscountCodes": "Códigos de descuento",
     "adminInvites": "Invitaciones",
     "adminApprovals": "Aprobaciones Pendientes",
     "adminSubscriptionPayments": "Suscripciones",
@@ -1878,6 +1879,62 @@
         "delete": "Error al eliminar plan"
       }
     },
+    "discountCodes": {
+      "new": "Nuevo código",
+      "edit": "Editar código",
+      "created": "Código de descuento creado",
+      "updated": "Código de descuento actualizado",
+      "copied": "Código copiado",
+      "copy": "Copiar código",
+      "empty": "No hay códigos de descuento",
+      "allPlans": "Todos los planes",
+      "allIntervals": "Mensual y anual",
+      "plansHint": "Si no seleccionas planes, el código aplica a todos los planes activos.",
+      "redemptions": "Canjes",
+      "redemptionsTitle": "Canjes de {{code}}",
+      "redemptionsEmpty": "Todavía no hay canjes para este código.",
+      "durationRepeating": "{{cycles}} ciclos",
+      "usage": "{{redeemed}} / {{max}} · {{reserved}} reservados",
+      "cycle": "Ciclo {{cycle}}",
+      "field": {
+        "code": "Código",
+        "discount": "Descuento",
+        "type": "Tipo",
+        "percent": "Porcentaje",
+        "amountUsd": "Monto USD",
+        "plans": "Planes",
+        "intervals": "Intervalos",
+        "duration": "Duración",
+        "durationCycles": "Ciclos",
+        "maxRedemptions": "Máximo de usos",
+        "maxPerOrg": "Máximo por organización",
+        "startsAt": "Vigente desde",
+        "expiresAt": "Vence",
+        "usage": "Uso",
+        "isActive": "Activo",
+        "note": "Nota"
+      },
+      "type": {
+        "PERCENTAGE": "Porcentaje",
+        "FIXED_USD": "Monto fijo USD"
+      },
+      "duration": {
+        "ONCE": "Una vez",
+        "REPEATING": "Repetible",
+        "FOREVER": "Para siempre"
+      },
+      "redemptionStatus": {
+        "RESERVED": "Reservado",
+        "APPLIED": "Aplicado",
+        "RELEASED": "Liberado"
+      },
+      "error": {
+        "save": "Error al guardar el código de descuento",
+        "load": "Error al cargar códigos de descuento",
+        "copy": "No se pudo copiar el código",
+        "loadRedemptions": "Error al cargar los canjes"
+      }
+    },
     "currency": {
       "usd": "USD",
       "ves": "VES"
@@ -2236,6 +2293,7 @@
     "payment": {
       "pagoMovil": "Pago Móvil",
       "cashUsd": "Efectivo USD",
+      "courtesy": "Cortesía",
       "pagoMovilTitle": "Pago con Pago Móvil",
       "cashTitle": "Pago en Efectivo USD",
       "depositTo": "Depositar a:",
@@ -2268,6 +2326,21 @@
         "create": "Error al crear la solicitud",
         "upload": "Error al subir el comprobante",
         "loadHistory": "Error al cargar tus pagos de suscripción"
+      },
+      "discount": {
+        "prompt": "¿Tienes un código de descuento?",
+        "placeholder": "AMIGO50",
+        "apply": "Aplicar",
+        "applying": "Aplicando...",
+        "remove": "Quitar código",
+        "subtotal": "Subtotal",
+        "discountLine": "Descuento ({{code}})",
+        "total": "Total a pagar",
+        "courtesyHint": "Este código cubre el 100%. La cortesía se activará cuando un administrador la apruebe.",
+        "history": "Código",
+        "error": {
+          "apply": "No se pudo aplicar el código de descuento"
+        }
       }
     },
     "admin": {
@@ -3199,7 +3272,29 @@
       "PENDING_EXISTS": "Ya hay un pago de suscripción pendiente de revisión",
       "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
       "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual",
-      "INVALID_DATE_RANGE": "El rango de fechas no es válido"
+      "INVALID_DATE_RANGE": "El rango de fechas no es válido",
+      "COURTESY_REQUIRED": "Un descuento del 100% debe enviarse como cortesía para aprobación del administrador",
+      "COURTESY_NOT_ALLOWED": "La cortesía solo aplica cuando el total a pagar es cero"
+    },
+    "DISCOUNT": {
+      "INVALID": "El código de descuento no es válido",
+      "NOT_FOUND": "Código de descuento no encontrado",
+      "CODE_EXISTS": "Ya existe un código de descuento con ese nombre",
+      "NOT_STARTED": "Este código de descuento todavía no está vigente",
+      "EXPIRED": "Este código de descuento ya venció",
+      "INTERVAL_NOT_APPLICABLE": "Este código no aplica al intervalo de facturación seleccionado",
+      "PLAN_NOT_APPLICABLE": "Este código no aplica al plan seleccionado",
+      "ALREADY_RESERVED": "Ya hay un pago pendiente que usa este código",
+      "MAX_PER_ORG": "Esta organización ya usó este código el máximo de veces permitido",
+      "MAX_REDEMPTIONS": "Este código de descuento alcanzó el máximo de usos",
+      "DURATION_EXHAUSTED": "Este código de descuento ya completó sus ciclos",
+      "INVALID_VALUE": "El valor del descuento no es válido",
+      "INVALID_TYPE": "El tipo de descuento no es válido",
+      "INVALID_DURATION": "La duración del descuento no es válida",
+      "DURATION_CYCLES_REQUIRED": "Los códigos repetibles requieren la cantidad de ciclos",
+      "INVALID_MAX_PER_ORG": "El máximo por organización no es válido",
+      "INVALID_MAX_REDEMPTIONS": "El máximo de usos no es válido",
+      "PLAN_NOT_FOUND": "Uno o más planes del código no existen"
     },
     "ASSISTANT": {
       "DAILY_LIMIT": "Llegaste al límite de preguntas de hoy.",

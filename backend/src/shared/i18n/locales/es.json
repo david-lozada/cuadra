@@ -188,7 +188,29 @@
     "PROOF_NOT_FOUND": "No se encontró el comprobante de este pago",
     "ANNUAL_UNAVAILABLE": "Este plan no tiene precio anual",
     "INVOICE_NOT_FOUND": "No encontramos ese comprobante de suscripción",
-    "ORG_NOT_FOUND": "Organización no encontrada"
+    "ORG_NOT_FOUND": "Organización no encontrada",
+    "COURTESY_REQUIRED": "Un descuento del 100% debe enviarse como cortesía para aprobación del administrador",
+    "COURTESY_NOT_ALLOWED": "La cortesía solo aplica cuando el total a pagar es cero"
+  },
+  "DISCOUNT": {
+    "INVALID": "El código de descuento no es válido",
+    "NOT_FOUND": "Código de descuento no encontrado",
+    "CODE_EXISTS": "Ya existe un código de descuento con ese nombre",
+    "NOT_STARTED": "Este código de descuento todavía no está vigente",
+    "EXPIRED": "Este código de descuento ya venció",
+    "INTERVAL_NOT_APPLICABLE": "Este código no aplica al intervalo de facturación seleccionado",
+    "PLAN_NOT_APPLICABLE": "Este código no aplica al plan seleccionado",
+    "ALREADY_RESERVED": "Ya hay un pago pendiente que usa este código",
+    "MAX_PER_ORG": "Esta organización ya usó este código el máximo de veces permitido",
+    "MAX_REDEMPTIONS": "Este código de descuento alcanzó el máximo de usos",
+    "DURATION_EXHAUSTED": "Este código de descuento ya completó sus ciclos",
+    "INVALID_VALUE": "El valor del descuento no es válido",
+    "INVALID_TYPE": "El tipo de descuento no es válido",
+    "INVALID_DURATION": "La duración del descuento no es válida",
+    "DURATION_CYCLES_REQUIRED": "Los códigos repetibles requieren la cantidad de ciclos",
+    "INVALID_MAX_PER_ORG": "El máximo por organización no es válido",
+    "INVALID_MAX_REDEMPTIONS": "El máximo de usos no es válido",
+    "PLAN_NOT_FOUND": "Uno o más planes del código no existen"
   },
   "SUPPORT_ACCESS": {
     "CONSENT_REQUIRED": "El cliente debe autorizar el acceso de soporte antes de impersonar.",

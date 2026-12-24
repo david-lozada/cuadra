@@ -16,6 +16,8 @@ import { ProofLink } from '@/components/ui/proof-link';
 import type { Plan } from '../models/billing.model';
 import { planAmountUsd, type BillingInterval } from '../lib/plan-price';
 import { isPagoMovilFormComplete, vesEquivalent } from '../lib/pago-movil-form';
+import { BillingDiscountFields } from './billing-discount-fields';
+import type { DiscountQuote } from '../models/subscription-payment.model';
 import { exchangeRateService } from '@/features/exchange-rates/services/exchange-rate.service';
 import { formatBcvRate } from '@/lib/exchange/format-bcv';
 
@@ -47,9 +49,12 @@ export function BillingPagoMovil({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [exchangeRate, setExchangeRate] = useState<number | null>(null);
+  const [quote, setQuote] = useState<DiscountQuote | null>(null);
 
-  const amountUsd = planAmountUsd(plan, interval);
+  const originalUsd = planAmountUsd(plan, interval);
+  const amountUsd = quote ? quote.finalAmountCents / 100 : originalUsd;
   const amountVes = vesEquivalent(amountUsd, exchangeRate);
+  const isCourtesy = Boolean(quote?.isCourtesy);
 
   useEffect(() => {
     if (open) {
@@ -78,19 +83,20 @@ export function BillingPagoMovil({
   };
 
   const handleSubmit = async () => {
-    if (!isPagoMovilFormComplete({ bankId, phoneNumber, reference })) {
+    if (!isCourtesy && !isPagoMovilFormComplete({ bankId, phoneNumber, reference })) {
       setError(t('subscription.payment.error.pagoMovilIncomplete'));
       return;
     }
     setError('');
     const ok = await create({
       planId: plan.id,
-      method: 'pago_movil',
+      method: isCourtesy ? 'courtesy' : 'pago_movil',
       billingInterval: interval,
-      bankId,
-      phoneNumber,
-      reference,
-      proofImage: proofImage || undefined,
+      bankId: isCourtesy ? undefined : bankId,
+      phoneNumber: isCourtesy ? undefined : phoneNumber,
+      reference: isCourtesy ? undefined : reference,
+      proofImage: isCourtesy ? undefined : proofImage || undefined,
+      discountCode: quote?.code,
     });
     if (ok) {
       onSubmitted?.();
@@ -104,7 +110,7 @@ export function BillingPagoMovil({
       title={t('subscription.payment.pagoMovilTitle')}
       onClose={() => onOpenChange(false)}
       panel={<div className="space-y-4">
-          {config?.pagoMovil.phoneNumber && (
+          {!isCourtesy && config?.pagoMovil.phoneNumber && (
             <div className="bg-muted rounded-lg p-3 space-y-1 text-sm leading-relaxed">
               <p className="font-medium">{t('subscription.payment.depositTo')}</p>
               <p><span className="text-muted-foreground">{t('subscription.payment.bank')}:</span> {config.pagoMovil.bankId ? `${getBankName(config.pagoMovil.bankId)} (${config.pagoMovil.bankId})` : t('common.none')}</p>
@@ -120,6 +126,16 @@ export function BillingPagoMovil({
               </p>
             )}
           </div>
+          <BillingDiscountFields
+            planId={plan.id}
+            interval={interval}
+            originalAmountUsd={originalUsd}
+            exchangeRate={exchangeRate}
+            quote={quote}
+            onQuoteChange={setQuote}
+          />
+          {!isCourtesy && (
+            <>
           <div className="space-y-2">
             <Label>{t('subscription.payment.yourBank')}</Label>
             <Select value={bankId} onValueChange={setBankId}>
@@ -160,6 +176,8 @@ export function BillingPagoMovil({
               </div>
             )}
           </div>
+            </>
+          )}
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           <Button type="button" onClick={handleSubmit} disabled={submitting} className="w-full">
             <Banknote className="mr-2 h-4 w-4" />

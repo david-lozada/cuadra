@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SubscriptionPaymentService } from './subscription-payment.service';
+import { DiscountCodeService } from './discount-code.service';
 import { SubscriptionPaymentController } from './subscription-payment.controller';
 import { SubscriptionInvoiceController } from './subscription-invoice.controller';
 import { SubscriptionInvoiceService } from './subscription-invoice.service';
@@ -17,6 +18,7 @@ import { UploadsModule } from '../uploads/uploads.module';
   controllers: [SubscriptionPaymentController, SubscriptionInvoiceController],
   providers: [
     SubscriptionPaymentService,
+    DiscountCodeService,
     SubscriptionInvoiceService,
     SubscriptionInvoicePdfService,
     SubscriptionLifecycleService,
@@ -24,6 +26,6 @@ import { UploadsModule } from '../uploads/uploads.module';
     RefreshTokenCron,
     AuditLogCron,
   ],
-  exports: [SubscriptionLifecycleService],
+  exports: [SubscriptionLifecycleService, DiscountCodeService],
 })
 export class SubscriptionsModule {}

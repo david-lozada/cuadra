@@ -69,6 +69,7 @@ model User {
   invites                Invite[]                  @relation("InvitedBy")
   pagoMovilTransactions     PagoMovilTransaction[]
   reviewedSubscriptionPayments SubscriptionPayment[]  @relation("Reviewer")
+  createdDiscountCodes      DiscountCode[]            @relation("DiscountCodeCreatedBy")
   generatedReports      GeneratedReport[]
   savedReports          SavedReport[]
   assistantThreads      AssistantThread[]
@@ -198,6 +199,7 @@ model Organization {
   auditLogs             AuditLog[]
   subscriptionPayments  SubscriptionPayment[]
   subscriptionInvoices  SubscriptionInvoice[]
+  discountRedemptions   DiscountRedemption[]
   generatedReports      GeneratedReport[]
   savedReports          SavedReport[]
   assistantThreads      AssistantThread[]
@@ -238,9 +240,79 @@ model Plan {
 
   organizations        Organization[]
   subscriptionPayments SubscriptionPayment[]
+  discountCodePlans    DiscountCodePlan[]
 
   @@map("plans")
   @@index([deletedAt])
+}
+
+// ────────────────────────────────────────────
+// DISCOUNT CODE
+// ────────────────────────────────────────────
+model DiscountCode {
+  id                   String    @id @default(uuid()) @db.Uuid @map("id")
+  code                 String    @unique @map("code")
+  type                 String    @map("type")
+  value                Int       @map("value")
+  applicableIntervals  String[]  @default([]) @map("applicable_intervals")
+  duration             String    @default("ONCE") @map("duration")
+  durationCycles       Int?      @map("duration_cycles")
+  maxRedemptions       Int?      @map("max_redemptions")
+  maxPerOrg            Int       @default(1) @map("max_per_org")
+  reservedCount        Int       @default(0) @map("reserved_count")
+  redeemedCount        Int       @default(0) @map("redeemed_count")
+  startsAt             DateTime? @map("starts_at")
+  expiresAt            DateTime? @map("expires_at")
+  isActive             Boolean   @default(true) @map("is_active")
+  note                 String?   @map("note")
+  createdById          String    @db.Uuid @map("created_by_id")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  createdBy    User                 @relation("DiscountCodeCreatedBy", fields: [createdById], references: [id])
+  plans        DiscountCodePlan[]
+  redemptions  DiscountRedemption[]
+  payments     SubscriptionPayment[]
+
+  @@map("discount_codes")
+  @@index([isActive])
+  @@index([createdById])
+  @@index([expiresAt])
+}
+
+model DiscountCodePlan {
+  discountCodeId String @db.Uuid @map("discount_code_id")
+  planId         String @db.Uuid @map("plan_id")
+
+  discountCode DiscountCode @relation(fields: [discountCodeId], references: [id], onDelete: Cascade)
+  plan         Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@id([discountCodeId, planId])
+  @@map("discount_code_plans")
+  @@index([planId])
+}
+
+model DiscountRedemption {
+  id                   String   @id @default(uuid()) @db.Uuid @map("id")
+  discountCodeId       String   @db.Uuid @map("discount_code_id")
+  organizationId       String   @db.Uuid @map("organization_id")
+  paymentId            String   @unique @db.Uuid @map("payment_id")
+  status               String   @default("RESERVED") @map("status")
+  cycleNumber          Int      @default(1) @map("cycle_number")
+  originalAmountCents  Int      @map("original_amount_cents")
+  discountAmountCents  Int      @map("discount_amount_cents")
+  finalAmountCents     Int      @map("final_amount_cents")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  discountCode  DiscountCode         @relation(fields: [discountCodeId], references: [id])
+  organization  Organization         @relation(fields: [organizationId], references: [id])
+  payment       SubscriptionPayment  @relation(fields: [paymentId], references: [id])
+
+  @@map("discount_redemptions")
+  @@index([discountCodeId])
+  @@index([organizationId])
+  @@index([status])
 }
 
 // ────────────────────────────────────────────
@@ -254,6 +326,10 @@ model SubscriptionPayment {
   amountUsd         Decimal   @db.Decimal(18,4) @map("amount_usd")
   billingInterval   String    @default("monthly") @map("billing_interval")
   status            String    @default("pending") @map("status")
+  discountCodeId    String?   @db.Uuid @map("discount_code_id")
+  discountCodeSnapshot String? @map("discount_code_snapshot")
+  originalAmountUsd Decimal?  @db.Decimal(18,4) @map("original_amount_usd")
+  discountAmountUsd Decimal?  @db.Decimal(18,4) @map("discount_amount_usd")
 
   bankId            String?   @map("bank_id")
   phoneNumber       String?   @map("phone_number")
@@ -271,6 +347,8 @@ model SubscriptionPayment {
   plan         Plan         @relation(fields: [planId], references: [id])
   reviewer     User?        @relation("Reviewer", fields: [reviewedBy], references: [id])
   invoice      SubscriptionInvoice?
+  discountCode DiscountCode? @relation(fields: [discountCodeId], references: [id])
+  discountRedemption DiscountRedemption?
 
   @@map("subscription_payments")
   @@index([organizationId])
@@ -278,6 +356,7 @@ model SubscriptionPayment {
   @@index([reviewedBy])
   @@index([status])
   @@index([deletedAt])
+  @@index([discountCodeId])
 }
 
 // ────────────────────────────────────────────
@@ -1471,6 +1550,8 @@ model SubscriptionInvoice {
 
   currency              String    @default("USD") @map("currency")
   subtotalCents         Int       @map("subtotal_cents")
+  discountCents         Int       @default(0) @map("discount_cents")
+  discountCode          String?   @map("discount_code")
   taxCents              Int       @default(0) @map("tax_cents")
   totalCents            Int       @map("total_cents")
   exchangeRate          Decimal?  @db.Decimal(18, 6) @map("exchange_rate")

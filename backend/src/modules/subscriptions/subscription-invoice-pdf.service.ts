@@ -24,6 +24,8 @@ export type InvoicePdfSnapshot = {
   paymentReference: string | null;
   currency: string;
   subtotalCents: number;
+  discountCents?: number;
+  discountCode?: string | null;
   taxCents: number;
   totalCents: number;
   exchangeRate: unknown;
@@ -57,6 +59,7 @@ function formatUsd(cents: number): string {
 function methodLabel(method: string): string {
   if (method === 'pago_movil') return 'Pago Móvil';
   if (method === 'cash_usd') return 'Efectivo USD';
+  if (method === 'courtesy') return 'Cortesía';
   return method;
 }
 
@@ -236,9 +239,9 @@ export class SubscriptionInvoicePdfService {
         color: OBSIDIAN,
       },
     );
-    const totalLabel = formatUsd(invoice.totalCents);
-    page.drawText(totalLabel, {
-      x: PAGE_WIDTH - MARGIN - regular.widthOfTextAtSize(totalLabel, 10),
+    const lineAmount = formatUsd(invoice.subtotalCents);
+    page.drawText(lineAmount, {
+      x: PAGE_WIDTH - MARGIN - regular.widthOfTextAtSize(lineAmount, 10),
       y,
       size: 10,
       font: regular,
@@ -255,6 +258,19 @@ export class SubscriptionInvoicePdfService {
     );
     y = this.kv(page, 'Referencia', dash(invoice.paymentReference), y, regular);
     y = this.kv(page, 'Subtotal', formatUsd(invoice.subtotalCents), y, regular);
+    const discountCents = invoice.discountCents ?? 0;
+    if (discountCents > 0) {
+      const discountLabel = invoice.discountCode
+        ? `Descuento (${invoice.discountCode})`
+        : 'Descuento';
+      y = this.kv(
+        page,
+        discountLabel,
+        `-${formatUsd(discountCents)}`,
+        y,
+        regular,
+      );
+    }
     y = this.kv(page, 'Impuesto', formatUsd(invoice.taxCents), y, regular);
 
     y -= 10;
@@ -272,6 +288,7 @@ export class SubscriptionInvoicePdfService {
       font: bold,
       color: OBSIDIAN,
     });
+    const totalLabel = formatUsd(invoice.totalCents);
     page.drawText(totalLabel, {
       x: PAGE_WIDTH - MARGIN - 12 - bold.widthOfTextAtSize(totalLabel, 14),
       y: y - 12,

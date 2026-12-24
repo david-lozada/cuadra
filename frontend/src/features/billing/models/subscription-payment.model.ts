@@ -18,8 +18,11 @@ export interface SubscriptionPayment {
   id: string;
   organizationId: string;
   planId: string;
-  method: 'pago_movil' | 'cash_usd';
+  method: 'pago_movil' | 'cash_usd' | 'courtesy';
   amountUsd: number;
+  originalAmountUsd?: number | null;
+  discountAmountUsd?: number | null;
+  discountCodeSnapshot?: string | null;
   billingInterval?: 'monthly' | 'annual' | string;
   status: 'pending' | 'approved' | 'rejected';
   bankId?: string | null;
@@ -68,12 +71,29 @@ export interface UpdateFiscalProfileRequest {
 
 export interface CreateSubscriptionPaymentRequest {
   planId: string;
-  method: 'pago_movil' | 'cash_usd';
+  method: 'pago_movil' | 'cash_usd' | 'courtesy';
   billingInterval?: 'monthly' | 'annual';
   bankId?: string;
   phoneNumber?: string;
   reference?: string;
   proofImage?: string;
+  discountCode?: string;
+}
+
+export interface DiscountQuote {
+  code: string;
+  type: 'PERCENTAGE' | 'FIXED_USD';
+  value: number;
+  originalAmountCents: number;
+  discountAmountCents: number;
+  finalAmountCents: number;
+  isCourtesy: boolean;
+}
+
+export interface ValidateDiscountRequest {
+  code: string;
+  planId: string;
+  billingInterval?: 'monthly' | 'annual';
 }
 
 export interface ReviewSubscriptionPaymentRequest {

@@ -284,6 +284,7 @@ function BillingWorkspace() {
 
       {mounted && pagoMovilOpen && selectedPlan && createPortal(
         <BillingPagoMovil
+          key={`pago-${selectedPlan.id}-${interval}`}
           plan={selectedPlan}
           open={pagoMovilOpen}
           onOpenChange={setPagoMovilOpen}
@@ -294,6 +295,7 @@ function BillingWorkspace() {
       )}
       {mounted && cashOpen && selectedPlan && createPortal(
         <BillingCash
+          key={`cash-${selectedPlan.id}-${interval}`}
           plan={selectedPlan}
           open={cashOpen}
           onOpenChange={setCashOpen}

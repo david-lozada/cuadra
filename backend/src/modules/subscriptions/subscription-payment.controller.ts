@@ -9,6 +9,7 @@ import {
   Query,
   StreamableFile,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { SubscriptionPaymentService } from './subscription-payment.service';
 import {
   CreateSubscriptionPaymentDto,
@@ -16,6 +17,8 @@ import {
   UpdateFiscalProfileDto,
 } from './subscription-payment.dto';
 import { AdminSubscriptionPaymentsQueryDto } from './dto/admin-subscription-payments-query.dto';
+import { ValidateDiscountDto } from './dto/validate-discount.dto';
+import { ActiveDiscountQueryDto } from './dto/active-discount-query.dto';
 import { SubscriptionInvoiceService } from './subscription-invoice.service';
 import {
   MinLevel,
@@ -53,6 +56,19 @@ export class SubscriptionPaymentController {
   @MinOrgLevel(ROLE_LEVEL.executive)
   updateFiscalProfile(@Body() dto: UpdateFiscalProfileDto) {
     return this.invoices.updateFiscalProfile(dto);
+  }
+
+  @Get('active-discount')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  getActiveDiscount(@Query() query: ActiveDiscountQueryDto) {
+    return this.service.getActiveDiscount(query);
+  }
+
+  @Post('validate-discount')
+  @MinOrgLevel(ROLE_LEVEL.executive)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  validateDiscount(@Body() dto: ValidateDiscountDto) {
+    return this.service.validateDiscount(dto);
   }
 
   @Get()

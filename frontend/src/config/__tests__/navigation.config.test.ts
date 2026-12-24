@@ -31,6 +31,7 @@ const EXISTING_PATHS = [
   '/admin/staff',
   '/admin/users',
   '/admin/plans',
+  '/admin/discount-codes',
   '/admin/invites',
   '/admin/approvals',
   '/admin/subscription-payments',

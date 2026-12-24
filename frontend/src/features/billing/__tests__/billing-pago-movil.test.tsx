@@ -28,6 +28,18 @@ vi.mock('@/features/exchange-rates/services/exchange-rate.service', () => ({
   },
 }));
 
+vi.mock('@/features/billing/services/subscription-payment.service', () => ({
+  subscriptionPaymentService: {
+    getActiveDiscount: vi.fn().mockResolvedValue(null),
+    validateDiscount: vi.fn(),
+  },
+}));
+
+vi.mock('@/lib/api/user-facing-api-error', () => ({
+  toastUserFacingApiError: vi.fn(),
+  userFacingApiError: (_err: unknown, fallback: string) => fallback,
+}));
+
 vi.mock('@/lib/api/upload', () => ({
   uploadFile: vi.fn(),
 }));
@@ -66,3 +78,5 @@ describe('BillingPagoMovil', () => {
     expect(create).not.toHaveBeenCalled();
   });
 });
+
+
