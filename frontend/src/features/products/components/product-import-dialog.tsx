@@ -193,6 +193,7 @@ export function ProductImportDialog({
                 type="file"
                 accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
+                aria-label={t('products.import.chooseFile')}
                 onChange={(event) => void handleFile(event.target.files?.[0])}
               />
               <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>

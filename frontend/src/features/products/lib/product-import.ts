@@ -138,9 +138,9 @@ export function autoMapColumns(headers: string[]): ColumnMapping {
 
   (['minStock', 'code', 'name', 'brandName', 'categoryName', 'costUsd', 'dollarPrice', 'margin', 'available', 'initialStock'] as ImportField[]).forEach(
     (field) => {
-      const aliases = FIELD_ALIASES[field].map(normalizeHeader);
+      const aliases = new Set(FIELD_ALIASES[field].map(normalizeHeader));
       const match = normalized.find(
-        (item) => !used.has(item.header) && aliases.includes(item.key),
+        (item) => !used.has(item.header) && aliases.has(item.key),
       );
       if (match) {
         mapping[field] = match.header;
@@ -283,9 +283,10 @@ export function validateMappedRows(rows: MappedImportRow[]): ImportPreviewRow[] 
 export function toBulkImportPayload(
   preview: ImportPreviewRow[],
 ): BulkImportRowPayload[] {
-  return preview
-    .filter((row) => row.status !== 'error')
-    .map((row) => ({
+  const payload: BulkImportRowPayload[] = [];
+  for (const row of preview) {
+    if (row.status === 'error') continue;
+    payload.push({
       row: row.row,
       code: row.payload.code,
       name: row.payload.name!.trim(),
@@ -297,7 +298,9 @@ export function toBulkImportPayload(
       minStock: row.payload.minStock,
       initialStock: row.payload.initialStock,
       available: row.payload.available,
-    }));
+    });
+  }
+  return payload;
 }
 
 export function downloadProductImportTemplate(): void {
