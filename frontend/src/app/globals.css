@@ -218,6 +218,15 @@ html.dark [data-sileo-viewport] {
     size: A4;
   }
 
+  @page fiscal-landscape {
+    margin: 1.2cm 1cm 1.6cm 1cm;
+    size: A4 landscape;
+  }
+
+  #report-document.report-document--landscape {
+    page: fiscal-landscape;
+  }
+
   body * {
     visibility: hidden;
   }

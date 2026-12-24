@@ -28,16 +28,26 @@ async function queryText(
 ): Promise<string> {
   const definition = reportRegistry.find((entry) => entry.type === type);
   if (!definition) throw new Error(`missing report ${type}`);
+  let captured = '';
   const prisma = {
-    $queryRaw: (strings: TemplateStringsArray, ...values: unknown[]) =>
-      flattenSql(strings, values),
+    $queryRaw: (
+      strings: TemplateStringsArray | { strings: string[]; values: unknown[] },
+      ...values: unknown[]
+    ) => {
+      if (strings && typeof strings === 'object' && 'strings' in strings) {
+        captured = flattenSql(strings.strings, strings.values);
+        return Promise.resolve([]);
+      }
+      captured = flattenSql(strings, values);
+      return captured;
+    },
   };
   const text = await definition.query(
     'ffffffff-ffff-ffff-ffff-ffffffffffff',
     params,
     prisma as unknown as Parameters<typeof definition.query>[2],
   );
-  return String(text);
+  return captured || String(text);
 }
 
 describe('report sale status filters', () => {
@@ -174,6 +184,17 @@ describe('fiscal_sales_withholding', () => {
     expect(text).toContain("(s.date AT TIME ZONE 'America/Caracas')::date");
     expect(text).toContain('ORDER BY s.date DESC');
     expect(text).toContain('LIMIT 200');
+  });
+
+  it('registra los libros fiscales de ventas, compras e IGTF', () => {
+    const types = reportRegistry.map((entry) => entry.type);
+    expect(types).toEqual(
+      expect.arrayContaining([
+        'fiscal_sales_book',
+        'fiscal_purchases_book',
+        'fiscal_igtf_summary',
+      ]),
+    );
   });
 
   it('aplica el rango America/Caracas sobre s.date', async () => {

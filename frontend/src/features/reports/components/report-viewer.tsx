@@ -15,11 +15,20 @@ import { getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
 import { formatReportDate, formatReportPeriod } from '../lib/format-report-date';
 import { sileo } from 'sileo';
 import { BarChart } from './charts/bar-chart';
-import { downloadExcel } from '@/features/finances/lib/export';
+import { downloadCsv, downloadExcel } from '@/features/finances/lib/export';
 import { CuadraLogo } from '@/components/brand/cuadra-logo';
 import { groupPurchasesByBatch } from '../lib/purchases-by-batch';
 import { ReportEmptyState } from './report-empty-state';
 import { ReportViewContext } from '../lib/report-view-context';
+import {
+  fiscalExportColumns,
+  isFiscalBookType,
+} from '../lib/fiscal-books';
+import {
+  FiscalIgtfSummaryRenderer,
+  FiscalPurchasesBookRenderer,
+  FiscalSalesBookRenderer,
+} from './fiscal-book-renderers';
 
 interface ReportViewerProps {
   reportId: string;
@@ -49,15 +58,27 @@ interface ReportLayoutProps {
   reportType: string;
   reportName: string;
   meta: ReportMetaItem[];
+  landscape?: boolean;
+  fiscalDisclaimer?: boolean;
   children: React.ReactNode;
 }
 
-function ReportLayout({ reportType, reportName, meta, children }: ReportLayoutProps) {
+function ReportLayout({
+  reportType,
+  reportName,
+  meta,
+  landscape,
+  fiscalDisclaimer,
+  children,
+}: ReportLayoutProps) {
   const { t } = useI18n();
   const { currentOrg } = useAuth();
 
   return (
-    <div id="report-document" className="report-document print:block print:p-0">
+    <div
+      id="report-document"
+      className={`report-document print:block print:p-0 ${landscape ? 'report-document--landscape' : ''}`}
+    >
       {/* Print-only header band */}
       <div className="report-band hidden print:flex">
         <CuadraLogo variant="full" size={22} theme="light" />
@@ -89,6 +110,9 @@ function ReportLayout({ reportType, reportName, meta, children }: ReportLayoutPr
 
       {/* Footer */}
       <footer className="report-footer mt-10 pt-4 border-t border-border text-center text-xs text-muted-foreground print:border-gray-300">
+        {fiscalDisclaimer ? (
+          <p className="mb-2">{t('reports.fiscalDisclaimer')}</p>
+        ) : null}
         {t('reports.generatedBy')} Cuadra{' · '}{new Date().toLocaleDateString('es-VE')}
       </footer>
     </div>
@@ -748,6 +772,12 @@ function renderReport(type: string, results: Record<string, unknown>) {
       return <FiscalWithholdingRenderer results={results} />;
     case 'fiscal_sales_withholding':
       return <FiscalSalesWithholdingRenderer results={results} />;
+    case 'fiscal_sales_book':
+      return <FiscalSalesBookRenderer results={results} />;
+    case 'fiscal_purchases_book':
+      return <FiscalPurchasesBookRenderer results={results} />;
+    case 'fiscal_igtf_summary':
+      return <FiscalIgtfSummaryRenderer results={results} />;
     case 'financial_ar':
       return <FinancialArRenderer results={results} />;
     case 'financial_ap':
@@ -762,6 +792,21 @@ function renderReport(type: string, results: Record<string, unknown>) {
 }
 
 // ─── Utilities ──────────────────────────────────────
+
+function toExportRows(
+  rows: Record<string, unknown>[],
+  columns: { key: string }[],
+) {
+  return rows.map((row) => {
+    const next: Record<string, string | number | null> = {};
+    for (const column of columns) {
+      const value = row[column.key];
+      next[column.key] =
+        typeof value === 'number' ? value : value == null ? '' : String(value);
+    }
+    return next;
+  });
+}
 
 function downloadCSV(rows: Record<string, unknown>[], filename: string) {
   if (rows.length === 0) return;
@@ -815,25 +860,31 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
     return ((report.results as Record<string, unknown>).rows as Record<string, unknown>[] | undefined) ?? [];
   };
 
+  const exportColumns = (rows: Record<string, unknown>[]) => {
+    if (report && isFiscalBookType(report.type)) {
+      return fiscalExportColumns(report.type, t);
+    }
+    return Object.keys(rows[0] ?? {}).map((key) => ({ key, label: key }));
+  };
+
   const handleCSV = () => {
     const rows = reportRows();
     if (!report || rows.length === 0) return;
+    const columns = exportColumns(rows);
+    if (isFiscalBookType(report.type)) {
+      downloadCsv(columns, toExportRows(rows, columns), `${report.type}-${new Date().toISOString().substring(0, 10)}.csv`);
+      return;
+    }
     downloadCSV(rows, `${report.type}-${new Date().toISOString().substring(0, 10)}.csv`);
   };
 
   const handleExcel = () => {
     const rows = reportRows();
     if (!report || rows.length === 0) return;
-    const columns = Object.keys(rows[0] ?? {}).map((key) => ({ key, label: key }));
+    const columns = exportColumns(rows);
     downloadExcel(
       columns,
-      rows.map((row) => {
-        const next: Record<string, string | number | null> = {};
-        for (const [key, value] of Object.entries(row)) {
-          next[key] = typeof value === 'number' ? value : value == null ? '' : String(value);
-        }
-        return next;
-      }),
+      toExportRows(rows, columns),
       `${report.type}-${new Date().toISOString().substring(0, 10)}.xls`,
       report.type,
     );
@@ -924,7 +975,13 @@ export function ReportViewer({ reportId }: ReportViewerProps) {
       </div>
 
       <ReportViewContext.Provider value={viewContext}>
-        <ReportLayout reportType={reportTypeLabel} reportName={displayName} meta={meta}>
+        <ReportLayout
+          reportType={reportTypeLabel}
+          reportName={displayName}
+          meta={meta}
+          landscape={isFiscalBookType(report.type)}
+          fiscalDisclaimer={isFiscalBookType(report.type)}
+        >
           {report.results ? renderReport(report.type, report.results) : <ReportEmptyState />}
         </ReportLayout>
       </ReportViewContext.Provider>

@@ -8,6 +8,7 @@ import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { ContextService } from '../tenant/context.service';
 import { reportRegistry } from './report-registry';
+import { applyFiscalBookDefaults } from './fiscal-books';
 import type { GenerateReportDto } from './dto/generate-report.dto';
 import type { ReportQueryDto } from './dto/report-query.dto';
 import type { DynamicReportQueryDto } from './dto/dynamic-report-query.dto';
@@ -46,6 +47,11 @@ export class ReportsService {
     }
 
     const orgId = this.getOrgId();
+    const parameters = applyFiscalBookDefaults(
+      dto.type,
+      dto.parameters,
+      this.context.getCurrent()?.companyId,
+    );
 
     const report = await this.prisma.generatedReport.create({
       data: {
@@ -58,17 +64,13 @@ export class ReportsService {
           month: 'long',
           day: 'numeric',
         }),
-        parameters: dto.parameters as Prisma.InputJsonValue,
+        parameters: parameters as Prisma.InputJsonValue,
         status: 'generating',
       },
     });
 
     try {
-      const results = await definition.query(
-        orgId,
-        dto.parameters,
-        this.prisma,
-      );
+      const results = await definition.query(orgId, parameters, this.prisma);
 
       const updated = await this.prisma.generatedReport.update({
         where: { id: report.id },

@@ -12,12 +12,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins, Layers, Percent } from 'lucide-react';
+import { Loader2, BarChart3, Users, Package, ClipboardList, ArrowLeftRight, Receipt, Landmark, Wallet, HandCoins, Layers, Percent, BookOpen, ShoppingCart, Banknote } from 'lucide-react';
 import { useReportTypes, useGenerateReport } from '../hooks/use-reports';
 import type { ParamField } from '../models/report.model';
 import { getReportTypeDescription, getReportTypeLabel, resolveReportLabel } from '../lib/report-labels';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
-import { caracasFirstOfMonth, caracasFirstOfYear, caracasLastMonthRange, caracasYmd } from '@/lib/caracas-date';
+import {
+  caracasCurrentMonthRange,
+  caracasCurrentQuincenaRange,
+  caracasFirstOfMonth,
+  caracasFirstOfYear,
+  caracasFirstQuincenaRange,
+  caracasLastMonthRange,
+  caracasSecondQuincenaRange,
+  caracasYmd,
+} from '@/lib/caracas-date';
+import { isFiscalBookType } from '../lib/fiscal-books';
 
 const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   sales_summary: BarChart3,
@@ -29,6 +39,9 @@ const TYPE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   fiscal_iva: Receipt,
   fiscal_withholding: HandCoins,
   fiscal_sales_withholding: Percent,
+  fiscal_sales_book: BookOpen,
+  fiscal_purchases_book: ShoppingCart,
+  fiscal_igtf_summary: Banknote,
   financial_ar: Wallet,
   financial_ap: Landmark,
 };
@@ -62,6 +75,13 @@ const DATE_PRESETS = [
   { key: 'thisYear', label: 'reports.presets.thisYear', get: () => ({ from: firstOfYear(), to: today() }) },
 ];
 
+const FISCAL_DATE_PRESETS = [
+  { key: 'firstQuincena', label: 'reports.presets.firstQuincena', get: caracasFirstQuincenaRange },
+  { key: 'secondQuincena', label: 'reports.presets.secondQuincena', get: caracasSecondQuincenaRange },
+  { key: 'currentMonth', label: 'reports.presets.currentMonth', get: caracasCurrentMonthRange },
+  { key: 'lastMonth', label: 'reports.presets.lastMonth', get: lastMonthRange },
+];
+
 export function ReportGenerator({ category, onGenerated, initialType }: ReportGeneratorProps) {
   const { t } = useI18n();
   const { data: types } = useReportTypes();
@@ -69,7 +89,15 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
 
   const filteredTypes = (types ?? []).filter((rt) => rt.category === category);
   const [selectedType, setSelectedType] = useState<string>(initialType ?? '');
-  const [params, setParams] = useState<Record<string, string>>({});
+  const [params, setParams] = useState<Record<string, string>>(() => {
+    const initialParams: Record<string, string> = {};
+    if (initialType && isFiscalBookType(initialType)) {
+      const range = caracasCurrentQuincenaRange();
+      initialParams.dateFrom = range.from;
+      initialParams.dateTo = range.to;
+    }
+    return initialParams;
+  });
   const [isExpanded, setIsExpanded] = useState(Boolean(initialType));
 
   const selectedDefinition = filteredTypes.find((rt) => rt.type === selectedType);
@@ -81,7 +109,12 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
       setIsExpanded(false);
     } else {
       setSelectedType(type);
-      setParams({});
+      if (isFiscalBookType(type)) {
+        const range = caracasCurrentQuincenaRange();
+        setParams({ dateFrom: range.from, dateTo: range.to });
+      } else {
+        setParams({});
+      }
       setIsExpanded(true);
     }
   };
@@ -117,7 +150,8 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
   };
 
   const applyPreset = (key: string) => {
-    const preset = DATE_PRESETS.find((p) => p.key === key);
+    const presets = isFiscalBookType(selectedType) ? FISCAL_DATE_PRESETS : DATE_PRESETS;
+    const preset = presets.find((p) => p.key === key);
     if (!preset) return;
     const { from, to } = preset.get();
     setParams((prev) => ({ ...prev, dateFrom: from, dateTo: to }));
@@ -235,7 +269,7 @@ export function ReportGenerator({ category, onGenerated, initialType }: ReportGe
           {/* Date presets */}
           {hasDateParams && (
             <div className="flex flex-wrap gap-1.5">
-              {DATE_PRESETS.map((preset) => (
+              {(isFiscalBookType(selectedType) ? FISCAL_DATE_PRESETS : DATE_PRESETS).map((preset) => (
                 <button
                   key={preset.key}
                   type="button"
