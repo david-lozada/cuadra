@@ -32,7 +32,7 @@ El catálogo activo ofrece solo **Básico**, **Negocio** y **Profesional**. `emp
 | `negocio` | **escrituras** de brands, categories, taxes, suppliers, purchase-orders y batches; exchange-rates writes; reports de plantillas fijas; accounts-payable. Asignar un lote (`idBatch`) a una fila de stock también exige Negocio |
 | `profesional` | reports dinámicos (`/reports/dynamic/*`, `/reports/saved`); companies writes (multiempresa); pago-movil transactions; assistant (`POST /assistant/messages`, `GET /assistant/thread`). `GET /assistant/status` no lleva `@PlanLevel` |
 | `empresarial` (legacy) | mismo alcance de módulos que Profesional; no se ofrece como plan seleccionable |
-| *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts |
+| *(none)* | sync, auth, users, uploads, admin/*, payments, subscriptions, health, bootstrap, pago-movil config, payment-accounts, `GET /public/receipts/:token` |
 
 **Gap:** POS crea ventas vía `/sync/push`, y **sync no tiene `@PlanLevel`**, así que el create de sales puede no exigir `professional` en el path de caja. Cualquier cambio de gating debe considerar sync + sales juntos.
 

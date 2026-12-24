@@ -29,6 +29,8 @@ interface PaymentDialogProps {
   onAmountChange: (value: string) => void;
   onNoteChange: (value: string) => void;
   onConfirm: () => void;
+  onRemind?: () => void;
+  remindLabel?: string;
 }
 
 export function PaymentDialog({
@@ -51,6 +53,8 @@ export function PaymentDialog({
   onAmountChange,
   onNoteChange,
   onConfirm,
+  onRemind,
+  remindLabel,
 }: PaymentDialogProps) {
   const { t } = useI18n();
 
@@ -94,6 +98,11 @@ export function PaymentDialog({
             />
           </div>
           <div className="flex justify-end gap-2">
+            {onRemind && (
+              <Button type="button" variant="outline" onClick={onRemind}>
+                {remindLabel}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t('common.cancel')}
             </Button>

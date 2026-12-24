@@ -69,6 +69,7 @@ Antes de mergear un cambio de pantalla:
 | **Tooltip en acciones de tabla** | Botón icon-only o compacto en filas de tabla/lista (editar, eliminar, archivar, copiar, más…) | `TableActionTooltip` + `Tooltip` del design system; `aria-label` i18n; el `TooltipProvider` único vive en el layout del dashboard. Botón disabled envuelto en `<span>` para conservar hover | `title` nativo; tooltip solo en hover sin foco de teclado; provider extra por tabla |
 | **Suscripciones SuperAdmin: Pendientes / Historial** | `/admin/subscription-payments` | Pestañas `SegmentedTabs`: cola Pendientes con badge de conteo y acciones Aprobar/Rechazar; Historial con filtros Estado, Plan, Fecha desde/hasta y Limpiar filtros. Doble revisión → toast + recarga | Una sola tabla mezclando cola e historial; filtros nativos `<select>` |
 | **CXC + Cashea** | `/accounts-receivable` | Workspace CXC de clientes; manager 60+ ve pestaña **Por liquidar Cashea** con filtros de estado/fecha y diálogo de liquidación (neto + comisión) | Mezclar órdenes Cashea en la tabla de fiado de clientes |
+| **Comprobante digital público** | `/r/?token=` (sin auth) | Card móvil: tienda, ítems, totales USD+Bs, imprimir/guardar y pie `Comprobante digital generado con Cuadra` → `https://cuadra.app`. Query `token` por static export | Meter el comprobante detrás del login; exponer costos o IDs internos |
 
 ### Forms
 

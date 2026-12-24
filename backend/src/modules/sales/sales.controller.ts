@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { SalesService } from './sales.service';
+import { PublicReceiptsService } from './public-receipts.service';
 import { CreateSaleDto } from './dto/create-sale.dto';
 import { UpdateSaleDto } from './dto/update-sale.dto';
 import {
@@ -25,7 +26,10 @@ import { AnnulSaleDto } from './dto/annul-sale.dto';
 @MinOrgLevel(ROLE_LEVEL.employee)
 @PlanLevel('basico')
 export class SalesController {
-  constructor(private readonly salesService: SalesService) {}
+  constructor(
+    private readonly salesService: SalesService,
+    private readonly publicReceipts: PublicReceiptsService,
+  ) {}
 
   @Post()
   @Throttle({ default: { limit: 30, ttl: 60000 } })
@@ -36,6 +40,12 @@ export class SalesController {
   @Get()
   async findAll(@Query() query: SalesListQueryDto) {
     return this.salesService.findAll(query);
+  }
+
+  @Post(':id/share-token')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  async shareToken(@Param('id', ParseUUIDPipe) id: string) {
+    return this.publicReceipts.ensureShareToken(id);
   }
 
   @Get(':id')

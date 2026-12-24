@@ -31,6 +31,7 @@ POST /api/auth/reset-password → { token, newPassword }           → consume u
 GET  /api/auth/invites/:code  → preview público (email, org, rol, accountExists) si invite válido
 POST /api/auth/register       → { code, firstName, lastName, userName, password } → crea user + membership + sesión
 POST /api/auth/invites/:code/accept → usuario tenant autenticado cuyo email coincide acepta unirse (consentimiento)
+GET  /api/public/receipts/:token → comprobante digital público (sin auth). Token URL-safe; 404 si no existe. Rate limit 60/min. No expone costos, márgenes ni PII del cliente
 
 Restablecimiento de contraseña: el token es opaco (`tokenId.secret`), se guarda hasheado (bcrypt) en `password_reset_tokens`, vence en 1 hora y se invalida al usarse o al emitir uno nuevo. `POST /api/admin/users/:id/reset-password` (`@MinLevel(admin)`) dispara el mismo helper, envía el enlace a `FRONTEND_URL/reset-password/?token=…` y nunca devuelve el token ni una contraseña. Un `admin` no puede restablecer a un usuario de igual o mayor privilegio (`assertCanAssignRole`). Bloqueado durante impersonación.
 ```

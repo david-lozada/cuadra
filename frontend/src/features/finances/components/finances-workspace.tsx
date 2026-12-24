@@ -26,7 +26,18 @@ import {
   type TableFilter,
 } from '../lib/aging';
 import { downloadCsv, downloadExcel, type ExportColumn, type ExportRow } from '../lib/export';
-import { copyText, whatsappUrl } from '../lib/reminder';
+import {
+  buildCxCReminderMessage,
+  copyText,
+  whatsappDigits,
+  whatsappUrl,
+} from '@/lib/whatsapp';
+import { useAuth } from '@/providers/auth-provider';
+import { useCompanyStore } from '@/stores/company-store';
+import { useActivePaymentAccounts } from '@/features/settings/payments/hooks/use-payment-accounts';
+import { getBankName } from '@/lib/venezuela-banks';
+import { formatUsd } from '@/features/pos/lib/pos-pricing';
+import { CxcPhonePromptDialog } from './cxc-phone-prompt-dialog';
 
 function todayIso(): string {
   const d = new Date();
@@ -60,16 +71,25 @@ interface FinancesWorkspaceProps {
 
 export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
   const { t, tp, locale } = useI18n();
+  const { currentOrg } = useAuth();
+  const companies = useCompanyStore((s) => s.companies);
+  const currentCompanyId = useCompanyStore((s) => s.currentCompanyId);
+  const storeName =
+    companies.find((company) => company.id === currentCompanyId)?.name ??
+    currentOrg?.name ??
+    'Cuadra';
   const dateLocale = locale === 'en' ? 'en-US' : 'es-VE';
   const today = useMemo(() => new Date(), []);
   const data = useFinancesData(kind);
   const ns = kind === 'receivable' ? 'accountsReceivable' : 'accountsPayable';
+  const paymentAccounts = useActivePaymentAccounts();
 
   const [dateFrom, setDateFrom] = useState(firstOfMonthIso);
   const [dateTo, setDateTo] = useState(todayIso);
   const [statementMode, setStatementMode] = useState<'accounts' | 'party'>('accounts');
   const [tableFilter, setTableFilter] = useState<TableFilter>('overdue');
   const [payment, setPayment] = useState<PaymentState>(CLOSED_PAYMENT);
+  const [phonePrompt, setPhonePrompt] = useState<{ row: FinanceRow; phone: string } | null>(null);
 
   const summary = useMemo(
     () => summarizeAging(data.rows, today, (row) => row.partyId),
@@ -94,24 +114,58 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
     [data.rows, today],
   );
 
-  const reminderText = (row: FinanceRow) =>
-    tp('finances.reminder.message', {
-      name: row.partyName,
-      code: row.documentCode ?? '—',
-      balance: formatMoney(row.balance),
-      due: formatShortDate(row.dueDate, dateLocale),
-      days: String(overdueDays(row.dueDate, today)),
-    });
+  const pagoMovil = useMemo(() => {
+    const account = (paymentAccounts.data ?? []).find(
+      (item) => item.type === 'pago_movil' && item.isActive,
+    );
+    if (!account) return null;
+    return {
+      bank: getBankName(account.details.bankId ?? ''),
+      phone: account.details.phoneNumber ?? '',
+      idNumber: account.details.idNumber ?? '',
+    };
+  }, [paymentAccounts.data]);
 
-  const sendReminder = async (row: FinanceRow) => {
+  const reminderText = (row: FinanceRow) => {
+    if (kind !== 'receivable') {
+      return tp('finances.reminder.message', {
+        name: row.partyName,
+        code: row.documentCode ?? '—',
+        balance: formatMoney(row.balance),
+        due: formatShortDate(row.dueDate, dateLocale),
+        days: String(overdueDays(row.dueDate, today)),
+      });
+    }
+    const rate = data.rateBcvUsd && data.rateBcvUsd > 0 ? data.rateBcvUsd : 0;
+    return buildCxCReminderMessage({
+      customerName: row.partyName,
+      storeName,
+      documentCode: row.documentCode ?? '—',
+      balanceUsd: rate > 0 ? formatUsd(row.balance / rate) : t('finances.reminder.usdUnavailable'),
+      balanceBs: formatMoney(row.balance),
+      dueDate: row.dueDate ? formatShortDate(row.dueDate, dateLocale) : undefined,
+      pagoMovil,
+      locale,
+    });
+  };
+
+  const openWhatsApp = async (row: FinanceRow, phone: string) => {
     const message = reminderText(row);
     try {
       await copyText(message);
-      window.open(whatsappUrl(row.partyPhone, message), '_blank', 'noopener,noreferrer');
+      window.open(whatsappUrl(phone, message), '_blank', 'noopener,noreferrer');
       sileo.success({ description: t('finances.reminder.copied') });
     } catch {
       sileo.error({ description: t('finances.reminder.error') });
     }
+  };
+
+  const sendReminder = async (row: FinanceRow) => {
+    if (kind === 'receivable' && !whatsappDigits(row.partyPhone)) {
+      setPhonePrompt({ row, phone: '' });
+      return;
+    }
+    await openWhatsApp(row, row.partyPhone ?? '');
   };
 
   const remindOverdue = async () => {
@@ -331,6 +385,26 @@ export function FinancesWorkspace({ kind }: FinancesWorkspaceProps) {
         onAmountChange={(amount) => setPayment((prev) => ({ ...prev, amount }))}
         onNoteChange={(note) => setPayment((prev) => ({ ...prev, note }))}
         onConfirm={handlePayment}
+        onRemind={
+          kind === 'receivable' && payment.selected
+            ? () => void sendReminder(payment.selected as FinanceRow)
+            : undefined
+        }
+        remindLabel={t('finances.reminder.whatsapp')}
+      />
+      <CxcPhonePromptDialog
+        open={!!phonePrompt}
+        phone={phonePrompt?.phone ?? ''}
+        onPhoneChange={(phone) =>
+          setPhonePrompt((prev) => (prev ? { ...prev, phone } : prev))
+        }
+        onOpenChange={(open) => !open && setPhonePrompt(null)}
+        onConfirm={() => {
+          if (!phonePrompt) return;
+          const { row, phone } = phonePrompt;
+          setPhonePrompt(null);
+          void openWhatsApp(row, phone);
+        }}
       />
     </div>
   );

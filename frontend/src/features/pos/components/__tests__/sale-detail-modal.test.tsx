@@ -14,6 +14,7 @@ vi.mock('@/lib/sync/db', () => ({
   localDb: {
     products: { bulkGet: vi.fn().mockResolvedValue([]) },
     customers: { get: vi.fn().mockResolvedValue(null) },
+    companies: { orderBy: () => ({ first: vi.fn().mockResolvedValue(null) }) },
   },
 }));
 

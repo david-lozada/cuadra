@@ -54,6 +54,7 @@ Nav: `/pos`, `minLevel: 40`. Hoy **sin** `requiredFeature` en nav (gap vs plan `
 | Estacionar | Dexie `parkedOrders` only; resume merge por productId |
 | Cobrar | Pills `Pago Móvil` / `Efectivo Bs.` / `Divisas $` / `Punto` → payloads `PaymentMethod` existentes; vuelto en efectivo; `PaymentModal` para mixto/crédito/transferencia → `useOfflineSale.createSale` |
 | Historial | `GET /api/sales` (código, cliente, fechas) y fusiona ventas locales aún no sincronizadas en `localDb.sales` |
+| Recibo / WhatsApp | Tras el cobro y en el detalle de venta: **Enviar por WhatsApp** (`wa.me`) + copiar enlace. Usa el teléfono del cliente o pide uno inline. El enlace público es `/r/?token=` (query por `output: 'export'`). Si la venta aún no sincronizó, espera el `saleId` del servidor |
 | Sync | Auth provider arranca SyncEngine; push cuando hay red |
 | API down (deploy) | Cobro sigue (Dexie). Sidebar, tabs, org switcher, logout y abrir/cerrar caja se bloquean en `/pos` hasta `HEAD /api/health` 200. Si el selector de caja está abierto, se cierra para no bloquear el cobro. |
 
