@@ -886,20 +886,20 @@ textarea {
   );
 }
 
-.landing-btn-entrar:hover:not(:disabled) {
-  transform: scale(1.02);
-  box-shadow:
-    0 0 0 1px rgb(204 251 241 / 0.7),
-    0 0 18px rgb(20 184 166 / 0.34);
-}
+@media (hover: hover) and (pointer: fine) {
+  .landing-btn-entrar:hover:not(:disabled) {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 1px #14b8a6;
+  }
 
-.landing-btn-entrar:hover:not(:disabled)::before {
-  opacity: 0.92;
-}
+  .landing-btn-entrar:hover:not(:disabled)::before {
+    opacity: 0.92;
+  }
 
-.landing-btn-entrar:hover:not(:disabled)::after {
-  opacity: 1;
-  animation: landing-entrar-sweep 880ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  .landing-btn-entrar:hover:not(:disabled)::after {
+    opacity: 1;
+    animation: landing-entrar-sweep 880ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
 }
 
 .landing-btn-entrar:active:not(:disabled) {
@@ -947,7 +947,9 @@ html:has(.landing) {
 
   .landing-btn-entrar,
   .landing-btn-entrar:hover,
+  .landing-btn-entrar:hover:not(:disabled),
   .landing-btn-entrar:active,
+  .landing-btn-entrar:active:not(:disabled),
   .landing-btn-entrar:disabled,
   .landing-btn-entrar:disabled:hover,
   .landing-btn-entrar:disabled:active {
@@ -957,10 +959,12 @@ html:has(.landing) {
 
   .landing-btn-entrar::before,
   .landing-btn-entrar:hover::before,
+  .landing-btn-entrar:hover:not(:disabled)::before,
   .landing-btn-entrar:disabled::before,
   .landing-btn-entrar:disabled:hover::before,
   .landing-btn-entrar::after,
   .landing-btn-entrar:hover::after,
+  .landing-btn-entrar:hover:not(:disabled)::after,
   .landing-btn-entrar:disabled::after,
   .landing-btn-entrar:disabled:hover::after {
     animation: none;
@@ -968,6 +972,7 @@ html:has(.landing) {
   }
 
   .landing-btn-entrar:hover,
+  .landing-btn-entrar:hover:not(:disabled),
   .landing-btn-entrar:focus-visible {
     box-shadow: 0 0 0 1px #14b8a6;
   }
@@ -975,5 +980,28 @@ html:has(.landing) {
   .landing-btn-entrar:disabled:hover,
   .landing-btn-entrar:disabled:focus-visible {
     box-shadow: none;
+  }
+
+  .landing-access-dialog,
+  .landing-access-overlay {
+    animation: none !important;
+    transition: opacity 200ms ease !important;
+  }
+
+  .landing-access-dialog[data-state='open'],
+  .landing-access-overlay[data-state='open'] {
+    opacity: 1;
+  }
+
+  .landing-access-dialog[data-state='closed'],
+  .landing-access-overlay[data-state='closed'] {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .landing-access-dialog[data-state='open'],
+    .landing-access-overlay[data-state='open'] {
+      opacity: 0;
+    }
   }
 }

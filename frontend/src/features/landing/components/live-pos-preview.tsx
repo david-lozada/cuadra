@@ -20,7 +20,7 @@ import {
   type DemoCurrency,
   type DemoProductId,
 } from '../lib/landing-demo';
-import { LANDING_EASE, LANDING_SPRING } from '../lib/landing-motion';
+import { LANDING_EASE } from '../lib/landing-motion';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_KEYS = {
@@ -117,9 +117,8 @@ export function LivePosPreview() {
                   type="button"
                   onClick={() => addProduct(product.id)}
                   className="rounded-xl border border-white/[0.08] bg-[#1D2128] px-3 py-2.5 text-left"
-                  whileHover={reduceMotion ? undefined : { y: -2 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                  transition={LANDING_SPRING}
+                  whileTap={reduceMotion ? undefined : { transform: 'scale(0.98)' }}
+                  transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: LANDING_EASE }}
                   aria-label={tp('landing.pos.addProduct', { name: t(product.nameKey) })}
                 >
                   <span className="flex items-start justify-between gap-3">
@@ -156,11 +155,10 @@ export function LivePosPreview() {
                   return (
                     <motion.li
                       key={line.productId}
-                      layout={!reduceMotion}
-                      initial={reduceMotion ? false : { opacity: 0, x: 16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
-                      transition={{ duration: reduceMotion ? 0 : 0.45, ease: LANDING_EASE }}
+                      initial={reduceMotion ? false : { opacity: 0, transform: 'translateX(16px)' }}
+                      animate={{ opacity: 1, transform: 'translateX(0px)' }}
+                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateX(-12px)' }}
+                      transition={{ duration: reduceMotion ? 0 : 0.2, ease: LANDING_EASE }}
                       className="flex items-center justify-between gap-3 text-sm"
                     >
                       <span className="flex items-center gap-2 text-[#F5F7FA]">
