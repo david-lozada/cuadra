@@ -25,6 +25,9 @@ export default function ActiveSessionBadge() {
         {session.initialCash > 0 && (
           <p className="text-xs tabular-nums">{t('registerSession.initialCash')}: Bs. {session.initialCash.toFixed(2)}</p>
         )}
+        {session.initialCashUsd > 0 && (
+          <p className="text-xs tabular-nums">{t('registerSession.initialCash')}: $ {session.initialCashUsd.toFixed(2)}</p>
+        )}
       </TooltipContent>
     </Tooltip>
   );

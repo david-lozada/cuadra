@@ -93,29 +93,41 @@ export default function RegisterSelector({ open, onSuccess }: Props) {
           </div>
           {activeRegisters.length > 0 && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>{t('registerSession.initialCash')} (Bs.)</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={initialCashBs}
-                    onChange={(e) => setInitialCashBs(e.target.value)}
-                    autoFocus
-                  />
+                  <Label htmlFor="initial-cash-ves">{t('registerSession.initialCashBs')}</Label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">Bs.</span>
+                    <Input
+                      id="initial-cash-ves"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      className="pl-12 tabular-nums"
+                      value={initialCashBs}
+                      onChange={(e) => setInitialCashBs(e.target.value)}
+                      autoFocus
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('registerSession.initialCash')} (USD)</Label>
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={initialCashUsd}
-                    onChange={(e) => setInitialCashUsd(e.target.value)}
-                  />
+                  <Label htmlFor="initial-cash-usd">{t('registerSession.initialCashUsd')}</Label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
+                    <Input
+                      id="initial-cash-usd"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      className="pl-8 tabular-nums"
+                      value={initialCashUsd}
+                      onChange={(e) => setInitialCashUsd(e.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
               <Button data-form-submit="" onClick={handleOpen} disabled={!canOpen || openRegister.isPending || !isOnline} className="w-full">

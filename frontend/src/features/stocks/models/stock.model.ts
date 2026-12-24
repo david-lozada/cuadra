@@ -45,8 +45,8 @@ export interface AdjustStockRequest {
 
 export interface UpdateStockRequest {
   idProduct?: string;
-  idSupplier?: string;
-  idBatch?: string;
+  idSupplier?: string | null;
+  idBatch?: string | null;
   existence?: number;
   available?: boolean;
 }

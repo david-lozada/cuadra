@@ -27,7 +27,7 @@ const openSession: RegisterSession = {
   userId: 'user-1',
   organizationId: 'org-1',
   initialCash: 100,
-  initialCashUsd: 0,
+  initialCashUsd: 20,
   status: 'open',
   openedAt: '2026-01-01T00:00:00.000Z',
   closedAt: null,
@@ -45,6 +45,9 @@ const closeResult: CloseRegisterResult = {
     expectedCash: 160,
     countedCash: 160,
     difference: 0,
+    expectedCashUsd: 25,
+    countedCashUsd: 25,
+    differenceUsd: 0,
     closedById: 'user-1',
     notes: null,
     closedAt: '2026-01-01T18:00:00.000Z',
@@ -68,21 +71,50 @@ describe('CloseRegisterDialog', () => {
     });
   });
 
+  it('separates counted cash into Bolívares and Dólares and sends both amounts', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    expect(screen.getByLabelText('Efectivo Contado en Bolívares (Bs.)')).toBeInTheDocument();
+    expect(screen.getByLabelText('Efectivo Contado en Dólares (USD $)')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Efectivo Contado en Bolívares (Bs.)'), '160');
+    await user.type(screen.getByLabelText('Efectivo Contado en Dólares (USD $)'), '25');
+    await user.click(screen.getByRole('button', { name: 'Cerrar Caja' }));
+
+    expect(closeMutate).toHaveBeenCalledWith(
+      { sessionId: 'session-1', countedCash: 160, countedCashUsd: 25, notes: undefined },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+  });
+
+  it('allows zero counted cash in either currency', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Efectivo Contado en Bolívares (Bs.)'), '0');
+    await user.type(screen.getByLabelText('Efectivo Contado en Dólares (USD $)'), '0');
+    await user.click(screen.getByRole('button', { name: 'Cerrar Caja' }));
+
+    expect(closeMutate).toHaveBeenCalledWith(
+      { sessionId: 'session-1', countedCash: 0, countedCashUsd: 0, notes: undefined },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+  });
+
   it('keeps the settlement view after close when the active session query becomes null', async () => {
     const user = userEvent.setup();
     const { rerender } = renderDialog();
 
     expect(screen.getByText(/Caja: Caja principal/)).toBeInTheDocument();
 
-    await user.type(screen.getByRole('spinbutton'), '160');
+    await user.type(screen.getByLabelText('Efectivo Contado en Bolívares (Bs.)'), '160');
+    await user.type(screen.getByLabelText('Efectivo Contado en Dólares (USD $)'), '25');
     await user.click(screen.getByRole('button', { name: 'Cerrar Caja' }));
 
-    expect(closeMutate).toHaveBeenCalledWith(
-      { sessionId: 'session-1', countedCash: 160, notes: undefined },
-      expect.objectContaining({ onSuccess: expect.any(Function) }),
-    );
     expect(screen.getByText('Caja principal (C1)')).toBeInTheDocument();
     expect(screen.getByText('Bs. 100.00')).toBeInTheDocument();
+    expect(screen.getByText('$ 20.00')).toBeInTheDocument();
 
     sessionQuery.data = null;
     rerender(
@@ -94,6 +126,7 @@ describe('CloseRegisterDialog', () => {
     expect(screen.queryByText(/can't access property/i)).not.toBeInTheDocument();
     expect(screen.getByText('Caja principal (C1)')).toBeInTheDocument();
     expect(screen.getByText('Bs. 100.00')).toBeInTheDocument();
+    expect(screen.getByText('$ 20.00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
   });
 });

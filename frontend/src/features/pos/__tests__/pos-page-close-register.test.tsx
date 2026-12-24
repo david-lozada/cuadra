@@ -135,6 +135,9 @@ const closeResult: CloseRegisterResult = {
     expectedCash: 160,
     countedCash: 160,
     difference: 0,
+    expectedCashUsd: 0,
+    countedCashUsd: 0,
+    differenceUsd: 0,
     closedById: 'user-1',
     notes: null,
     closedAt: '2026-01-01T18:00:00.000Z',
@@ -170,7 +173,8 @@ describe('PosPage close cash register', () => {
     await user.click(screen.getByRole('button', { name: 'Cerrar Caja' }));
 
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByRole('spinbutton'), '160');
+    await user.type(within(dialog).getByLabelText('Efectivo Contado en Bolívares (Bs.)'), '160');
+    await user.type(within(dialog).getByLabelText('Efectivo Contado en Dólares (USD $)'), '0');
     await user.click(within(dialog).getByRole('button', { name: 'Cerrar Caja' }));
 
     expect(closeMutate).toHaveBeenCalled();

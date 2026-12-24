@@ -286,11 +286,11 @@ export class StocksService {
   async update(id: string, dto: UpdateStockDto) {
     const orgId = this.contextService?.getCurrent()?.organizationId;
     if (!orgId) throw new Error('No organization context');
-    this.assertBatchAssignmentAllowed(dto.idBatch);
+    this.assertBatchAssignmentAllowed(dto.idBatch ?? undefined);
     if (dto.existence !== undefined && dto.existence < 0) {
       throw new AppException('STOCK_001', HttpStatus.BAD_REQUEST);
     }
-    const { existence, ...rest } = dto;
+    const { existence, available, ...rest } = dto;
     const data = Object.fromEntries(
       Object.entries(rest).filter(([, value]) => value !== undefined),
     );
@@ -338,6 +338,12 @@ export class StocksService {
           referenceId: id,
           observation: 'Ajuste manual',
         });
+      }
+      if (available !== undefined) {
+        await tx.stock.update({ where: { id }, data: { available } });
+        if (available !== locked.available) {
+          await this.recalcTotalExistence(nextProductId, tx);
+        }
       }
       if (nextProductId !== before.idProduct) {
         await this.recalcTotalExistence(before.idProduct, tx);

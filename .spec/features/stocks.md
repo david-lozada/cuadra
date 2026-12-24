@@ -65,6 +65,7 @@ Plan: lecturas y escrituras de inventario básico `@PlanLevel('basico')`. Asigna
 |---|---|---|
 | `GET` | `/stocks/kardex` | `productId` (UUID), `page`, `limit` (máx. 100). Orden cronológico ascendente. |
 | `POST` | `/stocks/adjust` | `productId`, `newQuantity` o `delta`, `observation` (motivo). Ajusta la existencia de la empresa activa en una transacción y escribe el kardex. |
+| `PATCH` | `/stocks/:id` | Edita una entrada: `existence`, `idSupplier`, `idBatch`, `available`. `idSupplier` e `idBatch` aceptan UUID, `null` (Ninguno / limpiar) u omitirse. Cadena vacía se trata como `null`. `available` es booleano y, si cambia, recalcula `products.totalExistence`. Asignar un UUID de lote exige plan `negocio`. |
 
 ---
 

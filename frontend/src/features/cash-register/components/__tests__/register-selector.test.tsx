@@ -111,6 +111,17 @@ describe('RegisterSelector occupancy', () => {
     expect(screen.getByRole('link', { name: /cajas/i })).toHaveAttribute('href', '/cash-registers');
   });
 
+  it('labels opening cash separately for Bolívares and Dólares', () => {
+    render(
+      <I18nProvider>
+        <RegisterSelector open onSuccess={vi.fn()} />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByLabelText('Fondo Inicial en Bolívares (Bs.)')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fondo Inicial en Dólares (USD $)')).toBeInTheDocument();
+  });
+
   it('asks an employee to contact a manager instead of linking to cash registers', () => {
     mockUseAuth.mockReturnValue({
       effectiveRoleSlug: 'employee',

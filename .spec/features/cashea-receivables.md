@@ -44,7 +44,7 @@ Plan: `basico` · RBAC: manager+ (`@MinOrgLevel(60)`)
 | GET | `/` | Paginated; filters `status`, `from`, `to`, `search` |
 | POST | `/:id/settle` | `{ settledNetAmount, commissionAmount?, notes? }` → `status: settled` |
 
-Cierre de caja: `expectedCash` solo suma efectivo. La respuesta incluye `casheaSummary` (`totalFinanced`, `count`, `orders[]`).
+Cierre de caja: `expectedCash` suma solo efectivo físico en Bs.; `expectedCashUsd` suma solo efectivo físico en USD. La respuesta incluye `casheaSummary` (`totalFinanced`, `count`, `orders[]`).
 
 ---
 
