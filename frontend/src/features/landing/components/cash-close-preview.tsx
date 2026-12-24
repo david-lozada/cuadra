@@ -53,7 +53,7 @@ export function CashClosePreview() {
                       : 'border border-white/[0.08] bg-[#111315] text-transparent'
                   }`}
                   initial={false}
-                  animate={reduceMotion ? { scale: 1 } : { scale: checked ? 1 : 0.92 }}
+                  animate={reduceMotion ? { transform: 'scale(1)' } : { transform: checked ? 'scale(1)' : 'scale(0.92)' }}
                   transition={{ duration: reduceMotion ? 0 : 0.35, ease: LANDING_EASE }}
                   aria-hidden
                 >
@@ -69,8 +69,8 @@ export function CashClosePreview() {
         {balanced && (
           <motion.p
             className="rounded-lg border border-[#14B8A6]/40 bg-[#132B2B] px-3 py-2 text-center text-xs font-semibold text-[#5EEAD4]"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: reduceMotion ? 0 : 0.45, ease: LANDING_EASE }}
           >
             ✓ {t('landing.bento.cash.balanced')}

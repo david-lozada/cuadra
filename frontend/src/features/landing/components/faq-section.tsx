@@ -45,7 +45,7 @@ export function FaqSection() {
                 </span>
                 <ChevronDown
                   className={cn(
-                    'size-5 shrink-0 text-[#9CA3AF] transition-transform duration-200',
+                    'size-5 shrink-0 text-[#9CA3AF] transition-transform duration-200 motion-reduce:transition-none',
                     isOpen && 'rotate-180 text-[#14B8A6]',
                   )}
                   aria-hidden

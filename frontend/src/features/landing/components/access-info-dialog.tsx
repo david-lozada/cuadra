@@ -46,6 +46,7 @@ export function AccessInfoDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        overlayClassName="landing-access-overlay"
         className="landing-access-dialog h-auto max-h-[calc(100vh-2rem)] min-h-0 w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#181B20] p-6 text-[#F5F7FA] shadow-none sm:max-w-lg"
       >
         <DialogHeader className="gap-3 text-left">
