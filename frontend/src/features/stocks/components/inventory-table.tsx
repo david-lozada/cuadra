@@ -16,6 +16,7 @@ import {
   usdReference,
 } from '@/features/stocks/lib/inventory-status';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 
 interface InventoryTableProps {
   products: Product[];
@@ -84,7 +85,14 @@ export function InventoryTable({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="stocks-table">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      data-testid="stocks-table"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < totalPages}
+    >
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse" aria-label={t('stocks.tableLabel')}>
           <thead>
@@ -199,7 +207,7 @@ export function InventoryTable({
           </Button>
         </div>
       </div>
-    </div>
+    </TableKeyboardRoot>
   );
 }
 

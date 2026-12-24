@@ -19,6 +19,7 @@ import { AppHeader } from '@/components/app-shell/app-header';
 import { AppSidebar } from '@/components/app-shell/app-sidebar';
 import { CommandPalette } from '@/components/app-shell/command-palette';
 import { useNavBadges } from '@/components/app-shell/use-nav-badges';
+import { useSlashSearch } from '@/hooks/use-slash-search';
 import { PlanRouteGate } from '@/components/plan/plan-route-gate';
 import { RoleRouteGate } from '@/components/auth/role-route-gate';
 import { ImpersonationBanner } from '@/features/support-access/components/impersonation-banner';
@@ -100,6 +101,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const isPosPage = pathname.startsWith('/pos');
+  useSlashSearch(!isPosPage);
   const isAssistantPage = pathname.startsWith('/assistant');
   const fillPage = isPosPage || isAssistantPage;
   const [sidebarOpen, setSidebarOpen] = useState(false);

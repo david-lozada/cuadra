@@ -18,6 +18,7 @@ import { CustomerTable } from '@/features/customers/components/customer-table';
 import { toCustomerUpdate, type CustomerDraft } from '@/features/customers/lib/customer-draft';
 import { DirectoryKpiStrip } from '@/features/directory/components/directory-kpi-strip';
 import { DirectoryFilterChip } from '@/features/directory/components/directory-filter-chip';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
 import { customerDisplayName, isBusinessTaxId } from '@/features/directory/lib/identity';
 import { formatVes } from '@/features/directory/lib/format';
 import { exportDirectoryCsv } from '@/features/directory/lib/export-csv';
@@ -224,12 +225,14 @@ export default function CustomersPage() {
           <div className="relative w-full lg:w-[290px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="pl-9"
+              className="pl-9 pr-9"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder={t('customers.searchPlaceholder')}
               aria-label={t('common.search')}
+              data-table-search=""
             />
+            {!search ? <SearchShortcutHint /> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <DirectoryFilterChip active={filter === 'all'} label={t('directory.filter.all')} count={customers.length} onClick={() => { setFilter('all'); setPage(1); }} />
@@ -310,7 +313,7 @@ export default function CustomersPage() {
               </Select>
             </div>
           )}
-          <Button onClick={handleCreate} disabled={create.isPending} className="w-full">
+          <Button data-form-submit="" onClick={handleCreate} disabled={create.isPending} className="w-full">
             {create.isPending ? t('common.saving') : t('common.save')}
           </Button>
         </div>

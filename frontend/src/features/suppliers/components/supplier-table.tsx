@@ -11,6 +11,7 @@ import { companyInitials, isMobilePhone } from '@/features/directory/lib/identit
 import { whatsappUrl } from '@/features/directory/lib/whatsapp';
 import type { Supplier } from '@/features/suppliers/models/supplier.model';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 
 interface SupplierTableProps {
   loading: boolean;
@@ -44,7 +45,14 @@ export function SupplierTable({
   const { t, locale } = useI18n();
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="suppliers-table">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      data-testid="suppliers-table"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < Math.max(1, Math.ceil(total / pageSize))}
+    >
       {loading ? (
         <div className="space-y-2 p-4" aria-busy="true">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
       ) : rows.length === 0 ? (
@@ -126,6 +134,6 @@ export function SupplierTable({
           <DirectoryPagination page={page} pageSize={pageSize} total={total} noun={t('suppliers.title').toLowerCase()} onPageChange={onPageChange} />
         </>
       )}
-    </div>
+    </TableKeyboardRoot>
   );
 }

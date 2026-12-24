@@ -3,11 +3,38 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useTableKeyboardNavigation } from "@/hooks/use-table-keyboard-navigation"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  keyboardNav = true,
+  onPagePrev,
+  onPageNext,
+  canPagePrev,
+  canPageNext,
+  ...props
+}: React.ComponentProps<"table"> & {
+  keyboardNav?: boolean
+  onPagePrev?: () => void
+  onPageNext?: () => void
+  canPagePrev?: boolean
+  canPageNext?: boolean
+}) {
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  useTableKeyboardNavigation({
+    containerRef,
+    enabled: keyboardNav,
+    onPagePrev,
+    onPageNext,
+    canPagePrev,
+    canPageNext,
+  })
+
   return (
     <div
+      ref={containerRef}
       data-slot="table-container"
+      data-table-keyboard={keyboardNav ? "" : undefined}
       className="relative w-full overflow-x-auto"
     >
       <table
@@ -57,7 +84,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border/50 transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b border-border/50 transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted focus-visible:bg-primary/10 focus-visible:shadow-[inset_3px_0_0_var(--primary)] focus-visible:outline-none",
         className
       )}
       {...props}

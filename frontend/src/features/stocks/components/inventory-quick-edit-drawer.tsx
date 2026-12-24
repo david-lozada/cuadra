@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Check, Minus, Package, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
   usdReference,
 } from '@/features/stocks/lib/inventory-status';
 import { useI18n } from '@/i18n';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
 
 type DrawerTab = 'general' | 'stock' | 'history';
 
@@ -57,6 +58,8 @@ export function InventoryQuickEditDrawer({
   onSave,
 }: InventoryQuickEditDrawerProps) {
   const { t } = useI18n();
+  const drawerRef = useRef<HTMLElement>(null);
+  useFormKeyboardNavigation(drawerRef, { enabled: Boolean(product) });
 
   useEffect(() => {
     if (!product) return;
@@ -78,6 +81,7 @@ export function InventoryQuickEditDrawer({
         onClick={onClose}
       />
       <aside
+        ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="inventory-drawer-title"
@@ -287,7 +291,7 @@ function DrawerBody({
           {t('common.cancel')}
         </Button>
         {canEdit && (
-          <Button disabled={!canSave} onClick={() => onSave(draft)}>
+          <Button data-form-submit="" disabled={!canSave} onClick={() => onSave(draft)}>
             <Check className="h-3.5 w-3.5" />
             {saving ? t('common.saving') : t('stocks.drawer.save')}
           </Button>

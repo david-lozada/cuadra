@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useState, useMemo, useEffect } from 'react';
+import { ReactNode, useState, useMemo, useEffect, useRef } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -27,6 +27,8 @@ import { Pencil, Trash2, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronLe
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
+import { useTableKeyboardNavigation } from '@/hooks/use-table-keyboard-navigation';
 
 /** How a column appears in MobileCardList. Defaults inferred from column order. */
 export type MobileColumnRole = 'title' | 'primary' | 'secondary' | 'hidden' | 'action';
@@ -50,6 +52,7 @@ interface DataTableProps<T> {
   loading?: boolean;
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
+  onRowClick?: (row: T) => void;
   emptyMessage?: string;
   /** Show search toolbar. Default true. */
   searchable?: boolean;
@@ -220,12 +223,14 @@ function MobileCardList<T extends { id: string | number }>({
   columns,
   onEdit,
   onDelete,
+  onRowClick,
   t,
 }: {
   rows: Row<T>[];
   columns: Column<T>[];
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
+  onRowClick?: (row: T) => void;
   t: (key: string) => string;
 }) {
   const resolved = resolveMobileRoles(columns);
@@ -243,9 +248,16 @@ function MobileCardList<T extends { id: string | number }>({
         return (
           <div
             key={row.id}
-            className="rounded-xl border-0 bg-card p-4 shadow-none space-y-3"
+            className="rounded-xl border-0 bg-card p-4 shadow-none space-y-3 focus-visible:bg-primary/10 focus-visible:shadow-[inset_3px_0_0_var(--primary)] focus-visible:outline-none"
             data-slot="data-table-mobile-card"
+            data-kb-row=""
           >
+            <button
+              type="button"
+              data-kb-activate=""
+              className="w-full space-y-3 text-left"
+              onClick={() => (onRowClick ?? onEdit)?.(original)}
+            >
             <div className="text-base font-semibold leading-snug break-words">{title}</div>
 
             {primary.length > 0 && (
@@ -270,6 +282,7 @@ function MobileCardList<T extends { id: string | number }>({
                 ))}
               </div>
             )}
+            </button>
 
             {secondary.length > 0 && (
               <details className="group">
@@ -301,7 +314,7 @@ function MobileCardList<T extends { id: string | number }>({
             )}
 
             {(onEdit || onDelete || actionCols.length > 0) && (
-              <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-border/50">
+              <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-border/50" onClick={(event) => event.stopPropagation()}>
                 {actionCols.map((col) => (
                   <div key={String(col.field)} className="contents">
                     {cellValue(col, original)}
@@ -344,11 +357,13 @@ export function DataTable<T extends { id: string | number }>({
   loading,
   onEdit,
   onDelete,
+  onRowClick,
   emptyMessage,
   searchable = true,
   searchPlaceholder,
 }: DataTableProps<T>) {
   const { t, tp } = useI18n();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -362,6 +377,16 @@ export function DataTable<T extends { id: string | number }>({
   useEffect(() => {
     setPagination((p) => (p.pageIndex === 0 ? p : { ...p, pageIndex: 0 }));
   }, [search]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pagination.pageSize) || 1);
+  useTableKeyboardNavigation({
+    containerRef: rootRef,
+    enabled: !loading && filteredRows.length > 0,
+    onPagePrev: () => setPagination((p) => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) })),
+    onPageNext: () => setPagination((p) => ({ ...p, pageIndex: Math.min(pageCount - 1, p.pageIndex + 1) })),
+    canPagePrev: pagination.pageIndex > 0,
+    canPageNext: pagination.pageIndex < pageCount - 1,
+  });
 
   const tableColumns = useMemo(() => {
     const cols = columns.map((col, i) => ({
@@ -387,14 +412,14 @@ export function DataTable<T extends { id: string | number }>({
           <div className="flex justify-end gap-1">
             {onEdit && (
               <TableActionTooltip label={t('common.edit')}>
-                <Button variant="ghost" size="icon" onClick={() => onEdit(info.row.original)} aria-label={t('common.edit')}>
+                <Button variant="ghost" size="icon" onClick={(event) => { event.stopPropagation(); onEdit(info.row.original); }} aria-label={t('common.edit')}>
                   <Pencil className="h-4 w-4" />
                 </Button>
               </TableActionTooltip>
             )}
             {onDelete && (
               <TableActionTooltip label={t('common.delete')}>
-                <Button variant="ghost" size="icon" onClick={() => onDelete(info.row.original)} aria-label={t('common.delete')}>
+                <Button variant="ghost" size="icon" onClick={(event) => { event.stopPropagation(); onDelete(info.row.original); }} aria-label={t('common.delete')}>
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               </TableActionTooltip>
@@ -433,6 +458,7 @@ export function DataTable<T extends { id: string | number }>({
           aria-label={t('common.search')}
           className="pl-9 pr-9"
           autoComplete="off"
+          data-table-search=""
         />
         {search ? (
           <button
@@ -443,17 +469,19 @@ export function DataTable<T extends { id: string | number }>({
           >
             <X className="h-3.5 w-3.5" />
           </button>
-        ) : null}
+        ) : (
+          <SearchShortcutHint />
+        )}
       </div>
     </div>
   ) : null;
 
   if (loading) {
     return (
-      <div data-slot="data-table" className="rounded-2xl bg-card shadow-none">
+      <div ref={rootRef} data-slot="data-table" className="rounded-2xl bg-card shadow-none">
         {searchToolbar}
         <div className="hidden md:block overflow-x-auto">
-          <Table>
+          <Table keyboardNav={false}>
             <TableHeader>
               <TableRow>
                 {columns.map((col, i) => (
@@ -500,7 +528,7 @@ export function DataTable<T extends { id: string | number }>({
   }
 
   return (
-    <div data-slot="data-table" className="rounded-2xl bg-card shadow-none">
+    <div ref={rootRef} data-slot="data-table" className="rounded-2xl bg-card shadow-none">
       {searchToolbar}
       {!filteredRows.length ? (
         <EmptyState
@@ -516,7 +544,7 @@ export function DataTable<T extends { id: string | number }>({
         <>
       <div className="overflow-x-auto">
         <div className="hidden md:block">
-        <Table>
+        <Table keyboardNav={false}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -550,7 +578,13 @@ export function DataTable<T extends { id: string | number }>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                data-kb-row=""
+                tabIndex={0}
+                className="cursor-pointer focus-visible:bg-primary/10 focus-visible:shadow-[inset_3px_0_0_var(--primary)] focus-visible:outline-none"
+                onClick={() => (onRowClick ?? onEdit)?.(row.original)}
+              >
                 {row.getVisibleCells().map((cell) => {
                   const meta = (cell.column.columnDef.meta as { isNumeric?: boolean; responsive?: string } | undefined);
                   const isNumeric = meta?.isNumeric;
@@ -572,6 +606,7 @@ export function DataTable<T extends { id: string | number }>({
         columns={columns}
         onEdit={onEdit}
         onDelete={onDelete}
+        onRowClick={onRowClick}
         t={t}
       />
       </div>

@@ -21,6 +21,7 @@ import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { formatUsd, formatVes } from '@/features/directory/lib/format';
 import { useI18n } from '@/i18n';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
 import { PurchaseOrderStatus, PURCHASE_ORDER_TRANSITIONS, type PurchaseOrder } from '../models/purchase-order.model';
 import {
   applyRateToDetails,
@@ -119,6 +120,7 @@ export function PurchaseOrderDrawer({
 }: PurchaseOrderDrawerProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useFormKeyboardNavigation(dialogRef, { enabled: open });
 
   useEffect(() => {
     const node = dialogRef.current;

@@ -290,7 +290,7 @@ export function PaymentModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) { setShowForm(false); setError(''); } }}>
-      <DialogContent>
+      <DialogContent keyboardNavigation={false}>
         <DialogHeader>
           <DialogTitle>{t('pos.payment.title')}</DialogTitle>
           <DialogDescription>{t('pos.payment.description')}</DialogDescription>

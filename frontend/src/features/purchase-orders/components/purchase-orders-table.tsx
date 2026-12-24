@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TableActionTooltip } from '@/components/ui/table-action-tooltip';
 import { formatUsd, formatVes } from '@/features/directory/lib/format';
 import { useI18n } from '@/i18n';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 import type { PurchaseOrder } from '../models/purchase-order.model';
 import { PurchaseOrderStatus } from '../models/purchase-order.model';
 import {
@@ -91,7 +92,14 @@ export function PurchaseOrdersTable({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card" data-testid="purchase-orders-table">
+    <TableKeyboardRoot
+      className="flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      data-testid="purchase-orders-table"
+      onPagePrev={() => onPageChange(page - 1)}
+      onPageNext={() => onPageChange(page + 1)}
+      canPagePrev={page > 1}
+      canPageNext={page < totalPages}
+    >
       <div className="hidden overflow-x-auto lg:block">
         <table className="w-full border-collapse" aria-label={t('purchaseOrders.tableLabel')}>
           <thead>
@@ -252,7 +260,7 @@ export function PurchaseOrdersTable({
         </div>
       </div>
       <span className="sr-only">{tp('purchaseOrders.showingRange', { start: String(start), end: String(end), total: String(total) })}</span>
-    </div>
+    </TableKeyboardRoot>
   );
 }
 

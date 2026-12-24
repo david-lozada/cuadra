@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/i18n';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
 
 interface DirectoryDrawerShellProps {
   open: boolean;
@@ -15,6 +16,7 @@ interface DirectoryDrawerShellProps {
 export function DirectoryDrawerShell({ open, title, onClose, children }: DirectoryDrawerShellProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useFormKeyboardNavigation(dialogRef, { enabled: open });
 
   useEffect(() => {
     const node = dialogRef.current;

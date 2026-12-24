@@ -94,7 +94,7 @@ export default function CloseRegisterDialog({ open, onClose, onSuccess }: Props)
             <Label>{t('registerSession.notes')}</Label>
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
-          <Button onClick={handleClose} disabled={!countedCash || closeRegister.isPending || !isOnline} className="w-full">
+          <Button data-form-submit="" onClick={handleClose} disabled={!countedCash || closeRegister.isPending || !isOnline} className="w-full">
             {t('registerSession.cerrar')}
           </Button>
         </div>

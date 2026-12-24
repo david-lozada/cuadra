@@ -13,6 +13,7 @@ import { TableFooter } from '@/features/reference-crud/components/table-footer';
 import { initials } from '@/features/reference-crud/lib/initials';
 import { BrandFormModal, type BrandFormState } from '@/features/brands/components/brand-form-modal';
 import { useBrands } from '@/features/brands/hooks/use-brands';
+import { TableKeyboardRoot } from '@/components/ui/table-keyboard-root';
 import type { Brand } from '@/features/brands/models/brand.model';
 import { useI18n } from '@/i18n';
 import { sileo } from 'sileo';
@@ -180,7 +181,13 @@ export function BrandsWorkspace({
           <EmptyState icon={Bookmark} title={t('brands.empty')} />
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <TableKeyboardRoot
+          className="overflow-hidden rounded-xl border border-border bg-card"
+          onPagePrev={() => setPage(page - 1)}
+          onPageNext={() => setPage(page + 1)}
+          canPagePrev={page > 1}
+          canPageNext={page < totalPages}
+        >
           <div className="overflow-x-auto">
             <table className="w-full border-collapse" aria-label={t('brands.tableLabel')}>
               <thead>
@@ -236,7 +243,7 @@ export function BrandsWorkspace({
             totalPages={totalPages}
             onPageChange={setPage}
           />
-        </div>
+        </TableKeyboardRoot>
       )}
 
       <BrandFormModal

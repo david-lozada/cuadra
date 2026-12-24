@@ -38,6 +38,7 @@ import { labelProductFromProduct, type LabelProduct } from '@/features/products/
 import { usePlanLevel } from '@/hooks/use-plan-level';
 import { useI18n } from '@/i18n';
 import { userFacingApiError } from '@/lib/api/user-facing-api-error';
+import { useFormKeyboardNavigation } from '@/hooks/use-form-keyboard-navigation';
 
 type DrawerTab = 'general' | 'prices' | 'stock' | 'history';
 
@@ -90,6 +91,7 @@ export function ProductFormDrawer({
 }: ProductFormDrawerProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useFormKeyboardNavigation(dialogRef, { enabled: open });
 
   useEffect(() => {
     const node = dialogRef.current;

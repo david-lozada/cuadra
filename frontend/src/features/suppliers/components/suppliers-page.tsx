@@ -18,6 +18,7 @@ import { SupplierTable } from '@/features/suppliers/components/supplier-table';
 import { toSupplierUpdate, type SupplierDraft } from '@/features/suppliers/lib/supplier-draft';
 import { DirectoryKpiStrip } from '@/features/directory/components/directory-kpi-strip';
 import { DirectoryFilterChip } from '@/features/directory/components/directory-filter-chip';
+import { SearchShortcutHint } from '@/components/ui/search-shortcut-hint';
 import { formatVes } from '@/features/directory/lib/format';
 import { exportDirectoryCsv } from '@/features/directory/lib/export-csv';
 import { sumBalances } from '@/features/directory/lib/balances';
@@ -215,7 +216,8 @@ export default function SuppliersPage() {
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative w-full lg:w-[290px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('suppliers.searchPlaceholder')} aria-label={t('common.search')} />
+            <Input className="pl-9 pr-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('suppliers.searchPlaceholder')} aria-label={t('common.search')} data-table-search="" />
+            {!search ? <SearchShortcutHint /> : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <DirectoryFilterChip active={filter === 'all'} label={t('directory.filter.all')} count={suppliers.length} onClick={() => { setFilter('all'); setPage(1); }} />
@@ -282,7 +284,7 @@ export default function SuppliersPage() {
           <div className="space-y-2"><Label>{t('suppliers.field.lastName')}</Label><Input value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} /></div>
           <div className="space-y-2"><Label>{t('suppliers.field.phoneNumber')}</Label><Input value={formData.phoneNumber} onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })} /></div>
           <div className="space-y-2"><Label>{t('suppliers.field.email')}</Label><Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} /></div>
-          <Button onClick={handleCreate} disabled={create.isPending} className="w-full">{create.isPending ? t('common.saving') : t('common.save')}</Button>
+          <Button data-form-submit="" onClick={handleCreate} disabled={create.isPending} className="w-full">{create.isPending ? t('common.saving') : t('common.save')}</Button>
         </div>
       }>
         <span className="sr-only">{t('suppliers.title')}</span>
