@@ -1087,6 +1087,7 @@ model Sale {
   companyId              String? @db.Uuid @map("company_id")
   registerSessionId     String? @db.Uuid @map("caja_apertura_id")
   clientMutationId      String? @map("client_mutation_id")
+  publicToken           String? @unique @map("public_token")
 
   organization               Organization        @relation(fields: [organizationId], references: [id])
   company                    Company?            @relation(fields: [companyId], references: [id])

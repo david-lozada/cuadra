@@ -602,10 +602,15 @@
       "none": "There are no overdue accounts to remind",
       "ready": "{{count}} reminders",
       "readyOne": "1 reminder",
-      "whatsapp": "ready to copy and send via WhatsApp",
+      "whatsapp": "Remind via WhatsApp",
       "copiedManyHint": "Reminders copied. Open WhatsApp per customer.",
       "send": "Send",
-      "remindOverdue": "Remind overdue"
+      "remindOverdue": "Remind overdue",
+      "phoneHint": "This customer has no saved phone number. Enter one to open WhatsApp.",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "0414-1234567",
+      "phoneConfirm": "Open WhatsApp",
+      "usdUnavailable": "USD unavailable"
     }
   },
   "suppliers": {
@@ -1486,7 +1491,15 @@
       "close": "Close",
       "autoClose": "This window will close automatically",
       "print": "Print",
-      "thanks": "Thank you for your purchase!"
+      "thanks": "Thank you for your purchase!",
+      "whatsapp": "Send via WhatsApp",
+      "copyLink": "Copy link",
+      "phoneLabel": "Customer phone",
+      "phonePlaceholder": "0414-1234567",
+      "phoneConfirm": "Open WhatsApp",
+      "shareError": "Could not generate the digital receipt",
+      "syncPending": "Wait for the sale to sync before sharing the receipt",
+      "linkCopied": "Receipt link copied"
     },
     "stock": {
       "outOfStock": "Sold out",
@@ -3513,6 +3526,19 @@
       "load": "Could not load Cashea orders",
       "settle": "Could not settle the Cashea order",
       "invalidAmount": "Invalid amount"
+    }
+  },
+  "receipt": {
+    "public": {
+      "title": "Sales receipt",
+      "loading": "Loading receipt…",
+      "notFound": "This receipt is not available",
+      "subtotal": "Subtotal",
+      "tax": "VAT",
+      "withholding": "Withholding",
+      "total": "Total",
+      "print": "Print / save",
+      "footer": "Digital receipt generated with Cuadra"
     }
   }
 }

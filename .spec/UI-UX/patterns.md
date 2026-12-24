@@ -72,6 +72,7 @@ Antes de mergear un cambio de pantalla:
 | **Códigos de descuento SuperAdmin** | `/admin/discount-codes` | DataTable + SlideForm: código con copiar, descuento, planes/intervalos, duración, uso `redeemed / max` + reservados, toggle activo (master), drawer de canjes | Activar un 100% sin pasar por la cola de pagos |
 | **Descuento en `/billing`** | Drawers Pago Móvil y Efectivo | Input colapsable “¿Tienes un código de descuento?” + Aplicar; desglose Subtotal / Descuento / Total en USD y Bs; 100% oculta referencia/comprobante y envía `courtesy` | Confiar montos del cliente; autoactivar cortesía sin aprobación |
 | **CXC + Cashea** | `/accounts-receivable` | Workspace CXC de clientes; manager 60+ ve pestaña **Por liquidar Cashea** con filtros de estado/fecha y diálogo de liquidación (neto + comisión) | Mezclar órdenes Cashea en la tabla de fiado de clientes |
+| **Comprobante digital público** | `/r/?token=` (sin auth) | Card móvil: tienda, ítems, totales USD+Bs, imprimir/guardar y pie `Comprobante digital generado con Cuadra` → `https://cuadra.app`. Query `token` por static export | Meter el comprobante detrás del login; exponer costos o IDs internos |
 
 ### Forms
 

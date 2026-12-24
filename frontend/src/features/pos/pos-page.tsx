@@ -40,8 +40,11 @@ interface ReceiptData {
   withholdingAmountUsd?: number;
   customerName?: string;
   customerTaxId?: string;
+  customerPhone?: string;
   payments: SalePayment[];
   exchangeRate: number;
+  saleId?: string;
+  clientMutationId?: string;
 }
 
 export default function PosPage() {
@@ -162,9 +165,40 @@ export default function PosPage() {
       return;
     }
     const primaryMethod = payments.length === 1 ? payments[0].method : PaymentMethod.Mixed;
-    const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, customerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession.id, payments);
+    const selectedCustomerId = customerId;
+    const selectedCustomerName = customerName;
+    const selectedCustomerTaxId = customerTaxId;
+    let customerPhone: string | undefined;
+    if (selectedCustomerId) {
+      try {
+        const customer = await localDb.customers.get(selectedCustomerId);
+        customerPhone = customer?.phone;
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+    const saleCode = await createSale(cart, total, totalUsd, exchangeRate, primaryMethod, selectedCustomerId, withholdingPercentage, withholdingAmount, withholdingAmountUsd, activeSession.id, payments);
+    const localSale = await localDb.sales.filter((sale) => {
+      const data = sale.data as { code?: string };
+      return data.code === saleCode;
+    }).last();
     sileo.success({ description: t('pos.completed') });
-    setReceipt({ open: true, code: saleCode, items: [...cart], total, totalUsd, withholdingAmount, withholdingAmountUsd, customerName, customerTaxId, payments, exchangeRate });
+    setReceipt({
+      open: true,
+      code: saleCode,
+      items: [...cart],
+      total,
+      totalUsd,
+      withholdingAmount,
+      withholdingAmountUsd,
+      customerName: selectedCustomerName,
+      customerTaxId: selectedCustomerTaxId,
+      customerPhone,
+      payments,
+      exchangeRate,
+      saleId: localSale?.localId,
+      clientMutationId: localSale?.clientMutationId,
+    });
     clearCart();
     clearCustomer();
     setPaymentOpen(false);
@@ -342,8 +376,11 @@ export default function PosPage() {
         withholdingAmountUsd={receipt.withholdingAmountUsd}
         customerName={receipt.customerName}
         customerTaxId={receipt.customerTaxId}
+        customerPhone={receipt.customerPhone}
         payments={receipt.payments}
         exchangeRate={receipt.exchangeRate}
+        saleId={receipt.saleId}
+        clientMutationId={receipt.clientMutationId}
       />
     </div>
 

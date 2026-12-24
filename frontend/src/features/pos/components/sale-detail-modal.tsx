@@ -15,6 +15,7 @@ import { sileo } from 'sileo';
 import { toastUserFacingApiError } from '@/lib/api/user-facing-api-error';
 import { useAuth } from '@/providers/auth-provider';
 import { hasMinLevel } from '@/lib/auth/roles';
+import { WhatsAppReceiptActions } from '@/features/receipts/components/whatsapp-receipt-actions';
 
 function isServerSaleId(id: string | undefined): boolean {
   return !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -45,6 +46,8 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
   const [data, setData] = useState<CreateSaleRequest | null>(null);
   const [productNames, setProductNames] = useState<Record<string, string>>({});
   const [customerLabel, setCustomerLabel] = useState('');
+  const [customerPhone, setCustomerPhone] = useState<string | undefined>();
+  const [storeName, setStoreName] = useState('Cuadra');
   const [status, setStatus] = useState<SaleServerStatus | undefined>(sale?.serverStatus);
   const [acting, setActing] = useState(false);
   const [annulOpen, setAnnulOpen] = useState(false);
@@ -65,7 +68,6 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
         let raw = sale.data;
         if (typeof raw === 'string') raw = JSON.parse(raw);
         const d = raw as CreateSaleRequest;
-        setData(d);
 
         const items = Array.isArray(d.items) ? (d.items as SaleItem[]) : [];
         const ids = [...new Set(items.map((i) => i.productId))];
@@ -74,12 +76,30 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
         for (const p of products) {
           if (p) names[p.id] = p.name;
         }
-        setProductNames(names);
 
+        let nextStoreName = 'Cuadra';
+        try {
+          const company = await localDb.companies.orderBy('id').first();
+          if (company?.companyName) nextStoreName = company.companyName;
+        } catch (err) {
+          console.warn(err);
+        }
+
+        let nextCustomerLabel = '';
+        let nextCustomerPhone: string | undefined;
         if (typeof d.idCustomer === 'string' && d.idCustomer.length > 0) {
           const c = await localDb.customers.get(d.idCustomer);
-          if (c) setCustomerLabel(`${c.firstName} ${c.lastName} · ${c.taxId}`);
+          if (c) {
+            nextCustomerLabel = `${c.firstName} ${c.lastName} · ${c.taxId}`;
+            nextCustomerPhone = c.phone;
+          }
         }
+
+        setData(d);
+        setProductNames(names);
+        setStoreName(nextStoreName);
+        setCustomerLabel(nextCustomerLabel);
+        setCustomerPhone(nextCustomerPhone);
       } catch (err) {
         setData(null);
         toastUserFacingApiError(err, 'Error al cargar detalles');
@@ -257,6 +277,18 @@ export function SaleDetailModal({ sale, open, onOpenChange, onStatusChange }: Sa
                   </Button>
                 </div>
               </div>
+            )}
+
+            {status !== 'ANNULLED' && status !== 'DRAFT' && (
+              <WhatsAppReceiptActions
+                saleId={sale?.localId}
+                saleCode={data.code}
+                clientMutationId={sale?.clientMutationId}
+                customerPhone={customerPhone}
+                storeName={storeName}
+                totalUsd={grandTotalUsd}
+                totalBs={grandTotal}
+              />
             )}
 
             <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>

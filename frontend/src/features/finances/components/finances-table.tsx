@@ -142,12 +142,26 @@ export function FinancesTable({
                             {t(`${ns}.abonoTitle`)}
                           </button>
                         )}
-                        <TableActionTooltip label={t('finances.reminder.send')}>
+                        <TableActionTooltip
+                          label={
+                            kind === 'receivable'
+                              ? t('finances.reminder.whatsapp')
+                              : t('finances.reminder.send')
+                          }
+                        >
                           <button
                             type="button"
-                            aria-label={t('finances.reminder.send')}
+                            aria-label={
+                              kind === 'receivable'
+                                ? t('finances.reminder.whatsapp')
+                                : t('finances.reminder.send')
+                            }
                             onClick={() => onRemind(row)}
-                            disabled={bucket !== 'overdue'}
+                            disabled={
+                              kind === 'receivable'
+                                ? row.balance <= 0.01
+                                : bucket !== 'overdue'
+                            }
                             className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-[7px] border border-border bg-card text-foreground/80 disabled:opacity-30"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />

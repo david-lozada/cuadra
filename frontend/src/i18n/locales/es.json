@@ -602,10 +602,15 @@
       "none": "No hay cuentas vencidas para recordar",
       "ready": "{{count}} recordatorios",
       "readyOne": "1 recordatorio",
-      "whatsapp": "listos para copiar y enviar por WhatsApp",
+      "whatsapp": "Recordar por WhatsApp",
       "copiedManyHint": "Recordatorios copiados. Ábrelos en WhatsApp por cliente.",
       "send": "Enviar",
-      "remindOverdue": "Recordar a vencidas"
+      "remindOverdue": "Recordar a vencidas",
+      "phoneHint": "Este cliente no tiene teléfono guardado. Ingresa un número para abrir WhatsApp.",
+      "phoneLabel": "Teléfono",
+      "phonePlaceholder": "0414-1234567",
+      "phoneConfirm": "Abrir WhatsApp",
+      "usdUnavailable": "USD no disponible"
     }
   },
   "suppliers": {
@@ -1486,7 +1491,15 @@
       "close": "Cerrar",
       "autoClose": "Esta ventana se cerrará automáticamente",
       "print": "Imprimir",
-      "thanks": "¡Gracias por su compra!"
+      "thanks": "¡Gracias por su compra!",
+      "whatsapp": "Enviar por WhatsApp",
+      "copyLink": "Copiar enlace",
+      "phoneLabel": "Teléfono del cliente",
+      "phonePlaceholder": "0414-1234567",
+      "phoneConfirm": "Abrir WhatsApp",
+      "shareError": "No se pudo generar el comprobante digital",
+      "syncPending": "Espera a que la venta se sincronice para compartir el comprobante",
+      "linkCopied": "Enlace del comprobante copiado"
     },
     "stock": {
       "outOfStock": "Agotado",
@@ -3513,6 +3526,19 @@
       "load": "Error al cargar órdenes Cashea",
       "settle": "Error al liquidar la orden Cashea",
       "invalidAmount": "Monto inválido"
+    }
+  },
+  "receipt": {
+    "public": {
+      "title": "Comprobante de venta",
+      "loading": "Cargando comprobante…",
+      "notFound": "Este comprobante no está disponible",
+      "subtotal": "Subtotal",
+      "tax": "IVA",
+      "withholding": "Retención",
+      "total": "Total",
+      "print": "Imprimir / guardar",
+      "footer": "Comprobante digital generado con Cuadra"
     }
   }
 }

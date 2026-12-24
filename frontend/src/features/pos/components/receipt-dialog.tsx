@@ -9,6 +9,7 @@ import { localDb } from '@/lib/sync/db';
 import type { CartItem, SalePayment } from '../models/pos.model';
 import { PaymentMethod } from '../models/pos.model';
 import { formatBs, formatUsd } from '../lib/pos-pricing';
+import { WhatsAppReceiptActions } from '@/features/receipts/components/whatsapp-receipt-actions';
 
 interface ReceiptDialogProps {
   open: boolean;
@@ -21,8 +22,11 @@ interface ReceiptDialogProps {
   withholdingAmountUsd?: number;
   customerName?: string;
   customerTaxId?: string;
+  customerPhone?: string;
   payments: SalePayment[];
   exchangeRate: number;
+  saleId?: string;
+  clientMutationId?: string;
 }
 
 const METHOD_LABELS: Record<number, string> = {
@@ -35,9 +39,26 @@ const METHOD_LABELS: Record<number, string> = {
   [PaymentMethod.Cashea]: 'cashea',
 };
 
-export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, withholdingAmount = 0, withholdingAmountUsd = 0, customerName, customerTaxId, payments, exchangeRate }: ReceiptDialogProps) {
+export function ReceiptDialog({
+  open,
+  onClose,
+  code,
+  items,
+  total,
+  totalUsd,
+  withholdingAmount = 0,
+  withholdingAmountUsd = 0,
+  customerName,
+  customerTaxId,
+  customerPhone,
+  payments,
+  exchangeRate,
+  saleId,
+  clientMutationId,
+}: ReceiptDialogProps) {
   const { t } = useI18n();
   const [company, setCompany] = useState<{ name: string; rif?: string; phone?: string } | null>(null);
+  const [holdOpen, setHoldOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -45,9 +66,10 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, wit
       if (c) setCompany({ name: c.companyName, phone: '' });
     }).catch(console.warn);
 
+    if (holdOpen) return;
     const timer = setTimeout(onClose, 8000);
     return () => clearTimeout(timer);
-  }, [open, onClose]);
+  }, [open, onClose, holdOpen]);
 
   const handlePrint = () => window.print();
 
@@ -143,6 +165,17 @@ export function ReceiptDialog({ open, onClose, code, items, total, totalUsd, wit
         </DialogHeader>
 
         {receiptContent}
+
+        <WhatsAppReceiptActions
+          saleId={saleId}
+          saleCode={code}
+          clientMutationId={clientMutationId}
+          customerPhone={customerPhone}
+          storeName={company?.name ?? 'Cuadra'}
+          totalUsd={grandTotalUsd}
+          totalBs={grandTotal}
+          onInteract={() => setHoldOpen(true)}
+        />
 
         <div className="flex gap-2 receipt-no-print">
           <Button variant="outline" className="flex-1" onClick={onClose}>

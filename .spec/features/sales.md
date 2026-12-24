@@ -35,6 +35,7 @@ Persistir ventas (líneas, montos VES/USD, cliente, sesión de caja) con control
 | `idCustomer` | Opcional |
 | `code`, `date` | Identificación de negocio. `code` lo asigna el servidor (`00001`…) de forma atómica por organización |
 | `clientMutationId` | Idempotencia POS/sync; único por `(organizationId, clientMutationId)` |
+| `publicToken` | Token URL-safe nullable y único. Se genera de forma perezosa en el primer `POST /sales/:id/share-token`. Las ventas existentes no requieren backfill |
 | `amount` / `amountUsd` | Totales |
 | `exchangeRate` (+ refs) | Multi-moneda |
 | `totalTax` / withholding fields | Impuestos / retenciones |
@@ -87,6 +88,8 @@ Throttle create/update/delete: 30/min
 | `POST` | `/` | Create + stock decrement |
 | `GET` | `/` | Paginated (`page`, `limit`). Optional `search` (code or customer name), `from`, `to` (ISO dates) |
 | `GET` | `/:id` | UUID |
+| `POST` | `/:id/share-token` | Genera o reutiliza `publicToken` de una venta `ISSUED`. Employee+. Throttle 30/min |
+| `GET` | `/public/receipts/:token` | Público, sin auth. Solo campos de comprobante para el cliente. Token desconocido, venta no emitida o anulada → 404 `SALE_002`. Nunca expone costos, márgenes, IDs internos ni datos privados del cliente |
 | `PATCH` | `/:id` | Solo si DRAFT / mutable |
 | `POST` | `/:id/issue` | `DRAFT` → `ISSUED`. No mueve stock ni CXC de nuevo. Throttle 30/min |
 | `POST` | `/:id/annul` | Body `{ reason }`. `ISSUED` → `ANNULLED`, repone kardex y cierra CXC. Throttle 30/min. `@MinOrgLevel(manager)` |
