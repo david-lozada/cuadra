@@ -310,6 +310,55 @@ describe('StocksPage inventory table', () => {
     expect(screen.queryByText('stocks.field.batch')).not.toBeInTheDocument();
   });
 
+  it('submits Editar Entrada with Lote Ninguno without dropping Disponible', async () => {
+    const updateMutate = vi.fn();
+    mockUseStocks.mockReturnValue({
+      items: [
+        {
+          id: 's-webcam',
+          idProduct: 'p-webcam',
+          idSupplier: 'sup-1',
+          existence: 50,
+          available: true,
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+          product: { id: 'p-webcam', code: 'PROD-005', name: 'Webcam HD 1080p' },
+          supplier: { id: 'sup-1', companyName: 'Distribuidora Nacional C.A.' },
+        },
+      ],
+      isLoading: false,
+      create: { mutate: vi.fn(), isPending: false },
+      update: { mutate: updateMutate, isPending: false },
+      remove: { mutate: vi.fn(), isPending: false },
+    } as unknown as ReturnType<typeof useStocks>);
+
+    renderPage();
+    await waitFor(() => {
+      expect(screen.getByText('stocks.entries')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByText('stocks.entries'));
+    fireEvent.click(screen.getByRole('button', { name: 'common.edit' }));
+    await waitFor(() => {
+      expect(screen.getByText('stocks.edit')).toBeInTheDocument();
+    });
+    expect(screen.getByText('stocks.field.batch')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+
+    await waitFor(() => {
+      expect(updateMutate).toHaveBeenCalled();
+    });
+    expect(updateMutate.mock.calls[0][0]).toEqual({
+      id: 's-webcam',
+      data: {
+        idProduct: 'p-webcam',
+        idSupplier: 'sup-1',
+        idBatch: null,
+        existence: 50,
+        available: true,
+      },
+    });
+  });
+
   it('keeps inventory rows when the exchange-rate query fails', async () => {
     vi.mocked(exchangeRateService.getLatest).mockRejectedValueOnce(new Error('rate unavailable'));
 

@@ -127,6 +127,104 @@ describe('StocksService.update', () => {
       }),
     );
   });
+
+  it('debe persistir idBatch null y available al editar una entrada', async () => {
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ id: stockId, existence: 50 }]);
+    const stockUpdate = jest.fn().mockResolvedValue({});
+    const productUpdate = jest.fn().mockResolvedValue({});
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          stock: {
+            findFirst: jest.fn().mockResolvedValue({
+              id: stockId,
+              idProduct: productId,
+              organizationId: orgId,
+              companyId: null,
+              existence: 50,
+              available: true,
+            }),
+            update: stockUpdate,
+            aggregate: jest.fn().mockResolvedValue({ _sum: { existence: 0 } }),
+            findUniqueOrThrow: jest.fn().mockResolvedValue({
+              id: stockId,
+              existence: 50,
+              available: false,
+              idBatch: null,
+            }),
+          },
+          product: { update: productUpdate },
+          stockDet: { create: jest.fn() },
+        };
+        return fn(tx);
+      },
+    );
+
+    await service.update(stockId, {
+      idBatch: null,
+      available: false,
+    });
+
+    expect(stockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: stockId },
+        data: expect.objectContaining({ idBatch: null }),
+      }),
+    );
+    expect(stockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: stockId },
+        data: expect.objectContaining({ available: false }),
+      }),
+    );
+    expect(productUpdate).toHaveBeenCalled();
+  });
+
+  it('debe omitir idBatch y no tocar el lote cuando no viene en el DTO', async () => {
+    const queryRaw = jest
+      .fn()
+      .mockResolvedValue([{ id: stockId, existence: 50 }]);
+    const stockUpdate = jest.fn().mockResolvedValue({});
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: unknown) => Promise<unknown>) => {
+        const tx = {
+          $queryRaw: queryRaw,
+          stock: {
+            findFirst: jest.fn().mockResolvedValue({
+              id: stockId,
+              idProduct: productId,
+              organizationId: orgId,
+              companyId: null,
+              existence: 50,
+              available: true,
+            }),
+            update: stockUpdate,
+            aggregate: jest.fn().mockResolvedValue({ _sum: { existence: 50 } }),
+            findUniqueOrThrow: jest.fn().mockResolvedValue({
+              id: stockId,
+              existence: 50,
+            }),
+          },
+          product: { update: jest.fn().mockResolvedValue({}) },
+          stockDet: { create: jest.fn() },
+        };
+        return fn(tx);
+      },
+    );
+
+    await service.update(stockId, { existence: 50, available: true });
+
+    expect(stockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ available: true }),
+      }),
+    );
+    const data = stockUpdate.mock.calls[0][0].data as Record<string, unknown>;
+    expect(data).not.toHaveProperty('idBatch');
+  });
 });
 
 describe('StocksService batch assignment plan gate', () => {
