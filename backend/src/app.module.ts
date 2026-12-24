@@ -65,7 +65,7 @@ import databaseConfig from './core/config/database.config';
     ThrottlerModule.forRoot([
       {
         ttl: 60000,
-        limit: 100,
+        limit: process.env.NODE_ENV === 'test' ? 10_000 : 100,
       },
     ]),
     JwtModule.registerAsync({

@@ -1,0 +1,93 @@
+name: E2E Staging
+
+on:
+  schedule:
+    # 07:00 UTC = 03:00 VET
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-staging
+  cancel-in-progress: true
+
+jobs:
+  e2e-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      E2E_READ_ONLY: 'true'
+      E2E_BASE_URL: https://cuadra-staging.onrender.com
+      E2E_API_URL: https://cuadra-api-staging.onrender.com/api
+      E2E_STAGING_EMAIL: ${{ secrets.E2E_STAGING_EMAIL }}
+      E2E_STAGING_PASSWORD: ${{ secrets.E2E_STAGING_PASSWORD }}
+      E2E_STAGING_ADMIN_EMAIL: ${{ secrets.E2E_STAGING_ADMIN_EMAIL }}
+      E2E_STAGING_ADMIN_PASSWORD: ${{ secrets.E2E_STAGING_ADMIN_PASSWORD }}
+      E2E_MANAGER_EMAIL: ${{ secrets.E2E_MANAGER_EMAIL }}
+      E2E_MANAGER_PASSWORD: ${{ secrets.E2E_MANAGER_PASSWORD }}
+      E2E_EMPLOYEE_EMAIL: ${{ secrets.E2E_EMPLOYEE_EMAIL }}
+      E2E_EMPLOYEE_PASSWORD: ${{ secrets.E2E_EMPLOYEE_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter e2e exec playwright install chromium --with-deps
+
+      - name: Wake Render Free API
+        run: |
+          deadline=$((SECONDS + 90))
+          until curl -fsS --max-time 20 "${E2E_API_URL}/health" >/dev/null; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "Staging API did not wake within 90s"
+              exit 1
+            fi
+            sleep 5
+          done
+
+      - name: Wake staging frontend
+        run: |
+          deadline=$((SECONDS + 90))
+          until curl -fsS --max-time 20 "${E2E_BASE_URL}" >/dev/null; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "Staging frontend did not wake within 90s"
+              exit 1
+            fi
+            sleep 5
+          done
+
+      - name: Run read-only smoke and crawler
+        run: |
+          pnpm --filter e2e exec playwright test \
+            --project=setup \
+            --project=desktop-chromium \
+            --project=crawler \
+            modules/flows/auth-and-permissions.spec.ts \
+            modules/flows/billing-plans.spec.ts \
+            crawler/crawler.spec.ts
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-staging-report
+          path: e2e/playwright-report
+          retention-days: 14
+
+      - name: Upload Playwright traces and media
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-staging-artifacts
+          path: e2e/test-results
+          retention-days: 14

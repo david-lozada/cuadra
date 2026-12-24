@@ -1,0 +1,124 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cuadra
+          POSTGRES_PASSWORD: cuadra_dev
+          POSTGRES_DB: cuadra_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://cuadra:cuadra_dev@localhost:5432/cuadra_dev
+      DIRECT_URL: postgresql://cuadra:cuadra_dev@localhost:5432/cuadra_dev
+      JWT_SECRET: e2e-ci-jwt-secret-change-me
+      JWT_EXPIRES_IN: 15m
+      FRONTEND_URL: http://localhost:3000
+      PORT: 4000
+      NODE_ENV: test
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+      E2E_BASE_URL: http://localhost:3000
+      E2E_API_URL: http://localhost:4000/api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter backend exec prisma generate
+
+      - name: Apply migrations and seed
+        run: |
+          pnpm --filter backend exec prisma migrate deploy
+          pnpm --filter backend exec tsx prisma/seed.ts
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter e2e exec playwright install chromium --with-deps
+
+      - name: Build backend
+        run: pnpm --filter backend build
+
+      - name: Start backend
+        run: |
+          NODE_ENV=test pnpm --filter backend start:prod > /tmp/backend.log 2>&1 &
+          echo $! > /tmp/backend.pid
+
+      - name: Wait for API health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:4000/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend failed to become healthy"
+          cat /tmp/backend.log
+          exit 1
+
+      - name: Build frontend
+        run: pnpm --filter frontend build
+
+      - name: Serve frontend
+        run: |
+          node e2e/scripts/serve-static.mjs frontend/out 3000 > /tmp/frontend.log 2>&1 &
+          echo $! > /tmp/frontend.pid
+
+      - name: Wait for frontend
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000 >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Frontend failed to become ready"
+          cat /tmp/frontend.log
+          exit 1
+
+      - name: Run Playwright
+        run: pnpm --filter e2e exec playwright test --project=setup --project=desktop-chromium --project=mobile-chromium --project=crawler
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 14
+
+      - name: Upload Playwright traces and media
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: e2e/test-results
+          retention-days: 14

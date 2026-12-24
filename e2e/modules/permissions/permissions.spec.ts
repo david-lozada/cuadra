@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { ENDPOINTS, ALL_ROLES, canAccessByLevel } from './helpers/matrix';
-const canAccess = canAccessByLevel;
 import { bootstrapAllRoles, deleteUser } from './helpers/auth.helper';
+import { E2E_API_URL } from '../../fixtures/env';
 
-const BASE = 'http://localhost:4000/api';
+const canAccess = canAccessByLevel;
+const BASE = E2E_API_URL;
 
 test.describe('Permission Matrix — exhaustive role × endpoint', () => {
   test.slow(); // 3x timeout multiplier for CI/Local

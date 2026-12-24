@@ -286,6 +286,7 @@ export function ProductsTable({
               </button>
               <button
                 type="button"
+                data-testid="print-label-btn"
                 className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-primary"
                 onClick={() => onPrintLabel(product)}
               >

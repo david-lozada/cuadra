@@ -434,6 +434,7 @@ function DrawerBody({
                       type="number"
                       min={0}
                       name="initialStock"
+                      data-testid="product-initial-stock"
                       value={draft.initialStock}
                       disabled={!canEdit}
                       onChange={(e) =>

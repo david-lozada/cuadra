@@ -223,7 +223,11 @@ function BillingWorkspace() {
                   : null;
 
                 return (
-                  <Card key={plan.id} className={cn('flex flex-col', isCurrent ? 'ring-2 ring-primary' : '')}>
+                  <Card
+                    key={plan.id}
+                    data-testid="billing-plan"
+                    className={cn('flex flex-col', isCurrent ? 'ring-2 ring-primary' : '')}
+                  >
                     <CardHeader className="p-3 pb-0">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-base">{plan.label}</CardTitle>
