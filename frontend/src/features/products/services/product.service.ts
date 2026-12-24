@@ -38,4 +38,30 @@ export const productService = {
     const response = await apiClient.get('/products/generate-barcode');
     return response.data.data as { code: string; format: 'EAN13' };
   },
+
+  async bulkImport(payload: {
+    rows: Array<{
+      row: number;
+      code?: string;
+      name: string;
+      costUsd?: number;
+      dollarPrice: number;
+      margin?: number;
+      categoryName?: string;
+      brandName?: string;
+      minStock?: number;
+      initialStock?: number;
+      available?: boolean;
+    }>;
+    duplicateMode: 'skip' | 'update';
+    createMissingCatalog?: boolean;
+  }): Promise<{
+    created: number;
+    updated: number;
+    skipped: number;
+    errors: Array<{ row: number; code?: string; message: string }>;
+  }> {
+    const response = await apiClient.post('/products/bulk-import', payload);
+    return response.data.data;
+  },
 };

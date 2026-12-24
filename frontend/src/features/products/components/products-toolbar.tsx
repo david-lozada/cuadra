@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Plus, Search } from 'lucide-react';
+import { Download, Plus, Search, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -27,6 +27,7 @@ interface ProductsToolbarProps {
   onCategory: (value: string) => void;
   onStatus: (value: ProductStatusFilter) => void;
   onExport: () => void;
+  onImport: () => void;
   onCreate: () => void;
   children?: ReactNode;
 }
@@ -42,6 +43,7 @@ export function ProductsToolbar({
   onCategory,
   onStatus,
   onExport,
+  onImport,
   onCreate,
   children,
 }: ProductsToolbarProps) {
@@ -64,6 +66,14 @@ export function ProductsToolbar({
             <Download className="h-3.5 w-3.5" />
             {t('products.export')}
           </Button>
+          {canWriteByPlan && (
+            <RoleGuard minLevel={60}>
+              <Button variant="outline" onClick={onImport} data-testid="import-btn">
+                <Upload className="h-3.5 w-3.5" />
+                {t('products.import.action')}
+              </Button>
+            </RoleGuard>
+          )}
           {canWriteByPlan && (
             <RoleGuard minLevel={60}>
               <Button onClick={onCreate} data-testid="create-btn">

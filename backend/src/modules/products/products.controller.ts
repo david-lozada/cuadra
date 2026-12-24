@@ -12,6 +12,7 @@ import {
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { BulkImportProductsDto } from './dto/bulk-import-products.dto';
 import {
   MinOrgLevel,
   ROLE_LEVEL,
@@ -28,6 +29,12 @@ export class ProductsController {
   @MinOrgLevel(ROLE_LEVEL.manager)
   create(@Body() dto: CreateProductDto) {
     return this.productsService.create(dto);
+  }
+
+  @Post('bulk-import')
+  @MinOrgLevel(ROLE_LEVEL.manager)
+  bulkImport(@Body() dto: BulkImportProductsDto) {
+    return this.productsService.bulkImport(dto);
   }
 
   @Get('generate-barcode')

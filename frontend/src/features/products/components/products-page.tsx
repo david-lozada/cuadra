@@ -16,6 +16,7 @@ import { labelProductFromProduct, type LabelProduct } from '@/features/products/
 import { ProductsKpiStrip } from '@/features/products/components/products-kpi-strip';
 import { ProductsTable } from '@/features/products/components/products-table';
 import { ProductsToolbar } from '@/features/products/components/products-toolbar';
+import { ProductImportDialog } from '@/features/products/components/product-import-dialog';
 import {
   PRODUCTS_PAGE_SIZE,
   catalogKpis,
@@ -76,6 +77,7 @@ export default function ProductsPage() {
   const [batches, setBatches] = useState<{ id: string; code: string }[]>([]);
   const [bcvRate, setBcvRate] = useState(0);
   const [labelProducts, setLabelProducts] = useState<LabelProduct[]>([]);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     categoryService
@@ -301,6 +303,7 @@ export default function ProductsPage() {
             onCategory={setCategoryId}
             onStatus={setStatus}
             onExport={() => exportProductsCsv(filtered, bcvRate)}
+            onImport={() => setImportOpen(true)}
             onCreate={openCreate}
           >
             {error && (
@@ -408,6 +411,12 @@ export default function ProductsPage() {
         onDelete={selected ? () => setDeleteTarget(selected) : undefined}
         onBrandCreated={(brand) => setBrands((prev) => [...prev, brand])}
         onPrintLabel={(product) => setLabelProducts([product])}
+      />
+
+      <ProductImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImported={invalidate}
       />
 
       <BarcodeLabelDialog

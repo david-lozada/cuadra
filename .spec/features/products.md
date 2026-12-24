@@ -103,6 +103,7 @@ Plan: lecturas y escrituras `@PlanLevel('basico')`. Alta inline de marcas sigue 
 | Método | Ruta | Min org level | Notas |
 |---|---|---|---|
 | `POST` | `/` | manager (60) | Create. Campos opcionales `initialStock`, `initialSupplierId`, `initialBatchId`. Rechaza `code` duplicado entre productos **activos** de la org (`PRODUCT.CODE_EXISTS`, 409). |
+| `POST` | `/bulk-import` | manager (60) | Importa hasta 500 filas. `code` vacío genera EAN-13 interno. `duplicateMode`: `skip` (default) u `update` (nombre, precios, minStock). Respuesta `{ created, updated, skipped, errors[] }`. `initialStock > 0` crea Stock en la empresa activa y kardex `Saldo inicial`. Categoría/marca se resuelven por nombre; alta de faltantes solo en plan Negocio+. |
 | `GET` | `/generate-barcode` | manager (60) | Genera un EAN-13 interno (`200` + 9 dígitos + control) no usado en `Product.code` de la org. `{ code, format: 'EAN13' }` |
 | `GET` | `/` | employee (40) | Paginated; `search` en name/code; cache 5 min si no hay search |
 | `GET` | `/?includeStock=true` | employee (40) | Incluye stock agregado |
@@ -145,7 +146,7 @@ Paginación: `page` default 1, `limit` default 20 (máx según `PaginationQueryD
 - **No** renderizar `<h1>` — el layout dashboard ya muestra el título.
 - Catálogo `/products`: KPI strip + búsqueda/filtros + tabla densa + drawer derecho de alta/edición. Delete: `ConfirmDialog`.
 - Inventario (`/stocks`) reutiliza el catálogo para la tabla de existencias y el drawer de ajuste de stock (existencia y mínimo). El alta canónica del producto, con existencia inicial opcional, vive en este módulo.
-- Create button: `RoleGuard minLevel={60}` **y** plan `basico`+ (`usePlanLevel('basico')`). CSV export sí.
+- Create button: `RoleGuard minLevel={60}` **y** plan `basico`+ (`usePlanLevel('basico')`). CSV export sí. Importar CSV/XLSX: mismo permiso que crear; diálogo de 3 pasos (archivo/plantilla, mapeo + preview, resumen).
 - Edit: `hasMinLevel(role, 60)` y plan `basico`+; Delete: `hasMinLevel(role, 80)` y plan `basico`+.
 - `Product.code` sigue siendo el código de barras del POS. El drawer ofrece **Generar** (manager 60+) vía `GET /products/generate-barcode` y una vista previa SVG (`EAN13` si el valor es EAN-13 válido; si no, `CODE128`).
 - Impresión de etiquetas: visible para quien puede ver `/products` (empleado 40+). Entradas: acción de fila, barra masiva y drawer. Diálogo con formatos térmica 50×25, 58×40 y hoja 3×8.
